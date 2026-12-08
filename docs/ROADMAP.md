@@ -481,7 +481,9 @@ del survivor y se decide antes de tocarlo.
 - ❌ **Infierno / Ráfaga ártica / Furia de cuchillas**: en D2 son chorros continuos mientras se canaliza; aquí ráfagas
 - ❌ *(decidir)* **Rayo sagrado y Santuario** solo dañan a no-muertos en D2 (y el Rayo sagrado cura aliados);
   aquí dañan a todo. Hacerlo fiel debilita al Paladín fuera del Cementerio, el Monasterio y las Catacumbas
-- ❌ *(decidir)* **Forma de oso** (Werebear: Zarpazo, Onda de choque) del Druida, que no existe aún
+- ❌ **Druida: tercer camino «Hombre oso»** (además de Viento y Hombre lobo): se transforma en oso con el sprite de
+  D2 (más vida y defensa, más lento) y sus habilidades: Zarpazo (Maul, el daño crece con cada golpe), Onda de choque
+  (Shock Wave, aturde en línea), Licantropía (más vida y duración), Grizzly y Roble sabio como apoyo
 - ✅ Bien como en D2: Rayo cargado, Nova, Nova de veneno, Lanza y Espíritu de hueso, Cuervo, Martillos, Puño de los cielos,
   Meteoro, Orbe helado, Ventisca, Armagedón, Red de conmoción (0.79), maldiciones (una por objetivo)
 
