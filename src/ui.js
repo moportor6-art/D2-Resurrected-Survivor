@@ -27,6 +27,12 @@ import {
     normaliseKey
 } from './keymap.js';
 
+/** 0.79.1: solo toca el DOM si el texto cambió (antes se reescribía todo en cada fotograma). */
+function setText(el, v) {
+    const t = String(v);
+    if (el.textContent !== t) el.textContent = t;
+}
+
 export class UI {
     constructor(game) {
         this.game = game;
@@ -497,10 +503,10 @@ export class UI {
 
     updateHud(game) {
         const p = game.player;
-        this.els.hp.textContent = Math.ceil(p.hp);
-        this.els.maxHp.textContent = Math.ceil(p.maxHp);
+        setText(this.els.hp, Math.ceil(p.hp));
+        setText(this.els.maxHp, Math.ceil(p.maxHp));
         this.els.hpBar.style.width = Math.max(0, (p.hp / p.maxHp) * 100) + '%';
-        this.els.level.textContent = p.level;
+        setText(this.els.level, p.level);
         this.els.expBar.style.width = Math.min(100, (p.exp / p.expToNext) * 100) + '%';
 
         const m = Math.floor(game.gameTime / 60)
@@ -509,8 +515,8 @@ export class UI {
         const s = Math.floor(game.gameTime % 60)
             .toString()
             .padStart(2, '0');
-        this.els.time.textContent = `${m}:${s}`;
-        this.els.kills.textContent = game.kills;
+        setText(this.els.time, `${m}:${s}`);
+        setText(this.els.kills, game.kills);
 
         if (this.els.highScore) {
             const hs = game.save.highScore;
@@ -520,11 +526,11 @@ export class UI {
             const hsec = Math.floor(hs.timeSurvived % 60)
                 .toString()
                 .padStart(2, '0');
-            this.els.highScore.textContent = `${t('highScore')}: ${hm}:${hsec} · ${hs.kills}K`;
+            setText(this.els.highScore, `${t('highScore')}: ${hm}:${hsec} · ${hs.kills}K`);
         }
 
         if (this.els.waveLabel && game.currentWave) {
-            this.els.waveLabel.textContent = `${t('wave')}: ${game.currentWave.label}`;
+            setText(this.els.waveLabel, `${t('wave')}: ${game.currentWave.label}`);
         }
 
         // Weapon icons
@@ -548,6 +554,10 @@ export class UI {
 
     _renderChips(container, items) {
         if (!container) return;
+        // 0.79.1: se rehacía en cada fotograma (basura para el recolector); solo si algo cambió
+        const sig = items.map((it) => `${it.icon}${it.level}${it.evolved ? 'e' : ''}`).join('|');
+        if (container._sig === sig) return;
+        container._sig = sig;
         container.innerHTML = '';
         for (const it of items) {
             const div = document.createElement('div');
@@ -565,7 +575,7 @@ export class UI {
     setFps(fps, show) {
         if (!this.els.fpsCounter) return;
         this.els.fpsCounter.style.display = show ? 'block' : 'none';
-        this.els.fpsCounter.textContent = `${Math.round(fps)} fps`;
+        setText(this.els.fpsCounter, `${Math.round(fps)} fps`);
     }
 
     showLevelUp(player, onPick) {

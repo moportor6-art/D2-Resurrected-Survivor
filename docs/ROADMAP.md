@@ -412,6 +412,20 @@ escalado en cada fotograma, lienzo a 2x).
   original «shock field in air») que caen en abanico alrededor del enemigo y forman la red de rayos en el suelo
   («shock field on ground»)
 
+### 0.79.1 · Rendimiento ✅
+Medido con Chrome y la CPU ralentizada ×4 (como un móvil): picos de hasta 450–530 ms en partida y 130–150 ms en
+la primera subida de nivel. Ahora: máximo ~100–130 ms en partida y 65–85 ms al subir de nivel.
+- ✅ **Tirones al atacar y al subir de nivel**: las hojas del héroe por capas, los monstruos, los efectos, el atlas de
+  árboles y los iconos de habilidades se cargaban como `<img>`; aunque se decodificaban al precargar, el navegador
+  podía tirar esa decodificación y repetirla en el hilo principal al dibujarlas (hasta ~0,5 s en el primer golpe).
+  Ahora se cargan como `ImageBitmap` decodificado fuera del hilo principal y se quedan listos
+- ✅ **Círculos oscuros en el suelo**: era la sombra de los árboles, dibujada en el ancla de D2 (~170 px por debajo
+  del tronco). Ahora va al pie del tronco
+- ✅ Solo se dibujan los árboles que se ven (antes, todos en cada fotograma)
+- ✅ El HUD viejo de la plantilla (oculto) ya no rehace su DOM ni reescribe sus textos en cada fotograma
+- ⚠️ Las imágenes ya no se pueden descartar de la memoria (~260 MB decodificados con sprites SD). Si algún móvil
+  modesto se queda sin memoria, cargar los monstruos por zona en lugar de todos al empezar
+
 ### 0.8 · Menús originales de D2 ❌ (siguiente)
 - ❌ **Menú principal original** (logo de Diablo II en llamas, botones de piedra de D2) en lugar del de la plantilla
 - ❌ **Un jugador → selector de personaje oficial**: las 7 clases junto a la hoguera con sus animaciones originales
@@ -428,7 +442,7 @@ escalado en cada fotograma, lienzo a 2x).
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

@@ -102,15 +102,30 @@ export const D2_PX = DRAW_SCALE * 2;
 const sprites = new Map(); // key 'chars/ba' -> { data, images:{mode:[img]} }
 const loading = new Map();
 
+/**
+ * 0.79.1: carga una imagen como ImageBitmap decodificado FUERA del hilo principal (fetch → blob →
+ * createImageBitmap). Con <img> + decode() el navegador podía tirar la decodificación y repetirla en el
+ * primer dibujo: tirones de 0,1–0,5 s al subir de nivel o al golpear con algo nuevo.
+ * Si algo falla (navegador viejo…), vuelve al <img> de siempre. null si la imagen no existe.
+ */
+/* global createImageBitmap */
+export function loadBitmap(src) {
+    const viaImg = () =>
+        new Promise((ok) => {
+            const im = new Image();
+            im.onload = () => (im.decode ? im.decode().catch(() => null).then(() => ok(im)) : ok(im));
+            im.onerror = () => ok(null);
+            im.src = src;
+        });
+    if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return viaImg();
+    return fetch(src)
+        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+        .then((b) => createImageBitmap(b))
+        .catch(viaImg);
+}
+
 function loadImage(src) {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        // 0.79: se decodifica antes de usarse (si no, el primer dibujo lo decodificaba en el hilo
-        // principal y el juego se trababa al subir de nivel o al golpear por primera vez con algo nuevo)
-        img.onload = () => (img.decode ? img.decode().catch(() => null).then(() => resolve(img)) : resolve(img));
-        img.onerror = () => reject(new Error('No se pudo cargar ' + src));
-        img.src = src;
-    });
+    return loadBitmap(src).then((im) => im || Promise.reject(new Error('No se pudo cargar ' + src)));
 }
 
 const SETS = new Set(['chars', 'monsters', 'missiles']);

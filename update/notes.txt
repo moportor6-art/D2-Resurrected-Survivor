@@ -1,4 +1,3 @@
-La Amazona siempre empieza con arco: una lanza o jabalina de otra partida va a la mochila y se equipa sola al elegir la Lancera. El ataque normal sigue al arma que lleva (lanza: jabalinas; arco: flechas).
-Sin tirones al subir de nivel ni al golpear: los efectos de las habilidades y las animaciones del héroe se cargan al empezar la partida.
-El brillo del botón AUTO y el destello del héroe al recibir daño ya no bajan los FPS.
-Red de conmoción de la Asesina como en D2: lanza sus púas, que caen alrededor del enemigo y forman una red de rayos en el suelo (antes usaba el Rayo cargado de la Hechicera).
+Menos tirones: las imágenes del héroe, los monstruos, los efectos, los árboles y los iconos de habilidades se quedan decodificadas y listas, en vez de volver a decodificarse a mitad de partida (los parones al golpear o al subir de nivel).
+Se acabaron los círculos oscuros en el suelo: la sombra de cada árbol va ahora al pie del tronco.
+Solo se dibujan los árboles que están en pantalla.

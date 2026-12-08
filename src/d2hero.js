@@ -7,7 +7,7 @@
  * Solo el héroe usa capas; si algo aún no ha cargado (o para la muerte) se
  * dibuja el sprite pre-compuesto de siempre.
  */
-import { Animator, DRAW_SCALE, dirIndex, tintedFrame } from './d2sprites.js';
+import { Animator, DRAW_SCALE, dirIndex, tintedFrame, loadBitmap } from './d2sprites.js';
 import { D2DB } from './d2itemdb-data.js';
 import { baseOf } from './d2items.js';
 
@@ -37,12 +37,8 @@ function loadAtlas(tok, name) {
     ATLAS.set(k, 'loading');
     loadJSON(`${DIR}${tok}/${name}.json`).then((meta) => {
         if (!meta) return ATLAS.set(k, null);
-        const imgs = meta.sheets.map((s) => {
-            const im = new Image();
-            im.src = `${DIR}${tok}/${s}`;
-            return im;
-        });
-        Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => null) : null))).then(() => ATLAS.set(k, { meta, imgs }));
+        // 0.79.1: decodificadas fuera del hilo principal (antes, tirón de ~0,5 s en el primer golpe)
+        Promise.all(meta.sheets.map((s) => loadBitmap(`${DIR}${tok}/${s}`))).then((imgs) => ATLAS.set(k, { meta, imgs }));
     });
     return 'loading';
 }
@@ -178,7 +174,7 @@ export class LayeredAnimator extends Animator {
             const c = m.comps[comp];
             const at = c && ATLAS.get(this.tok + '/' + c.atlas);
             const fr = at?.meta?.codes?.[code]?.[di]?.[fi];
-            if (!fr) continue;
+            if (!fr || !at.imgs[fr[0]]) continue;
             const [si, sx, sy, sw, sh, ox, oy] = fr;
             parts.push({ img: at.imgs[si], sx, sy, sw, sh, ox, oy, trans: c.trans, effect: c.effect });
             x0 = Math.min(x0, ox);

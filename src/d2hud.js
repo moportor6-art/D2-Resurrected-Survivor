@@ -14,6 +14,7 @@ import { SKILL_DB } from './d2skilldb.js';
 import { currentPath } from './d2skills.js';
 import { manaCost } from './d2mana.js';
 import { PATH_LEVEL } from './d2paths.js';
+import { loadBitmap } from './d2sprites.js';
 
 const BASE = './assets/d2/ui/';
 // El ancho del lienzo cambia con la pantalla: se recalcula en cada fotograma.
@@ -63,14 +64,9 @@ const MINI_BTNS = [
     { frame: 14, act: 'menu', label: 'Menú (Esc)' }
 ];
 
-function loadImage(src) {
-    return new Promise((ok) => {
-        const im = new Image();
-        im.onload = () => ok(im);
-        im.onerror = () => ok(null);
-        im.src = src;
-    });
-}
+// 0.79.1: decodificadas fuera del hilo principal (el atlas de iconos de habilidades se decodificaba al
+// aparecer la primera habilidad nueva al subir de nivel: tirón de ~0,1 s)
+const loadImage = loadBitmap;
 
 export class D2Hud {
     constructor() {

@@ -11,7 +11,7 @@
  */
 import { CONFIG } from './config.js';
 import { Enemy } from './entities.js';
-import { Animator, ENEMY_SPRITES, D2_PX, spriteSet } from './d2sprites.js';
+import { Animator, ENEMY_SPRITES, D2_PX, spriteSet, loadBitmap } from './d2sprites.js';
 import { GFX } from './gfx.js';
 import { monsterHits, playerRes } from './d2rules.js';
 
@@ -322,11 +322,15 @@ export class Act1 {
             .then((meta) => {
                 const g = new Image();
                 g.src = base + meta.ground[meta.ground.length > 1 ? 1 : 0].file;
-                const t = new Image();
-                t.src = base + meta.propsFile;
-                this.tiles = { meta, ground: g, trees: t, groundCanvas: null, ds: D2_PX / (meta.scale || 2) };
+                this.tiles = { meta, ground: g, trees: null, groundCanvas: null, ds: D2_PX / (meta.scale || 2) };
                 g.onload = () => this._prescaleGround();
-                t.onload = () => this._placeTrees();
+                // 0.79.1: el atlas de árboles HD (2048×2796) se redecodificaba al dibujarse (tirón de ~0,1 s)
+                loadBitmap(base + meta.propsFile).then((bm) => {
+                    if (!bm || !this.tiles) return;
+                    this.tiles.trees = bm;
+                    this.tiles.treesReady = true;
+                    this._placeTrees();
+                });
             })
             .catch(() => {});
     }
@@ -402,9 +406,26 @@ export class Act1 {
 
     /** Árboles como actores (se ordenan por profundidad con los monstruos). */
     actors() {
-        if (!this.tiles?.trees?.complete || !GFX.get().trees) return [];
+        if (!this.tiles?.treesReady || !GFX.get().trees) return [];
         const z = ZONES[Math.max(0, this.zoneIdx)];
-        return this.trees.filter((t) => t.d < z.trees);
+        // 0.79.1: solo los árboles que se ven (antes se dibujaban todos en cada fotograma)
+        const cam = this.game.camera;
+        const x0 = cam.worldX - cam.x;
+        const y0 = cam.worldY - cam.y;
+        const x1 = x0 + CONFIG.CANVAS_WIDTH;
+        const y1 = y0 + CONFIG.CANVAS_HEIGHT;
+        const s = this.tiles.ds;
+        const out = this._treeBuf || (this._treeBuf = []);
+        out.length = 0;
+        for (const t of this.trees) {
+            if (t.d >= z.trees) continue;
+            const p = t.p;
+            const l = t.x - p.ax * s;
+            const top = t.y - p.ay * s;
+            if (l > x1 || l + p.w * s < x0 || top > y1 || top + p.h * s + 40 < y0) continue;
+            out.push(t);
+        }
+        return out;
     }
 
     renderTree(ctx, t) {
@@ -416,10 +437,11 @@ export class Act1 {
         t.a += ((behind ? 0.4 : 1) - t.a) * 0.15;
         ctx.save();
         ctx.globalAlpha = t.a;
-        // sombra suave en la base
+        // sombra suave al pie del tronco: abajo al centro de la imagen (el ancla de D2 queda ~170 px más abajo
+        // y la sombra salía suelta en el suelo como un círculo oscuro)
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath();
-        ctx.ellipse(t.x, t.y, 60 * (p.size || 2) * 0.5, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(t.x + (p.w / 2 - p.ax) * s, t.y + (p.h - 10 - p.ay) * s, 60 * (p.size || 2) * 0.5, 22, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.drawImage(this.tiles.trees, p.x, p.y, p.w, p.h, t.x - p.ax * s, t.y - p.ay * s, p.w * s, p.h * s);
         ctx.restore();
