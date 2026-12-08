@@ -447,13 +447,27 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ✅ **Inventario, alijo, cubo y Mercader con los gráficos de D2**: el equipo sobre el panel original de D2 con cada
   casilla en su sitio, celdas de la rejilla, pestañas y botones de piedra, textos dorados (sin aspecto de plantilla)
 
-### 0.82 · Cinemáticas y música ❌ (siguiente)
+### 0.8.1 · Arreglos ❌ (siguiente)
+- ❌ **Menús a pantalla completa** (PC y móvil): el menú principal, la selección y la creación de personaje se ven
+  recortados en 4:3. El fondo llenará todo el ancho prolongando la escena por los lados; logo, personajes y hoguera
+  quedan en su sitio (escalados a la altura) y los botones (Salir, Aceptar, Crear, Borrar) van a los bordes, como en
+  D2 Resurrected. Sin recortar arriba/abajo (en un móvil 20:9 taparía el logo o los botones)
+- ❌ **Windows: Esc en Opciones de vídeo**: al pulsar Esc no se vuelve a la partida, el juego sigue corriendo (te
+  atacan) y te quedas en el menú de pausa hasta elegir «Volver». Esc debe cerrar el panel y dejar el juego en pausa
+  (o volver a la partida pausada correctamente)
+- ❌ **Nigromante: número de proyectiles**: se quedan en 1–2. En D2 suben con el nivel de la habilidad (p. ej. Dientes:
+  2 al nivel 1 y +1 por nivel). Revisar todas las habilidades de proyectiles múltiples de todas las clases
+- ❌ **Candado en los objetos**: bloquear un objeto con un candado para que «Vender todo» (y la auto-venta) nunca lo venda
+- ❌ **Druida: Volcán** parece un volcán que vuela. En D2 el volcán surge del suelo donde está el enemigo y lanza
+  rocas de fuego; revisar que no se dibuje como proyectil
+
+### 0.82 · Cinemáticas y música ❌
 - ❌ Intro de Diablo II y de Lord of Destruction al abrir el juego (se pueden saltar y volver a ver)
 - ❌ Música original por zona y del menú
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ❌ 0.8.1 Arreglos · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
@@ -504,7 +518,7 @@ Zonas previstas por acto (cada una con su misión y su jefe o evento):
 
 | Ver. | Qué se hace | MPQ |
 | --- | --- | --- |
-| **0.85 · Acto I historia** | Campamento de las Pícaras como base (Akara, Charsi, Kashya, Gheed, Warriv, Deckard Cain con sus paneles). Misiones: Guarida del Mal, Cementerio, Piedras de Cairn/Tristram, Torre Olvidada, Herrero, Andariel. Diálogos con voces originales. Mercenaria pícara opcional. | d2data, d2speech |
+| **0.85 · Acto I historia** | Campamento de las Pícaras como base (Akara, Charsi, Kashya, Gheed, Warriv, Deckard Cain con sus paneles). Misiones en orden: 1) Guarida del Mal (exploración: limpiar la cueva), 2) Cementerio de las Hermanas (Cuervo de Sangre; criptas y mausoleos como zonas intermedias), 3) Piedras de Cairn/Tristram (Deckard Cain), 4) Torre Olvidada (Condesa), 5) Herramientas del Oficio (martillo de Charsi), 6) Catacumbas (pisos intermedios hasta Andariel). Mapas reales de D2 (planos DS1 y losetas DT1). **Automapa con edificios, paredes, entradas de cuevas, PNJ y tu posición** (como el de D2; en el modo survivor sigue el minimapa de arena). Diálogos con voces originales. Mercenaria pícara opcional. | d2data, d2speech |
 | **0.9 · Actos II y III** | Lut Gholein y Kurast con sus misiones, NPC y jefes. | d2speech |
 | **0.97 · Actos IV y V** | Fortaleza del Pandemonio y Harrogath, Diablo y Baal. | d2exp, d2xtalk |
 
