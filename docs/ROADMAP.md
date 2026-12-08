@@ -169,7 +169,7 @@ escalado en cada fotograma, lienzo a 2x).
   primero y luego mochila
 - ✅ Pociones apiladas hasta 999 por casilla; nuevas Poción Antídoto y Poción de Deshielo (curan y dan +50 % de resistencia 30 s)
 - ✅ Hoja de personaje con índice de ataque, defensa, probabilidades de acertar y de que te acierten, bloqueo, maná/s y resistencias
-- ❌ Hoja de personaje con el estilo D2 completo → 0.7 (menús)
+- ❌ Hoja de personaje con el estilo D2 completo → 0.8 (menús)
 - ❌ Pesadilla e Infierno con su penalización de resistencias (-40 % / -100 %) → 0.8
 
 ### 0.6 · Inventario de D2 y Equipar lo mejor ✅
@@ -267,18 +267,44 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ Escala survivor: niveles, requisitos y Fuerza/Destreza de D2 a la mitad (una partida dura ~30 niveles)
 - ✅ Botín solo de tu personaje (opción A) con las bases nuevas; armas de asta para Bárbaro y Paladín
 - ✅ Los objetos de antes siguen funcionando
-- ❌ Gemas y joyas (el cubo y las recetas) → 0.7
-- ❌ Usar las cargas de habilidad (se muestran) → 0.7
-- ❌ Frenesí con dos armas y que el equipo cambie el aspecto del héroe → 0.7
-- ❌ Preguntar antes de cambiar un único (ahora simplemente no se toca) → 0.7
+- ✅ Gemas y joyas (el cubo y las recetas) → hechas en la 0.7
+- ✅ Usar las cargas de habilidad → hecho en la 0.7
+- ✅ Frenesí con dos armas → 0.7 · ❌ que el equipo cambie el aspecto del héroe → 0.75
+- ✅ Preguntar antes de cambiar un único → 0.7
 
 **Arreglos**
 - ✅ El cinturón del inventario usa las mismas casillas que la mochila
 - ✅ La pestaña «Habilidades» del panel abre el árbol original de D2 (la de la plantilla con iconos genéricos ya no se
   usaba y gastaba los mismos puntos)
 
+### 0.7 · Gemas, joyas, Cubo Horádrico, cargas y doble arma ✅
+- ✅ **Gemas de D2**: amatista, topacio, zafiro, esmeralda, rubí, diamante y cráneo en sus 5 calidades (35), con sus
+  propiedades originales en arma, casco/armadura y escudo; caen de los monstruos (más calidad cuanto más avanzas)
+- ✅ **Joyas** mágicas, raras y únicas con sus afijos de D2; se engastan en cualquier ranura
+- ✅ **Engastar** runas, gemas y joyas en cualquier objeto con ranuras (las palabras rúnicas solo con runas)
+- ✅ **Cubo Horádrico: Transmutar** con las recetas de D2 y su lista dentro del cubo:
+  3 gemas iguales → la siguiente calidad · subir runas (3 iguales hasta Lem, 2 desde Pul, con la gema que pide D2) ·
+  3 pociones de vida + 3 de maná → rejuvenecedora · 3 rejuvenecedoras → completa · ranuras a un objeto normal
+  (Ral+Amn+amatista perfecta, Tal+Thul+topacio perfecto, Ral+Thul+zafiro perfecto, Tal+Amn+rubí perfecto) ·
+  único/conjunto a excepcional y a élite · rehacer mágico (3 gemas perfectas) y raro (6 cráneos perfectos) ·
+  Hel vacía las ranuras
+- ✅ **Cargas de habilidad**: se lanzan solas mientras queden; se llenan al empezar cada partida y el Mercader las recarga
+  (las de Teletransporte no, sin teletransportes)
+- ✅ **Doble arma**: el Bárbaro (y la Asesina con garras) puede llevar un arma de una mano en la mano izquierda (la
+  izquierda aporta la mitad de su daño base y se ataca más rápido); Frenesí y Doble golpe ya van con dos armas
+- ✅ **Equipar lo mejor pregunta** antes de cambiar un único o de conjunto (segundo toque = cambiarlo)
+- ✅ Filtro de recogida con gemas y joyas
+- ❌ Que se vea en el héroe el equipo (y las dos armas) → 0.75
+
+### 0.75 · El equipo se ve en el héroe ❌ (siguiente)
+- ❌ Componer el héroe por capas en tiempo real como D2 (cabeza, torso, piernas, brazos, mano derecha, mano izquierda,
+  escudo, hombreras) desde los DCC originales de d2char: el casco, la armadura (ligera/media/pesada), el arma, el escudo
+  y la segunda arma del Bárbaro cambian el aspecto al equiparlos
+- ❌ Animaciones según el tipo de arma (a una mano, a dos manos, arco, ballesta, bastón, jabalina, garras, dos armas)
+- ❌ Solo para el héroe (los monstruos siguen pre-compuestos para no perder FPS)
+
 ### Pendiente
-- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
+- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ❌ 0.75 El equipo se ve en el héroe · ❌ 0.8 Menús, cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
@@ -293,8 +319,10 @@ escalado en cada fotograma, lienzo a 2x).
 | **0.6 · Inventario de D2 y Equipar lo mejor** | **Inventario como el original**: rejilla de D2 (10×4) donde cada objeto ocupa su tamaño real (armaduras 2×3, anillos 1×1…), todo a la vista **sin scroll**, pensado para móvil; alijo con pestañas. El **Mercader vende el Cubo Horádrico** (3×4 de espacio extra, como en D2) y cofres de alijo adicionales. Botón **Equipar lo mejor** (y opción automática) que **solo toca objetos que tu personaje puede usar**: respeta clase y camino (Arquera solo arcos y sin escudo; Jabalinas con jabalina+escudo o lanza a dos manos; Torbellino a dos manos; Frenesí dos armas; Castigador siempre escudo; objetos de clase solo para su dueño) y nunca cambia un único o de conjunto por algo peor sin preguntar. Mercader con **Vender todo** y **Vender todo excepto únicos, de conjunto, joyas, talismanes y runas**. **Solo cae botín que tu clase puede usar** (opción A: nada de basura de otras clases). **Memoria permanente del equipo**: cada clase guarda lo que lleva puesto entre partidas (el alijo es común); como cada partida empieza en nivel 1, un objeto con requisito de nivel queda guardado en gris y **se activa solo al alcanzar su nivel** en la partida. El equipo cambia el aspecto del héroe. | d2data, d2char |
 | **0.6.1 · Botín en el suelo y menú fijo** | Botones de Personaje/Inventario/Habilidades/Menú visibles desde el inicio (se ocultan con su botón). Los objetos caen al suelo con la voltereta y el sonido originales y una **etiqueta con su nombre y color de D2**; el equipo se recoge tocándolo (oro, pociones y runas siguen yendo solos). **Mochila al triple (10×12) con scroll solo en la mochila**, **filtro de recogida** por rareza, **auto-vender basura** (se convierte en oro), **solo mejoras**, **Recoger todo** y **Ordenar** inventario/alijo, para que la mochila no se llene. | d2data, d2sfx |
 | **0.65 · Objetos originales de D2** | **Todos los objetos de D2** extraídos de los MPQ con sus nombres en español e iconos originales: bases normales/excepcionales/élite, prefijos y sufijos reales, **raros**, **únicos** (~380), **de conjunto** (~125), **talismanes** pequeños, grandes y grandes talismanes, **joyas**, **gemas**, **runas y palabras rúnicas**. **Propiedades clave que funcionan** (~40–50): vida, maná, regeneración de vida y maná, robo de vida y maná, resistencias, +habilidades (de clase, de pestaña y sueltas), velocidad de ataque y de carrera, daño y daño %, crítico/golpe mortal, golpe aplastante, herida abierta, reducción de daño, índice de ataque, defensa, bloqueo, hallazgo mágico y oro, probabilidad de lanzar habilidades al golpear o al ser golpeado, auras de palabras rúnicas. Las propiedades sin sentido en un survivor (durabilidad, aguante, patada, cantidad de arrojadizas, reparación) se muestran pero no hacen nada, y las cargas de Teletransporte se cambian por otra propiedad (sin teletransportes). **Botín solo de tu clase (opción A)**: todo lo que cae lo puede usar tu personaje (objetos de clase solo los suyos, armas y armaduras que puede llevar). | d2data, d2exp |
-| **0.7 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. Resto de opciones: idioma, audio y controles (el menú gráfico se adelanta a la 0.4.1). Música original. | d2data, d2music |
-| **0.8 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
+| **0.7 · Gemas, joyas, Cubo y doble arma** | Gemas de D2 (7 tipos × 5 calidades) y joyas para engastar; **Cubo Horádrico con las recetas originales** (gemas, runas, pociones, ranuras, mejorar únicos, rehacer mágicos/raros, vaciar ranuras); cargas de habilidad; Bárbaro con dos armas; Equipar lo mejor pregunta antes de cambiar un único. | d2data |
+| **0.75 · El equipo se ve en el héroe** | Héroe compuesto por capas en tiempo real como D2 (casco, armadura ligera/media/pesada, arma, escudo, segunda arma) con las animaciones de cada tipo de arma. | d2char, d2exp |
+| **0.8 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. Resto de opciones: idioma, audio y controles (el menú gráfico se adelanta a la 0.4.1). Música original. | d2data, d2music |
+| **0.83 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
 
 **Hito 0.8**: Survivor completo y disfrutable, con toda la interfaz de D2.
 
@@ -331,10 +359,10 @@ Zonas previstas por acto (cada una con su misión y su jefe o evento):
 
 Las cinemáticas originales están en `d2video.mpq` y `d2xvideo.mpq` (formato Bink); ffmpeg las convierte a WebM.
 **Faltan esos MPQ** (y `d2speech.mpq`, `d2xtalk.mpq` para voces, `d2music.mpq`, `d2xmusic.mpq` para música): hay que pasarlos
-antes de la 0.7 (música e intro) y de la 0.85 (voces y cinemáticas).
+antes de la 0.8 (música e intro) y de la 0.85 (voces y cinemáticas).
 
 Cada versión de la historia entra con sus mapas, misiones y cinemática a la vez:
-- **0.7**: intro de D2 al abrir el juego (y la del Lord of Destruction), que se puede saltar y volver a ver.
+- **0.8**: intro de D2 al abrir el juego (y la del Lord of Destruction), que se puede saltar y volver a ver.
 - **0.85**: mapas y misiones del Acto I + cinemática del final del Acto I (tras Andariel).
 - **0.9**: Actos II y III + cinemáticas de Duriel y Mefisto.
 - **0.97**: Actos IV y V + cinemáticas de Diablo y la final de Baal.

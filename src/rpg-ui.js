@@ -26,6 +26,7 @@ import {
 import { canSocket, describeItem, gamblePrice, itemColor, sellPrice } from './rpg-items.js';
 import { loadClassPref, loadEquipPrefs, saveClassPref, saveEquipPrefs } from './rpg.js';
 import { canUseItem, hasAtlas, iconStyle, itemSize, loadItemAtlas } from './d2items.js';
+import { recipeList } from './d2cube.js';
 
 /** Tamaño de la caja de cada ranura del muñeco (en casillas, como en D2). */
 const PAPER = {
@@ -40,6 +41,7 @@ const esc = (v) =>
 function cellIcon(it) {
     if (it.kind === 'potion') return POTIONS[it.pid].icon;
     if (it.kind === 'rune') return '🔶';
+    if (it.kind === 'gem') return '💎';
     return SLOT_INFO[it.slot]?.icon || '❔';
 }
 
@@ -214,7 +216,7 @@ export class RpgUI {
         if (!el || !this.rpg) return;
         const rpg = this.rpg;
         const act = el.dataset.act;
-        if (act !== 'sellall' && act !== 'sellkeep') this.confirmAct = null;
+        if (act !== 'sellall' && act !== 'sellkeep' && act !== 'best') this.confirmAct = null;
         const loc = el.dataset.loc;
         switch (act) {
             case 'use':
@@ -257,9 +259,17 @@ export class RpgUI {
                 this.stashPage = Number(el.dataset.p);
                 return this._afterChange('');
             case 'best': {
-                const r = rpg.equipBest();
+                // 0.7: si hay algo mejor que un único o de conjunto, pregunta (segundo toque = cambiarlo)
+                const force = this.confirmAct === 'best';
+                this.confirmAct = null;
+                const r = rpg.equipBest(undefined, { force });
                 this.sel = null;
-                return this._afterChange(r.changed ? `Equipado lo mejor (${r.changed} cambio${r.changed > 1 ? 's' : ''})` : 'Ya llevas lo mejor');
+                let msg = r.changed ? `Equipado lo mejor (${r.changed} cambio${r.changed > 1 ? 's' : ''})` : 'Ya llevas lo mejor';
+                if (!force && r.protectedUp?.length) {
+                    this.confirmAct = 'best';
+                    msg += `. Hay algo mejor que tu único/de conjunto en: ${r.protectedUp.join(', ')}. Toca «Equipar lo mejor» otra vez para cambiarlo.`;
+                }
+                return this._afterChange(msg);
             }
             case 'bestauto': {
                 const p = loadEquipPrefs();
@@ -279,6 +289,20 @@ export class RpgUI {
                 const r = rpg.moveToCube(this.sel.key);
                 if (r.ok) this.sel = null;
                 return this._afterChange(r.ok ? '' : r.reason);
+            }
+            case 'transmute': {
+                const r = rpg.transmute();
+                this.sel = null;
+                if (r.ok) this.game?.sfx?.play('levelup', 0.4);
+                return this._afterChange(r.ok ? `Transmutado: ${r.msg}` : r.msg);
+            }
+            case 'recipes':
+                this.showRecipes = !this.showRecipes;
+                this.sel = null;
+                return this._afterChange('');
+            case 'recharge': {
+                const r = rpg.recharge();
+                return this._afterChange(r.ok ? 'Cargas recargadas' : r.reason);
             }
             case 'buycube': {
                 const r = rpg.buyCube();
@@ -357,7 +381,7 @@ export class RpgUI {
                 return this._afterChange('');
             case 'socket':
                 this.socketFrom = { ...this.sel };
-                return this._afterChange('Elige el objeto donde engastar la runa');
+                return this._afterChange('Elige el objeto donde engastarla');
             case 'socket-cancel':
                 this.socketFrom = null;
                 return this._afterChange('');
@@ -648,7 +672,9 @@ export class RpgUI {
                 `<button type="button" class="rpg-tab${p === this.stashPage ? ' on' : ''}" data-act="page" data-p="${p}">${p + 1}</button>`).join('');
             left = `<div class="d2box"><h3>Alijo <small>(se conserva entre partidas)</small> ${rpg.stashTabs > 1 ? pages : ''}</h3>${this._gridHtml('stash', RPG.STASH_COLS, RPG.STASH_ROWS, this.stashPage * RPG.STASH_ROWS)}</div>`;
         } else {
-            left = `<div class="d2box"><h3>Cubo Horádrico</h3>${this._gridHtml('cube', RPG.CUBE_COLS, RPG.CUBE_ROWS)}<p class="rpg-hint">Espacio extra<br/>que se conserva.</p></div>`;
+            left = `<div class="d2box"><h3>Cubo Horádrico</h3>${this._gridHtml('cube', RPG.CUBE_COLS, RPG.CUBE_ROWS)}
+                <button type="button" class="rpg-act primary d2transmute" data-act="transmute">Transmutar</button>
+                <button type="button" class="rpg-act" data-act="recipes">Recetas</button></div>`;
         }
         return `${bar}<div class="rpg-inv d2inv" style="--cell:${cell}px">${left}${bag}
             <section id="rpgDetail" class="rpg-detail"></section></div>`;
@@ -679,6 +705,8 @@ export class RpgUI {
             <button type="button" class="rpg-shop-btn${this.confirmAct === 'sellall' ? ' warn' : ''}" data-act="sellall">💰 ${this.confirmAct === 'sellall' ? '¿Seguro? Toca otra vez' : 'Vender todo lo del inventario'}</button>
             <button type="button" class="rpg-shop-btn${this.confirmAct === 'sellkeep' ? ' warn' : ''}" data-act="sellkeep">💎 ${this.confirmAct === 'sellkeep' ? '¿Seguro? Toca otra vez' : 'Vender todo excepto únicos, conjuntos, hechizos, joyas y runas'}</button>
             <p class="rpg-hint">Las pociones nunca se venden.</p>
+            <h3>Cargas</h3>
+            <button type="button" class="rpg-shop-btn" data-act="recharge" ${rpg.rechargePrice() && rpg.gold >= rpg.rechargePrice() ? '' : 'disabled'}>🔋 Recargar las cargas de habilidad del equipo <b>${rpg.rechargePrice()}💰</b></button>
             <h3>Espacio</h3>
             <button type="button" class="rpg-shop-btn" data-act="buycube" ${!rpg.cubeOwned && rpg.gold >= RPG.CUBE_PRICE ? '' : 'disabled'}>🧊 ${rpg.cubeOwned ? 'Cubo Horádrico (ya lo tienes)' : 'Cubo Horádrico (3×4 casillas)'} <b>${RPG.CUBE_PRICE}💰</b></button>
             <button type="button" class="rpg-shop-btn" data-act="buytab" ${rpg.stashTabs < RPG.STASH_TABS_MAX && rpg.gold >= RPG.STASH_TAB_PRICE ? '' : 'disabled'}>📦 Cofre de alijo extra (${rpg.stashTabs}/${RPG.STASH_TABS_MAX}) <b>${RPG.STASH_TAB_PRICE}💰</b></button>
@@ -689,6 +717,12 @@ export class RpgUI {
     _renderDetail() {
         const box = this.root?.querySelector('#rpgDetail');
         if (!box || !this.rpg) return;
+        if (this.showRecipes && this.invView === 'cube' && !this.sel) {
+            box.innerHTML = `<h3>Recetas del Cubo Horádrico</h3>${recipeList()
+                .map(([t, l]) => `<div class="rpg-l set">${esc(t)}</div>${l.map((x) => `<div class="rpg-l hint">${esc(x)}</div>`).join('')}`)
+                .join('')}<p class="rpg-hint">Pon los objetos en el cubo (toca un objeto y luego una casilla del cubo) y pulsa Transmutar.</p>`;
+            return;
+        }
         const rpg = this.rpg;
         const ref = this.hover || this.sel;
         const it = ref ? rpg.getAt(ref.loc, ref.key) : null;
@@ -713,7 +747,7 @@ export class RpgUI {
                 if (s.loc === 'bag') {
                     if (it.kind === 'gear' && rpg.canEquip(it).ok) buttons += b('equip', TXT.equip, 'primary');
                     if (it.kind === 'potion') buttons += b('drink', 'Beber', 'primary') + b('tobelt', 'Al cinturón');
-                    if (it.kind === 'rune') buttons += b('socket', TXT.socketRune, 'primary');
+                    if (it.kind === 'rune' || it.kind === 'gem' || it.slot === 'jewel') buttons += b('socket', 'Engastar', 'primary');
                     buttons += b('stash', TXT.toStash);
                     if (rpg.cubeOwned) buttons += b('tocube', 'Al cubo');
                 } else buttons += b('unstash', TXT.toBag, 'primary');

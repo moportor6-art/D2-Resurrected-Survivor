@@ -22,6 +22,7 @@ import {
     RPG,
     SETS,
     SKILLS,
+    SLOT_INFO,
     SLOT_TARGETS
 } from './rpg-data.js';
 import {
@@ -29,6 +30,7 @@ import {
     addSocket,
     canSocket,
     gamblePrice,
+    insertGemOrJewel,
     generateItem,
     generatePotion,
     generateStarterWeapon,
@@ -38,12 +40,14 @@ import {
     sellPrice
 } from './rpg-items.js';
 import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2data.js';
-import { autoLearn, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
+import { autoLearn, castSkill, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
 import { PATH_LEVEL } from './d2paths.js';
 import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
 import { D2DB } from './d2itemdb-data.js';
 import { d2ItemProcs } from './d2gen.js';
 import { applyProp, setPropCtx } from './d2props.js';
+import { transmute } from './d2cube.js';
+import { SKILL_DB } from './d2skilldb.js';
 import { drawFlippy, isImportant, labelColor, labelText, loadLootPrefs, lootDecision, lootPrefsVersion, makeFlippy } from './d2loot.js';
 
 const STARTER_WEAPON = {
@@ -138,12 +142,13 @@ function storage() {
     }
 }
 
-const ITEM_KINDS = new Set(['gear', 'rune', 'potion']);
+const ITEM_KINDS = new Set(['gear', 'rune', 'potion', 'gem']);
 export function sanitizeItem(it) {
     if (!it || typeof it !== 'object' || !ITEM_KINDS.has(it.kind)) return null;
     if (typeof it.name !== 'string' || !RARITY[it.rarity]) return null;
     if (it.kind === 'potion') return POTIONS[it.pid] ? it : null;
     if (it.kind === 'rune') return Number.isInteger(it.idx) && it.idx >= 0 && it.idx < 33 ? it : null;
+    if (it.kind === 'gem') return typeof it.code === 'string' ? it : null;
     if (typeof it.slot !== 'string' || !Array.isArray(it.affixes) || !Array.isArray(it.socketed)) return null;
     if (!it.mods || typeof it.mods !== 'object') return null;
     if (!Number.isFinite(it.req) || !Number.isFinite(it.ilvl)) return null;
@@ -277,7 +282,10 @@ export class RpgState {
             const saved = loadEquipMemory(this.classId);
             for (const s of EQUIP_SLOTS) {
                 const it = saved[s] ? sanitizeItem(saved[s]) : null;
-                if (it && it.kind === 'gear' && (SLOT_TARGETS[it.slot] || []).includes(s)) this.equip[s] = it;
+                if (it && it.kind === 'gear' && (SLOT_TARGETS[it.slot] || []).concat(it.slot === 'weapon' ? ['shield'] : []).includes(s)) {
+                    delete it.charges; // cargas llenas al empezar cada partida
+                    this.equip[s] = it;
+                }
             }
             this.belt[0] = { pid: 'hp1', count: 4 };
             this.belt[1] = { pid: 'mp1', count: 3 };
@@ -428,6 +436,12 @@ export class RpgState {
             if (!it) continue;
             if (!this.isActive(it)) continue; // requisito de nivel aún no alcanzado
             itemMods(it, mods);
+            if (slot === 'shield' && it.slot === 'weapon') {
+                // doble arma (Bárbaro/Asesina): la de la izquierda aporta la mitad de su daño base y se ataca más rápido
+                mods.damagePct = (mods.damagePct || 0) - (it.mods?.damagePct || 0) * 0.5;
+                mods.cooldownPct = (mods.cooldownPct || 0) + 0.06;
+                mods.dualWield = 1;
+            }
             d2ItemProcs(it, procs);
             if (it.set) counts[it.set] = (counts[it.set] || 0) + 1;
             if (it.setPiece) pieces.push(it);
@@ -444,6 +458,18 @@ export class RpgState {
             if (counts[setId] >= ds.pieces.length) for (const p of ds.full) applyProp(mods, p, null);
         }
         this.procs = procs;
+        // cargas de habilidad (0.7): se lanzan solas cada pocos segundos mientras queden
+        this.charged = [];
+        for (const slot of EQUIP_SLOTS) {
+            const it = this.equip[slot];
+            if (!it?.props || !this.isActive(it)) continue;
+            for (const p of it.props) {
+                if (p[0] !== 'charged') continue;
+                it.charges = it.charges || {};
+                if (it.charges[p[1]] === undefined) it.charges[p[1]] = p[2];
+                this.charged.push({ it, skill: p[1], max: p[2], L: Math.max(1, Math.round((p[3] || 1) * 0.5)) });
+            }
+        }
         let charms = 0;
         for (const it of this.bag) {
             if (it && it.kind === 'gear' && it.slot === 'charm' && charms < RPG.CHARM_LIMIT) {
@@ -589,6 +615,7 @@ export class RpgState {
 
     canEquip(item) {
         if (!item || item.kind !== 'gear') return { ok: false, reason: 'No se puede equipar' };
+        if (item.slot === 'jewel') return { ok: false, reason: 'Las joyas se engastan en objetos con ranuras' };
         if (!SLOT_TARGETS[item.slot]) return { ok: false, reason: 'Funciona desde la mochila' };
         if (this.level < item.req) return { ok: false, reason: `Requiere nivel ${item.req}` };
         if (item.reqStr && (this.attrs?.str ?? 0) < item.reqStr) return { ok: false, reason: `Requiere ${item.reqStr} de fuerza` };
@@ -605,8 +632,10 @@ export class RpgState {
         const item = this.getAt(loc, i);
         const chk = this.canEquip(item);
         if (!chk.ok) return chk;
-        const targets = SLOT_TARGETS[item.slot];
-        const target = targets.find((s) => !this.equip[s]) || targets[0];
+        const targets = this.targetsFor(item);
+        let target = targets.find((s) => !this.equip[s]) || targets[0];
+        // mano izquierda: no con un arma a dos manos en la derecha
+        if (target === 'shield' && baseOf(this.equip.weapon)?.hand2) target = 'weapon';
         const old = this.equip[target];
         this._setAt(loc, i, null);
         this.equip[target] = item;
@@ -795,6 +824,35 @@ export class RpgState {
         return { ok: true };
     }
 
+    /** Cubo Horádrico: transmutar (recetas de D2). */
+    transmute() {
+        if (!this.cubeOwned) return { ok: false, msg: 'No tienes el Cubo Horádrico' };
+        const items = this.cube.filter(Boolean);
+        const r = transmute(items, { classId: this.classId, ilvl: this.game?.rpgIlvl?.() || this.level });
+        if (!r.ok) return r;
+        this.cube.fill(null);
+        for (const it of r.out) this._put('cube', it);
+        this.saveCube();
+        this.recompute();
+        return r;
+    }
+
+    /** Mercader: recargar las cargas de habilidad del equipo. */
+    rechargePrice() {
+        let n = 0;
+        for (const c of this.charged || []) n += c.max - (c.it.charges?.[c.skill] ?? c.max);
+        return n * 25;
+    }
+    recharge() {
+        const price = this.rechargePrice();
+        if (!price) return { ok: false, reason: 'No hay cargas que recargar' };
+        if (this.gold < price) return { ok: false, reason: 'Oro insuficiente' };
+        this.gold -= price;
+        for (const c of this.charged) c.it.charges[c.skill] = c.max;
+        this.version++;
+        return { ok: true };
+    }
+
     buyCube() {
         if (this.cubeOwned) return { ok: false, reason: 'Ya tienes el Cubo Horádrico' };
         if (this.gold < RPG.CUBE_PRICE) return { ok: false, reason: 'Oro insuficiente' };
@@ -824,7 +882,7 @@ export class RpgState {
         this.bag.forEach((it, i) => {
             if (!it || it.kind === 'potion' || it.kind === 'cube') return;
             if (keepSpecial) {
-                if (it.rarity === 'unique' || it.rarity === 'set' || it.kind === 'rune' || it.kind === 'jewel' || it.slot === 'charm') return;
+                if (it.rarity === 'unique' || it.rarity === 'set' || it.kind === 'rune' || it.kind === 'gem' || it.slot === 'jewel' || it.slot === 'charm') return;
             }
             gold += sellPrice(it);
             this.bag[i] = null;
@@ -968,6 +1026,23 @@ export class RpgState {
 
     tick(dt) {
         if (this.potionCooldown > 0) this.potionCooldown = Math.max(0, this.potionCooldown - dt);
+        // cargas de habilidad de los objetos
+        if (this.charged?.length && this.game) {
+            this._chargeT = (this._chargeT ?? 2) - dt;
+            if (this._chargeT <= 0) {
+                this._chargeT = 1;
+                for (const c of this.charged) {
+                    if (!(c.it.charges?.[c.skill] > 0) || SKILL_DB[c.skill]?.k === 'blocked' || !SKILL_DB[c.skill]) continue;
+                    const p = this.player;
+                    if (castSkill(this.game, c.skill, c.L, { x: p.x, y: p.y })) {
+                        c.it.charges[c.skill]--;
+                        this._chargeT = 3.5;
+                        this.version++;
+                        break;
+                    }
+                }
+            }
+        }
         // efectos temporales (Antídoto, Deshielo)
         if (this.buffs) {
             let changed = false;
@@ -1047,13 +1122,14 @@ export class RpgState {
     socketRune(runeLoc, runeKey, targetLoc, targetKey) {
         const rune = this.getAt(runeLoc, runeKey);
         const target = this.getAt(targetLoc, targetKey);
-        if (!rune || rune.kind !== 'rune') return { ok: false, reason: 'Elige una runa' };
-        if (!target || target.kind !== 'gear') return { ok: false, reason: 'Objeto inválido' };
+        const isJewel = rune?.kind === 'gear' && rune.slot === 'jewel';
+        if (!rune || (rune.kind !== 'rune' && rune.kind !== 'gem' && !isJewel)) return { ok: false, reason: 'Elige una runa, gema o joya' };
+        if (!target || target.kind !== 'gear' || target.slot === 'jewel') return { ok: false, reason: 'Objeto inválido' };
         if (!canSocket(target)) return { ok: false, reason: 'Sin ranuras libres' };
-        const res = insertRune(target, rune.name);
+        const res = rune.kind === 'rune' ? insertRune(target, rune.name) : insertGemOrJewel(target, rune);
         if (!res.ok) return res;
         this._setAt(runeLoc, runeKey, null);
-        if (runeLoc === 'stash' || targetLoc === 'stash') saveStash(this.stash);
+        this._persist(runeLoc, targetLoc);
         this.recompute();
         return { ok: true, runeword: res.runeword || null };
     }
@@ -1116,30 +1192,35 @@ export class RpgState {
     }
 
     /** Equipa lo mejor que tengas en la mochila (solo lo que tu personaje puede usar). */
-    equipBest(prio = loadEquipPrefs().prio) {
+    equipBest(prio = loadEquipPrefs().prio, { force = false } = {}) {
         let changed = 0;
+        const protectedUp = [];
         for (let pass = 0; pass < 2; pass++) {
             for (const slot of EQUIP_SLOTS) {
                 const cur = this.equip[slot];
-                // nunca cambia un único o de conjunto por algo peor (ni lo toca solo)
-                const protectedCur = cur && (cur.rarity === 'unique' || cur.rarity === 'set');
+                // un único o de conjunto no se cambia sin preguntar (0.7: se avisa y con un segundo toque se cambia)
+                const protectedCur = cur && (cur.rarity === 'unique' || cur.rarity === 'set') && !force;
                 // lo de nivel alto se queda puesto (en gris) hasta que llegues: no se cambia
                 if (cur && !this.isActive(cur) && protectedCur) continue;
                 let best = null;
-                let bestScore = this._score(cur, prio) + (protectedCur ? 1e6 : 0.01);
+                let bestScore = this._score(cur, prio) + 0.01;
                 this.bag.forEach((it, i) => {
                     if (!it || it.kind !== 'gear') return;
-                    const targets = SLOT_TARGETS[it.slot] || [];
-                    if (!targets.includes(slot)) return;
+                    if (!this.targetsFor(it).includes(slot)) return;
                     if (!this.canEquip(it).ok) return;
-                    const sc = this._score(it, prio);
+                    if (slot === 'shield' && it.slot === 'weapon' && baseOf(this.equip.weapon)?.hand2) return;
+                    const sc = this._score(it, prio) * (slot === 'shield' && it.slot === 'weapon' ? 0.6 : 1);
                     if (sc > bestScore) {
                         bestScore = sc;
                         best = i;
                     }
                 });
+                if (best !== null && protectedCur) {
+                    if (pass === 1) protectedUp.push(SLOT_INFO[slot]?.name || slot); // tras colocar lo demás
+                    continue;
+                }
                 if (best !== null) {
-                    // equipar en esa casilla concreta (anillos: izquierda/derecha)
+                    // equipar en esa casilla concreta (anillos y mano izquierda)
                     const it = this.bag[best];
                     const old = this.equip[slot];
                     this.bag[best] = null;
@@ -1157,8 +1238,19 @@ export class RpgState {
             }
         }
         this.recompute();
-        return { ok: true, changed };
+        return { ok: true, changed, protectedUp };
     }
+
+    /** Dónde se puede llevar un objeto. El Bárbaro (y la Asesina con garras) puede llevar un arma en cada mano. */
+    targetsFor(it) {
+        if (it?.slot === 'weapon') {
+            const b = baseOf(it);
+            const dual = !b?.hand2 && ((this.classId === 'barbarian' && !['bow', 'xbow', 'javelin', 'orb', 'wand', 'staff'].includes(b?.wtype)) || (this.classId === 'assassin' && b?.wtype === 'claw'));
+            return dual ? ['weapon', 'shield'] : ['weapon'];
+        }
+        return SLOT_TARGETS[it?.slot] || [];
+    }
+
 }
 
 // ---------------------------------------------------------------------------

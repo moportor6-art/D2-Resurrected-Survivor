@@ -96,8 +96,10 @@ export function applyProp(m, p, base) {
             add(m, 'poisDmg', Math.round((avg * len) / 256));
             return add(m, 'poisLen', len / 25);
         }
-        case 'pois-min': case 'pois-max': return add(m, 'poisDmg', (v * 75) / 256 / 2);
-        case 'pois-len': case 'cold-len': return null;
+        case 'pois-min': return add(m, 'poisDmg', Math.round((v * 75) / 256));
+        case 'pois-max': return null;
+        case 'pois-len': return add(m, 'poisLen', v / 25);
+        case 'cold-len': return null;
         case 'extra-fire': return add(m, 'firePct', v / 100);
         case 'extra-cold': return add(m, 'coldPct', v / 100);
         case 'extra-ltng': return add(m, 'ltngPct', v / 100);
@@ -232,7 +234,8 @@ export function propText(p) {
         case 'cold-max': return `+${v} al daño máximo de frío`;
         case 'ltng-min': return `+${v} al daño mínimo de rayos`;
         case 'ltng-max': return `+${v} al daño máximo de rayos`;
-        case 'pois-min': case 'pois-max': return `+${v} de daño de veneno`;
+        case 'pois-min': return `+${Math.round((v * 75) / 256)} de daño de veneno en 3 s`;
+        case 'pois-max': case 'pois-len': case 'cold-len': return null;
         case 'extra-fire': case 'extra-cold': case 'extra-ltng': case 'extra-pois':
             return `+${v}% de daño de habilidades de ${EL_ES[code.slice(6)]}`;
         case 'pierce-fire': case 'pierce-cold': case 'pierce-ltng': case 'pierce-pois':

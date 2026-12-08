@@ -29,6 +29,7 @@ export function itemCode(it) {
     if (it.kind === 'rune') return 'r' + String((it.idx || 0) + 1).padStart(2, '0');
     if (it.kind === 'cube') return 'box';
     if (it.kind === 'gold') return 'gld';
+    if (it.kind === 'gem') return it.code;
     const b = baseOf(it);
     return b?.code || SLOT_DEFAULT[it.slot] || 'rin';
 }
@@ -81,6 +82,7 @@ const PATH_RULES = {
 /** ¿Este objeto es para tu personaje? (clase y camino) */
 export function canUseBase(classId, pathId, b, slot = b?.slot) {
     if (!b) return true;
+    if (slot === 'jewel' || slot === 'charm') return true;
     if (b.cls && b.cls !== classId) return false;
     const rule = PATH_RULES[pathId] || {};
     if (slot === 'weapon') {

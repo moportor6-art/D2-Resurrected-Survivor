@@ -2321,3 +2321,10 @@ body {
 .d2tree-lvl.bonus {
     color: #8fa8ff !important;
 }
+
+/* 0.7: Cubo Horádrico */
+.d2transmute {
+    display: block;
+    width: 100%;
+    margin: 6px 0 4px;
+}

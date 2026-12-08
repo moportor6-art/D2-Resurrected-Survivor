@@ -185,3 +185,16 @@ export function d2ItemProcs(item, out = []) {
     return out;
 }
 void BASE_LIST;
+
+// ------------------------------------------------------------- gemas (0.7)
+export const GEM_BY_CODE = new Map(D2DB.gems.map((g) => [g.c, g]));
+export const GEM_KIND_ES = { amethyst: 'Amatista', topaz: 'Topacio', sapphire: 'Zafiro', emerald: 'Esmeralda', ruby: 'Rubí', diamond: 'Diamante', skull: 'Cráneo' };
+export function gemOf(kind, grade) {
+    return D2DB.gems.find((g) => g.k === kind && g.g === grade) || null;
+}
+/** Propiedades de una gema engastada según dónde está. */
+export function gemSocketProps(code, slot) {
+    const g = GEM_BY_CODE.get(code);
+    if (!g) return [];
+    return slot === 'weapon' ? g.w : slot === 'shield' ? g.s : g.h;
+}

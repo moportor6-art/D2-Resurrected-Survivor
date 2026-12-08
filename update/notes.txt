@@ -1,6 +1,6 @@
-Objetos originales de Diablo II: 498 bases, 587 prefijos y 574 sufijos mágicos, raros, 376 únicos, 33 conjuntos con 127 piezas, 33 runas y 78 palabras rúnicas, todo con sus nombres en español y sus propiedades reales.
-Unas 90 propiedades funcionan de verdad: +habilidades, robo de vida y maná, golpe aplastante, heridas abiertas, daño elemental añadido, resistencias, regeneración, velocidad de ataque y lanzamiento, auras de los objetos, probabilidad de lanzar habilidades y más.
-Los +habilidades de los objetos se ven en el árbol de habilidades (el número en azul).
-Las palabras rúnicas son las de D2: mismas runas, mismo orden, mismo tipo de objeto y número de ranuras (Acero, Perspicacia, Espíritu…).
-La pestaña Habilidades del panel ahora abre el árbol original de D2.
-El cinturón del inventario usa las mismas casillas que la mochila.
+Gemas de Diablo II: amatista, topacio, zafiro, esmeralda, rubí, diamante y cráneo en sus 5 calidades, con sus propiedades originales. También caen joyas mágicas, raras y únicas.
+Engasta runas, gemas y joyas en cualquier objeto con ranuras (las palabras rúnicas siguen siendo solo con runas).
+Cubo Horádrico: botón Transmutar con las recetas de D2 y su lista (botón Recetas): mejorar gemas y runas, rejuvenecedoras, añadir ranuras, subir únicos a excepcional y élite, rehacer mágicos y raros, vaciar ranuras con Hel.
+Cargas de habilidad: se lanzan solas mientras queden; se llenan al empezar la partida y el Mercader las recarga.
+Doble arma: el Bárbaro (y la Asesina con garras) puede llevar un arma de una mano en la mano izquierda.
+Equipar lo mejor ahora pregunta antes de cambiar un objeto único o de conjunto.

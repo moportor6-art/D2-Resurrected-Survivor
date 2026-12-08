@@ -35,6 +35,8 @@ const DEFAULTS = {
     runeword: true,
     charm: true,
     rune: true,
+    gem: true,
+    jewel: true,
     potion: true
 };
 let cache = null;
@@ -71,9 +73,11 @@ export function lootDecision(rpg, it, P = loadLootPrefs()) {
     if (it.kind === 'gold') return 'pick';
     if (it.kind === 'potion') return P.potion ? 'pick' : 'leave';
     if (it.kind === 'rune') return P.rune ? 'pick' : 'leave';
+    if (it.kind === 'gem') return P.gem === false ? 'leave' : 'pick';
     const r = it.rarity;
     let want = !!P[r];
     if (it.slot === 'charm') want = !!P.charm;
+    if (it.slot === 'jewel') want = P.jewel !== false;
     if (r === 'normal' && it.sockets && P.socketed) want = true;
     if (want && P.upgradesOnly && (r === 'magic' || r === 'rare' || r === 'normal') && !isUpgrade(rpg, it)) want = false;
     if (want) return 'pick';
@@ -95,7 +99,7 @@ export function labelText(it) {
     return it.name;
 }
 export function isImportant(it) {
-    return it.kind === 'rune' || ['unique', 'set', 'runeword', 'rare'].includes(it.rarity) || it.slot === 'charm';
+    return it.kind === 'rune' || it.kind === 'gem' || ['unique', 'set', 'runeword', 'rare'].includes(it.rarity) || it.slot === 'charm' || it.slot === 'jewel';
 }
 
 // ----------------------------------------------------------------- sprite de caída

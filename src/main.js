@@ -257,6 +257,8 @@ export class Game {
                 ['normal', 'Recoger normales', yn],
                 ['charm', 'Recoger hechizos (talismanes)', yn],
                 ['rune', 'Recoger runas', yn],
+                ['gem', 'Recoger gemas', yn],
+                ['jewel', 'Recoger joyas', yn],
                 ['potion', 'Recoger pociones', yn]
             ],
             get: () => loadLootPrefs(),

@@ -18,7 +18,7 @@ CLASS_TYPES = {'orb': 'sorceress', 'head': 'necromancer', 'ashd': 'paladin', 'ph
                'h2h': 'assassin', 'h2h2': 'assassin', 'abow': 'amazon', 'aspe': 'amazon', 'ajav': 'amazon'}
 SLOT = {'helm': 'helm', 'circ': 'helm', 'pelt': 'helm', 'phlm': 'helm', 'tors': 'armor', 'shie': 'shield', 'ashd': 'shield',
         'head': 'shield', 'glov': 'gloves', 'boot': 'boots', 'belt': 'belt', 'amul': 'amulet', 'ring': 'ring',
-        'scha': 'charm', 'mcha': 'charm', 'lcha': 'charm'}
+        'scha': 'charm', 'mcha': 'charm', 'lcha': 'charm', 'jewl': 'jewel'}
 WTYPE = {'axe': 'axe', 'taxe': 'axe', 'swor': 'sword', 'knif': 'dagger', 'tkni': 'dagger', 'mace': 'mace', 'club': 'mace',
          'hamm': 'mace', 'scep': 'scepter', 'wand': 'wand', 'staf': 'staff', 'pole': 'polearm', 'spea': 'spear',
          'aspe': 'spear', 'jave': 'javelin', 'ajav': 'javelin', 'bow': 'bow', 'abow': 'bow', 'xbow': 'xbow', 'orb': 'orb',
@@ -105,14 +105,15 @@ def main():
             slot = 'weapon' if tab == 'weapons' else SLOT.get(t)
             if not slot or num(r.get('spawnable'), 1) == 0 and slot != 'charm':
                 continue
-            if tab == 'misc' and slot not in ('amulet', 'ring', 'charm'):
+            if tab == 'misc' and slot not in ('amulet', 'ring', 'charm', 'jewel'):
                 continue
             name = icons[code].get('n') or code  # nombre ya limpio (extract_items.py)
             gender = 'f' if (st.get(r.get('namestr')) or '').startswith('[f') else 'm'
             tier = 1 if code == r.get('normcode') or not r.get('normcode') else 2 if code == r.get('ubercode') else 3
             b = {'c': code, 'n': name[:1].upper() + name[1:] if name else code, 'g': gender, 's': slot, 't': t,
                  'ty': closure(t), 'q': num(r.get('level')), 'r': num(r.get('levelreq')), 'str': num(r.get('reqstr')),
-                 'dex': num(r.get('reqdex')), 'tier': tier, 'so': num(r.get('gemsockets'))}
+                 'dex': num(r.get('reqdex')), 'tier': tier, 'so': num(r.get('gemsockets')),
+                 'up': [r.get('normcode') or code, r.get('ubercode') or '', r.get('ultracode') or '']}
             if slot == 'weapon':
                 b['w'] = WTYPE.get(t, 'mace')
                 if r.get('2handed') == '1':
@@ -203,6 +204,23 @@ def main():
                       'w': prop_list(r, [('weaponMod%dCode' % i, 'weaponMod%dParam' % i, 'weaponMod%dMin' % i, 'weaponMod%dMax' % i) for i in (1, 2, 3)]),
                       'h': prop_list(r, [('helmMod%dCode' % i, 'helmMod%dParam' % i, 'helmMod%dMin' % i, 'helmMod%dMax' % i) for i in (1, 2, 3)]),
                       's': prop_list(r, [('shieldMod%dCode' % i, 'shieldMod%dParam' % i, 'shieldMod%dMin' % i, 'shieldMod%dMax' % i) for i in (1, 2, 3)])})
+    # gemas y cráneos (7 tipos × 5 calidades)
+    GEM_T = {'gema': 'amethyst', 'gemt': 'topaz', 'gems': 'sapphire', 'geme': 'emerald', 'gemr': 'ruby', 'gemd': 'diamond', 'gemz': 'skull'}
+    gem_type = {r['code']: r.get('type') for r in T('misc') if r.get('code')}
+    gem_lvl = {r['code']: num(r.get('level')) for r in T('misc') if r.get('code')}
+    gems = []
+    for r in T('gems'):
+        code = r.get('code') or ''
+        if code not in gem_type or gem_type[code] not in GEM_T:
+            continue
+        gems.append({'c': code, 'n': icons.get(code, {}).get('n', code), 'k': GEM_T[gem_type[code]], 'q': gem_lvl.get(code, 1),
+                     'w': prop_list(r, [('weaponMod%dCode' % i, 'weaponMod%dParam' % i, 'weaponMod%dMin' % i, 'weaponMod%dMax' % i) for i in (1, 2, 3)]),
+                     'h': prop_list(r, [('helmMod%dCode' % i, 'helmMod%dParam' % i, 'helmMod%dMin' % i, 'helmMod%dMax' % i) for i in (1, 2, 3)]),
+                     's': prop_list(r, [('shieldMod%dCode' % i, 'shieldMod%dParam' % i, 'shieldMod%dMin' % i, 'shieldMod%dMax' % i) for i in (1, 2, 3)])})
+    for k in GEM_T.values():
+        grp = sorted([g for g in gems if g['k'] == k], key=lambda g: g['q'])
+        for i, g in enumerate(grp):
+            g['g'] = i  # 0 fragmentada … 4 perfecta
     runewords = []
     for r in T('runes'):
         if r.get('complete') != '1':
@@ -214,7 +232,7 @@ def main():
                           'p': prop_list(r, [('T1Code%d' % i, 'T1Param%d' % i, 'T1Min%d' % i, 'T1Max%d' % i) for i in range(1, 8)])})
 
     db = {'bases': bases, 'prefixes': prefixes, 'suffixes': suffixes, 'uniques': uniques, 'sets': sets,
-          'setitems': setitems, 'runes': runes, 'runewords': runewords, 'skills': skills}
+          'setitems': setitems, 'runes': runes, 'runewords': runewords, 'skills': skills, 'gems': gems}
     out = os.path.join(repo, 'src', 'd2itemdb-data.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('/** Objetos de D2 (generado por tools/d2/extract_itemdb.py desde los MPQ). No editar a mano. */\n')

@@ -25,7 +25,7 @@ import {
     UNIQUES
 } from './rpg-data.js';
 import { D2DB } from './d2itemdb-data.js';
-import { baseByCode, d2ItemMods, makeAffixed, matchD2Runeword, rollProps, runeSocketProps, setPool, uniquePool } from './d2gen.js';
+import { GEM_BY_CODE, gemOf, gemSocketProps, baseByCode, d2ItemMods, makeAffixed, matchD2Runeword, rollProps, runeSocketProps, setPool, uniquePool } from './d2gen.js';
 import { applyProp, propText } from './d2props.js';
 
 let _uidCounter = 0;
@@ -101,6 +101,19 @@ export function socketKind(item) {
     return item.slot === 'weapon' ? 'weapon' : 'armor';
 }
 
+/** Nombre visible de lo engastado: runa, gema («g:código») o joya («j:uid»). */
+export function socketName(item, entry) {
+    if (entry.startsWith('g:')) return GEM_BY_CODE.get(entry.slice(2))?.n || 'Gema';
+    if (entry.startsWith('j:')) return item.jewels?.[entry.slice(2)]?.name || 'Joya';
+    return entry;
+}
+/** Propiedades [code,param,min,max] de algo engastado (gema o joya); las runas van aparte. */
+export function socketEntryProps(item, entry) {
+    if (entry.startsWith('g:')) return gemSocketProps(entry.slice(2), item.slot);
+    if (entry.startsWith('j:')) return (item.jewels?.[entry.slice(2)]?.props || []).map((p) => [p[0], p[1], p[2], p[3] ?? p[2]]);
+    return null;
+}
+
 /** Total stat bonuses of one gear item: base + affixes + runes + runeword. */
 export function itemMods(item, out = {}) {
     if (!item || item.kind !== 'gear') return out;
@@ -110,6 +123,11 @@ export function itemMods(item, out = {}) {
     if (item.props) d2ItemMods(item, out, item.code ? baseByCode(item.code) : null);
     const kind = socketKind(item);
     for (const name of item.socketed || []) {
+        const sp = socketEntryProps(item, name);
+        if (sp) {
+            for (const p of sp) applyProp(out, p, null);
+            continue;
+        }
         const r = RUNE_BY_NAME[name];
         if (!r) continue;
         if (item.code) for (const p of runeSocketProps(r.idx, item.slot)) applyProp(out, [p[0], p[1], p[2], p[3]], null);
@@ -140,6 +158,18 @@ export function matchRuneword(item) {
                 rw.runes.every((r, i) => r === item.socketed[i])
         ) || null
     );
+}
+
+/** Engasta una gema o una joya (0.7). Mutates `item`. */
+export function insertGemOrJewel(item, src) {
+    if (!canSocket(item)) return { ok: false, reason: 'Sin ranuras libres' };
+    if (src.kind === 'gem') item.socketed.push('g:' + src.code);
+    else if (src.kind === 'gear' && src.slot === 'jewel') {
+        item.jewels = item.jewels || {};
+        item.jewels[src.uid] = src;
+        item.socketed.push('j:' + src.uid);
+    } else return { ok: false, reason: 'No se puede engastar' };
+    return { ok: true };
 }
 
 /** Mutates `item`. Returns { ok, reason?, runeword? }. */
@@ -190,7 +220,8 @@ const SLOT_WEIGHTS = {
     belt: 8,
     amulet: 6,
     ring: 10,
-    charm: 8
+    charm: 8,
+    jewel: 3
 };
 
 export function pickBase(slot, ilvl, rng = Math.random, allow = null) {
@@ -349,6 +380,7 @@ export function generateItem(opts = {}) {
     // botín de tu personaje: solo bases que puede usar (0.6)
     const base = pickBase(slot, ilvl, rng, opts.allow) || pickBase(slot, ilvl, rng);
     if (slot === 'charm' && (rarity === 'normal' || rarity === 'rare')) rarity = 'magic';
+    if (slot === 'jewel' && rarity === 'normal') rarity = 'magic';
     const item = baseItem(slot, base, rarity, ilvl);
     if (rarity === 'normal') {
         // ranuras: hasta las de la base (limitadas por el nivel, como en D2)
@@ -363,6 +395,16 @@ export function generateItem(opts = {}) {
     // requisito de nivel: el del afijo más exigente (escalado)
     item.req = Math.max(base.req, Math.min(Math.round(ilvl * 0.6), base.req + 12));
     return item;
+}
+
+/** Gema de D2 (0.7): la calidad depende del nivel (fragmentada → perfecta). */
+export function generateGem(ilvl, rng = Math.random, kind = null, grade = null) {
+    const kinds = ['amethyst', 'topaz', 'sapphire', 'emerald', 'ruby', 'diamond', 'skull'];
+    const k = kind || kinds[Math.floor(rng() * kinds.length)];
+    const top = Math.min(4, Math.floor(ilvl / 9));
+    const g = grade ?? Math.max(0, top - (rng() < 0.6 ? 0 : rng() < 0.7 ? 1 : 2));
+    const def = gemOf(k, g);
+    return { uid: newUid(), kind: 'gem', code: def.c, name: def.n, gem: k, grade: g, rarity: 'gem' };
 }
 
 export function generateRune(ilvl, rng = Math.random, boost = 0) {
@@ -405,6 +447,7 @@ export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, rng = Math.rando
         out.push(generateItem({ ilvl: ilvl + (boss ? 3 : 0), mf, boss, minRarity: boss ? 'rare' : 'normal', rng, allow }));
     }
     if (rng() < (boss ? 0.45 : 0.004)) out.push(generateRune(ilvl, rng, boss ? 2 : 0));
+    if (rng() < (boss ? 0.6 : 0.009)) out.push(generateGem(ilvl, rng)); // 0.7: gemas
     return out;
 }
 
@@ -415,6 +458,7 @@ export function sellPrice(item) {
     if (!item) return 0;
     if (item.kind === 'potion') return Math.round(POTIONS[item.pid].price * 0.4);
     if (item.kind === 'rune') return Math.round(RARITY.rune.sell * Math.pow(item.idx + 1, 1.5));
+    if (item.kind === 'gem') return Math.round(10 * Math.pow(3, item.grade || 0));
     const mult = RARITY[item.rarity]?.sell || 2;
     return Math.max(1, Math.round(mult * (1 + item.ilvl * 0.5) + (item.sockets || 0) * 30));
 }
@@ -442,12 +486,24 @@ function describeD2(item, ctx, color) {
     if (b?.bl) lines.push({ t: `Probabilidad de bloquear: ${b.bl}%`, c: 'base' });
     const cls = { unique: 'unique', set: 'set', runeword: 'unique' }[item.rarity] || 'affix';
     for (const p of item.props || []) {
-        const t = propText(p);
+        let t = propText(p);
+        if (p[0] === 'charged') {
+            const left = item.charges?.[p[1]] ?? p[2];
+            t = `${t.replace(' (cargas)', '')} (${left}/${p[2]} cargas)${['Teleport'].includes(p[1]) ? ' · no disponible en el survivor' : ' · se lanza sola'}`;
+        }
         if (t) lines.push({ t, c: cls });
     }
     if (item.sockets) {
-        lines.push({ t: `Ranuras: ${item.socketed.length}/${item.sockets}${item.socketed.length ? ` (${item.socketed.join(' · ')})` : ''}`, c: 'socket' });
+        lines.push({ t: `Ranuras: ${item.socketed.length}/${item.sockets}${item.socketed.length ? ` (${item.socketed.map((e) => socketName(item, e)).join(' · ')})` : ''}`, c: 'socket' });
         for (const name of item.socketed) {
+            const sp = socketEntryProps(item, name);
+            if (sp) {
+                for (const p of sp) {
+                    const t = propText(p);
+                    if (t) lines.push({ t: `${socketName(item, name)}: ${t}`, c: 'rune' });
+                }
+                continue;
+            }
             const r = RUNE_BY_NAME[name];
             if (!r) continue;
             for (const p of runeSocketProps(r.idx, item.slot)) {
@@ -484,7 +540,12 @@ function describeD2(item, ctx, color) {
     if (item.reqStr) lines.push({ t: `Fuerza requerida: ${item.reqStr}`, c: (attrs.str ?? 999) >= item.reqStr ? 'hint' : 'bad' });
     if (item.reqDex) lines.push({ t: `Destreza requerida: ${item.reqDex}`, c: (attrs.dex ?? 999) >= item.reqDex ? 'hint' : 'bad' });
     lines.push({ t: `Nivel requerido: ${item.req}`, c: (ctx.level || 1) >= item.req ? 'hint' : 'bad' });
-    const sub = item.slot === 'charm' ? `${item.base} (funciona en la mochila)` : `${item.base} · ${SLOT_INFO[item.slot]?.name || item.slot}`;
+    const sub =
+        item.slot === 'charm'
+            ? `${item.base} (funciona en la mochila)`
+            : item.slot === 'jewel'
+              ? 'Joya (engástala en un objeto con ranuras)'
+              : `${item.base} · ${SLOT_INFO[item.slot]?.name || item.slot}`;
     return { title: item.name, sub, color, lines };
 }
 
@@ -504,6 +565,20 @@ export function describeItem(item, ctx = {}) {
         });
         lines.push({ t: 'Teclas 1-4 para usar (cinturón)', c: 'hint' });
         return { title: item.name, sub: 'Poción', color, lines };
+    }
+    if (item.kind === 'gem') {
+        const show = (title, slot) => {
+            lines.push({ t: title, c: 'hint' });
+            for (const p of gemSocketProps(item.code, slot)) {
+                const t = propText([p[0], p[1], p[2], p[3]]);
+                if (t) lines.push({ t, c: 'affix' });
+            }
+        };
+        show('En armas:', 'weapon');
+        show('En armaduras y cascos:', 'armor');
+        show('En escudos:', 'shield');
+        lines.push({ t: 'Engástala en un objeto con ranuras · 3 iguales en el Cubo = una mejor', c: 'hint' });
+        return { title: item.name, sub: 'Gema', color, lines };
     }
     if (item.kind === 'rune') {
         // 0.65: propiedades originales de la runa (gems.txt)
