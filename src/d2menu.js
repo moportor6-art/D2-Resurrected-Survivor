@@ -137,9 +137,14 @@ export class D2EscMenu {
         this.right = null;
     }
 
+    /** Opciones visibles de una página (0.8: `when` oculta las que no aplican, p. ej. Guardar y salir). */
+    _items(page) {
+        return this.pages[page].filter((it) => !it.when || it.when());
+    }
+
     show(page = 'main') {
         this.page = page;
-        const items = this.pages[page];
+        const items = this._items(page);
         // en D2 el pentagrama empieza en la última opción (Volver a la partida / Menú anterior)
         this.sel = items.length - 1;
         this._build();
@@ -152,7 +157,9 @@ export class D2EscMenu {
     }
 
     _build() {
-        const size = Math.min(46, Math.max(30, window.innerHeight * 0.085));
+        // 0.8: con más opciones (Opciones tiene 7) la letra baja para que todo quepa en el móvil
+        const n = this._items(this.page).length;
+        const size = Math.min(46, Math.max(22, Math.min(window.innerHeight * 0.085, (window.innerHeight * 0.72) / (n * 1.5))));
         this.root.innerHTML = '';
         const list = document.createElement('div');
         list.className = 'd2esc-list';
@@ -160,7 +167,7 @@ export class D2EscMenu {
         this.left = new Pent(size * 1.1);
         this.right = new Pent(size * 1.1);
         this.right.reverse = true;
-        this.rows = this.pages[this.page].map((it, i) => {
+        this.rows = this._items(this.page).map((it, i) => {
             const row = document.createElement('button');
             row.className = 'd2esc-item';
             row.type = 'button';

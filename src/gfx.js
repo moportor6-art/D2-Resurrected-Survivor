@@ -124,6 +124,15 @@ export class OptionsPanel {
         </div>`;
         el.querySelector('.d2opts-title').appendChild(d2Label(this.cfg.title, 30));
         el.querySelector('.d2opts-close').appendChild(d2Label('Menú anterior', 28));
+        // 0.8: botones de acción (p. ej. «Cambiar teclas»), antes de «Menú anterior»
+        for (const [label, fn] of this.cfg.actions || []) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'd2opts-close';
+            b.appendChild(d2Label(label, 28));
+            safeTap(b, () => fn(this));
+            el.querySelector('.d2opts-buttons').prepend(b);
+        }
         el.addEventListener('pointerdown', (e) => e.stopPropagation());
         safeTap(el.querySelector('.d2opts-close'), () => this.close());
         (document.getElementById('gameContainer') || document.body).appendChild(el);

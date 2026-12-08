@@ -2575,3 +2575,203 @@ canvas.d2pent {
     display: flex;
     gap: 6px;
 }
+
+/* 0.8: frontend de D2 (menú principal, selección y creación de personaje) */
+.d2front {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 30;
+    overflow: hidden;
+    touch-action: none;
+}
+.d2front-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 800px;
+    height: 600px;
+    transform-origin: center center;
+}
+.d2front-canvas {
+    position: absolute;
+    inset: 0;
+    width: 800px;
+    height: 600px;
+    display: block;
+}
+.d2front-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.d2front-btn {
+    position: absolute;
+    pointer-events: auto;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.d2front-btn:disabled {
+    cursor: default;
+}
+.d2front-btn:focus-visible {
+    outline: 1px solid #c7b377;
+}
+.d2front-name {
+    position: absolute;
+    width: 169px;
+    height: 26px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #c7b377;
+    font: 15px Georgia, 'Times New Roman', serif;
+    text-align: center;
+}
+
+/* 0.8: paneles con los gráficos de D2 (inventario, alijo, cubo, Mercader y cabecera de pestañas) */
+.rpg-window {
+    background: #050403;
+    border: 2px solid #7a6a48;
+    border-radius: 0;
+    box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #2a2418;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #d8d0b8;
+}
+.rpg-head {
+    border-bottom: 2px solid #4a3f2a;
+    background: linear-gradient(#14110b, #070605);
+}
+.rpg-title {
+    color: #c7b377;
+    letter-spacing: 0.04em;
+}
+.rpg-window .rpg-tab {
+    background: url(assets/d2/panel/tab_off.webp) center / 100% 100% no-repeat;
+    border: 0;
+    border-radius: 0;
+    min-width: 96px;
+    padding: 8px 14px 6px;
+    color: #8a8070;
+    font-family: Georgia, 'Times New Roman', serif;
+    letter-spacing: 0.03em;
+}
+.rpg-window .rpg-tab.on {
+    background-image: url(assets/d2/panel/tab_on.webp);
+    color: #e8d8a0;
+}
+/* botones de piedra de D2: los extremos tallados no se estiran */
+.rpg-window .rpg-act,
+.rpg-window .rpg-close,
+.rpg-window .rpg-plus {
+    background: none;
+    border-style: solid;
+    border-width: 0 16px;
+    border-image: url(assets/d2/front/btn_medium_0.webp) 0 13% fill / 0 16px stretch;
+    border-radius: 0;
+    color: #161616;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    padding: 9px 6px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.rpg-window .rpg-act:active:not(:disabled),
+.rpg-window .rpg-close:active,
+.rpg-window .rpg-plus:active:not(:disabled) {
+    border-image-source: url(assets/d2/front/btn_medium_1.webp);
+}
+.rpg-window .rpg-act.primary {
+    background: none;
+    filter: drop-shadow(0 0 4px rgba(199, 179, 119, 0.75));
+}
+.rpg-window .rpg-shop-btn {
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid #3d3626;
+    border-radius: 0;
+    color: #d8d0b8;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+.rpg-window .rpg-shop-btn:hover:not(:disabled) {
+    border-color: #c7b377;
+}
+.rpg-window .rpg-shop-btn b {
+    color: #c7b377;
+}
+.rpg-window h3 {
+    color: #c7b377;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.rpg-window h3 small {
+    text-transform: none;
+    letter-spacing: 0;
+    color: #8a8070;
+}
+.rpg-window .rpg-detail {
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid #3d3626;
+    border-radius: 0;
+}
+/* equipo: el panel original con cada casilla en su sitio (coordenadas del panel de 320 px, celda de 29) */
+.d2paper {
+    position: relative;
+    display: block;
+    width: calc(var(--cell) * 320 / 29);
+    height: calc(var(--cell) * 245 / 29);
+    background: url(assets/d2/panel/inv_top.webp) 0 0 / 100% 100% no-repeat;
+    border: 0;
+    padding: 0;
+}
+.d2paper .rpg-eq {
+    position: absolute;
+}
+.d2paper .rpg-eq-helm { left: calc(var(--cell) * 133 / 29); top: calc(var(--cell) * 3 / 29); }
+.d2paper .rpg-eq-amulet { left: calc(var(--cell) * 205.5 / 29); top: calc(var(--cell) * 31 / 29); }
+.d2paper .rpg-eq-weapon { left: calc(var(--cell) * 18 / 29); top: calc(var(--cell) * 45 / 29); }
+.d2paper .rpg-eq-armor { left: calc(var(--cell) * 133 / 29); top: calc(var(--cell) * 74 / 29); }
+.d2paper .rpg-eq-shield { left: calc(var(--cell) * 249 / 29); top: calc(var(--cell) * 45.5 / 29); }
+.d2paper .rpg-eq-gloves { left: calc(var(--cell) * 18 / 29); top: calc(var(--cell) * 176 / 29); }
+.d2paper .rpg-eq-ring1 { left: calc(var(--cell) * 91.5 / 29); top: calc(var(--cell) * 176 / 29); }
+.d2paper .rpg-eq-belt { left: calc(var(--cell) * 134 / 29); top: calc(var(--cell) * 176 / 29); }
+.d2paper .rpg-eq-ring2 { left: calc(var(--cell) * 205.5 / 29); top: calc(var(--cell) * 176 / 29); }
+.d2paper .rpg-eq-boots { left: calc(var(--cell) * 249 / 29); top: calc(var(--cell) * 176 / 29); }
+.d2paper .rpg-eq .rpg-cell.d2item {
+    background: transparent;
+    border: 0;
+}
+.d2paper .rpg-eq .rpg-cell.d2item.full {
+    background: rgba(20, 30, 80, 0.35);
+}
+.d2paper .rpg-eq .rpg-cell.d2item.bad {
+    background: rgba(150, 20, 20, 0.4);
+}
+.d2paper .rpg-eq .rpg-ph {
+    display: none; /* el panel de D2 ya dibuja las casillas vacías */
+}
+/* rejillas (mochila, alijo, cubo, cinturón) con las celdas de D2; los objetos con el fondo azul de D2 */
+.d2grid .rpg-cell.d2item,
+.d2belt .rpg-cell.d2beltcell,
+.rpg-cell.d2beltcell {
+    background: url(assets/d2/panel/cell.webp) 0 0 / 100% 100% !important;
+    border: 0 !important;
+}
+.d2grid .rpg-cell.d2item.full {
+    background: rgba(20, 30, 80, 0.45) !important;
+    outline: 1px solid rgba(90, 80, 50, 0.6);
+    outline-offset: -1px;
+}
+.d2grid .rpg-cell.d2item.bad {
+    background: rgba(150, 20, 20, 0.45) !important;
+}
+.d2grid .rpg-cell.d2item.sel,
+.d2paper .rpg-cell.d2item.sel {
+    box-shadow: inset 0 0 0 2px #c7b377;
+}

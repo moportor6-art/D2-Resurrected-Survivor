@@ -45,6 +45,9 @@ import { pathById, PATH_FORCE_LEVEL, pathsFor } from './d2paths.js';
 import { castableSupport, effLevel, transformOf } from './d2skills.js';
 import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { D2EscMenu, loadMenuAssets } from './d2menu.js';
+import { installFront } from './d2front.js';
+import { drawAutomap, loadAutomap, saveAutomap } from './d2automap.js';
+import { applyRun, currentCharId, getChar, snapshotRun, updateChar } from './d2chars.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
 import { SkillMissile, loadTree, skillInfo, tickAura, treeFor } from './d2skills.js';
 import { SKILL_DB } from './d2skilldb.js';
@@ -242,6 +245,57 @@ export class Game {
             change: (key, v) => savePotionPrefs({ ...loadPotionPrefs(), [key]: v }),
             note: () => 'Usa primero el cinturón y luego la mochila. Las pociones se apilan hasta 999.'
         });
+        // 0.8: Sonido, Automapa y Controles (como las Opciones de D2)
+        const vol = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map((v) => [v, `${Math.round(v * 100)} %`]);
+        const snap = (v, d) => Math.round((v ?? d) * 10) / 10; // los deslizadores viejos guardaban cualquier valor
+        this.soundPanel = new OptionsPanel(this, {
+            title: 'SONIDO',
+            rows: [
+                ['masterVolume', 'Volumen general', vol],
+                ['sfxVolume', 'Efectos', vol],
+                ['musicVolume', 'Música', vol],
+                ['musicEnabled', 'Música activada', yn],
+                ['muted', 'Silenciar todo (M)', yn]
+            ],
+            get: () => {
+                const st = this.save.settings;
+                return { ...st, masterVolume: snap(st.masterVolume, 0.6), sfxVolume: snap(st.sfxVolume, 1), musicVolume: snap(st.musicVolume, 1), musicEnabled: st.musicEnabled !== false, muted: !!st.muted };
+            },
+            change: (key, v) => {
+                this.save.settings[key] = v;
+                saveSave(this.save);
+                if (key === 'muted') this.audio.setMuted?.(v);
+                if (key === 'musicEnabled') this.audio.toggleMusic(v);
+                this.audio.applyVolumes();
+            }
+        });
+        this.mapPanel = new OptionsPanel(this, {
+            title: 'AUTOMAPA',
+            rows: [
+                ['on', 'Mostrar automapa', yn],
+                ['size', 'Tamaño', [['s', 'Pequeño'], ['m', 'Mediano'], ['l', 'Grande']]],
+                ['corner', 'Esquina', [['tl', 'Arriba a la izquierda'], ['tr', 'Arriba a la derecha']]],
+                ['alpha', 'Opacidad', pct([0.4, 0.55, 0.7, 0.85, 1])],
+                ['show', 'Monstruos', [['elite', 'Solo jefes y élites'], ['all', 'Todos']]]
+            ],
+            get: () => loadAutomap(),
+            change: (key, v) => saveAutomap({ ...loadAutomap(), [key]: v }),
+            note: () => 'Cruz blanca: tú. Naranja: jefes. Dorado: únicos. Azul: campeones. Puntos de color: botín único o de conjunto.'
+        });
+        const ctrlRows = [['touchButtonScale', 'Tamaño de los botones táctiles', [[0.8, 'Pequeño'], [1, 'Normal'], [1.2, 'Grande']]]];
+        if (this.haptics?.isSupported?.()) ctrlRows.push(['vibration', 'Vibración', yn]);
+        this.ctrlPanel = new OptionsPanel(this, {
+            title: 'CONFIGURAR CONTROLES',
+            rows: ctrlRows,
+            get: () => ({ touchButtonScale: this.save.settings.touchButtonScale ?? 1, vibration: this.save.settings.vibration !== false }),
+            change: (key, v) => {
+                this.save.settings[key] = v;
+                saveSave(this.save);
+                if (key === 'touchButtonScale') this._applyTouchScale();
+            },
+            actions: [['Cambiar teclas', () => this.openRemap()]],
+            note: () => 'Táctil: el joystick aparece donde tocas. Teclado: WASD o flechas para moverte; C, T e I para personaje, habilidades e inventario.'
+        });
         const lootOpts = [['all', 'Siempre'], ['important', 'Solo importantes'], ['none', 'Nunca']];
         this.lootPanel = new OptionsPanel(this, {
             title: 'BOTÍN Y FILTRO DE RECOGIDA',
@@ -293,6 +347,7 @@ export class Game {
         this.rpgUI = new RpgUI(this);
         this.rpgUI.mountClassPicker();
         this._installEscMenu();
+        this.front = installFront(this); // 0.8: menú principal y selección de personaje de D2
 
         // Achievements tracker persists the lifetime record.
         this.achievements = new AchievementTracker(this.save);
@@ -696,7 +751,7 @@ export class Game {
         window.addEventListener('d2-panel', () => {
             tapGuard();
             // con una ventana de opciones abierta, el menú de Esc de detrás no se ve
-            const open = [this.gfxPanel, this.potionPanel, this.lootPanel].some((pn) => pn?.isOpen);
+            const open = this._panels().some((pn) => pn?.isOpen);
             if (this.escMenu) this.escMenu.root.style.visibility = open ? 'hidden' : '';
         });
         this._installBackGuard();
@@ -713,7 +768,7 @@ export class Game {
             window.addEventListener('popstate', () => {
                 history.pushState({ d2rs: 1 }, '');
                 if (confirmOpen()) return;
-                const panel = [this.gfxPanel, this.potionPanel, this.lootPanel].find((pnl) => pnl?.isOpen);
+                const panel = this._panels().find((pnl) => pnl?.isOpen);
                 if (panel) return panel.close();
                 const pauseShown = this.ui.els.pauseMenu?.style.display === 'flex';
                 if (pauseShown && this.escMenu && this.escMenu.page !== 'main') return this.escMenu.show('main');
@@ -735,11 +790,16 @@ export class Game {
                 pages: {
                     main: [
                         { label: 'Opciones', page: 'opts' },
-                        { label: 'Salir de la partida', action: () => this._askQuit() },
+                        // 0.8: como D2; solo con personaje (los modos diario/speedrun no se guardan)
+                        { label: 'Guardar y salir', action: () => this.saveAndExit(), when: () => !!(this.rpg && this.charId) },
+                        { label: 'Salir sin guardar', action: () => this._askQuit() },
                         { label: 'Volver a la partida', action: () => this.togglePause() }
                     ],
                     opts: [
-                        { label: 'Opciones de vídeo', action: () => this.gfxPanel.open() },
+                        { label: 'Sonido', action: () => this.soundPanel.open() },
+                        { label: 'Vídeo', action: () => this.gfxPanel.open() },
+                        { label: 'Automapa', action: () => this.mapPanel.open() },
+                        { label: 'Configurar controles', action: () => this.ctrlPanel.open() },
                         { label: 'Pociones automáticas', action: () => this.potionPanel.open() },
                         { label: 'Botín y filtro', action: () => this.lootPanel.open() },
                         { label: 'Menú anterior', page: 'main' }
@@ -753,6 +813,21 @@ export class Game {
             };
             if (host.style.display === 'flex') this.escMenu.show('main');
         });
+    }
+
+    /** Ventanas de opciones de D2 (Esc / atrás cierra la que esté abierta). */
+    _panels() {
+        return [this.gfxPanel, this.potionPanel, this.lootPanel, this.soundPanel, this.mapPanel, this.ctrlPanel];
+    }
+
+    /** 0.8: guarda la partida en curso en el personaje y vuelve al menú. */
+    saveAndExit() {
+        const snap = this.charId ? snapshotRun(this) : null;
+        if (!snap || !updateChar(this.charId, { run: snap, played: Date.now() })) {
+            confirmD2({ title: 'NO SE PUDO GUARDAR', text: 'No hay espacio para guardar la partida.', yes: 'Cerrar', no: false, sfx: this.sfx });
+            return;
+        }
+        this.quitToMenu();
     }
 
     _askQuit() {
@@ -945,6 +1020,18 @@ export class Game {
             }
             setExtraPreload([...fx]);
             preloadAll(cid);
+        }
+        // 0.8: continuar la partida guardada del personaje elegido («Guardar y salir»)
+        this.charId = this.rpg ? currentCharId() : null;
+        if (this.charId) {
+            const ch = getChar(this.charId);
+            if (ch?.run && applyRun(this, ch.run)) {
+                this.syncSkillWeapons();
+                this.rpgUI?.refreshHud(true);
+                this.hud?.showBanner?.('PARTIDA CONTINUADA', '#c8b070', 1.6);
+            }
+            // la foto se gasta al continuar: si mueres o sales sin guardar, la próxima empieza de cero
+            updateChar(this.charId, { run: null, played: Date.now() });
         }
         // Snap camera to player at run start so the first frame doesn't show
         // a one-tick lerp from (0,0).
@@ -2387,6 +2474,7 @@ export class Game {
         this.effects.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
         // 4) HUD original de Diablo II
         if (this.player && this.state !== GameState.MENU) {
+            if (this.act1) drawAutomap(ctx, this, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT); // 0.8
             this.hud.render(ctx, this);
             this.act1?.renderTopBar(ctx);
         }

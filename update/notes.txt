@@ -1,3 +1,5 @@
-Menos tirones: las imágenes del héroe, los monstruos, los efectos, los árboles y los iconos de habilidades se quedan decodificadas y listas, en vez de volver a decodificarse a mitad de partida (los parones al golpear o al subir de nivel).
-Se acabaron los círculos oscuros en el suelo: la sombra de cada árbol va ahora al pie del tronco.
-Solo se dibujan los árboles que están en pantalla.
+Menú principal de Diablo II: fondo de Lord of Destruction, logo en llamas y botones de piedra. Todo lo de antes sigue ahí (diario, speedrun, logros, repetición…) en sus submenús.
+Personajes con nombre como en D2: crea, borra y elige personaje. Al crearlo, las 7 clases esperan junto a la hoguera con sus animaciones originales reescaladas con IA.
+Guardar y salir: el menú de Esc guarda la partida en curso y al elegir el personaje continúas donde la dejaste.
+Opciones como D2: Sonido, Vídeo, Automapa (minimapa en una esquina) y Configurar controles.
+Inventario, alijo, cubo y Mercader con los gráficos originales de D2.

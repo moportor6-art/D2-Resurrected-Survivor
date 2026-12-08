@@ -169,8 +169,8 @@ escalado en cada fotograma, lienzo a 2x).
   primero y luego mochila
 - ✅ Pociones apiladas hasta 999 por casilla; nuevas Poción Antídoto y Poción de Deshielo (curan y dan +50 % de resistencia 30 s)
 - ✅ Hoja de personaje con índice de ataque, defensa, probabilidades de acertar y de que te acierten, bloqueo, maná/s y resistencias
-- ❌ Hoja de personaje con el estilo D2 completo → 0.8 (menús)
-- ❌ Pesadilla e Infierno con su penalización de resistencias (-40 % / -100 %) → 0.8
+- ✅ Hoja de personaje con el estilo D2 completo (0.78; inventario y Mercader en la 0.8)
+- ❌ Pesadilla e Infierno con su penalización de resistencias (-40 % / -100 %) → 0.83
 
 ### 0.6 · Inventario de D2 y Equipar lo mejor ✅
 - ✅ Inventario de D2 de 10×4 con el tamaño real de cada objeto (tamaños de armor/weapons/misc.txt) y los 659 iconos
@@ -241,7 +241,7 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ Inmunes al frío no se enfrían ni se congelan; inmunes al veneno no se envenenan (antes la inmunidad al veneno no
   funcionaba por un error de nombre)
 - ✅ **Enfriado: el monstruo ataca y dispara a la mitad de velocidad**; congelado no ataca
-- ❌ Dificultades Pesadilla/Infierno con sus resistencias más altas → 0.8
+- ❌ Dificultades Pesadilla/Infierno con sus resistencias más altas → 0.83
 
 ### 0.65 · Objetos originales de D2 + arreglos ✅
 **Objetos de D2 (extraídos de los MPQ con sus nombres en español)**
@@ -426,23 +426,34 @@ la primera subida de nivel. Ahora: máximo ~100–130 ms en partida y 65–85 ms
 - ⚠️ Las imágenes ya no se pueden descartar de la memoria (~260 MB decodificados con sprites SD). Si algún móvil
   modesto se queda sin memoria, cargar los monstruos por zona en lugar de todos al empezar
 
-### 0.8 · Menús originales de D2 ❌ (siguiente)
-- ❌ **Menú principal original** (logo de Diablo II en llamas, botones de piedra de D2) en lugar del de la plantilla
-- ❌ **Un jugador → selector de personaje oficial**: las 7 clases junto a la hoguera con sus animaciones originales
-  (quieto, al elegirlo se acerca y vuelve) **reescaladas con IA**, nombre del personaje, crear / borrar personaje
-- ❌ **Menú de pausa como el de D2**: ✅ ya hecho en la 0.77 (Opciones · Salir · Volver); falta «Guardar y salir» y,
-  dentro de Opciones: Sonido, Automapa y Configurar controles
-- ❌ **Guardar y salir**: guarda el personaje (nivel, equipo, inventario, alijo, cubo, habilidades, camino) para
-  continuar después desde el selector
-- ❌ Hoja de personaje, inventario y panel del Mercader con los gráficos originales de D2 (sin aspecto de plantilla)
+### 0.8 · Menús originales de D2 ✅
+Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.py` y `extract_panels.py`).
+- ✅ **Menú principal original**: fondo de LoD, logo de Diablo II en llamas animado y botones de piedra. Sus submenús
+  (Opciones, Modos de juego, Logros y ayuda) llevan a todo lo de antes: diario, racha, speedrun, clasificación,
+  repetición, zona, tutorial, logros, actualizaciones…
+- ✅ **Un jugador → selección de personaje como D2**: personajes con nombre (varios, también de la misma clase), en dos
+  columnas con su clase en miniatura; crear, borrar (con confirmación) y aceptar. Sin personajes va directo a crear
+- ✅ **Crear personaje junto a la hoguera**: las 7 clases con sus animaciones originales **reescaladas con IA** (×2,
+  Real-ESRGAN): quietas, se iluminan al pasar el ratón, al elegirla se acerca al fuego y al cambiar vuelve a su sitio;
+  nombre (2–15 letras, sin repetir) y Aceptar entra a jugar. Solo se carga lo que se ve y se libera al jugar
+- ✅ **Guardar y salir** (menú de Esc): guarda la partida en curso del personaje (tiempo, nivel, experiencia, vida,
+  maná, equipo, mochila, cinturón, oro, habilidades, camino, jefes ya vencidos) y al elegirlo se continúa. La arena
+  vuelve limpia (sin monstruos ni botín del suelo). Al morir o «Salir sin guardar», la siguiente empieza de cero
+- ✅ **Opciones del menú de Esc como D2**: Sonido, Vídeo, Automapa, Configurar controles, Pociones, Botín
+- ✅ **Sonido**: volumen general, efectos, música, música sí/no y silenciar todo
+- ✅ **Automapa**: minimapa en una esquina (tamaño, esquina, opacidad, todos los monstruos o solo jefes y élites);
+  el héroe con la cruz del automapa de D2, jefes, únicos, campeones y botín único/de conjunto
+- ✅ **Configurar controles**: tamaño de los botones táctiles, vibración y cambiar teclas
+- ✅ **Inventario, alijo, cubo y Mercader con los gráficos de D2**: el equipo sobre el panel original de D2 con cada
+  casilla en su sitio, celdas de la rejilla, pestañas y botones de piedra, textos dorados (sin aspecto de plantilla)
 
-### 0.82 · Cinemáticas y música ❌ (necesita d2video, d2xvideo, d2music, d2xmusic, d2speech, d2xtalk)
+### 0.82 · Cinemáticas y música ❌ (siguiente)
 - ❌ Intro de Diablo II y de Lord of Destruction al abrir el juego (se pueden saltar y volver a ver)
 - ❌ Música original por zona y del menú
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
@@ -466,7 +477,7 @@ la primera subida de nivel. Ahora: máximo ~100–130 ms en partida y 65–85 ms
 | **0.82 · Cinemáticas y música** | Intros de D2 y LoD, música original. | d2video, d2xvideo, d2music, d2xmusic |
 | **0.83 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
 
-**Hito 0.8**: Survivor completo y disfrutable, con toda la interfaz de D2.
+**Hito 0.83**: Survivor completo y disfrutable, con toda la interfaz de D2.
 
 ## Fase 2 — Modo Historia (0.85 → 0.97)
 
@@ -500,11 +511,11 @@ Zonas previstas por acto (cada una con su misión y su jefe o evento):
 ## Fase 3 — Cinemáticas (paralela a la Fase 2)
 
 Las cinemáticas originales están en `d2video.mpq` y `d2xvideo.mpq` (formato Bink); ffmpeg las convierte a WebM.
-**Faltan esos MPQ** (y `d2speech.mpq`, `d2xtalk.mpq` para voces, `d2music.mpq`, `d2xmusic.mpq` para música): hay que pasarlos
-antes de la 0.8 (música e intro) y de la 0.85 (voces y cinemáticas).
+Ya están todos los MPQ (también `d2speech.mpq`, `d2xtalk.mpq` para voces y `d2music.mpq`, `d2xmusic.mpq` para música).
+No se suben al repositorio: solo lo que se extrae de ellos.
 
 Cada versión de la historia entra con sus mapas, misiones y cinemática a la vez:
-- **0.8**: intro de D2 al abrir el juego (y la del Lord of Destruction), que se puede saltar y volver a ver.
+- **0.82**: intro de D2 al abrir el juego (y la del Lord of Destruction), que se puede saltar y volver a ver.
 - **0.85**: mapas y misiones del Acto I + cinemática del final del Acto I (tras Andariel).
 - **0.9**: Actos II y III + cinemáticas de Duriel y Mefisto.
 - **0.97**: Actos IV y V + cinemáticas de Diablo y la final de Baal.

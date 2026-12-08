@@ -83,6 +83,7 @@ export function confirmD2(o) {
     box.querySelector('.d2confirm-text').textContent = o.text || '';
     put('.d2confirm-yes', o.yes || 'Sí', 28);
     put('.d2confirm-no', o.no || 'No', 28);
+    box.querySelector('.d2confirm-no').style.display = o.no === false ? 'none' : ''; // 0.8: aviso de un solo botón
     box.style.display = 'flex';
     tapGuard();
     o.sfx?.play?.('window', 0.5);
