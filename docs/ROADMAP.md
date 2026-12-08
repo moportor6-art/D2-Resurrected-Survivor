@@ -455,11 +455,35 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ❌ **Windows: Esc en Opciones de vídeo**: al pulsar Esc no se vuelve a la partida, el juego sigue corriendo (te
   atacan) y te quedas en el menú de pausa hasta elegir «Volver». Esc debe cerrar el panel y dejar el juego en pausa
   (o volver a la partida pausada correctamente)
-- ❌ **Nigromante: número de proyectiles**: se quedan en 1–2. En D2 suben con el nivel de la habilidad (p. ej. Dientes:
-  2 al nivel 1 y +1 por nivel). Revisar todas las habilidades de proyectiles múltiples de todas las clases
+- ❌ **Nigromante: Dientes se ven como 1–2**. El número sí sube con el nivel (3 al 1, 7 al 5, 12 al 10, comprobado),
+  pero Dientes no está en ningún camino (Invocador, Nova de veneno) y se queda en nivel 1, y salen casi juntos (7°
+  entre cada uno). Abrirlos en abanico como en D2 y añadir un **camino de Huesos** (Dientes, Lanza de hueso, Espíritu
+  de hueso, Prisión/Muro de hueso), que es la build clásica que falta
 - ❌ **Candado en los objetos**: bloquear un objeto con un candado para que «Vender todo» (y la auto-venta) nunca lo venda
-- ❌ **Druida: Volcán** parece un volcán que vuela. En D2 el volcán surge del suelo donde está el enemigo y lanza
-  rocas de fuego; revisar que no se dibuje como proyectil
+- ❌ **Druida: «volcán que vuela»** = la **Fisura** (Eruption): usa el gráfico del Volcán y lo deja caer del cielo. En D2
+  la Fisura abre grietas en el suelo que escupen fuego alrededor del objetivo (sus propios gráficos)
+
+### 0.8.2 · Habilidades fieles a D2 ❌
+Revisión de las 7 clases contra la lógica de D2 (lo de la 0.8.1 aparte). Lo marcado *(decidir)* cambia el equilibrio
+del survivor y se decide antes de tocarlo.
+- ❌ **Abanico de los proyectiles múltiples** (Disparo múltiple, Dientes, Rayo cargado, Furia de cuchillas): hoy salen
+  casi en línea (6–9°); en D2 se abren en abanico
+- ❌ **Disparo múltiple**: en D2 son 2 flechas al nivel 1 (+1 por nivel); aquí 3
+- ❌ **Campo estático**: en D2 quita el 25 % de la vida actual (fijo, crece el radio); aquí 12 % +1 % por nivel
+- ❌ **Lobos espirituales / Lobos feroces**: en D2 1 lobo más por nivel (hasta 5 y 3); aquí crecen muy despacio
+- ❌ **Revivir**: en D2 revives tantos monstruos como nivel tiene la habilidad (180 s); aquí 1 +1 cada 4 niveles (120 s)
+- ❌ **Gólems**: en D2 solo un gólem a la vez (de cualquier tipo); revisar que no convivan Arcilla, Sangre, Hierro y Fuego
+- ❌ **Trampas de la Asesina**: en D2 hasta 5 trampas a la vez (de cualquier tipo); aquí 2 por tipo
+- ❌ **Artes marciales de la Asesina**: en D2 los golpes de carga (Golpe del tigre, Puños de fuego, Garras de trueno,
+  Hojas de hielo, Golpe de cobra) acumulan hasta 3 cargas que se liberan con un remate (Garra/Cola de dragón,
+  Golpe del fénix); aquí son golpes sueltos con explosión
+- ❌ **Celo del Paladín**: en D2 los golpes suben con el nivel (2 → 5); aquí 4 fijos
+- ❌ **Infierno / Ráfaga ártica / Furia de cuchillas**: en D2 son chorros continuos mientras se canaliza; aquí ráfagas
+- ❌ *(decidir)* **Rayo sagrado y Santuario** solo dañan a no-muertos en D2 (y el Rayo sagrado cura aliados);
+  aquí dañan a todo. Hacerlo fiel debilita al Paladín fuera del Cementerio, el Monasterio y las Catacumbas
+- ❌ *(decidir)* **Forma de oso** (Werebear: Zarpazo, Onda de choque) del Druida, que no existe aún
+- ✅ Bien como en D2: Rayo cargado, Nova, Nova de veneno, Lanza y Espíritu de hueso, Cuervo, Martillos, Puño de los cielos,
+  Meteoro, Orbe helado, Ventisca, Armagedón, Red de conmoción (0.79), maldiciones (una por objetivo)
 
 ### 0.82 · Cinemáticas y música ❌
 - ❌ Intro de Diablo II y de Lord of Destruction al abrir el juego (se pueden saltar y volver a ver)
@@ -467,7 +491,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ❌ 0.8.1 Arreglos · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ❌ 0.8.1 Arreglos · ❌ 0.8.2 Habilidades fieles a D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
