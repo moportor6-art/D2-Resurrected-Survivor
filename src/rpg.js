@@ -38,6 +38,7 @@ import {
     sellPrice
 } from './rpg-items.js';
 import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2data.js';
+import { autoLearn, initSkills, skillMods } from './d2skills.js';
 
 const STARTER_WEAPON = {
     barbarian: 'hand_axe',
@@ -152,6 +153,7 @@ export class RpgState {
         this._lsBudget = 0;
         this.pools = null; // vida/maná de D2 (d2data.js)
         this.auto = loadAutoPrefs(); // auto-reparto de atributos / habilidades
+        initSkills(this); // árbol de D2: esencia de la clase
 
         if (starter) {
             this.equip.weapon = generateStarterWeapon(STARTER_WEAPON[this.classId]);
@@ -180,6 +182,8 @@ export class RpgState {
         this.skillPoints += RPG.SKILL_POINTS_PER_LEVEL * n;
         if (this.auto.stats) this.autoAllocate();
         else this.recompute(); // la vida/maná por nivel de D2
+        if (this.auto.skills) this.lastAutoLearned = autoLearn(this);
+        this.game?.syncSkillWeapons?.();
     }
 
     /** Requisitos de Fuerza/Destreza más altos del equipo y la mochila. */
@@ -215,6 +219,7 @@ export class RpgState {
         this.auto[kind] = !!on;
         saveAutoPrefs(this.auto);
         if (on && kind === 'stats' && this.statPoints > 0) this.autoAllocate();
+        if (on && kind === 'skills' && this.skillPoints > 0) this.lastAutoLearned = autoLearn(this);
         this.version++;
     }
 
@@ -293,11 +298,8 @@ export class RpgState {
             const set = SETS[setId];
             for (const n in set.bonuses) if (counts[setId] >= Number(n)) addMods(mods, set.bonuses[n]);
         }
-        for (const id in this.skills) {
-            const def = SKILLS[id];
-            if (!def) continue;
-            for (const s in def.per) mods[s] = (mods[s] || 0) + def.per[s] * this.skills[id];
-        }
+        // pasivas equipadas y aura activa del árbol de D2
+        skillMods(this, mods);
         const base = CLASSES[this.classId].base;
         for (const k of ATTR_KEYS) {
             const total = base[k] + this.alloc[k] + (mods[k] || 0);

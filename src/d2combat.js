@@ -15,6 +15,7 @@
  */
 
 import { Animator, Corpse, drawShadow } from './d2sprites.js';
+import { castSkill } from './d2skills.js';
 
 /** Definiciones (se añaden a WEAPONS en data.js). `starter`: solo por clase. */
 export const D2_WEAPONS = {
@@ -110,6 +111,12 @@ export function d2Fire(weapon, player, game) {
         return fireStrike(weapon, player, game, game.d2Staff);
     }
     switch (def.type) {
+        case 'd2skill': {
+            // habilidad del árbol de D2 (nivel = puntos invertidos)
+            const r = castSkill(game, def.skill, weapon.level);
+            if (r === 'nomana') return fireStrike(weapon, player, game, game.d2Staff);
+            return r;
+        }
         case 'd2strike':
             return fireStrike(weapon, player, game, def);
         case 'd2proj':
@@ -388,8 +395,15 @@ export class Minion {
         this.pending = 0; // golpe pendiente a mitad de la animación
         this.target = null;
         this.dead = false;
-        this.anim = new Animator('monsters', kind);
+        this.anim = new Animator(o.kindRoot || 'monsters', kind);
         this.anim.play('nu');
+        this.scale = 1;
+        this.tint = null;
+        this.ranged = null;
+        this.burnAura = 0;
+        this.slowHit = 0;
+        this.L = 1;
+        this._burnT = 0;
     }
 
     update(dt, game) {
@@ -412,11 +426,22 @@ export class Minion {
                 const d = Math.hypot(this.target.x - this.x, this.target.y - this.y);
                 if (d < this.target.size + this.size + 40) {
                     this.target.takeDamage(this.damage, { noSplash: true });
+                    if (this.slowHit) this.target.applyStatus?.({ slow: this.slowHit, dur: 2 });
                     game.sfx?.play(this.hitSfx, 0.25);
                 }
             }
         }
         const p = game.player;
+        // Gólem de fuego: quema a su alrededor
+        if (this.burnAura) {
+            this._burnT -= dt;
+            if (this._burnT <= 0) {
+                this._burnT = 0.5;
+                for (const e of game.spatial.queryRect(this.x, this.y, 70)) {
+                    if (Math.hypot(e.x - this.x, e.y - this.y) < 70) e.takeDamage(this.burnAura * 0.5, { noSplash: true, el: 'fire' });
+                }
+            }
+        }
         this.target = nearest(game, this.x, this.y, 420);
         let mx = 0;
         let my = 0;
@@ -424,7 +449,14 @@ export class Minion {
             const dx = this.target.x - this.x;
             const dy = this.target.y - this.y;
             const d = Math.hypot(dx, dy) || 1;
-            const reach = this.target.size + this.size + 12;
+            // Mago esqueleto: ataca a distancia
+            const reach = this.ranged ? 260 : this.target.size + this.size + 12;
+            if (this.ranged && d <= reach && this.atkCd <= 0) {
+                a.face(dx, dy);
+                a.play('a1', true, 1.4);
+                this.atkCd = 1.1;
+                game.minionShoot?.(this, this.target);
+            } else
             if (d > reach) {
                 mx = dx / d;
                 my = dy / d;
@@ -471,8 +503,8 @@ export class Minion {
         ctx.stroke();
         ctx.restore();
         this.anim.draw(ctx, this.x, this.y + this.size * 0.35, {
-            scale: this.kind === 'wf' ? 1.1 : 1,
-            filter: this.kind === 'sk' ? 'brightness(1.1) saturate(0.8)' : 'hue-rotate(160deg) brightness(1.3)'
+            scale: this.scale || (this.kind === 'wf' ? 1.1 : 1),
+            filter: this.tint || (this.kind === 'sk' ? 'brightness(1.1) saturate(0.8)' : this.kind === 'wf' ? 'hue-rotate(160deg) brightness(1.3)' : undefined)
         });
         if (this.hp < this.maxHp) {
             ctx.fillStyle = '#111';

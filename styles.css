@@ -1689,3 +1689,182 @@ body {
     margin-top: 16px;
     flex-wrap: wrap;
 }
+
+/* Árbol de habilidades de D2 (v0.3) --------------------------------- */
+.d2tree {
+    z-index: 55;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.72);
+}
+.d2tree-wrap {
+    display: flex;
+    gap: 2%;
+    align-items: stretch;
+    justify-content: center;
+    width: 96%;
+    height: 94%;
+}
+.d2tree-info {
+    flex: 1 1 0;
+    max-width: 46%;
+    overflow-y: auto;
+    text-align: left;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #d8c9a3;
+}
+.d2tree-info h2 {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    color: #c8a85a;
+    margin: 0 0 6px;
+}
+.d2tree-info h3 {
+    color: #f0e6d2;
+    margin: 6px 0 2px;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+}
+.d2tree-points {
+    color: #ffd060;
+    font-weight: bold;
+}
+.d2tree-slots,
+.d2tree-lv,
+.d2tree-req {
+    color: #a89a78;
+    margin: 3px 0;
+}
+.d2tree-desc {
+    margin: 6px 0;
+    color: #e8dcc0;
+}
+.d2tree-kind {
+    color: #7fb0ff;
+    margin: 4px 0;
+}
+.d2tree-stat {
+    color: #9fe09f;
+}
+.d2tree-detail .btn {
+    margin: 10px 8px 0 0;
+}
+.d2tree-hint {
+    color: #8a7a55;
+    margin: 10px 0;
+}
+.d2tree-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+.d2tree-auto {
+    border: 2px solid #5a4f3a;
+    color: #8a8070;
+}
+.d2tree-auto.on {
+    border-color: #e8c060;
+    color: #ffd870;
+    background: linear-gradient(#6b4a12, #2e1d05);
+    box-shadow: 0 0 14px rgba(255, 190, 60, 0.8);
+    animation: d2glow 1.4s ease-in-out infinite;
+}
+@keyframes d2glow {
+    50% {
+        box-shadow: 0 0 22px rgba(255, 140, 30, 1);
+    }
+}
+.d2tree-panel {
+    position: relative;
+    height: 100%;
+    aspect-ratio: 320 / 432;
+    flex: 0 0 auto;
+}
+.d2tree-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: auto;
+    pointer-events: none;
+}
+.d2tree-tab {
+    position: absolute;
+    left: 72%;
+    width: 28%;
+    height: 24%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    font-size: clamp(9px, 1.6vh, 15px);
+    color: #a89a78;
+    padding: 0 3%;
+}
+.d2tree-tab.sel {
+    color: #ffd870;
+    text-shadow: 0 0 6px #000;
+}
+.d2tree-ptsbox {
+    position: absolute;
+    left: 74%;
+    top: 3%;
+    width: 24%;
+    height: 20%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #c7b377;
+    font-size: clamp(9px, 1.5vh, 14px);
+    pointer-events: none;
+}
+.d2tree-ptsbox b {
+    font-size: clamp(14px, 3vh, 26px);
+    color: #ffffff;
+}
+.d2tree-skill {
+    position: absolute;
+    width: 15%;
+    height: 11.111%;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+.d2tree-skill.locked {
+    filter: grayscale(1) brightness(0.45);
+}
+.d2tree-skill.can {
+    box-shadow: 0 0 8px rgba(255, 215, 100, 0.7);
+}
+.d2tree-skill.sel {
+    border-color: #ffd060;
+    box-shadow: 0 0 12px rgba(255, 215, 100, 1);
+}
+.d2tree-skill.aura {
+    outline: 2px solid #6fa8ff;
+}
+.d2tree-skill.noeffect::after {
+    content: '';
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8a3030;
+}
+.d2tree-lvl {
+    position: absolute;
+    right: -4px;
+    bottom: -6px;
+    min-width: 18px;
+    padding: 0 3px;
+    background: #000;
+    border: 1px solid #7a6a40;
+    color: #fff;
+    font-size: clamp(9px, 1.6vh, 14px);
+    text-align: center;
+}

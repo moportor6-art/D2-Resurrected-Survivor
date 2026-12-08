@@ -90,7 +90,7 @@ export class Weapon {
     }
 
     getCooldown(player) {
-        let cd = this.def.baseCooldown * Math.pow(0.92, this.level - 1) * player.getCooldownMult();
+        let cd = this.def.baseCooldown * Math.pow(this.def.cdDecay ?? 0.92, this.level - 1) * player.getCooldownMult();
         // iter-14: evolution can shave additional cooldown (Twin Arc).
         if (this.isEvolved() && this.def.evolveCooldownMult) {
             cd *= this.def.evolveCooldownMult;

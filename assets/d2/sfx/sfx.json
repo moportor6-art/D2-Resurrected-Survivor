@@ -116,6 +116,78 @@
 "devastate_1.ogg",
 "devastate_2.ogg"
 ],
+"zap": [
+"zap_0.ogg",
+"zap_1.ogg",
+"zap_2.ogg"
+],
+"zap_hit": [
+"zap_hit_0.ogg",
+"zap_hit_1.ogg",
+"zap_hit_2.ogg",
+"zap_hit_3.ogg"
+],
+"firecast": [
+"firecast_0.ogg",
+"firecast_1.ogg",
+"firecast_2.ogg"
+],
+"fireball": [
+"fireball_0.ogg",
+"fireball_1.ogg",
+"fireball_2.ogg"
+],
+"icebolt": [
+"icebolt_0.ogg",
+"icebolt_1.ogg",
+"icebolt_2.ogg"
+],
+"cold_hit": [
+"cold_hit_0.ogg",
+"cold_hit_1.ogg",
+"cold_hit_2.ogg",
+"cold_hit_3.ogg"
+],
+"pois_hit": [
+"pois_hit_0.ogg",
+"pois_hit_1.ogg",
+"pois_hit_2.ogg",
+"pois_hit_3.ogg"
+],
+"holybolt": [
+"holybolt_0.ogg",
+"holybolt_1.ogg",
+"holybolt_2.ogg"
+],
+"hammer": [
+"hammer_0.ogg",
+"hammer_1.ogg",
+"hammer_2.ogg"
+],
+"howl": [
+"howl_0.ogg",
+"howl_1.ogg",
+"howl_2.ogg"
+],
+"warcry": [
+"warcry_0.ogg",
+"warcry_1.ogg",
+"warcry_2.ogg",
+"warcry_3.ogg"
+],
+"windcast": [
+"windcast_0.ogg",
+"windcast_1.ogg"
+],
+"cloak": [
+"cloak_0.ogg"
+],
+"curse": [
+"curse_0.ogg"
+],
+"learn": [
+"learn_0.ogg"
+],
 "hurt_ba": [
 "hurt_ba_0.ogg",
 "hurt_ba_1.ogg",

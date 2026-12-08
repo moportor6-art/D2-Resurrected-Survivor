@@ -11,7 +11,7 @@ export const D2 = {
     LIFE_SCALE: 2,
     // D2 regenera el maná completo en 120 s; en un survivor se lanza mucho
     // más a menudo, así que se acelera manteniendo la dependencia de Energía.
-    MANA_REGEN_FULL_SECONDS: 40,
+    MANA_REGEN_FULL_SECONDS: 28,
     POTION_DURATION: 2.5, // la vida/maná de una poción entra poco a poco
     AUTO_PREFS_KEY: 'd2rs_auto_v1'
 };
@@ -44,7 +44,6 @@ export const D2CLASS = {
         life: 55, lifeLvl: 2, lifeVit: 3,
         mana: 15, manaLvl: 1.5, manaEne: 1.5,
         starters: ['d2_strike_pa'],
-        aura: 'might',
         profile: { str: 25, dex: 20, vit: 45, ene: 10 }
     },
     assassin: {
@@ -52,7 +51,7 @@ export const D2CLASS = {
         base: { str: 20, dex: 20, vit: 20, ene: 25 },
         life: 50, lifeLvl: 2, lifeVit: 3,
         mana: 25, manaLvl: 1.5, manaEne: 1.75,
-        starters: ['d2_strike_ai', 'd2_firetrap'],
+        starters: ['d2_strike_ai'],
         profile: { str: 20, dex: 35, vit: 35, ene: 10 }
     },
     sorceress: {
@@ -60,7 +59,7 @@ export const D2CLASS = {
         base: { str: 10, dex: 25, vit: 10, ene: 35 },
         life: 40, lifeLvl: 1, lifeVit: 2,
         mana: 35, manaLvl: 2, manaEne: 2,
-        starters: ['d2_firebolt'],
+        starters: [],
         profile: { str: 0, dex: 0, vit: 50, ene: 50 }
     },
     necromancer: {
@@ -68,7 +67,7 @@ export const D2CLASS = {
         base: { str: 15, dex: 25, vit: 15, ene: 25 },
         life: 45, lifeLvl: 1.5, lifeVit: 2,
         mana: 25, manaLvl: 2, manaEne: 2,
-        starters: ['d2_teeth', 'd2_raise'],
+        starters: [],
         profile: { str: 0, dex: 0, vit: 55, ene: 45 }
     },
     druid: {
@@ -76,7 +75,7 @@ export const D2CLASS = {
         base: { str: 15, dex: 20, vit: 25, ene: 20 },
         life: 55, lifeLvl: 1.5, lifeVit: 2,
         mana: 20, manaLvl: 2, manaEne: 2,
-        starters: ['d2_strike_dz', 'd2_wolf'],
+        starters: ['d2_strike_dz'],
         profile: { str: 15, dex: 15, vit: 45, ene: 25 }
     }
 };
@@ -128,7 +127,7 @@ export function pickAutoStat(classId, alloc, attrs, reqs = {}) {
 
 export function loadAutoPrefs() {
     try {
-        const raw = localStorage.getItem(D2.AUTO_PREFS_KEY);
+        const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(D2.AUTO_PREFS_KEY) : null;
         const p = raw ? JSON.parse(raw) : {};
         return { stats: p.stats !== false, skills: p.skills !== false };
     } catch {

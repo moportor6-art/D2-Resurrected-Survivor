@@ -32,6 +32,9 @@ import { D2Fx } from './d2combat.js';
 import { D2Hud } from './d2hud.js';
 import { D2Sfx } from './d2audio.js';
 import { Updater } from './updater.js';
+import { SkillMissile, loadTree, skillInfo, tickAura } from './d2skills.js';
+import { SKILL_DB } from './d2skilldb.js';
+import { D2TreeUI } from './d2tree.js';
 import { CLASSES, RPG } from './rpg-data.js';
 import { rollDrops } from './rpg-items.js';
 import { LootDrop, RpgState, loadClassPref } from './rpg.js';
@@ -180,7 +183,12 @@ export class Game {
         this.d2Missiles = [];
         this.minions = [];
         this.fxList = [];
+        this.d2Zones = [];
+        this.d2Bolts = [];
+        this.sentries = [];
         this.d2Staff = WEAPONS.D2_STAFF;
+        this.tree = new D2TreeUI(this);
+        loadTree();
         {
             const a = this.audio;
             const sf = this.sfx;
@@ -678,21 +686,25 @@ export class Game {
             this.rpg.attach(this.player, this);
             Enemy.onDamaged = (d) => this.rpg?.onDamageDealt(d);
             Enemy.onHitSplash = (e, d) => this._devastate(e, d);
+            Enemy.onLifeTap = (h) => this.player?.heal(h);
             // Esencia de la clase de D2: su ataque físico o hechizo inicial.
             const d2c = D2CLASS[classId];
             for (const id of d2c?.starters || []) {
                 const wdef = Object.values(WEAPONS).find((w) => w.id === id);
                 if (wdef) this.player.weapons.push(new Weapon(wdef));
             }
-            if (!this.player.weapons.length) this.player.weapons.push(new Weapon(WEAPONS.WHIP));
-            this.player.aura = d2c?.aura || null;
+
         } else {
             this.player.weapons.push(new Weapon(WEAPONS.D2_STRIKE_BA));
         }
         this.d2Missiles = [];
         this.minions = [];
         this.fxList = [];
+        this.d2Zones = [];
+        this.d2Bolts = [];
+        this.sentries = [];
         this.hud.miniOpen = false;
+        this.syncSkillWeapons();
         this.rpgUI?.setRpg(this.rpg);
         // Personaje de Diablo II según la clase elegida.
         {
@@ -963,6 +975,10 @@ export class Game {
     }
 
     togglePause() {
+        if (this.tree?.isOpen) {
+            this.tree.close();
+            return;
+        }
         // Esc / P closes the RPG panel instead of opening the pause menu.
         if (this._rpgOpen) {
             this.closeRpg();
@@ -1357,9 +1373,13 @@ export class Game {
             const dy = e.y - this.player.y;
             const d = Math.hypot(dx, dy);
             if (d < e.size + this.player.size && !this.player.invincible) {
-                this.player.takeDamage(e.damage, this);
+                const hd = e.hitDamage ?? e.damage;
+                this.player.takeDamage(hd, this);
+                // Doncella de Hierro y Espinas: el enemigo recibe parte del golpe
+                const refl = (e.st?.curseT > 0 ? e.st.reflect : 0) + (this.rpg?.mods.thorns || 0);
+                if (refl > 0) e.takeDamage(hd * refl, { noSplash: true });
                 this.createFloatingText(
-                    Math.round(e.damage),
+                    Math.round(hd),
                     this.player.x,
                     this.player.y - 30,
                     '#ff3333'
@@ -1557,8 +1577,26 @@ export class Game {
         this.lootDrops.push(new LootDrop(this.player.x, this.player.y + 30, item, { delay: 3, scatter: 40 }));
     }
 
+    /** Árbol de habilidades de D2 (pausa el juego mientras está abierto). */
+    openTree() {
+        if (!this.rpg || this.tree.isOpen) {
+            if (this.tree.isOpen) this.tree.close();
+            return;
+        }
+        if (this.state !== GameState.PLAYING && this.state !== GameState.LEVEL_UP) return;
+        const prev = this.state;
+        this.state = GameState.PAUSED;
+        this._pauseStartedAt = performance.now();
+        this.sfx.play('window', 0.5);
+        this.tree.open(() => {
+            if (this.state === GameState.PAUSED) this.state = prev === GameState.LEVEL_UP ? GameState.PLAYING : prev;
+            this.syncSkillWeapons();
+        });
+    }
+
     openRpg(tab = 'inv') {
         if (!this.rpg) return;
+        if (tab === 'skills') return this.openTree();
         if (this.state === GameState.PLAYING) {
             this.state = GameState.PAUSED;
             this._rpgOpen = true;
@@ -1617,7 +1655,20 @@ export class Game {
             // hurt single-pulse and the boss triple so the player can
             // tell what just happened from the haptic alone.
             this.haptics?.levelUp();
-            this._announce(`Level ${this.player.level}! Choose an upgrade.`);
+            this._announce(`Nivel ${this.player.level}`);
+            // Con la capa de D2 no hay cartas: los puntos van al árbol original.
+            if (this.rpg) {
+                this.state = GameState.PLAYING;
+                this.hud.showBanner(`NIVEL ${this.player.level}`, '#ffd060', 1.3);
+                const learned = this.rpg.lastAutoLearned || [];
+                this.rpg.lastAutoLearned = [];
+                if (learned.length) {
+                    const names = learned.map((k) => skillInfo(this.rpg.classId, k)?.name || k);
+                    this.createFloatingText('+ ' + [...new Set(names)].join(', '), this.player.x, this.player.y - 100, '#9fd0ff');
+                }
+                if (this.rpg.skillPoints > 0 && !this.rpg.auto.skills) this.openTree();
+                return;
+            }
             // iter-15: notify the tutorial state machine — its "level up"
             // step waits for exactly this event.
             if (this.tutorial?.active) {
@@ -1892,6 +1943,8 @@ export class Game {
         this._drawGrid();
 
         for (const c of this.corpses) c.render(ctx);
+        for (const z of this.d2Zones) z.render(ctx);
+        for (const t of this.sentries) t.render(ctx);
         for (const o of this.expOrbs) o.render(ctx);
         for (const d of this.lootDrops) d.render(ctx);
         for (const m of this.mines) m.render(ctx);
@@ -2014,6 +2067,21 @@ export class Game {
 
     /** Proyectiles, invocaciones y efectos de D2. */
     _updateD2(dt) {
+        Enemy.elemTakenAll = this.rpg?.mods.elemTakenAll || 0;
+        tickAura(this, dt);
+        for (const arr of [this.d2Zones, this.d2Bolts, this.sentries]) {
+            for (let i = arr.length - 1; i >= 0; i--) {
+                arr[i].update(dt, this);
+                if (arr[i].shouldRemove) arr.splice(i, 1);
+            }
+        }
+        if (this.d2Zones.length > 120) this.d2Zones.splice(0, this.d2Zones.length - 120);
+        if (this._rings) {
+            for (let i = this._rings.length - 1; i >= 0; i--) {
+                this._rings[i].t += dt;
+                if (this._rings[i].t > 0.35) this._rings.splice(i, 1);
+            }
+        }
         for (let i = this.d2Missiles.length - 1; i >= 0; i--) {
             const m = this.d2Missiles[i];
             m.update(dt, this);
@@ -2040,6 +2108,89 @@ export class Game {
                 if (this._slashes[i].t > 0.18) this._slashes.splice(i, 1);
             }
         }
+    }
+
+    /** Onda de color (auras, campo estático). */
+    ringFx(x, y, r, color) {
+        (this._rings ||= []).push({ x, y, r, color, t: 0 });
+    }
+
+    /** Disparo de un mago esqueleto u otra invocación a distancia. */
+    minionShoot(m, target) {
+        const db = SKILL_DB.Teeth;
+        const sub = { ...db, mis: m.ranged, count: [1, 0], el: 'mag', speed: 480, range: 300 };
+        const a = Math.atan2(target.y - (m.y - 20), target.x - m.x);
+        this.d2Missiles.push(new SkillMissile(this, 'Teeth', m.L || 1, sub, m.x, m.y - 20, a, m.damage, 300));
+    }
+
+    /**
+     * Arma de cada habilidad activa equipada (la primera es el ataque básico
+     * de la clase, si tiene). El nivel del arma = puntos en la habilidad.
+     */
+    syncSkillWeapons() {
+        const p = this.player;
+        const rpg = this.rpg;
+        if (!p || !rpg) return;
+        const keep = p.weapons.filter((w) => !w.def.skill);
+        // ataque básico: sube con el nivel del héroe
+        for (const w of keep) if (w.def.type?.startsWith('d2')) w.level = Math.min(20, 1 + Math.floor((p.level - 1) / 2));
+        const old = new Map(p.weapons.filter((w) => w.def.skill).map((w) => [w.def.skill, w]));
+        const list = [...keep];
+        for (const key of rpg.active) {
+            const db = SKILL_DB[key];
+            if (!db) continue;
+            let w = old.get(key);
+            if (!w) {
+                w = new Weapon({
+                    id: 'sk:' + key,
+                    name: key,
+                    icon: '✦',
+                    type: 'd2skill',
+                    skill: key,
+                    baseDamage: 0,
+                    baseCooldown: db.cd || 1,
+                    baseRange: db.range || 400,
+                    projectileCount: 1,
+                    cdDecay: 0.985,
+                    starter: true
+                });
+                w.cooldown = 0.2;
+            }
+            w.level = rpg.skills[key] || 1;
+            list.push(w);
+        }
+        p.weapons = list;
+    }
+
+    onSkillLearned(key, first) {
+        if (first) {
+            const info = this.rpg && this.tree && SKILL_DB[key];
+            if (info) this.hud.showBanner('NUEVA HABILIDAD', '#ffd060', 1.4);
+        }
+        this.syncSkillWeapons();
+    }
+
+    /** Auto-aprender: mismo efecto llamativo que el auto-reparto. */
+    toggleAutoSkills() {
+        if (!this.rpg) return;
+        const on = !this.rpg.auto.skills;
+        this.rpg.setAuto('skills', on);
+        this.syncSkillWeapons();
+        const p = this.player;
+        if (on) {
+            this.hud.showBanner('AUTO-APRENDER ACTIVADO', '#ffd060');
+            this.sfx.play('auto_on', 0.8, 0.2);
+            this.createParticles(p.x, p.y - 30, '#ffcc33', 30);
+            this.createParticles(p.x, p.y - 30, '#66b3ff', 20);
+            this.spawnFx('fireexplode', p.x, p.y + 10, { scale: 1.1 });
+            const n = this.rpg.lastAutoLearned?.length || 0;
+            if (n) this.createFloatingText(`+${n} habilidades`, p.x, p.y - 90, '#ffd060');
+        } else {
+            this.hud.showBanner('AUTO-APRENDER DESACTIVADO', '#9a9080');
+            this.sfx.play('auto_off', 0.7, 0.2);
+            this.createParticles(p.x, p.y - 30, '#77706a', 26);
+        }
+        this.shake(0.12);
     }
 
     spawnFx(name, x, y, { scale = 1 } = {}) {
@@ -2106,6 +2257,21 @@ export class Game {
         }
         for (const m of this.d2Missiles) m.render(ctx);
         for (const f of this.fxList) f.render(ctx);
+        for (const b of this.d2Bolts) b.render(ctx);
+        if (this._rings) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (const r of this._rings) {
+                const k = r.t / 0.35;
+                ctx.strokeStyle = r.color;
+                ctx.globalAlpha = 0.5 * (1 - k);
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.ellipse(r.x, r.y, r.r * (0.85 + 0.15 * k), r.r * 0.5 * (0.85 + 0.15 * k), 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
         this._renderSlashes(ctx);
     }
 

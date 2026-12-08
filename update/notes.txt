@@ -1,3 +1,7 @@
-Globos de vida y maná corregidos: ahora se ven completos y se vacían de arriba abajo como en D2.
-Actualizador propio: descarga solo los archivos que cambian, con aviso, tamaño y progreso.
-Las versiones se publican solas en Releases de GitHub (APK y EXE).
+Árbol de habilidades idéntico al original de D2: 3 pestañas por clase, iconos, flechas, requisitos y nombres en español.
+Más de 150 habilidades clave funcionando como ataques automáticos, con sus efectos y sonidos originales.
+Espacios: 6 activas (la esencia fija + 5 por nivel: 6, 12, 18, 24, 30) y 4 pasivas (2 + nivel 15 y 30). El aura del Paladín va aparte.
+Auto-aprender con build típica por clase y botón llamativo (también al subir de nivel).
+Invocaciones nuevas: gólems, mago esqueleto, cuervos, lobo atroz, oso, guerrero de las sombras, valquiria, hidra y centinelas.
+Estados de D2: congelar, ralentizar, aturdir, veneno, quemadura, empuje y maldiciones.
+Sin teletransporte ni saltos: siguen en el árbol solo como prerrequisito.

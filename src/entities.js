@@ -19,6 +19,7 @@ import { CONFIG } from './config.js';
 import { ENEMIES } from './data.js';
 import { Animator, ENEMY_SPRITES, drawShadow, isCaster } from './d2sprites.js';
 import { D2 } from './d2data.js';
+import { auraOverlays } from './d2skills.js';
 
 export class Player {
     constructor(x, y) {
@@ -215,9 +216,7 @@ export class Player {
     }
 
     getDamageMult() {
-        // Aura de Poder del Paladín: +25% de daño
-        const aura = this.aura === 'might' ? 1.25 : 1;
-        return this._passiveMult('damageMult') * (1 + (this.rpg?.mods.damagePct ?? 0)) * aura;
+        return this._passiveMult('damageMult') * (1 + (this.rpg?.mods.damagePct ?? 0));
     }
     getAreaMult() {
         return this._passiveMult('areaMult') * (1 + (this.rpg?.mods.areaPct ?? 0));
@@ -338,20 +337,25 @@ export class Player {
 
         if (this.anim?.sprite) {
             drawShadow(ctx, this.x, this.y + 2, 22);
-            if (this.aura && !this.auraAnim) {
-                this.auraAnim = new Animator('missiles', 'mightback');
-                this.auraAnim.play('all');
-                this.auraFront = new Animator('missiles', 'mightfront');
-                this.auraFront.play('all');
+            // Aura activa del Paladín (overlay original delante y detrás)
+            const ov = auraOverlays(this.rpg);
+            const key = ov ? ov.back + '|' + ov.front : null;
+            if (key !== this._auraKey) {
+                this._auraKey = key;
+                this.auraAnim = ov ? new Animator('missiles', ov.back) : null;
+                this.auraAnim?.play('all');
+                this.auraFront = ov?.front ? new Animator('missiles', ov.front) : null;
+                this.auraFront?.play('all');
+                this.auraTint = ov?.tint || undefined;
             }
             if (this.auraAnim) {
-                this.auraFront.t = this.auraAnim.t;
-                this.auraAnim.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85 });
+                if (this.auraFront) this.auraFront.t = this.auraAnim.t;
+                this.auraAnim.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85, filter: this.auraTint });
             }
             this.anim.draw(ctx, this.x, this.y + 6, {
                 filter: this.hurtFlash > 0 ? 'sepia(1) saturate(6) hue-rotate(-30deg)' : undefined
             });
-            if (this.auraAnim) this.auraFront.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85 });
+            if (this.auraFront) this.auraFront.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85, filter: this.auraTint });
             this._renderGarlic(ctx);
             ctx.restore();
             return;
@@ -443,6 +447,8 @@ export class Enemy {
         this.slowPct = 0;
         // Flag used to mark clone-spawned enemies so they don't re-clone.
         this.isClone = false;
+        // Estados de D2 (habilidades): congelado, aturdido, veneno, quemadura, maldiciones
+        this.st = { freeze: 0, stun: 0, poison: 0, poisonT: 0, burn: 0, burnT: 0, kx: 0, ky: 0, curseT: 0, amp: 0, weaken: 0, reflect: 0, tap: 0, elemAmp: 0, curseTint: null, dotTick: 0 };
         // Sprite de D2
         this.d2 = ENEMY_SPRITES[type.id] || null;
         this.anim = null;
@@ -453,6 +459,44 @@ export class Enemy {
         }
     }
 
+    /** Aplica estados de las habilidades de D2. */
+    applyStatus(o) {
+        const s = this.st;
+        if (o.slow) {
+            this.slowTimer = Math.max(this.slowTimer, o.dur || 2);
+            this.slowPct = Math.max(this.slowPct || 0, Math.min(0.8, o.slow));
+        }
+        const res = this.boss ? 0.35 : 1; // los jefes resisten el control
+        if (o.freeze) s.freeze = Math.max(s.freeze, o.freeze * res);
+        if (o.stun) s.stun = Math.max(s.stun, o.stun * res);
+        if (o.poison) {
+            s.poison = Math.max(s.poison, o.poison);
+            s.poisonT = Math.max(s.poisonT, o.dur || 3);
+        }
+        if (o.burn) {
+            s.burn = Math.max(s.burn, o.burn);
+            s.burnT = Math.max(s.burnT, o.dur || 2);
+        }
+        if (o.knockX || o.knockY) {
+            s.kx += (o.knockX || 0) * res;
+            s.ky += (o.knockY || 0) * res;
+        }
+        if (o.amp || o.weaken || o.reflect || o.tap || o.elemAmp) {
+            s.curseT = Math.max(s.curseT, o.dur || 5);
+            if (o.amp) s.amp = Math.max(s.amp, o.amp);
+            if (o.weaken) s.weaken = Math.max(s.weaken, o.weaken);
+            if (o.reflect) s.reflect = Math.max(s.reflect, o.reflect);
+            if (o.tap) s.tap = Math.max(s.tap, o.tap);
+            if (o.elemAmp) s.elemAmp = Math.max(s.elemAmp, o.elemAmp);
+            if (o.curseTint) s.curseTint = o.curseTint;
+        }
+    }
+
+    /** Daño que hace este enemigo (Debilitar lo reduce). */
+    get hitDamage() {
+        return this.damage * (1 - (this.st.curseT > 0 ? this.st.weaken : 0));
+    }
+
     update(dt, game) {
         const dx = game.player.x - this.x;
         const dy = game.player.y - this.y;
@@ -461,6 +505,36 @@ export class Enemy {
             vy = 0;
         const tx = d > 0.01 ? dx / d : 0;
         const ty = d > 0.01 ? dy / d : 0;
+
+        // Estados de D2: venenos/quemaduras, empujes y control
+        const st = this.st;
+        if (st.curseT > 0) {
+            st.curseT -= dt;
+            if (st.curseT <= 0) Object.assign(st, { amp: 0, weaken: 0, reflect: 0, tap: 0, elemAmp: 0, curseTint: null });
+        }
+        st.dotTick -= dt;
+        if (st.dotTick <= 0 && (st.poisonT > 0 || st.burnT > 0)) {
+            st.dotTick = 0.5;
+            const dot = (st.poisonT > 0 ? st.poison : 0) + (st.burnT > 0 ? st.burn : 0);
+            if (dot > 0) this.takeDamage(dot * 0.5, { noSplash: true, el: st.poisonT > 0 ? 'pois' : 'fire' });
+        }
+        if (st.poisonT > 0) st.poisonT -= dt;
+        if (st.burnT > 0) st.burnT -= dt;
+        if (st.kx || st.ky) {
+            this.x += st.kx * dt;
+            this.y += st.ky * dt;
+            st.kx *= Math.pow(0.02, dt);
+            st.ky *= Math.pow(0.02, dt);
+            if (Math.abs(st.kx) + Math.abs(st.ky) < 5) st.kx = st.ky = 0;
+        }
+        if (st.freeze > 0 || st.stun > 0) {
+            st.freeze = Math.max(0, st.freeze - dt);
+            st.stun = Math.max(0, st.stun - dt);
+            if (this.flashTimer > 0) this.flashTimer -= dt;
+            if (this.slowTimer > 0) this.slowTimer -= dt;
+            if (this.anim && st.freeze <= 0) this.anim.update(dt * 0.3);
+            return;
+        }
 
         // Decay slow timer.
         if (this.slowTimer > 0) this.slowTimer -= dt;
@@ -609,6 +683,14 @@ export class Enemy {
 
     takeDamage(damage, opts) {
         let dmg = damage;
+        // Maldiciones: Amplificar daño y Reducir resistencias (y Convicción)
+        const st = this.st;
+        if (st && st.curseT > 0) {
+            dmg *= 1 + st.amp;
+            if (opts?.el && opts.el !== 'phys') dmg *= 1 + st.elemAmp;
+            if (st.tap) Enemy.onLifeTap?.(dmg * st.tap);
+        }
+        if (Enemy.elemTakenAll && opts?.el && opts.el !== 'phys') dmg *= 1 + Enemy.elemTakenAll;
         if (this.shielded && this.shieldHp > 0) {
             const reduction = this.type.damageReduction ?? 0.5;
             dmg = damage * (1 - reduction);
@@ -632,7 +714,18 @@ export class Enemy {
         const sc = m.scale ?? 1;
         drawShadow(ctx, this.x, this.y + 2, this.size * 1.1);
         let filter = m.tint;
-        if (this.slowTimer > 0) filter = (filter ? filter + ' ' : '') + 'hue-rotate(180deg) saturate(0.6) brightness(1.2)';
+        if (this.slowTimer > 0 || this.st.freeze > 0) filter = (filter ? filter + ' ' : '') + 'hue-rotate(180deg) saturate(0.6) brightness(1.2)';
+        else if (this.st.poisonT > 0) filter = (filter ? filter + ' ' : '') + 'hue-rotate(70deg) saturate(1.6)';
+        if (this.st.curseT > 0 && this.st.curseTint) {
+            ctx.save();
+            ctx.strokeStyle = this.st.curseTint;
+            ctx.globalAlpha = 0.7;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(this.x, this.y + 2, this.size + 6, (this.size + 6) * 0.42, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
         if (this.bomber && this.fuseArmed && Math.floor(performance.now() / 120) % 2 === 0) {
             filter = 'brightness(2.5)';
         }

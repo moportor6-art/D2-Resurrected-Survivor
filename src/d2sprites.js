@@ -278,6 +278,7 @@ export class Corpse {
         this.anim = new Animator('monsters', map.tok);
         this.anim.dirVec = { ...(enemy.anim?.dirVec || { x: 0, y: 1 }) };
         this.anim.play('dt', true);
+        this.maxHp = enemy.maxHp || 40; // para Explosión de cadáveres
         this.life = 6;
         this.shouldRemove = false;
     }

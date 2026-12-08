@@ -64,6 +64,12 @@ export class D2Hud {
         this.banner = null; // {text, color, t, dur}
         this.press = null;
         this._tints = new Map();
+        this.icons = {};
+        this.treeData = null;
+        fetch('./assets/d2/skills/tree.json')
+            .then((r) => r.json())
+            .then((t) => (this.treeData = t))
+            .catch(() => {});
         this._load();
     }
 
@@ -227,6 +233,14 @@ export class D2Hud {
             }
         }
 
+        // iconos de habilidad en las casillas izquierda y derecha
+        if (rpg) {
+            const left = rpg.active[0] || null;
+            const right = rpg.aura || rpg.active[rpg.active.length - 1] || null;
+            this._skillIcon(ctx, rpg.classId, left, 157, 91);
+            if (right && right !== left) this._skillIcon(ctx, rpg.classId, right, 515, 91);
+        }
+
         // botones de nuevo punto (como en D2)
         if (rpg?.statPoints > 0) {
             const pr = this.press === 'levelStats';
@@ -253,6 +267,22 @@ export class D2Hud {
 
         this._renderBanner(ctx, game);
         ctx.restore();
+    }
+
+    _skillIcon(ctx, cls, key, nx, ny) {
+        if (!key || !this.treeData) return;
+        const info = this.treeData[cls]?.skills.find((s) => s.key === key);
+        if (!info) return;
+        let atlas = this.icons[cls];
+        if (atlas === undefined) {
+            this.icons[cls] = null;
+            loadImage(`./assets/d2/skills/${cls}_icons.webp`).then((im) => (this.icons[cls] = im));
+            return;
+        }
+        if (!atlas) return;
+        const sx = (info.icon % 10) * 96;
+        const sy = Math.floor(info.icon / 10) * 96;
+        ctx.drawImage(atlas, sx, sy, 96, 96, cx(nx + 0.5), cy(ny + 0.5), 31 * S, 30 * S);
     }
 
     _autoButton(ctx, on) {

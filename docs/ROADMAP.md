@@ -74,8 +74,8 @@ Leyenda: ✅ hecho · ❌ pendiente
 - ✅ Golpe Devastador (daño en área de cada impacto, crece con el nivel)
 - ✅ Auto-reparto de atributos por clase con botón AUTO y efecto al activar/desactivar
 - ✅ Sonidos originales (golpes, flechas, hechizos, pociones, subida de nivel, muertes de monstruos y del héroe)
-- ❌ Auto-aprender habilidades → pasa a la 0.3 con el árbol original
-- ❌ Iconos de habilidad en las casillas izquierda/derecha del panel → 0.3
+- ✅ Auto-aprender habilidades → hecho en la 0.3
+- ✅ Iconos de habilidad en las casillas izquierda/derecha del panel → hecho en la 0.3
 
 ### 0.2.1 · Arreglos ✅
 - ✅ Globos de vida y maná completos, sobre el cuenco, y se vacían de arriba abajo como en D2
@@ -83,8 +83,23 @@ Leyenda: ✅ hecho · ❌ pendiente
 - ✅ Releases automáticas en GitHub con la APK y el EXE en cada versión
 - ✅ La APK lleva número de versión (Android la reconoce como más nueva)
 
+### 0.3 · Habilidades ✅
+- ✅ Árbol de habilidades original de las 7 clases: fondos, 3 pestañas, iconos reales, requisitos de nivel y prerrequisitos (tecla T o botón Habilidades del minipanel; pausa el juego)
+- ✅ Unas 150 habilidades con efecto: proyectiles, lluvias, cadenas de rayos, zonas, explosiones, golpes, invocaciones, centinelas, maldiciones, auras y pasivas
+- ✅ Efectos de hechizo originales (missiles de D2) y sus sonidos
+- ✅ Espacios: 6 activas (1 fija + 5 a niveles 6/12/18/24/30) y 4 pasivas (2 + nivel 15 + nivel 30); Golpe Devastador fijo; el aura del Paladín va aparte ("Usar esta aura")
+- ✅ Sinergias (+4 % por nivel de habilidades del mismo elemento y pestaña)
+- ✅ Estados: congelar, ralentizar, veneno, quemadura, aturdir, empujar, maldiciones (Amplificar Daño, Debilitar, Doncella de Hierro, Robar Vida…)
+- ✅ Invocaciones: esqueletos, magos, gólems, valquiria, lobos, cuervos, osos, enredaderas, espíritus, hidras y centinelas de la Asesina
+- ✅ Auto-aprender con build típica por clase y botón llamativo (brillo dorado + fuego + sonido al activar, humo y sonido grave al desactivar)
+- ✅ Sin teletransportes ni saltos: Teletransporte, Salto, Ataque con Salto, Carga, Golpe del Dragón Volador, Ráfaga y similares quedan bloqueados en el árbol (sirven de prerrequisito, no hacen nada)
+- ✅ El maná solo se gasta si la habilidad hace algo (las maldiciones no se repiten sobre el mismo enemigo, Explosión de Cadáver solo con enemigos cerca)
+- Notas: el Nigromante, la Druida y la Asesina tienen habilidades "esencia" (invocaciones/centinelas) que no ocupan espacio; la Cambiaforma de la Druida es solo prerrequisito (sin transformación visual todavía); la Valquiria usa el sprite de la Amazona tintado; parte de las invocaciones se escalaron con Lanczos en lugar de IA
+- ❌ Transformaciones de la Druida (Hombre lobo/Oso) con sprite propio → 0.5/0.7
+- ❌ Descripciones largas de algunas habilidades aparecen recortadas → 0.6 (menús)
+
 ### Pendiente
-- ❌ 0.3 Habilidades · ❌ 0.4 Acto I · ❌ 0.5 Botín · ❌ 0.6 Menús · ❌ 0.7 Survivor completo
+- ❌ 0.4 Acto I · ❌ 0.5 Botín · ❌ 0.6 Menús · ❌ 0.7 Survivor completo
 - ❌ 0.8–0.95 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.7)
