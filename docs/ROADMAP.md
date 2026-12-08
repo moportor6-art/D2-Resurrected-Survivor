@@ -352,7 +352,23 @@ escalado en cada fotograma, lienzo a 2x).
   resistencias con su máximo (75 %), hallazgo mágico y oro, +habilidades
 - ❌ **Vida como D2**: hoy la vida es el doble de la de D2 (Nigromante nivel 10 con 40 de Vitalidad: D2 = 108, juego = 217)
   porque el survivor tiene hordas; el maná ya es exacto (83). Opción: vida exacta de D2 y ajustar el daño de los
-  monstruos, o mantener ×2 y mostrarlo claro en la hoja
+  monstruos, o mantener ×2 y mostrarlo claro en la hoja → **decidido: se mantiene ×2** (equilibrada con el daño de
+  las hordas) y la hoja lo explica
+- ❌ **Regeneración de maná de los magos**: en D2 todas las clases rellenan la barra en 120 s y la diferencia sale
+  del maná por punto (Hechicera/Nigromante/Druida 2, Asesina 1,75, Amazona/Paladín 1,5, Bárbaro 1). Como aquí se
+  lanza mucho más, cada clase rellena en un tiempo distinto: Hechicera 45 s · Nigromante 50 s · Druida 55 s ·
+  Asesina 60 s · Amazona y Paladín 65 s · Bárbaro 70 s
+- ❌ Cada punto de Energía por encima del inicial da además **+1 % de regeneración de maná** (la Energía ayuda dos
+  veces). Ejemplo nivel 10 con 30 puntos en Energía: Hechicera 1,6 → 3,3/s, Nigromante 1,4 → 2,5/s, Bárbaro 0,7 → 0,9/s
+
+### 0.78 · Hechizos (talismanes) como D2 ❌ (prioridad 2)
+- ❌ Los 3 tamaños con sus afijos originales: Hechizo pequeño (1×1), grande (1×2) y gigante (1×3), con vida, maná,
+  resistencias, daño, regeneración de maná, hallazgo mágico… y en el gigante **+1 a una rama de habilidades**
+- ❌ Funcionan desde la mochila como en D2, sin el tope actual de 6
+- ❌ **Hechizos únicos «chetados» con probabilidad muy baja**: Aniquilus (+1 a todas las habilidades, +atributos,
+  +resistencias, +experiencia), Antorcha del Fuego Infernal (+3 a las habilidades de una clase, +atributos,
+  +resistencias) y Fortuna de Gheed (+oro, +hallazgo mágico, precios más bajos). Solo uno de cada en el inventario,
+  como en D2, y con su probabilidad propia muy pequeña (de jefes o élites) en lugar de las misiones de Diablo Clon y Uber
 
 ### 0.8 · Menús originales de D2 ❌ (prioridad 3)
 - ❌ **Menú principal original** (logo de Diablo II en llamas, botones de piedra de D2) en lugar del de la plantilla
@@ -370,7 +386,7 @@ escalado en cada fotograma, lienzo a 2x).
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ❌ 0.76 Arreglos urgentes (menú seguro, cambio de camino, arma del camino) · ❌ 0.77 Hoja de personaje y equilibrio · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ❌ 0.76 Arreglos urgentes (menú seguro, cambio de camino, arma del camino) · ❌ 0.77 Hoja de personaje y equilibrio · ❌ 0.78 Hechizos (talismanes) · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
@@ -388,7 +404,8 @@ escalado en cada fotograma, lienzo a 2x).
 | **0.7 · Gemas, joyas, Cubo y doble arma** | Gemas de D2 (7 tipos × 5 calidades) y joyas para engastar; **Cubo Horádrico con las recetas originales** (gemas, runas, pociones, ranuras, mejorar únicos, rehacer mágicos/raros, vaciar ranuras); cargas de habilidad; Bárbaro con dos armas; Equipar lo mejor pregunta antes de cambiar un único. | d2data |
 | **0.75 · El equipo se ve en el héroe** | Héroe compuesto por capas en tiempo real como D2 (casco, armadura ligera/media/pesada, arma, escudo, segunda arma) con las animaciones de cada tipo de arma. | d2char, d2exp |
 | **0.76 · Arreglos urgentes** | Confirmar al salir y menú sin toques fantasma; cambio de camino que borra todas las habilidades (también pasivas) y rellena con las populares; el arma del camino se equipa y se ve; tinte de estado del héroe a resolución completa. | — |
-| **0.77 · Hoja de personaje y equilibrio** | Cada atributo explica qué da, por punto y su tope; estadísticas completas; vida como D2 (decidir ×2). | — |
+| **0.77 · Hoja de personaje y equilibrio** | Cada atributo explica qué da, por punto y su tope; estadísticas completas; vida ×2 explicada; los magos regeneran más maná (por clase y +1 % por punto de Energía). | — |
+| **0.78 · Hechizos (talismanes)** | Hechizo pequeño, grande y gigante con sus afijos (+1 a rama en el gigante); únicos chetados (Aniquilus, Antorcha, Gheed) con probabilidad muy baja. | — |
 | **0.8 · Menús originales de D2** | Menú principal con el logo en llamas, selector oficial de personajes con animaciones reescaladas con IA, menú de pausa como D2 (Opciones, Guardar y salir), paneles con gráficos de D2. | d2data, d2exp |
 | **0.82 · Cinemáticas y música** | Intros de D2 y LoD, música original. | d2video, d2xvideo, d2music, d2xmusic |
 | **0.83 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
