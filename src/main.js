@@ -1341,7 +1341,7 @@ export class Game {
             this.shake(0.5);
             this.audio.explosion();
             this.achievements.onBossDefeated(e.id);
-            this._announce(`${e.id.replace('_', ' ')} defeated`);
+            this._announce(`${e.type?.name || e.id} derrotado`);
             // Mark no-hit-boss if the player's unhit streak is longer than
             // the fight itself. We use the unhit timer (seconds without
             // damage) as a cheap proxy; any damage during the fight resets it.

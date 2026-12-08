@@ -597,10 +597,10 @@ export class UI {
                     ? lvl >= CONFIG.WEAPON_MAX_LEVEL
                     : lvl >= CONFIG.PASSIVE_MAX_STACK;
             const label = isMaxed
-                ? ' (MAXED)'
+                ? ' (MÁX.)'
                 : lvl > 0
-                  ? ` (${up.type === 'weapon' ? 'Lv.' : 'x'}${lvl + 1})`
-                  : ' (New!)';
+                  ? ` (${up.type === 'weapon' ? 'Nv.' : 'x'}${lvl + 1})`
+                  : ' (¡Nueva!)';
             const willEvolve =
                 up.type === 'weapon' &&
                 !isMaxed &&
