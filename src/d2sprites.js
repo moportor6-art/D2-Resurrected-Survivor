@@ -48,6 +48,25 @@ export const ENEMY_SPRITES = {
     chrono_lich: { tok: 'an', scale: 1.45, tint: 'hue-rotate(220deg) brightness(1.1)' }
 };
 
+const tintCache = new Map(); // img -> Map(filter -> canvas)
+
+/** Copia de una hoja con un filtro CSS aplicado (se calcula una sola vez). */
+function tinted(img, filter) {
+    let m = tintCache.get(img);
+    if (!m) tintCache.set(img, (m = new Map()));
+    let c = m.get(filter);
+    if (c) return c;
+    if (typeof document === 'undefined') return img;
+    c = document.createElement('canvas');
+    c.width = img.naturalWidth || img.width;
+    c.height = img.naturalHeight || img.height;
+    const g = c.getContext('2d');
+    g.filter = filter;
+    g.drawImage(img, 0, 0);
+    m.set(filter, c);
+    return c;
+}
+
 /** Escala de dibujo: píxeles del atlas (x2) → píxeles del mundo. */
 export const DRAW_SCALE = 0.74;
 
@@ -211,13 +230,20 @@ export class Animator {
         const [si, sx, sy, sw, sh, ox, oy] = f;
         const k = DRAW_SCALE * (opts.scale ?? 1);
         const prevA = ctx.globalAlpha;
-        const prevF = ctx.filter;
         if (opts.alpha !== undefined) ctx.globalAlpha = prevA * opts.alpha;
-        let filter = opts.filter || 'none';
-        if (opts.flash) filter = (filter === 'none' ? '' : filter + ' ') + 'brightness(2.2)';
-        if (filter !== 'none') ctx.filter = filter;
-        ctx.drawImage(imgs[si], sx, sy, sw, sh, x + ox * k, y + oy * k, sw * k, sh * k);
-        ctx.filter = prevF;
+        // Los tintes se pre-renderizan una vez por hoja: ctx.filter por dibujo es
+        // muy lento en móviles con cientos de enemigos.
+        const src = opts.filter ? tinted(imgs[si], opts.filter) : imgs[si];
+        const dx = x + ox * k, dy = y + oy * k, dw = sw * k, dh = sh * k;
+        ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+        if (opts.flash) {
+            // destello de golpe: segunda pasada aditiva
+            const op = ctx.globalCompositeOperation;
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = prevA * 0.55;
+            ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+            ctx.globalCompositeOperation = op;
+        }
         ctx.globalAlpha = prevA;
         return true;
     }

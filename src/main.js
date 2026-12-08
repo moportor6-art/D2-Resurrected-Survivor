@@ -1856,6 +1856,18 @@ export class Game {
 
         ctx.restore();
 
+        // Radio de luz del héroe (como en D2): oscurece lo lejano, enemigos incluidos.
+        if (this.player) {
+            const px = this.player.x - this.camera.worldX;
+            const py = this.player.y - this.camera.worldY - 30;
+            const rg = ctx.createRadialGradient(px, py, 160, px, py, 700);
+            rg.addColorStop(0, 'rgba(0,0,0,0)');
+            rg.addColorStop(0.6, 'rgba(0,0,0,0.25)');
+            rg.addColorStop(1, 'rgba(0,0,0,0.7)');
+            ctx.fillStyle = rg;
+            ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        }
+
         // 3) Screen-space effects (flash, pulses, vignette) on top — these
         //    render relative to the viewport, not the world.
         this.effects.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
@@ -1944,15 +1956,6 @@ export class Game {
         const ctx = this.ctx;
         ctx.fillStyle = this._groundPattern;
         ctx.fillRect(this.camera.worldX - 4, this.camera.worldY - 4, CONFIG.CANVAS_WIDTH + 8, CONFIG.CANVAS_HEIGHT + 8);
-        // viñeta de luz alrededor del héroe (radio de luz de D2)
-        if (this.player) {
-            const p = this.player;
-            const rg = ctx.createRadialGradient(p.x, p.y, 120, p.x, p.y, 620);
-            rg.addColorStop(0, 'rgba(0,0,0,0)');
-            rg.addColorStop(1, 'rgba(0,0,0,0.55)');
-            ctx.fillStyle = rg;
-            ctx.fillRect(this.camera.worldX - 4, this.camera.worldY - 4, CONFIG.CANVAS_WIDTH + 8, CONFIG.CANVAS_HEIGHT + 8);
-        }
     }
 
     _renderEnemies(ctx) {
