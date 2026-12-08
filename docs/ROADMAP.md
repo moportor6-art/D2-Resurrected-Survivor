@@ -1,15 +1,72 @@
-# Roadmap
+# Roadmap hasta la 1.0
 
-Regla fija: **nada de teletransporte ni saltos** para el jugador (Teletransporte, Salto, Ataque
-con salto, Carga…). En un survivor se bugean y rompen el ritmo.
+Filosofía: poco y sólido antes que mucho a medias. Cada versión deja el juego jugable y en armonía
+(mecánicas, progresión, narrativa, presentación). Prioridad: **Survivor sólido con la cara de D2** →
+**Historia por actos** → **Cinemáticas** integradas en ambos.
 
-| Versión | Contenido | MPQ |
+## Reglas fijas de diseño
+
+- **Sistemas de D2 tal cual**: Fuerza/Destreza/Vitalidad/Energía con sus fórmulas, vida y maná con
+  regeneración, pociones (vida, maná, rejuvenecimiento) en el cinturón.
+- **Cada clase arranca con su esencia** (ataque automático desde el minuto 0):
+
+  | Clase | Ataque inicial | Por qué |
+  | --- | --- | --- |
+  | Bárbaro | Golpe físico con el arma | Físico puro, como en D2 |
+  | Paladín | Golpe físico + aura pasiva (Poder) | Las auras son perfectas para un survivor |
+  | Amazona | Flecha física (luego Flecha Mágica) | Arquera desde el inicio |
+  | Asesina | Golpe con garras + Explosión de Fuego (trampa) | Mezcla física/trampas |
+  | Hechicera | Proyectil de Fuego, coste de maná mínimo | Su hechizo base |
+  | Nigromante | Dientes + **Resucitar Esqueleto con los cadáveres** | Su invocación compensa su debilidad física |
+  | Druida | Golpe físico + Invocar Cuervo | Naturaleza/invocación |
+
+- **Sin maná no hay tiempo muerto**: el lanzador ataca con el arma hasta recuperar maná (clic izquierdo de D2).
+- **Pasiva común "Golpe Devastador"** (inspirada en Warcraft III): parte del daño de cada impacto,
+  físico o mágico, salpica en área. Sube con el nivel y con puntos.
+- **Prohibido para el jugador**: Teletransporte, Salto, Ataque con Salto, Carga, Vuelo del Dragón.
+  Torbellino se adapta a giro **en el sitio**.
+- Nada de anuncios, donaciones ni ventas.
+
+## Fase 1 — Modo Survivor sólido (0.2 → 0.7)
+
+| Ver. | Qué se hace | MPQ |
 | --- | --- | --- |
-| **0.1** ✅ | Pipeline propio MPQ→DCC→PNG, escalado x2 con IA, los 7 personajes animados en 16 direcciones, monstruos del Acto I y Andariel con muerte y cadáveres, profundidad por Y, suelo provisional, interfaz en español, builds de Android y Windows | d2char, d2data, d2exp, Patch |
-| 0.2 | Oleadas propias del Acto I (Caídos en grupo con su Chamán que los revive, zombis lentos, esqueletos con escudo, pícaras arqueras), XP y botín ajustados, jefes únicos (Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre) | d2data |
-| 0.3 | Suelo y decorado reales del Acto I (baldosas DT1: Páramo de Sangre, Cementerio), luz radial y sombras | d2data |
-| 0.4 | Habilidades por clase como armas automáticas con sus efectos originales (Bola de Fuego, Lanza de Hueso, Martillo Bendito, Flecha Múltiple…) y sus sonidos | d2data, d2sfx |
-| 0.5 | Botín visual: iconos de objetos (DC6), orbes de vida y maná, oro, rayo de luz de únicos | d2data |
-| 0.6 | El equipo cambia el aspecto del héroe (armaduras ligera/media/pesada, cascos, armas y escudos reales) | d2char |
-| 0.7 | Andariel como jefa final del Acto I con sus ataques, y progresión entre actos | d2data |
-| 0.8+ | Actos II a V (Duriel, Mefisto, Diablo, Baal), runas como evoluciones, menús estilo D2, música | d2exp, d2music |
+| **0.2 · Núcleo D2** | HUD real de D2 (panel inferior, globos de vida/maná, cinturón, fuente D2). Stats, maná, regeneración y pociones como en D2. Ataque inicial por clase (tabla) y Golpe Devastador. Sonidos básicos (golpes, pociones, muerte). | d2data, d2sfx |
+| **0.3 · Habilidades** | Árbol de habilidades de D2 real (3 pestañas por clase, iconos originales) con 4-5 habilidades elegidas por pestaña como armas automáticas, sinergias incluidas. Efectos de hechizo originales (missiles) y sus sonidos. | d2data, d2sfx |
+| **0.4 · Acto I en serio** | Suelo y decorado reales del Páramo de Sangre. Oleadas con comportamiento de D2 (el Chamán revive Caídos, Pícaras arqueras…). Campeones y únicos con afijos (Extra Rápido, Encantado de Fuego…). Jefes: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold y Andariel como final de 15 min. | d2data |
+| **0.5 · Botín e inventario** | Inventario de D2 con rejilla e iconos reales, colores de rareza, oro, runas y palabras rúnicas, alijo entre partidas. El equipo cambia el aspecto del héroe (armadura ligera/media/pesada, cascos, armas). | d2data, d2char |
+| **0.6 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. **Menú gráfico**: FPS (30/60/120/sin límite), escala de resolución, calidad de sprites (IA/original), efectos, sombras, radio de luz, temblor, números de daño, idioma, audio y controles. Música original. | d2data, d2music |
+| **0.7 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
+
+**Hito 0.7**: Survivor completo y disfrutable, con toda la interfaz de D2.
+
+## Fase 2 — Modo Historia (0.8 → 0.95)
+
+Estructura: zonas como mapas con objetivo (no mundo abierto con rutas complejas), con el ritmo de combate
+del survivor y la narrativa de D2. Así los dos modos comparten sistemas y no se pisan.
+
+| Ver. | Qué se hace | MPQ |
+| --- | --- | --- |
+| **0.8 · Acto I historia** | Campamento de las Pícaras como base (Akara, Charsi, Kashya, Gheed, Warriv, Deckard Cain con sus paneles). Misiones: Guarida del Mal, Cementerio, Piedras de Cairn/Tristram, Torre Olvidada, Herrero, Andariel. Diálogos con voces originales. Mercenaria pícara opcional. | d2data, d2speech |
+| **0.9 · Actos II y III** | Lut Gholein y Kurast con sus misiones, NPC y jefes. | d2speech |
+| **0.95 · Actos IV y V** | Fortaleza del Pandemonio y Harrogath, Diablo y Baal. | d2exp, d2xtalk |
+
+## Fase 3 — Cinemáticas (paralela a la Fase 2)
+
+Las cinemáticas originales están en `d2video.mpq` y `d2xvideo.mpq` (formato Bink); ffmpeg las convierte a WebM.
+
+- **Historia**: intro y las cinemáticas entre actos, cada una en su sitio.
+- **Survivor**: la cinemática de cada acto se ve al desbloquear su zona, y la final al vencer a Baal.
+- Siempre se pueden saltar y volver a ver desde el menú.
+
+## 1.0 — Pulido final
+
+Balance de las 7 clases en ambos modos, logros, guardado estable, rendimiento en Android y Windows y
+revisión de que todo se sienta como D2.
+
+## Qué se deja fuera y por qué
+
+- **Multijugador**: rompe el enfoque y multiplica el trabajo.
+- **Aguante (stamina)**: en un survivor siempre se corre; solo estorbaría.
+- **Mundo abierto con rutas y laberintos generados**: mapas con objetivo dan el mismo sabor con mucho menos riesgo.
+- **Teletransporte y saltos**: ya se bugearon antes en un survivor.
