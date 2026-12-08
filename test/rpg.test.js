@@ -15,6 +15,10 @@ import {
     sellPrice
 } from '../src/rpg-items.js';
 import { RPG, RUNES, RUNEWORDS, SETS, UNIQUES } from '../src/rpg-data.js';
+import { lootFilter } from '../src/d2items.js';
+
+// 0.6: la mochila es una rejilla de D2; los objetos se buscan por su posición real.
+const at = (rpg, it) => rpg.bag.indexOf(it);
 
 function seeded(seed = 1) {
     let s = seed >>> 0;
@@ -113,12 +117,12 @@ test('uniques and set pieces roll their fixed stat lines', () => {
 
 test('equip checks level requirement and swaps with the bag', () => {
     const { rpg } = hero();
-    const hi = generateItem({ ilvl: 40, rarity: 'rare', slot: 'helm', rng: seeded(5) });
+    const hi = generateItem({ ilvl: 40, rarity: 'rare', slot: 'helm', rng: seeded(5), allow: lootFilter(rpg) });
     hi.req = 99;
     rpg.pickup(hi);
-    assert.equal(rpg.equipFromBag(0).ok, false);
+    assert.equal(rpg.equipFromBag(at(rpg, hi)).ok, false);
     hi.req = 1;
-    assert.ok(rpg.equipFromBag(0).ok);
+    assert.ok(rpg.equipFromBag(at(rpg, hi)).ok);
     assert.equal(rpg.equip.helm, hi);
     assert.ok(rpg.unequip('helm').ok);
     assert.equal(rpg.equip.helm, null);
@@ -129,10 +133,13 @@ test('equipped gear feeds Player stats and set bonuses stack', () => {
     const set = SETS.tal_rasha;
     p.level = 25; // set pieces require level 20
     const before = p.getCooldownMult();
+    const got = [];
     for (const piece of set.pieces.slice(0, 3)) {
-        rpg.pickup(generateItem({ ilvl: 30, rarity: 'set', slot: piece.slot, rng: seeded(9) }));
+        const it = generateItem({ ilvl: 30, rarity: 'set', slot: piece.slot, rng: seeded(9) });
+        got.push(it);
+        rpg.pickup(it);
     }
-    for (let i = 0; i < 3; i++) assert.ok(rpg.equipFromBag(i).ok);
+    for (const it of got) assert.ok(rpg.equipFromBag(at(rpg, it)).ok);
     assert.equal(Object.values(rpg.setCounts)[0], 3);
     assert.ok(p.getCooldownMult() < before);
 });
@@ -166,10 +173,12 @@ test('socketRune consumes the rune from the bag', () => {
     w.sockets = 1;
     w.socketed = [];
     rpg.pickup(w);
-    rpg.pickup({ uid: 'x', kind: 'rune', idx: 0, name: 'El', rarity: 'rune' });
-    const r = rpg.socketRune('bag', 1, 'bag', 0);
+    const rune = { uid: 'x', kind: 'rune', idx: 0, name: 'El', rarity: 'rune' };
+    rpg.pickup(rune);
+    const ri = at(rpg, rune);
+    const r = rpg.socketRune('bag', ri, 'bag', at(rpg, w));
     assert.ok(r.ok);
-    assert.equal(rpg.bag[1], null);
+    assert.equal(rpg.bag[ri], null);
     assert.deepEqual(w.socketed, ['El']);
 });
 

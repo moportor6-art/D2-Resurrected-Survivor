@@ -1,9 +1,8 @@
-Ultra más estable con muchos monstruos: los colores de campeones y estados ya no se generan sin parar y no se dibuja lo que está fuera de la pantalla.
-Proyectiles como en D2: Saeta cargada, Disparo múltiple, Ráfaga, Dientes y Furia de rayos aumentan 1 por nivel; Cuervos hasta 5.
-Atributos como en D2: la Fuerza sube el daño cuerpo a cuerpo y la Destreza el daño con arco y jabalina, la precisión, la defensa y el bloqueo. El maná se recarga más lento: ahora la Energía se nota.
-Acierto y fallo como en D2 ("Fallo" en gris). Los hechizos nunca fallan; Flecha guiada y Golpear con escudo siempre aciertan. Los monstruos también te pueden fallar y puedes bloquear con escudo.
-Resistencias de fuego, frío, rayo y veneno (máximo 75 %): ahora sí sirven las auras de resistencia del Paladín, Salvación y la Resistencia natural del Bárbaro.
-El frío te enfría (azul, más lento al moverte y atacar) y el veneno pone el globo verde y puede matarte. Icono de maldición sobre el héroe.
-Pociones automáticas (menú de pausa): vida, maná, rejuvenecedora, antídoto y deshielo, con el porcentaje y el orden que elijas.
-Las pociones se apilan hasta 999 por casilla. Nuevas Poción Antídoto y Poción de Deshielo.
-Hoja de personaje con índice de ataque, defensa, probabilidad de acertar, bloqueo, maná por segundo y resistencias.
+Inventario como el de D2: rejilla de 10×4 donde cada objeto ocupa su tamaño real (armaduras 2×3, anillos 1×1…), con los iconos originales y todo a la vista sin desplazarse.
+Toca un objeto y luego una casilla vacía para moverlo; doble toque para equipar o usar. Los objetos que no puedes usar se ven en rojo.
+Alijo de D2 de 10×10 con pestañas: el Mercader vende cofres extra (hasta 4) y el Cubo Horádrico (3×4 de espacio extra). Todo se conserva entre partidas.
+Botón Equipar lo mejor, modo automático al recoger y prioridad (Camino, Daño o Defensa). Solo toca objetos que tu personaje puede usar y nunca cambia un único o de conjunto.
+Botín solo de tu personaje: la Arquera solo ve arcos y ballestas, la Hechicera orbes, bastones, varitas y dagas, la Asesina garras… Objetos de clase (orbes, cabezas, escudos de Paladín, cascos de Bárbaro, pieles de Druida) solo para su dueño.
+Nuevas armas de D2: jabalinas, lanzas, arcos, ballestas, cetros, mazas, mandobles, orbes, garras y los objetos de clase.
+Mercader: Vender todo, o Vender todo excepto únicos, conjuntos, hechizos, joyas y runas (toca dos veces para confirmar). Las pociones nunca se venden.
+Cada clase recuerda el equipo que llevaba puesto: lo que pide más nivel se guarda en gris y se activa solo al alcanzar ese nivel.

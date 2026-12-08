@@ -175,9 +175,11 @@ const SLOT_WEIGHTS = {
     charm: 8
 };
 
-export function pickBase(slot, ilvl, rng = Math.random) {
+export function pickBase(slot, ilvl, rng = Math.random, allow = null) {
     const maxTier = ilvl < 8 ? 1 : ilvl < 20 ? 2 : 3;
-    const pool = BASES.filter((b) => b.slot === slot && b.tier <= maxTier);
+    let pool = BASES.filter((b) => b.slot === slot && b.tier <= maxTier && (!allow || allow(b, slot)));
+    if (!pool.length) pool = BASES.filter((b) => b.slot === slot && (!allow || allow(b, slot)));
+    if (!pool.length) return null;
     const top = Math.max(...pool.map((b) => b.tier));
     return pickWeighted(pool, (b) => (b.tier === top ? 3 : b.tier === top - 1 ? 1 : 0.3), rng);
 }
@@ -283,13 +285,13 @@ export function generateItem(opts = {}) {
         opts.rarity || rollRarity(rng, { mf: opts.mf, boss: opts.boss, minRarity: opts.minRarity });
 
     if (rarity === 'unique') {
-        const pool = UNIQUES.filter((u) => u.req <= ilvl + 6 && (!opts.slot || u.slot === opts.slot));
+        const pool = UNIQUES.filter((u) => u.req <= ilvl + 6 && (!opts.slot || u.slot === opts.slot) && (!opts.allow || opts.allow(BASES.find((b) => b.name === u.base) || null, u.slot)));
         if (pool.length) return makeFixed(pool[Math.floor(rng() * pool.length)], 'unique', ilvl, rng, { unique: true });
         rarity = 'rare';
     }
     if (rarity === 'set') {
         const set = SETS.tal_rasha;
-        const pool = set.pieces.filter((p) => p.req <= ilvl + 6 && (!opts.slot || p.slot === opts.slot));
+        const pool = set.pieces.filter((p) => p.req <= ilvl + 6 && (!opts.slot || p.slot === opts.slot) && (!opts.allow || opts.allow(BASES.find((b) => b.name === p.base) || null, p.slot)));
         if (pool.length) {
             const piece = pool[Math.floor(rng() * pool.length)];
             return makeFixed(piece, 'set', ilvl, rng, { set: set.id, setPiece: piece.id });
@@ -298,7 +300,8 @@ export function generateItem(opts = {}) {
     }
 
     const slot = opts.slot || pickWeighted(Object.keys(SLOT_WEIGHTS), (k) => SLOT_WEIGHTS[k], rng);
-    const base = pickBase(slot, ilvl, rng);
+    // botín de tu personaje: solo bases que puede usar (0.6)
+    const base = pickBase(slot, ilvl, rng, opts.allow) || pickBase(slot, ilvl, rng);
     if (slot === 'charm' && rarity === 'normal') rarity = 'magic';
     const item = baseItem(slot, base, rarity, ilvl);
     item.req = Math.max(base.req, Math.round(ilvl * 0.6));
@@ -360,7 +363,7 @@ export function generateStarterWeapon(baseId) {
  * What an enemy drops when it dies.
  * @returns {Array<{kind:'gold',amount:number}|object>} payloads (gold or items)
  */
-export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, rng = Math.random }) {
+export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, rng = Math.random, allow = null }) {
     const out = [];
     if (boss || rng() < 0.18) {
         const amount = Math.round((3 + ilvl * 1.6) * (0.6 + rng() * 0.8) * (1 + gf) * (boss ? 12 : 1));
@@ -370,7 +373,7 @@ export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, rng = Math.rando
     for (let i = 0; i < potions; i++) out.push(generatePotion(ilvl, rng));
     const gearRolls = boss ? 2 + Math.floor(rng() * 2) : rng() < 0.022 ? 1 : 0;
     for (let i = 0; i < gearRolls; i++) {
-        out.push(generateItem({ ilvl: ilvl + (boss ? 3 : 0), mf, boss, minRarity: boss ? 'rare' : 'normal', rng }));
+        out.push(generateItem({ ilvl: ilvl + (boss ? 3 : 0), mf, boss, minRarity: boss ? 'rare' : 'normal', rng, allow }));
     }
     if (rng() < (boss ? 0.45 : 0.004)) out.push(generateRune(ilvl, rng, boss ? 2 : 0));
     return out;

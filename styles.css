@@ -2142,3 +2142,116 @@ body {
     font-family: Georgia, serif;
     text-shadow: 0 1px 2px #000;
 }
+
+/* ------------------------------------------------------------------ */
+/* 0.6: inventario de D2 (rejilla real, sin desplazamiento)            */
+/* ------------------------------------------------------------------ */
+.rpg-body:has(.d2inv) {
+    overflow: hidden;
+}
+.d2invbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    margin-bottom: 6px;
+}
+.d2invbar .rpg-tab,
+.d2invbar .rpg-act {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+.d2sep {
+    flex: 1;
+}
+.rpg-inv.d2inv {
+    grid-template-columns: auto auto minmax(150px, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+.d2box h3 {
+    margin: 0 0 4px;
+    font-size: 13px;
+}
+.d2box h3 .rpg-tab {
+    padding: 1px 7px;
+    font-size: 11px;
+    margin-left: 2px;
+}
+.d2grid {
+    display: grid;
+    gap: 0;
+    background: #0b0a08;
+    border: 2px solid #3d3626;
+    width: max-content;
+}
+.d2slot {
+    background: transparent;
+    border: 1px solid rgba(110, 96, 64, 0.35);
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+}
+.d2grid .rpg-cell.d2item,
+.rpg-eq .rpg-cell.d2item {
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border-width: 1px;
+    padding: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--cell) * 0.6);
+}
+.rpg-cell.d2item.full {
+    background: color-mix(in srgb, var(--rc) 16%, #0b0a08);
+}
+.rpg-cell.d2item.bad {
+    background: rgba(150, 20, 20, 0.35);
+}
+.d2ico {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    background-repeat: no-repeat;
+    image-rendering: auto;
+    pointer-events: none;
+}
+.d2paper {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    grid-template-areas:
+        'ring1 helm amulet'
+        'weapon armor shield'
+        'weapon belt shield'
+        'gloves ring2 boots';
+    gap: 4px calc(var(--cell) * 0.25);
+    justify-items: center;
+    align-items: center;
+    background: #0b0a08;
+    border: 2px solid #3d3626;
+    padding: 4px;
+}
+.d2paper .rpg-eq-weapon,
+.d2paper .rpg-eq-shield {
+    align-self: start;
+}
+.d2inv .rpg-detail {
+    min-height: 0;
+    max-height: calc(var(--cell) * 9);
+    overflow: auto;
+    padding: 6px 8px;
+}
+.rpg-shop-btn.warn {
+    border-color: #ff6b6b;
+    background: rgba(255, 80, 80, 0.18);
+}
+@media (max-width: 820px) {
+    .rpg-inv.d2inv {
+        grid-template-columns: auto auto minmax(120px, 1fr);
+    }
+}

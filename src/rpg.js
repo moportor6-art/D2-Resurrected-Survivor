@@ -40,6 +40,7 @@ import {
 import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2data.js';
 import { autoLearn, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
 import { PATH_LEVEL } from './d2paths.js';
+import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
 
 const STARTER_WEAPON = {
     barbarian: 'hand_axe',
@@ -62,6 +63,42 @@ const CAPS = {
     manaShield: 0.85,
     elemReduction: 0.5
 };
+
+// Equipo permanente por clase (0.6)
+const EQUIP_MEM_KEY = 'd2rs_equip_mem_v1';
+function loadEquipMemory(classId) {
+    try {
+        return (JSON.parse(storage()?.getItem(EQUIP_MEM_KEY) || 'null') || {})[classId] || {};
+    } catch {
+        return {};
+    }
+}
+function saveEquipMemory(classId, equip) {
+    try {
+        const all = JSON.parse(storage()?.getItem(EQUIP_MEM_KEY) || 'null') || {};
+        all[classId] = equip;
+        storage()?.setItem(EQUIP_MEM_KEY, JSON.stringify(all));
+    } catch {
+        /* sin espacio */
+    }
+}
+
+// Equipar lo mejor: prioridad y modo automático (al recoger un objeto)
+const EQUIP_PREFS_KEY = 'd2rs_equip_v1';
+export function loadEquipPrefs() {
+    try {
+        return { auto: false, prio: 'path', ...(JSON.parse(localStorage.getItem(EQUIP_PREFS_KEY) || 'null') || {}) };
+    } catch {
+        return { auto: false, prio: 'path' };
+    }
+}
+export function saveEquipPrefs(p) {
+    try {
+        localStorage.setItem(EQUIP_PREFS_KEY, JSON.stringify(p));
+    } catch {
+        /* sin almacenamiento */
+    }
+}
 
 // Pociones automáticas (se guardan aparte; las edita el menú de pausa)
 export const POTION_PREFS_KEY = 'd2rs_potions_v1';
@@ -110,18 +147,64 @@ export function sanitizeItem(it) {
     return it;
 }
 
-export function loadStash() {
-    const arr = new Array(RPG.STASH_SIZE).fill(null);
+/** Alijo y Cubo Horádrico (se conservan entre partidas). */
+const STASH_META_KEY = 'd2rs_stash_meta_v1';
+export function loadStashMeta() {
     try {
-        const raw = storage()?.getItem(RPG.STASH_STORAGE_KEY);
-        if (!raw) return arr;
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return arr;
-        for (let i = 0; i < Math.min(parsed.length, arr.length); i++) arr[i] = sanitizeItem(parsed[i]);
+        const m = JSON.parse(storage()?.getItem(STASH_META_KEY) || 'null') || {};
+        return { tabs: Math.max(1, Math.min(RPG.STASH_TABS_MAX, m.tabs || 1)), cube: !!m.cube, cubeItems: Array.isArray(m.cubeItems) ? m.cubeItems : [] };
     } catch {
-        /* corrupted stash: start empty */
+        return { tabs: 1, cube: false, cubeItems: [] };
+    }
+}
+export function saveStashMeta(meta) {
+    try {
+        storage()?.setItem(STASH_META_KEY, JSON.stringify(meta));
+    } catch {
+        /* sin espacio */
+    }
+}
+
+/** Coloca objetos sueltos en una rejilla vacía (para migrar alijos viejos). */
+export function packGrid(items, cols, rows, page = rows) {
+    const arr = new Array(cols * rows).fill(null);
+    const occ = new Int16Array(cols * rows).fill(-1);
+    for (const it of items) {
+        if (!it) continue;
+        const { w, h } = itemSize(it);
+        let placed = false;
+        for (let x = 0; x <= cols - w && !placed; x++) {
+            for (let y = 0; y <= rows - h && !placed; y++) {
+                if (Math.floor(y / page) !== Math.floor((y + h - 1) / page)) continue;
+                let ok = true;
+                for (let dy = 0; dy < h && ok; dy++) for (let dx = 0; dx < w && ok; dx++) if (occ[(y + dy) * cols + x + dx] >= 0) ok = false;
+                if (!ok) continue;
+                const idx = y * cols + x;
+                arr[idx] = it;
+                for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) occ[(y + dy) * cols + x + dx] = idx;
+                placed = true;
+            }
+        }
     }
     return arr;
+}
+
+export function loadStash() {
+    const meta = loadStashMeta();
+    const cols = RPG.STASH_COLS;
+    const rows = RPG.STASH_ROWS * meta.tabs;
+    try {
+        const raw = storage()?.getItem(RPG.STASH_STORAGE_KEY);
+        if (!raw) return new Array(cols * rows).fill(null);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return new Array(cols * rows).fill(null);
+        const items = parsed.map((x) => sanitizeItem(x));
+        // formato 0.6: rejilla del mismo tamaño → se respeta la posición
+        if (parsed.length === cols * rows) return items;
+        return packGrid(items.filter(Boolean), cols, rows, RPG.STASH_ROWS);
+    } catch {
+        return new Array(cols * rows).fill(null);
+    }
 }
 
 export function saveStash(stash) {
@@ -166,6 +249,10 @@ export class RpgState {
         this.bag = new Array(RPG.BAG_SIZE).fill(null);
         this.belt = new Array(RPG.BELT_SLOTS).fill(null);
         this.stash = stash || loadStash();
+        const sm = loadStashMeta();
+        this.stashTabs = sm.tabs;
+        this.cubeOwned = sm.cube;
+        this.cube = sm.cube ? packGrid(sm.cubeItems.map((x) => sanitizeItem(x)).filter(Boolean), RPG.CUBE_COLS, RPG.CUBE_ROWS) : new Array(RPG.CUBE_COLS * RPG.CUBE_ROWS).fill(null);
         this.gold = 0;
         this.mods = {};
         this.attrs = { str: 0, dex: 0, vit: 0, ene: 0 };
@@ -182,6 +269,12 @@ export class RpgState {
 
         if (starter) {
             this.equip.weapon = generateStarterWeapon(STARTER_WEAPON[this.classId]);
+            // 0.6: cada clase recuerda lo que llevaba puesto (lo de nivel alto queda en gris hasta alcanzarlo)
+            const saved = loadEquipMemory(this.classId);
+            for (const s of EQUIP_SLOTS) {
+                const it = saved[s] ? sanitizeItem(saved[s]) : null;
+                if (it && it.kind === 'gear' && (SLOT_TARGETS[it.slot] || []).includes(s)) this.equip[s] = it;
+            }
             this.belt[0] = { pid: 'hp1', count: 4 };
             this.belt[1] = { pid: 'mp1', count: 3 };
         }
@@ -307,12 +400,26 @@ export class RpgState {
     }
 
     // --- derived stats ------------------------------------------------------
+    /** Un objeto equipado funciona si tienes su nivel y es para tu personaje. */
+    isActive(it) {
+        return !!it && this.level >= (it.req || 1) && canUseItem(this, it);
+    }
+
+    _rememberEquip() {
+        const sig = EQUIP_SLOTS.map((s) => this.equip[s]?.uid || '-').join('|');
+        if (sig === this._equipSig) return;
+        this._equipSig = sig;
+        saveEquipMemory(this.classId, this.equip);
+    }
+
     recompute() {
+        this._rememberEquip();
         const mods = {};
         const counts = {};
         for (const slot of EQUIP_SLOTS) {
             const it = this.equip[slot];
             if (!it) continue;
+            if (!this.isActive(it)) continue; // requisito de nivel aún no alcanzado
             itemMods(it, mods);
             if (it.set) counts[it.set] = (counts[it.set] || 0) + 1;
         }
@@ -352,9 +459,14 @@ export class RpgState {
         }
     }
 
-    // --- container helpers ----------------------------------------------------
+    // --- container helpers (rejilla de D2) ---------------------------------------
     _arr(loc) {
-        return loc === 'bag' ? this.bag : loc === 'stash' ? this.stash : null;
+        return loc === 'bag' ? this.bag : loc === 'stash' ? this.stash : loc === 'cube' ? this.cube : null;
+    }
+    _dims(loc) {
+        if (loc === 'bag') return { cols: RPG.BAG_COLS, rows: RPG.BAG_ROWS, page: RPG.BAG_ROWS };
+        if (loc === 'cube') return { cols: RPG.CUBE_COLS, rows: RPG.CUBE_ROWS, page: RPG.CUBE_ROWS };
+        return { cols: RPG.STASH_COLS, rows: RPG.STASH_ROWS * this.stashTabs, page: RPG.STASH_ROWS };
     }
     getAt(loc, key) {
         if (loc === 'equip') return this.equip[key] || null;
@@ -364,29 +476,116 @@ export class RpgState {
         if (loc === 'equip') this.equip[key] = item;
         else this._arr(loc)[key] = item;
     }
+    /** Mapa casilla → índice del objeto que la ocupa (-1 libre). */
+    occupancy(loc, ignore = -1) {
+        const arr = this._arr(loc);
+        const { cols, rows } = this._dims(loc);
+        const occ = new Int16Array(cols * rows).fill(-1);
+        arr.forEach((it, idx) => {
+            if (!it || idx === ignore) return;
+            const { w, h } = itemSize(it);
+            const x0 = idx % cols;
+            const y0 = Math.floor(idx / cols);
+            for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) if (y0 + dy < rows && x0 + dx < cols) occ[(y0 + dy) * cols + x0 + dx] = idx;
+        });
+        return occ;
+    }
+    _fits(loc, idx, it, ignore = -1, occ = null) {
+        const { cols, rows, page } = this._dims(loc);
+        const { w, h } = itemSize(it);
+        const x = idx % cols;
+        const y = Math.floor(idx / cols);
+        if (x + w > cols || y + h > rows) return false;
+        if (Math.floor(y / page) !== Math.floor((y + h - 1) / page)) return false; // no cruza pestañas
+        occ = occ || this.occupancy(loc, ignore);
+        for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) if (occ[(y + dy) * cols + x + dx] >= 0) return false;
+        return true;
+    }
+    /** Primer hueco donde cabe (por columnas, como el autocolocado de D2). */
+    _findFit(loc, it, page = null) {
+        const { cols, rows, page: ph } = this._dims(loc);
+        const occ = this.occupancy(loc);
+        const y0 = page !== null ? page * ph : 0;
+        const y1 = page !== null ? y0 + ph : rows;
+        for (let x = 0; x < cols; x++) for (let y = y0; y < y1; y++) if (this._fits(loc, y * cols + x, it, -1, occ)) return y * cols + x;
+        return -1;
+    }
+    /** Mete un objeto en el contenedor. Devuelve el índice o -1 si no cabe. */
+    _put(loc, it, page = null) {
+        const idx = this._findFit(loc, it, page);
+        if (idx >= 0) this._arr(loc)[idx] = it;
+        return idx;
+    }
     _free(arr) {
-        return arr.indexOf(null);
+        // compatibilidad: algunos sitios piden "un hueco" (objetos 1×1)
+        const loc = arr === this.stash ? 'stash' : arr === this.cube ? 'cube' : 'bag';
+        return this._findFit(loc, { kind: 'potion', pid: 'hp1' });
     }
     bagFreeSlots() {
-        return this.bag.filter((x) => !x).length;
+        const occ = this.occupancy('bag');
+        let n = 0;
+        for (const v of occ) if (v < 0) n++;
+        return n;
+    }
+    /** Mueve un objeto a una casilla concreta (tocar objeto y luego casilla vacía). */
+    moveTo(fromLoc, fromKey, toLoc, toIdx) {
+        const it = this.getAt(fromLoc, fromKey);
+        if (!it || fromLoc === 'equip') return { ok: false, reason: 'Nada que mover' };
+        if (toLoc === 'cube' && !this.cubeOwned) return { ok: false, reason: 'No tienes el Cubo Horádrico' };
+        const ignore = fromLoc === toLoc ? fromKey : -1;
+        if (!this._fits(toLoc, toIdx, it, ignore)) return { ok: false, reason: 'No cabe ahí' };
+        this._setAt(fromLoc, fromKey, null);
+        this._arr(toLoc)[toIdx] = it;
+        this._persist(fromLoc, toLoc);
+        this.recompute();
+        return { ok: true };
+    }
+    _persist(...locs) {
+        if (locs.includes('stash')) saveStash(this.stash);
+        if (locs.includes('cube')) this.saveCube();
+    }
+    saveCube() {
+        saveStashMeta({ tabs: this.stashTabs, cube: this.cubeOwned, cubeItems: this.cube.filter(Boolean) });
     }
 
     canEquip(item) {
         if (!item || item.kind !== 'gear') return { ok: false, reason: 'No se puede equipar' };
         if (!SLOT_TARGETS[item.slot]) return { ok: false, reason: 'Funciona desde la mochila' };
         if (this.level < item.req) return { ok: false, reason: `Requiere nivel ${item.req}` };
+        if (!canUseItem(this, item)) return { ok: false, reason: 'No es para tu personaje' };
+        const b = baseOf(item);
+        const w = this.equip.weapon;
+        if (item.slot === 'shield' && w && baseOf(w)?.hand2) return { ok: false, reason: 'Tu arma es a dos manos' };
+        void b;
         return { ok: true };
     }
 
-    equipFromBag(i) {
-        const item = this.bag[i];
+    equipFromBag(i, loc = 'bag') {
+        const item = this.getAt(loc, i);
         const chk = this.canEquip(item);
         if (!chk.ok) return chk;
         const targets = SLOT_TARGETS[item.slot];
         const target = targets.find((s) => !this.equip[s]) || targets[0];
         const old = this.equip[target];
+        this._setAt(loc, i, null);
         this.equip[target] = item;
-        this.bag[i] = old || null;
+        // arma a dos manos: el escudo vuelve a la mochila
+        if (item.slot === 'weapon' && baseOf(item)?.hand2 && this.equip.shield) {
+            const sh = this.equip.shield;
+            if (this._put('bag', sh) < 0) {
+                this.equip[target] = old;
+                this._setAt(loc, i, item);
+                return { ok: false, reason: 'Mochila llena (para guardar el escudo)' };
+            }
+            this.equip.shield = null;
+        }
+        if (old && this._put(loc, old) < 0 && this._put('bag', old) < 0) {
+            // sin sitio para lo que se quita: deshacer
+            this.equip[target] = old;
+            this._setAt(loc, i, item);
+            return { ok: false, reason: 'Sin espacio para lo que llevas puesto' };
+        }
+        this._persist(loc);
         this.recompute();
         return { ok: true };
     }
@@ -394,36 +593,91 @@ export class RpgState {
     unequip(slot) {
         const it = this.equip[slot];
         if (!it) return { ok: false, reason: 'Vacío' };
-        const free = this._free(this.bag);
-        if (free < 0) return { ok: false, reason: 'Mochila llena' };
-        this.bag[free] = it;
+        if (this._put('bag', it) < 0) return { ok: false, reason: 'Mochila llena' };
         this.equip[slot] = null;
         this.recompute();
         return { ok: true };
     }
 
-    moveToStash(i) {
+    moveToStash(i, page = null) {
         const it = this.bag[i];
         if (!it) return { ok: false, reason: 'Vacío' };
-        const free = this._free(this.stash);
-        if (free < 0) return { ok: false, reason: 'Alijo lleno' };
-        this.stash[free] = it;
         this.bag[i] = null;
+        if (this._put('stash', it, page) < 0 && this._put('stash', it) < 0) {
+            this.bag[i] = it;
+            return { ok: false, reason: 'Alijo lleno' };
+        }
         saveStash(this.stash);
         this.recompute();
         return { ok: true };
     }
 
-    moveFromStash(i) {
-        const it = this.stash[i];
+    moveFromStash(i, loc = 'stash') {
+        const it = this.getAt(loc, i);
         if (!it) return { ok: false, reason: 'Vacío' };
-        const free = this._free(this.bag);
-        if (free < 0) return { ok: false, reason: 'Mochila llena' };
-        this.bag[free] = it;
-        this.stash[i] = null;
-        saveStash(this.stash);
+        this._setAt(loc, i, null);
+        if (this._put('bag', it) < 0) {
+            this._setAt(loc, i, it);
+            return { ok: false, reason: 'Mochila llena' };
+        }
+        this._persist(loc);
         this.recompute();
         return { ok: true };
+    }
+
+    /** Del inventario al Cubo Horádrico. */
+    moveToCube(i) {
+        if (!this.cubeOwned) return { ok: false, reason: 'No tienes el Cubo Horádrico' };
+        const it = this.bag[i];
+        if (!it) return { ok: false, reason: 'Vacío' };
+        this.bag[i] = null;
+        if (this._put('cube', it) < 0) {
+            this.bag[i] = it;
+            return { ok: false, reason: 'El cubo está lleno' };
+        }
+        this.saveCube();
+        this.recompute();
+        return { ok: true };
+    }
+
+    buyCube() {
+        if (this.cubeOwned) return { ok: false, reason: 'Ya tienes el Cubo Horádrico' };
+        if (this.gold < RPG.CUBE_PRICE) return { ok: false, reason: 'Oro insuficiente' };
+        this.gold -= RPG.CUBE_PRICE;
+        this.cubeOwned = true;
+        this.saveCube();
+        this.version++;
+        return { ok: true };
+    }
+
+    buyStashTab() {
+        if (this.stashTabs >= RPG.STASH_TABS_MAX) return { ok: false, reason: 'Alijo al máximo' };
+        if (this.gold < RPG.STASH_TAB_PRICE) return { ok: false, reason: 'Oro insuficiente' };
+        this.gold -= RPG.STASH_TAB_PRICE;
+        this.stashTabs++;
+        this.stash = this.stash.concat(new Array(RPG.STASH_COLS * RPG.STASH_ROWS).fill(null));
+        saveStash(this.stash);
+        this.saveCube();
+        this.version++;
+        return { ok: true };
+    }
+
+    /** Vender todo lo de la mochila (o todo menos únicos, conjuntos, hechizos, joyas y runas). */
+    sellAll(keepSpecial) {
+        let gold = 0;
+        let n = 0;
+        this.bag.forEach((it, i) => {
+            if (!it || it.kind === 'potion' || it.kind === 'cube') return;
+            if (keepSpecial) {
+                if (it.rarity === 'unique' || it.rarity === 'set' || it.kind === 'rune' || it.kind === 'jewel' || it.slot === 'charm') return;
+            }
+            gold += sellPrice(it);
+            this.bag[i] = null;
+            n++;
+        });
+        this.gold += gold;
+        this.recompute();
+        return { ok: true, gold, n };
     }
 
     /** Remove an item from any container (for dropping / selling). */
@@ -431,7 +685,7 @@ export class RpgState {
         const it = this.getAt(loc, key);
         if (!it) return null;
         this._setAt(loc, key, null);
-        if (loc === 'stash') saveStash(this.stash);
+        this._persist(loc);
         this.recompute();
         return it;
     }
@@ -464,10 +718,8 @@ export class RpgState {
             this.version++;
             return true;
         }
-        const free = this._free(this.bag);
-        if (free < 0) return false;
         item.count = 1;
-        this.bag[free] = item;
+        if (this._put('bag', item) < 0) return false;
         this.version++;
         return true;
     }
@@ -483,10 +735,9 @@ export class RpgState {
             if (!this.addPotion(payload)) return { ok: false };
             return { ok: true, text: payload.name, color: itemColor(payload), item: payload };
         }
-        const free = this._free(this.bag);
-        if (free < 0) return { ok: false };
-        this.bag[free] = payload;
+        if (this._put('bag', payload) < 0) return { ok: false };
         this.recompute();
+        if (payload.kind === 'gear' && loadEquipPrefs().auto) this.equipBest();
         return {
             ok: true,
             text: payload.kind === 'rune' ? `Runa ${payload.name}` : payload.name,
@@ -662,17 +913,17 @@ export class RpgState {
     gamble(slot, ilvl) {
         const price = gamblePrice(slot, ilvl);
         if (this.gold < price) return { ok: false, reason: 'Oro insuficiente' };
-        const free = this._free(this.bag);
-        if (free < 0) return { ok: false, reason: 'Mochila llena' };
         const item = generateItem({
             ilvl,
             slot,
             mf: this.mods.magicFind || 0,
             minRarity: 'magic',
-            rng: this.rng
+            rng: this.rng,
+            allow: lootFilter(this)
         });
+        if (this._findFit('bag', item) < 0) return { ok: false, reason: 'Mochila llena' };
         this.gold -= price;
-        this.bag[free] = item;
+        this._put('bag', item);
         this.recompute();
         return { ok: true, item };
     }
@@ -683,9 +934,71 @@ export class RpgState {
         if (this.gold < RPG.ADD_SOCKET_COST) return { ok: false, reason: 'Oro insuficiente' };
         if (!addSocket(it)) return { ok: false, reason: 'Solo objetos Normales con espacio' };
         this.gold -= RPG.ADD_SOCKET_COST;
-        if (loc === 'stash') saveStash(this.stash);
+        this._persist(loc);
         this.recompute();
         return { ok: true };
+    }
+
+    // --- Equipar lo mejor (0.6) ----------------------------------------------------
+    /** Puntuación de un objeto para tu personaje según la prioridad elegida. */
+    _score(it, prio) {
+        if (!it) return -1;
+        const m = {};
+        itemMods(it, m);
+        const g = (k) => m[k] || 0;
+        const off = g('damagePct') * 100 + g('physPct') * 60 + g('critChance') * 120 + g('cooldownPct') * 120 + g('areaPct') * 40 + g('lifesteal') * 200 + (g('str') + g('dex')) * 0.6;
+        const def = g('armor') * 1.2 + g('maxHp') * 0.5 + g('dmgReduction') * 150 + g('dodge') * 120 + g('regen') * 8 + g('vit') * 1 + (g('resAll') + g('res_fire') + g('res_cold') + g('res_ltng') + g('res_pois')) * 60;
+        const util = g('maxMana') * 0.3 + g('manaRegenPct') * 40 + g('ene') * 0.5 + g('speedPct') * 60 + g('magicFind') * 20 + g('expPct') * 30 + g('minionPct') * 50;
+        if (prio === 'damage') return off * 1.6 + def * 0.4 + util * 0.5;
+        if (prio === 'defense') return off * 0.4 + def * 1.6 + util * 0.5;
+        // según el camino: los lanzadores valoran maná y área; los de cuerpo a cuerpo, daño y defensa
+        const caster = ['sorceress', 'necromancer'].includes(this.classId) || ['wind', 'trapsin', 'hammerdin'].includes(this.path);
+        return caster ? off * 0.9 + def * 0.9 + util * 1.4 : off * 1.2 + def * 1.0 + util * 0.7;
+    }
+
+    /** Equipa lo mejor que tengas en la mochila (solo lo que tu personaje puede usar). */
+    equipBest(prio = loadEquipPrefs().prio) {
+        let changed = 0;
+        for (let pass = 0; pass < 2; pass++) {
+            for (const slot of EQUIP_SLOTS) {
+                const cur = this.equip[slot];
+                // nunca cambia un único o de conjunto por algo peor (ni lo toca solo)
+                const protectedCur = cur && (cur.rarity === 'unique' || cur.rarity === 'set');
+                // lo de nivel alto se queda puesto (en gris) hasta que llegues: no se cambia
+                if (cur && !this.isActive(cur) && protectedCur) continue;
+                let best = null;
+                let bestScore = this._score(cur, prio) + (protectedCur ? 1e6 : 0.01);
+                this.bag.forEach((it, i) => {
+                    if (!it || it.kind !== 'gear') return;
+                    const targets = SLOT_TARGETS[it.slot] || [];
+                    if (!targets.includes(slot)) return;
+                    if (!this.canEquip(it).ok) return;
+                    const sc = this._score(it, prio);
+                    if (sc > bestScore) {
+                        bestScore = sc;
+                        best = i;
+                    }
+                });
+                if (best !== null) {
+                    // equipar en esa casilla concreta (anillos: izquierda/derecha)
+                    const it = this.bag[best];
+                    const old = this.equip[slot];
+                    this.bag[best] = null;
+                    this.equip[slot] = it;
+                    if (slot === 'weapon' && baseOf(it)?.hand2 && this.equip.shield) {
+                        if (this._put('bag', this.equip.shield) >= 0) this.equip.shield = null;
+                    }
+                    if (old && this._put('bag', old) < 0) {
+                        this.equip[slot] = old;
+                        this.bag[best] = it;
+                        continue;
+                    }
+                    changed++;
+                }
+            }
+        }
+        this.recompute();
+        return { ok: true, changed };
     }
 }
 

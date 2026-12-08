@@ -30,6 +30,7 @@ import { CLASS_TOKENS, Corpse, preloadAll, resetTintBudget, setSpriteSet } from 
 import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
 import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
 import { monsterHits } from './d2rules.js';
+import { loadItemAtlas, lootFilter } from './d2items.js';
 
 // Juego de sprites según la calidad elegida (originales de D2 o mejorados con IA)
 setSpriteSet(GFX.get().sprites);
@@ -215,6 +216,7 @@ export class Game {
         this._installHudInput();
         // Actualizador propio: consulta GitHub al abrir el juego (sin molestar si no hay nada)
         this.gfxPanel = new GfxPanel(this);
+        loadItemAtlas();
         this.pathUI = new PathUI(this);
         const pct = (a) => a.map((v) => [v, `${Math.round(v * 100)} %`]);
         const yn = [[true, 'Sí'], [false, 'No']];
@@ -1680,7 +1682,8 @@ export class Game {
             ilvl: this.rpgIlvl(),
             mf: this.rpg.mods.magicFind || 0,
             gf: this.rpg.mods.goldFind || 0,
-            boss: !!e.boss
+            boss: !!e.boss,
+            allow: lootFilter(this.rpg) // solo cae lo que tu personaje puede usar
         });
         // Bound the world list so a huge horde can never bloat the frame.
         for (const payload of drops) {

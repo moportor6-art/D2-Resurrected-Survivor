@@ -172,8 +172,26 @@ escalado en cada fotograma, lienzo a 2x).
 - ❌ Hoja de personaje con el estilo D2 completo → 0.7 (menús)
 - ❌ Pesadilla e Infierno con su penalización de resistencias (-40 % / -100 %) → 0.8
 
+### 0.6 · Inventario de D2 y Equipar lo mejor ✅
+- ✅ Inventario de D2 de 10×4 con el tamaño real de cada objeto (tamaños de armor/weapons/misc.txt) y los 659 iconos
+  originales (invgfx), todo a la vista sin scroll; muñeco con las cajas de D2
+- ✅ Tocar objeto → tocar casilla vacía para moverlo; doble toque equipa/usa; en rojo lo que no puedes usar
+- ✅ Alijo de 10×10 con pestañas (se migran los alijos viejos); el Mercader vende cofres extra (hasta 4) y el
+  **Cubo Horádrico** (3×4); se conservan entre partidas
+- ✅ **Equipar lo mejor**, modo automático al recoger y prioridad Camino/Daño/Defensa; solo objetos de tu clase y camino
+  (Arquera solo arcos y sin escudo, Jabalinas jabalina/lanza, Torbellino a dos manos, Martillos y Castigador una mano y
+  escudo, objetos de clase solo para su dueño); nunca cambia un único o de conjunto
+- ✅ **Botín solo de tu personaje (opción A)** en lo que cae y en la apuesta del Mercader; nuevas bases de D2 (jabalinas,
+  lanzas, arcos, ballestas, cetros, mazas, mandobles, orbes, garras, cascos de Bárbaro, pieles de Druida, cabezas de
+  Nigromante, escudos de Paladín)
+- ✅ Mercader con **Vender todo** y **Vender todo excepto únicos, conjuntos, hechizos, joyas y runas** (doble toque)
+- ✅ **Equipo permanente por clase**: lo de nivel alto se guarda en gris y se activa solo al llegar a su nivel
+- ❌ Frenesí con dos armas (falta la segunda mano) → 0.65
+- ❌ El equipo cambia el aspecto del héroe (capas de armadura del sprite) → 0.65
+- ❌ Preguntar antes de cambiar un único por algo mejor (ahora simplemente no se toca) → 0.65
+
 ### Pendiente
-- ❌ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ❌ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
+- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ❌ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
