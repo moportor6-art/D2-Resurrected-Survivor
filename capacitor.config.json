@@ -1,0 +1,8 @@
+{
+    "appId": "com.moportor6.d2survivor",
+    "appName": "D2 Survivor",
+    "webDir": "www",
+    "android": {
+        "backgroundColor": "#000000"
+    }
+}

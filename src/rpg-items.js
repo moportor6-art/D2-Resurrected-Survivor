@@ -1,0 +1,467 @@
+/**
+ * @module rpg-items
+ * @description Item factory and helpers for the RPG layer: rarity rolls,
+ * affix rolling, uniques / set pieces, runes, runewords, potions, drop tables,
+ * prices and tooltips. Pure functions (the RNG is injectable) so everything is
+ * unit-testable without a DOM.
+ *
+ * Dependencies: ./rpg-data.js
+ */
+
+import {
+    AFFIXES,
+    BASES,
+    MAX_SOCKETS,
+    POTIONS,
+    RARE_NAMES_A,
+    RARE_NAMES_B,
+    RARITY,
+    RUNES,
+    RUNE_BY_NAME,
+    RUNEWORDS,
+    SETS,
+    SLOT_INFO,
+    STAT_INFO,
+    UNIQUES
+} from './rpg-data.js';
+
+let _uidCounter = 0;
+export function newUid() {
+    _uidCounter++;
+    return (
+        Date.now().toString(36) +
+        _uidCounter.toString(36) +
+        Math.floor(Math.random() * 46656).toString(36)
+    );
+}
+
+function pickWeighted(list, weightOf, rng) {
+    let total = 0;
+    for (const x of list) total += weightOf(x);
+    if (total <= 0) return list[Math.floor(rng() * list.length)];
+    let r = rng() * total;
+    for (const x of list) {
+        r -= weightOf(x);
+        if (r <= 0) return x;
+    }
+    return list[list.length - 1];
+}
+
+export function addMods(out, mods) {
+    for (const k in mods) out[k] = (out[k] || 0) + mods[k];
+    return out;
+}
+
+function roundStat(stat, v) {
+    const fmt = STAT_INFO[stat]?.fmt;
+    if (fmt === 'flat') return Math.max(1, Math.round(v));
+    if (fmt === 'dec') return Math.round(v * 100) / 100;
+    return Math.round(v * 1000) / 1000;
+}
+
+/** Affix strength grows with item level: ×0.55 at ilvl 0 → ×1.45 at ilvl 50+. */
+export function ilvlScale(ilvl) {
+    return 0.55 + (Math.min(Math.max(ilvl, 0), 50) / 50) * 0.9;
+}
+
+// ---------------------------------------------------------------------------
+// Formatting
+// ---------------------------------------------------------------------------
+export function formatStat(stat, val) {
+    const info = STAT_INFO[stat];
+    if (!info) return `${stat}: ${val}`;
+    let num;
+    switch (info.fmt) {
+        case 'pct':
+            num = `${Math.round(val * 100)}%`;
+            break;
+        case 'pct1':
+            num = `${(Math.round(val * 1000) / 10).toString()}%`;
+            break;
+        case 'dec':
+            num = `${Math.round(val * 100) / 100}`;
+            break;
+        default:
+            num = `${Math.round(val)}`;
+    }
+    return `+${num} ${info.label}`;
+}
+
+export function itemColor(item) {
+    return RARITY[item?.rarity]?.color || '#ffffff';
+}
+
+// ---------------------------------------------------------------------------
+// Mods aggregation
+// ---------------------------------------------------------------------------
+export function socketKind(item) {
+    return item.slot === 'weapon' ? 'weapon' : 'armor';
+}
+
+/** Total stat bonuses of one gear item: base + affixes + runes + runeword. */
+export function itemMods(item, out = {}) {
+    if (!item || item.kind !== 'gear') return out;
+    addMods(out, item.mods || {});
+    for (const a of item.affixes || []) out[a.stat] = (out[a.stat] || 0) + a.val;
+    const kind = socketKind(item);
+    for (const name of item.socketed || []) {
+        const r = RUNE_BY_NAME[name];
+        if (r) addMods(out, r[kind]);
+    }
+    if (item.runeword) {
+        const rw = RUNEWORDS.find((x) => x.id === item.runeword);
+        if (rw) addMods(out, rw.mods);
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------------------
+// Runes / sockets / runewords
+// ---------------------------------------------------------------------------
+export function canSocket(item) {
+    return !!item && item.kind === 'gear' && (item.socketed?.length || 0) < (item.sockets || 0);
+}
+
+export function matchRuneword(item) {
+    if (!item || item.kind !== 'gear' || item.rarity !== 'normal') return null;
+    if (!item.sockets || item.socketed.length !== item.sockets) return null;
+    return (
+        RUNEWORDS.find(
+            (rw) =>
+                rw.slots.includes(item.slot) &&
+                rw.runes.length === item.socketed.length &&
+                rw.runes.every((r, i) => r === item.socketed[i])
+        ) || null
+    );
+}
+
+/** Mutates `item`. Returns { ok, reason?, runeword? }. */
+export function insertRune(item, runeName) {
+    if (!RUNE_BY_NAME[runeName]) return { ok: false, reason: 'Runa desconocida' };
+    if (!canSocket(item)) return { ok: false, reason: 'Sin ranuras libres' };
+    item.socketed.push(runeName);
+    const rw = matchRuneword(item);
+    if (rw) {
+        item.runeword = rw.id;
+        item.rarity = 'runeword';
+        item.name = rw.name;
+        return { ok: true, runeword: rw };
+    }
+    return { ok: true };
+}
+
+/** Larzuk-style: add one socket to a Normal item. Mutates; returns bool. */
+export function addSocket(item) {
+    if (!item || item.kind !== 'gear' || item.rarity !== 'normal') return false;
+    const max = MAX_SOCKETS[item.slot] || 0;
+    if ((item.sockets || 0) >= max) return false;
+    item.sockets = (item.sockets || 0) + 1;
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Generation
+// ---------------------------------------------------------------------------
+const SLOT_WEIGHTS = {
+    weapon: 14,
+    armor: 10,
+    helm: 8,
+    shield: 8,
+    gloves: 8,
+    boots: 8,
+    belt: 8,
+    amulet: 6,
+    ring: 10,
+    charm: 8
+};
+
+export function pickBase(slot, ilvl, rng = Math.random) {
+    const maxTier = ilvl < 8 ? 1 : ilvl < 20 ? 2 : 3;
+    const pool = BASES.filter((b) => b.slot === slot && b.tier <= maxTier);
+    const top = Math.max(...pool.map((b) => b.tier));
+    return pickWeighted(pool, (b) => (b.tier === top ? 3 : b.tier === top - 1 ? 1 : 0.3), rng);
+}
+
+function rollAffixValue(aff, ilvl, rng) {
+    const [lo, hi] = aff.range;
+    return roundStat(aff.stat, (lo + (hi - lo) * rng()) * ilvlScale(ilvl));
+}
+
+function rollAffixes(slot, count, ilvl, rng, kindsAllowed) {
+    const chosen = [];
+    const usedStats = new Set();
+    const kindCount = { prefix: 0, suffix: 0 };
+    for (let i = 0; i < count; i++) {
+        const pool = AFFIXES.filter(
+            (a) =>
+                a.slots.includes(slot) &&
+                !usedStats.has(a.stat) &&
+                kindCount[a.kind] < 3 &&
+                (!kindsAllowed || kindsAllowed.includes(a.kind))
+        );
+        if (!pool.length) break;
+        const a = pickWeighted(pool, (x) => x.w, rng);
+        usedStats.add(a.stat);
+        kindCount[a.kind]++;
+        chosen.push({ def: a, stat: a.stat, val: rollAffixValue(a, ilvl, rng) });
+    }
+    return chosen;
+}
+
+function rollSockets(slot, rng) {
+    const max = MAX_SOCKETS[slot] || 0;
+    if (!max || rng() > 0.4) return 0;
+    const r = rng();
+    const n = r < 0.25 ? 1 : r < 0.6 ? 2 : r < 0.85 ? 3 : 4;
+    return Math.min(n, max);
+}
+
+function baseItem(slot, base, rarity, ilvl) {
+    return {
+        uid: newUid(),
+        kind: 'gear',
+        slot,
+        baseId: base?.id || null,
+        base: base?.name || SLOT_INFO[slot]?.name || slot,
+        name: base?.name || slot,
+        rarity,
+        ilvl,
+        req: base?.req || 1,
+        mods: { ...(base?.mods || {}) },
+        affixes: [],
+        sockets: 0,
+        socketed: []
+    };
+}
+
+function makeFixed(def, rarity, ilvl, rng, extra = {}) {
+    const base = BASES.find((b) => b.name === def.base) || BASES.find((b) => b.slot === def.slot);
+    const item = baseItem(def.slot, base, rarity, ilvl);
+    item.name = def.name;
+    item.base = def.base;
+    item.req = def.req;
+    item.mods = {}; // fixed items carry only their own rolled affixes
+    for (const stat in def.mods) {
+        const [lo, hi] = def.mods[stat];
+        item.affixes.push({ stat, val: roundStat(stat, lo + (hi - lo) * rng()), fixed: true });
+    }
+    return Object.assign(item, extra);
+}
+
+export function rollRarity(rng = Math.random, { mf = 0, boss = false, minRarity = 'normal' } = {}) {
+    const boost = 1 + Math.max(0, mf);
+    let u = 0.012 * boost;
+    let s = 0.01 * boost;
+    let rare = 0.085 * boost;
+    let magic = 0.33 * boost;
+    if (boss) {
+        u *= 5;
+        s *= 5;
+        rare = 0.35 * boost;
+        magic = 0.5;
+    }
+    const r = rng();
+    let out = 'normal';
+    if (r < u) out = 'unique';
+    else if (r < u + s) out = 'set';
+    else if (r < u + s + rare) out = 'rare';
+    else if (r < u + s + rare + magic) out = 'magic';
+    const order = ['normal', 'magic', 'rare', 'unique', 'set'];
+    if (order.indexOf(out) < order.indexOf(minRarity)) out = minRarity;
+    return out;
+}
+
+/**
+ * Create one gear item.
+ * @param {{ilvl?:number, slot?:string, rarity?:string, mf?:number, boss?:boolean,
+ *          minRarity?:string, rng?:()=>number}} opts
+ */
+export function generateItem(opts = {}) {
+    const rng = opts.rng || Math.random;
+    const ilvl = Math.max(1, Math.floor(opts.ilvl || 1));
+    let rarity =
+        opts.rarity || rollRarity(rng, { mf: opts.mf, boss: opts.boss, minRarity: opts.minRarity });
+
+    if (rarity === 'unique') {
+        const pool = UNIQUES.filter((u) => u.req <= ilvl + 6 && (!opts.slot || u.slot === opts.slot));
+        if (pool.length) return makeFixed(pool[Math.floor(rng() * pool.length)], 'unique', ilvl, rng, { unique: true });
+        rarity = 'rare';
+    }
+    if (rarity === 'set') {
+        const set = SETS.tal_rasha;
+        const pool = set.pieces.filter((p) => p.req <= ilvl + 6 && (!opts.slot || p.slot === opts.slot));
+        if (pool.length) {
+            const piece = pool[Math.floor(rng() * pool.length)];
+            return makeFixed(piece, 'set', ilvl, rng, { set: set.id, setPiece: piece.id });
+        }
+        rarity = 'rare';
+    }
+
+    const slot = opts.slot || pickWeighted(Object.keys(SLOT_WEIGHTS), (k) => SLOT_WEIGHTS[k], rng);
+    const base = pickBase(slot, ilvl, rng);
+    if (slot === 'charm' && rarity === 'normal') rarity = 'magic';
+    const item = baseItem(slot, base, rarity, ilvl);
+    item.req = Math.max(base.req, Math.round(ilvl * 0.6));
+    if (rarity === 'normal') {
+        item.req = base.req;
+        item.sockets = rollSockets(slot, rng);
+    } else if (rarity === 'magic') {
+        const n = rng() < 0.5 ? 1 : 2;
+        const picks =
+            n === 2
+                ? [
+                      ...rollAffixes(slot, 1, ilvl, rng, ['prefix']),
+                      ...rollAffixes(slot, 1, ilvl, rng, ['suffix'])
+                  ]
+                : rollAffixes(slot, 1, ilvl, rng);
+        // keep stats distinct
+        const seen = new Set();
+        const uniq = picks.filter((p) => (seen.has(p.stat) ? false : seen.add(p.stat)));
+        item.affixes = uniq.map(({ stat, val }) => ({ stat, val }));
+        const pre = uniq.find((p) => p.def.kind === 'prefix');
+        const suf = uniq.find((p) => p.def.kind === 'suffix');
+        item.name = [pre?.def.name, base.name, suf?.def.name].filter(Boolean).join(' ');
+        if (slot === 'charm' && !item.affixes.length) item.affixes = [];
+    } else {
+        const count = 3 + (rng() < 0.5 ? 1 : 0) + (rng() < 0.2 ? 1 : 0);
+        const picks = rollAffixes(slot, count, ilvl, rng);
+        item.affixes = picks.map(({ stat, val }) => ({ stat, val }));
+        item.name = `${RARE_NAMES_A[Math.floor(rng() * RARE_NAMES_A.length)]} ${
+            RARE_NAMES_B[Math.floor(rng() * RARE_NAMES_B.length)]
+        }`;
+    }
+    return item;
+}
+
+export function generateRune(ilvl, rng = Math.random, boost = 0) {
+    const maxIdx = Math.min(RUNES.length - 1, Math.floor(ilvl / 2) + boost);
+    const idxs = Array.from({ length: maxIdx + 1 }, (_, i) => i);
+    const idx = pickWeighted(idxs, (i) => Math.exp(-0.4 * i), rng);
+    return { uid: newUid(), kind: 'rune', idx, name: RUNES[idx].name, rarity: 'rune' };
+}
+
+export function generatePotion(ilvl, rng = Math.random, pid) {
+    if (!pid) {
+        const tier = Math.min(5, 1 + Math.floor(ilvl / 9));
+        pid = `hp${tier}`;
+        if (tier >= 3 && rng() < 0.15) pid = tier >= 5 ? 'rv2' : 'rv1';
+    }
+    return { uid: newUid(), kind: 'potion', pid, name: POTIONS[pid].name, rarity: 'potion' };
+}
+
+/** Class starter weapon base id, equipped at run start. */
+export function generateStarterWeapon(baseId) {
+    const base = BASES.find((b) => b.id === baseId) || BASES.find((b) => b.slot === 'weapon');
+    return baseItem('weapon', base, 'normal', 1);
+}
+
+/**
+ * What an enemy drops when it dies.
+ * @returns {Array<{kind:'gold',amount:number}|object>} payloads (gold or items)
+ */
+export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, rng = Math.random }) {
+    const out = [];
+    if (boss || rng() < 0.18) {
+        const amount = Math.round((3 + ilvl * 1.6) * (0.6 + rng() * 0.8) * (1 + gf) * (boss ? 12 : 1));
+        out.push({ kind: 'gold', amount: Math.max(1, amount) });
+    }
+    const potions = boss ? 2 : rng() < 0.035 ? 1 : 0;
+    for (let i = 0; i < potions; i++) out.push(generatePotion(ilvl, rng));
+    const gearRolls = boss ? 2 + Math.floor(rng() * 2) : rng() < 0.022 ? 1 : 0;
+    for (let i = 0; i < gearRolls; i++) {
+        out.push(generateItem({ ilvl: ilvl + (boss ? 3 : 0), mf, boss, minRarity: boss ? 'rare' : 'normal', rng }));
+    }
+    if (rng() < (boss ? 0.45 : 0.004)) out.push(generateRune(ilvl, rng, boss ? 2 : 0));
+    return out;
+}
+
+// ---------------------------------------------------------------------------
+// Prices
+// ---------------------------------------------------------------------------
+export function sellPrice(item) {
+    if (!item) return 0;
+    if (item.kind === 'potion') return Math.round(POTIONS[item.pid].price * 0.4);
+    if (item.kind === 'rune') return Math.round(RARITY.rune.sell * Math.pow(item.idx + 1, 1.5));
+    const mult = RARITY[item.rarity]?.sell || 2;
+    return Math.max(1, Math.round(mult * (1 + item.ilvl * 0.5) + (item.sockets || 0) * 30));
+}
+
+export function gamblePrice(slot, ilvl) {
+    const w = { weapon: 1.3, armor: 1.2 }[slot] || 1;
+    return Math.round((60 + ilvl * 28) * w);
+}
+
+// ---------------------------------------------------------------------------
+// Tooltip data
+// ---------------------------------------------------------------------------
+/**
+ * @param {object} item
+ * @param {{level?:number, setCount?:number}} ctx
+ * @returns {{title:string, sub:string, color:string, lines:Array<{t:string,c:string}>}}
+ */
+export function describeItem(item, ctx = {}) {
+    if (!item) return { title: '', sub: '', color: '#fff', lines: [] };
+    const color = itemColor(item);
+    const lines = [];
+    if (item.kind === 'potion') {
+        const p = POTIONS[item.pid];
+        lines.push({
+            t: p.heal ? `Restaura ${p.heal} de vida` : `Restaura ${Math.round(p.healPct * 100)}% de la vida`,
+            c: 'base'
+        });
+        lines.push({ t: 'Teclas 1-4 para usar (cinturón)', c: 'hint' });
+        return { title: item.name, sub: 'Poción', color, lines };
+    }
+    if (item.kind === 'rune') {
+        const r = RUNES[item.idx];
+        lines.push({ t: 'En arma:', c: 'hint' });
+        for (const s in r.weapon) lines.push({ t: formatStat(s, r.weapon[s]), c: 'affix' });
+        lines.push({ t: 'En armadura, casco o escudo:', c: 'hint' });
+        for (const s in r.armor) lines.push({ t: formatStat(s, r.armor[s]), c: 'affix' });
+        lines.push({ t: 'Engástala en un objeto con ranuras', c: 'hint' });
+        return { title: `Runa ${item.name}`, sub: `Runa #${item.idx + 1}`, color, lines };
+    }
+    for (const s in item.mods || {}) lines.push({ t: formatStat(s, item.mods[s]), c: 'base' });
+    for (const a of item.affixes || []) {
+        lines.push({ t: formatStat(a.stat, a.val), c: a.fixed ? 'unique' : 'affix' });
+    }
+    if (item.sockets) {
+        lines.push({
+            t: `Ranuras: ${item.socketed.length}/${item.sockets}${
+                item.socketed.length ? ` (${item.socketed.join(' · ')})` : ''
+            }`,
+            c: 'socket'
+        });
+        const kind = socketKind(item);
+        for (const name of item.socketed) {
+            const r = RUNE_BY_NAME[name];
+            for (const s in r[kind]) lines.push({ t: `${name}: ${formatStat(s, r[kind][s])}`, c: 'rune' });
+        }
+    }
+    if (item.runeword) {
+        const rw = RUNEWORDS.find((x) => x.id === item.runeword);
+        if (rw) {
+            lines.push({ t: `«${rw.name}» (${rw.runes.join(' ')})`, c: 'unique' });
+            for (const s in rw.mods) lines.push({ t: formatStat(s, rw.mods[s]), c: 'unique' });
+        }
+    }
+    if (item.set) {
+        const set = SETS[item.set];
+        const have = ctx.setCount || 0;
+        lines.push({ t: `${set.name} (${have}/${set.pieces.length})`, c: 'set' });
+        for (const n in set.bonuses) {
+            const active = have >= Number(n);
+            const txt = Object.keys(set.bonuses[n])
+                .map((s) => formatStat(s, set.bonuses[n][s]))
+                .join(', ');
+            lines.push({ t: `${n} piezas: ${txt}`, c: active ? 'set' : 'hint' });
+        }
+    }
+    const lvlOk = (ctx.level || 1) >= item.req;
+    lines.push({ t: `Nivel requerido: ${item.req}`, c: lvlOk ? 'hint' : 'bad' });
+    const sub =
+        item.slot === 'charm'
+            ? `${item.base} (funciona en la mochila)`
+            : `${item.base} · ${SLOT_INFO[item.slot]?.name || item.slot}`;
+    return { title: item.name, sub, color, lines };
+}
