@@ -96,6 +96,7 @@ export class OptionsPanel {
         this._fill();
         this.el.style.display = 'flex';
         this.isOpen = true;
+        window.dispatchEvent(new Event('d2-panel')); // 0.76: protege los botones de debajo
         this.game.sfx?.play('window', 0.5);
     }
 
@@ -103,6 +104,7 @@ export class OptionsPanel {
         if (!this.el) return;
         this.el.style.display = 'none';
         this.isOpen = false;
+        window.dispatchEvent(new Event('d2-panel'));
         this.onClose?.();
         this.cfg.onClose?.(this);
     }

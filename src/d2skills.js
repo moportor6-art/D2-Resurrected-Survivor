@@ -130,11 +130,18 @@ export function equip(rpg, key) {
         rpg.spirit = key;
         return true;
     }
+    const support = !!p?.support?.includes(key);
+    // (0.76) apoyo en una casilla pasiva libre: aura al 50 % o activa que se lanza sola
+    const asSupport = () => {
+        if (!support || s.passiveUsed >= s.passiveMax) return false;
+        rpg.passive.push(key);
+        return true;
+    };
     if (isAura(key)) {
         if (!rpg.aura) rpg.aura = key;
         else if (p?.aura2 === key || (p && p.aura === rpg.aura && !rpg.aura2 && rpg.level >= PATH_LEVEL)) rpg.aura2 = key;
         else if (!p) rpg.aura = rpg.skills[key] > (rpg.skills[rpg.aura] || 0) ? key : rpg.aura;
-        else return false;
+        else return asSupport();
         return true;
     }
     if (isFree(rpg, key)) return false;
@@ -154,7 +161,31 @@ export function equip(rpg, key) {
         rpg.passive.push(key);
         return true;
     }
-    return false;
+    // una pasiva del camino desplaza a una de apoyo o ajena
+    if (isPassive(key) && p?.passives.includes(key)) {
+        const filler = rpg.passive.find((k) => !p.passives.includes(k));
+        if (filler) {
+            rpg.passive[rpg.passive.indexOf(filler)] = key;
+            return true;
+        }
+    }
+    // una de apoyo desplaza a una ajena al camino (aprendida antes de elegirlo)
+    if (support && s.passiveUsed >= s.passiveMax) {
+        // primero una ajena; si no, una activa de apoyo cede el sitio a una pasiva de verdad
+        const foreign =
+            rpg.passive.find((k) => !p.passives.includes(k) && !p.support.includes(k)) ||
+            (isPassive(key) ? rpg.passive.find((k) => isActive(k)) : null);
+        if (foreign) {
+            rpg.passive[rpg.passive.indexOf(foreign)] = key;
+            return true;
+        }
+    }
+    return asSupport();
+}
+
+/** Activas de apoyo en casillas pasivas (se lanzan solas como las demás). */
+export function castableSupport(rpg) {
+    return rpg.passive.filter((k) => isActive(k));
 }
 
 export function unequip(rpg, key) {
@@ -247,8 +278,10 @@ export function autoLearn(rpg) {
         // 2) si no, repartir entre las aprendidas: la de menor nivel (prioridad en empate)
         if (!pick) {
             let best = Infinity;
+            const sup = currentPath(rpg)?.support || [];
             build.forEach((k, i) => {
                 if (!rpg.skills[k] || !canLearn(rpg, k).ok) return;
+                if (sup.includes(k)) return; // las de apoyo se quedan en 1 punto
                 const score = rpg.skills[k] + i * 0.3;
                 if (score < best) {
                     best = score;
@@ -320,7 +353,8 @@ export function skillMods(rpg, mods) {
     for (const k of currentPath(rpg)?.free || []) if (rpg.skills[k] && SKILL_DB[k]?.k === 'passive') on.add(k);
     for (const k of on) {
         const db = SKILL_DB[k];
-        if (db?.mods) add(db.mods, effLevel(rpg, k, mods) || 1);
+        // un aura en casilla pasiva (apoyo del Paladín) funciona al 50 %
+        if (db?.mods) add(db.mods, effLevel(rpg, k, mods) || 1, db.k === 'aura' ? 0.5 : 1);
     }
     if (rpg.aura) {
         const db = SKILL_DB[rpg.aura];

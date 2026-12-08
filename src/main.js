@@ -42,7 +42,8 @@ import { Updater } from './updater.js';
 import { Act1 } from './d2act1.js';
 import { PathUI } from './d2pathui.js';
 import { pathById, PATH_FORCE_LEVEL, pathsFor } from './d2paths.js';
-import { effLevel, transformOf } from './d2skills.js';
+import { castableSupport, effLevel, transformOf } from './d2skills.js';
+import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
 import { SkillMissile, loadTree, skillInfo, tickAura } from './d2skills.js';
 import { SKILL_DB } from './d2skilldb.js';
@@ -675,25 +676,62 @@ export class Game {
             this.state = GameState.MENU;
             this.speedrunMode = false;
         });
-        q('btnResume')?.addEventListener('click', () => this.togglePause());
-        q('btnGfxPause')?.addEventListener('click', () => this.gfxPanel.open());
+        // 0.76: los botones del menú de pausa no responden a toques fantasma (ver d2confirm.js)
+        safeTap(q('btnResume'), () => this.togglePause());
+        safeTap(q('btnGfxPause'), () => this.gfxPanel.open());
         q('btnGfxMenu')?.addEventListener('click', () => this.gfxPanel.open());
-        q('btnPotPause')?.addEventListener('click', () => this.potionPanel.open());
+        safeTap(q('btnPotPause'), () => this.potionPanel.open());
         q('btnPotMenu')?.addEventListener('click', () => this.potionPanel.open());
-        q('btnLootPause')?.addEventListener('click', () => this.lootPanel.open());
+        safeTap(q('btnLootPause'), () => this.lootPanel.open());
         q('btnLootMenu')?.addEventListener('click', () => this.lootPanel.open());
         q('btnPickAll')?.addEventListener('click', (ev) => {
             ev.stopPropagation();
             this.pickAllLoot();
         });
-        q('btnQuit')?.addEventListener('click', () => {
-            this.state = GameState.MENU;
-            this.rpgUI?.setHudVisible(false);
-            this.ui.hidePause();
-            this.ui.showStart();
-            cancelAnimationFrame(this.raf);
-            this.audio.stopMusic();
-        });
+        // 0.76: salir pide confirmación
+        safeTap(q('btnQuit'), () =>
+            confirmD2({
+                title: '¿SALIR DE LA PARTIDA?',
+                text: 'Volverás al menú principal y se perderá el progreso de esta partida.',
+                yes: 'Salir',
+                no: 'Cancelar',
+                sfx: this.sfx,
+                onYes: () => this.quitToMenu()
+            })
+        );
+        // al abrir o cerrar un panel, los botones quedan un instante sin responder
+        window.addEventListener('d2-panel', () => tapGuard());
+        this._installBackGuard();
+    }
+
+    /**
+     * 0.76: el botón Atrás de Android ya no cierra el juego. Se deja una entrada en el historial
+     * para que Atrás la consuma: cierra la ventana abierta o pausa/reanuda la partida.
+     */
+    _installBackGuard() {
+        try {
+            if (!window.Capacitor?.isNativePlatform?.()) return;
+            history.pushState({ d2rs: 1 }, '');
+            window.addEventListener('popstate', () => {
+                history.pushState({ d2rs: 1 }, '');
+                if (confirmOpen()) return;
+                const panel = [this.gfxPanel, this.potionPanel, this.lootPanel].find((pnl) => pnl?.isOpen);
+                if (panel) return panel.close();
+                const pauseShown = this.ui.els.pauseMenu?.style.display === 'flex';
+                if (this.state === GameState.PLAYING || pauseShown || this._rpgOpen || this.tree?.isOpen) this.togglePause();
+            });
+        } catch {
+            /* sin historial: nada que proteger */
+        }
+    }
+
+    quitToMenu() {
+        this.state = GameState.MENU;
+        this.rpgUI?.setHudVisible(false);
+        this.ui.hidePause();
+        this.ui.showStart();
+        cancelAnimationFrame(this.raf);
+        this.audio.stopMusic();
     }
 
     /** Aplica las opciones gráficas guardadas (se llama al cambiar cualquiera). */
@@ -1851,11 +1889,12 @@ export class Game {
         );
     }
 
-    onPathChosen(id) {
+    onPathChosen(id, refund = 0, gear = null) {
         this._pathPending = false;
         const rpg = this.rpg;
         const p = pathById(rpg.classId, id);
         this.hud.showBanner(p ? `CAMINO: ${p.name.toUpperCase()}` : 'CAMINO LIBRE', '#ffd060', 2.2);
+        if (gear?.given?.length) setTimeout(() => this.hud.showBanner(`EQUIPADO: ${gear.given.join(' + ').toUpperCase()}`, '#c8b070', 2), 2300);
         this.sfx.play('levelup', 0.8);
         this.ringFx?.(this.player.x, this.player.y, 160, '#ffd060');
         this.applyTransform();
@@ -2476,7 +2515,8 @@ export class Game {
         for (const w of keep) if (w.def.type?.startsWith('d2')) w.level = Math.min(20, 1 + Math.floor((p.level - 1) / 2));
         const old = new Map(p.weapons.filter((w) => w.def.skill).map((w) => [w.def.skill, w]));
         const list = [...keep];
-        for (const key of rpg.active) {
+        // (0.76) también las activas de apoyo que ocupan casillas pasivas
+        for (const key of [...rpg.active, ...castableSupport(rpg)]) {
             const db = SKILL_DB[key];
             if (!db) continue;
             let w = old.get(key);

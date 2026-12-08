@@ -71,7 +71,7 @@ let tintBudget = 6;
 export function resetTintBudget(n = 6) {
     tintBudget = n;
 }
-export function tintedFrame(img, sx, sy, sw, sh, filter, key) {
+export function tintedFrame(img, sx, sy, sw, sh, filter, key, full = false) {
     let c = tintCache.get(key);
     if (c) {
         tintCache.delete(key);
@@ -80,8 +80,9 @@ export function tintedFrame(img, sx, sy, sw, sh, filter, key) {
     }
     if (typeof document === 'undefined' || tintBudget <= 0) return null;
     tintBudget--;
-    // en Ultra (hojas x2) la copia teñida se guarda a media resolución: 4 veces menos memoria y trabajo
-    const f = SPRITE_SET === 'hd' ? 0.5 : 1;
+    // en Ultra (hojas x2) la copia teñida de los monstruos se guarda a media resolución: 4 veces menos memoria
+    // y trabajo; el héroe (0.76) siempre a resolución completa para que no se vea pixelado al recibir un estado
+    const f = SPRITE_SET === 'hd' && !full ? 0.5 : 1;
     c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(sw * f));
     c.height = Math.max(1, Math.round(sh * f));
@@ -293,7 +294,7 @@ export class Animator {
         let srcW = sw,
             srcH = sh;
         if (opts.filter) {
-            const tf = tintedFrame(src, sx, sy, sw, sh, opts.filter, `${sp.key}|${mode}|${si}|${sx}|${sy}|${opts.filter}`);
+            const tf = tintedFrame(src, sx, sy, sw, sh, opts.filter, `${sp.key}|${mode}|${si}|${sx}|${sy}|${opts.filter}`, !!opts.fullTint);
             if (tf) {
                 src = tf;
                 fx = fy = 0;

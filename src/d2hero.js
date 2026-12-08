@@ -214,7 +214,7 @@ export class LayeredAnimator extends Animator {
         if (opts.alpha !== undefined) ctx.globalAlpha = prevA * opts.alpha;
         let src = f.cv;
         if (opts.filter) {
-            const tf = tintedFrame(f.cv, 0, 0, f.cv.width, f.cv.height, opts.filter, `hero|${this.sig}|${this.mode}|${di}|${fi}|${opts.filter}`);
+            const tf = tintedFrame(f.cv, 0, 0, f.cv.width, f.cv.height, opts.filter, `hero|${this.sig}|${this.mode}|${di}|${fi}|${opts.filter}`, true);
             if (tf) src = tf;
         }
         const dx = x + f.ox * k;

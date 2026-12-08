@@ -224,6 +224,9 @@ export const SKILL_DB = {
     'Wearwolf': { k: 'passive', transform: '40', mods: { maxHpPct: [0.15, 0.02], speedPct: [0.12, 0.01], cooldownPct: [0.1, 0.01], damagePct: [0.1, 0.02] } },
     'Fury': { k: 'strike', el: 'phys', mult: [0.85, 0.07], hits: 5, cd: 0.9, range: 100, sfx: 'swing' },
     'Feral Rage': { k: 'strike', el: 'phys', mult: [1.15, 0.09], hits: 2, cd: 0.6, range: 100, lifeSteal: 0.05, sfx: 'swing' },
+    // 0.76: para que el Hombre lobo llene sus casillas (como en D2, solo en forma de bestia)
+    'Fire Claws': { k: 'strike', el: 'fire', mult: [1.2, 0.1], cd: 0.9, range: 100, hit: 'firehit', sfx: 'swing' },
+    'Hunger': { k: 'strike', el: 'phys', mult: [1.05, 0.07], cd: 0.8, range: 100, lifeSteal: 0.12, sfx: 'swing' },
     'Rabies': { k: 'strike', el: 'pois', mult: [1.0, 0.06], cd: 1.1, range: 100, poison: [24, 7], spreadPoison: 140, sfx: 'swing' },
     'Royal Strike': { k: 'strike', el: 'fire', mult: [1.5, 0.12], cd: 1.0, mana: 2, range: 100, elemBurst: ['explodingarrowexp', 'freezingarrowexp1'], burstDmg: [26, 8], burstRadius: 90, sfx: 'swing_big' }
 };

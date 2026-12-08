@@ -427,7 +427,7 @@ export function generatePotion(ilvl, rng = Math.random, pid) {
 /** Class starter weapon base id, equipped at run start. */
 export function generateStarterWeapon(baseId) {
     const base = BASES.find((b) => b.id === baseId) || BASES.find((b) => b.slot === 'weapon');
-    return baseItem('weapon', base, 'normal', 1);
+    return baseItem(base.slot, base, 'normal', 1);
 }
 
 /**

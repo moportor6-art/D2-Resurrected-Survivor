@@ -2357,3 +2357,24 @@ body {
     font-size: 12px;
     white-space: nowrap;
 }
+
+/* 0.76: «¿Seguro?» con estilo D2 */
+.d2confirm {
+    z-index: 80;
+}
+.d2confirm-card {
+    width: min(420px, 90%);
+    text-align: center;
+}
+.d2confirm-text {
+    font-size: 15px;
+    color: #c7b377;
+    margin: 4px 0 10px;
+    line-height: 1.35;
+}
+.d2confirm-buttons {
+    gap: 28px;
+}
+.d2confirm-buttons .btn {
+    min-width: 120px;
+}

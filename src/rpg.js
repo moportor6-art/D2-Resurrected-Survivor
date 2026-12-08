@@ -57,8 +57,26 @@ const STARTER_WEAPON = {
     sorceress: 'wand',
     necromancer: 'wand',
     paladin: 'short_sword',
-    assassin: 'dagger',
-    druid: 'wand'
+    assassin: 'katar',
+    druid: 'club'
+};
+
+/** (0.76) Arma (y mano izquierda) con la que empieza cada camino si no llevas una que le sirva. */
+const PATH_GEAR = {
+    javazon: { weapon: 'javelin' },
+    bowazon: { weapon: 'short_bow' },
+    whirlwind: { weapon: 'two_hand_sword' },
+    frenzy: { weapon: 'short_sword', shield: 'short_sword' },
+    summoner: { weapon: 'wand', shield: 'preserved_head' },
+    poisonnova: { weapon: 'wand', shield: 'preserved_head' },
+    hammerdin: { weapon: 'scepter', shield: 'targe' },
+    smiter: { weapon: 'short_sword', shield: 'targe' },
+    blizzard: { weapon: 'eagle_orb' },
+    lightning: { weapon: 'eagle_orb' },
+    trapsin: { weapon: 'katar' },
+    martial: { weapon: 'katar', shield: 'katar' },
+    wind: { weapon: 'short_staff' },
+    werewolf: { weapon: 'club' }
 };
 
 const CAPS = {
@@ -428,7 +446,10 @@ export class RpgState {
     recompute() {
         this._rememberEquip();
         // 0.75: el equipo se ve en el héroe
-        this.player?.setLook?.(gearLook(this.equip, this.classId));
+        // lo que tu camino no puede usar no se dibuja (p. ej. un arco en la Lancera)
+        const look = {};
+        for (const k of Object.keys(this.equip)) look[k] = canUseItem(this, this.equip[k]) ? this.equip[k] : null;
+        this.player?.setLook?.(gearLook(look, this.classId));
         setPropCtx(this.level, this.classId);
         const mods = {};
         const counts = {};
@@ -1229,6 +1250,38 @@ export class RpgState {
     }
 
     /** Equipa lo mejor que tengas en la mochila (solo lo que tu personaje puede usar). */
+    /**
+     * (0.76) Al elegir camino: lo que el camino no puede usar (arco en la Lancera, escudo en la Arquera…)
+     * vuelve a la mochila, se equipa lo mejor que sí sirva y, si no hay nada, el arma inicial del camino.
+     * Devuelve los nombres de lo que se quitó y de lo que se puso.
+     */
+    ensurePathGear() {
+        const removed = [];
+        const given = [];
+        for (const slot of ['weapon', 'shield']) {
+            const it = this.equip[slot];
+            if (!it || canUseItem(this, it)) continue;
+            if (this._put('bag', it) < 0 && this._put('stash', it) < 0) continue; // sin sitio: se queda (no se dibuja)
+            this.equip[slot] = null;
+            removed.push(it.name);
+        }
+        if (removed.length) this.recompute();
+        if (!this.equip.weapon || !this.equip.shield) this.equipBest(undefined, { force: false });
+        const gear = PATH_GEAR[this.path] || {};
+        for (const slot of ['weapon', 'shield']) {
+            if (this.equip[slot] || !gear[slot]) continue;
+            if (slot === 'shield' && baseOf(this.equip.weapon)?.hand2) continue;
+            const it = generateStarterWeapon(gear[slot]);
+            if (!it || !canUseItem(this, it)) continue;
+            it.reqStr = 0;
+            it.reqDex = 0;
+            this.equip[slot] = it;
+            given.push(it.name);
+        }
+        this.recompute();
+        return { removed, given };
+    }
+
     equipBest(prio = loadEquipPrefs().prio, { force = false } = {}) {
         let changed = 0;
         const protectedUp = [];

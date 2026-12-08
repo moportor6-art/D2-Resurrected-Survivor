@@ -9,6 +9,8 @@
  *  aura     → aura principal del Paladín; aura2 → secundaria al 50 %
  *  stats    → reparto automático de atributos (fracciones; Energía 10–15 %)
  *  weapon   → tipo de arma permitido (lo usa Equipar lo mejor en la 0.6)
+ *  support  → (0.76) las más populares para rellenar casillas que el camino aún no llena:
+ *              pasivas normales, auras de apoyo al 50 % o activas que se lanzan solas
  */
 export const PATH_LEVEL = 12;
 export const PATH_FORCE_LEVEL = 15;
@@ -22,7 +24,8 @@ export const PATHS = {
             actives: ['Lightning Fury', 'Charged Strike', 'Lightning Strike', 'Power Strike', 'Jab'],
             passives: ['Critical Strike', 'Pierce', 'Penetrate', 'Dodge', 'Avoid'],
             stats: { str: 0.3, dex: 0.25, vit: 0.33, ene: 0.12 },
-            weapon: 'javelin'
+            weapon: 'javelin',
+            support: ['Evade', 'Inner Sight', 'Slow Missiles', 'Poison Javelin', 'Plague Javelin']
         },
         {
             id: 'bowazon',
@@ -31,7 +34,8 @@ export const PATHS = {
             actives: ['Strafe', 'Multiple Shot', 'Guided Arrow', 'Magic Arrow', 'Exploding Arrow'],
             passives: ['Critical Strike', 'Pierce', 'Penetrate', 'Dodge', 'Evade'],
             stats: { str: 0.15, dex: 0.45, vit: 0.28, ene: 0.12 },
-            weapon: 'bow'
+            weapon: 'bow',
+            support: ['Avoid', 'Inner Sight', 'Slow Missiles', 'Cold Arrow', 'Freezing Arrow', 'Fire Arrow']
         }
     ],
     barbarian: [
@@ -43,7 +47,8 @@ export const PATHS = {
             passives: ['Sword Mastery', 'Iron Skin', 'Natural Resistance', 'Increased Speed', 'Increased Stamina'],
             free: ['Shout', 'Battle Orders', 'Battle Command'],
             stats: { str: 0.4, dex: 0.2, vit: 0.32, ene: 0.08 },
-            weapon: 'twohand'
+            weapon: 'twohand',
+            support: ['Find Item', 'Find Potion', 'Stun', 'Howl']
         },
         {
             id: 'frenzy',
@@ -53,7 +58,8 @@ export const PATHS = {
             passives: ['Sword Mastery', 'Iron Skin', 'Natural Resistance', 'Increased Speed', 'Throwing Mastery'],
             free: ['Shout', 'Battle Orders', 'Battle Command'],
             stats: { str: 0.38, dex: 0.24, vit: 0.3, ene: 0.08 },
-            weapon: 'dual'
+            weapon: 'dual',
+            support: ['Increased Stamina', 'Find Item', 'Find Potion', 'Bash']
         }
     ],
     necromancer: [
@@ -65,7 +71,8 @@ export const PATHS = {
             passives: ['Skeleton Mastery', 'Golem Mastery', 'Summon Resist', 'Bone Armor'],
             free: ['Bone Wall'],
             stats: { str: 0.15, dex: 0.15, vit: 0.55, ene: 0.15 },
-            weapon: 'wand'
+            weapon: 'wand',
+            support: ['Decrepify', 'Weaken', 'Bone Spear', 'Iron Maiden']
         },
         {
             id: 'poisonnova',
@@ -75,7 +82,8 @@ export const PATHS = {
             passives: ['Bone Armor', 'Golem Mastery', 'Summon Resist', 'Skeleton Mastery'],
             free: ['Poison Dagger', 'Bone Wall'],
             stats: { str: 0.12, dex: 0.13, vit: 0.5, ene: 0.25 },
-            weapon: 'wand'
+            weapon: 'wand',
+            support: ['Clay Golem', 'Decrepify', 'Bone Spear', 'Weaken']
         }
     ],
     paladin: [
@@ -89,7 +97,8 @@ export const PATHS = {
             aura2: 'Meditation',
             free: ['Blessed Aim', 'Vigor'],
             stats: { str: 0.2, dex: 0.15, vit: 0.5, ene: 0.15 },
-            weapon: 'shield'
+            weapon: 'shield',
+            support: ['Prayer', 'Defiance', 'Cleansing', 'Resist Fire', 'Salvation', 'Redemption']
         },
         {
             id: 'smiter',
@@ -100,7 +109,8 @@ export const PATHS = {
             aura: 'Fanaticism',
             aura2: 'Conviction',
             stats: { str: 0.35, dex: 0.25, vit: 0.32, ene: 0.08 },
-            weapon: 'shield'
+            weapon: 'shield',
+            support: ['Prayer', 'Defiance', 'Cleansing', 'Resist Fire', 'Salvation', 'Redemption']
         }
     ],
     sorceress: [
@@ -112,7 +122,8 @@ export const PATHS = {
             passives: ['Cold Mastery', 'Shiver Armor', 'Energy Shield', 'Warmth', 'Chilling Armor'],
             free: ['Telekinesis'],
             stats: { str: 0.12, dex: 0.12, vit: 0.4, ene: 0.36 },
-            weapon: 'orb'
+            weapon: 'orb',
+            support: ['Frozen Armor', 'Enchant', 'Frost Nova', 'Ice Bolt']
         },
         {
             id: 'lightning',
@@ -122,7 +133,8 @@ export const PATHS = {
             passives: ['Lightning Mastery', 'Energy Shield', 'Warmth', 'Shiver Armor', 'Frozen Armor'],
             free: ['Telekinesis'],
             stats: { str: 0.12, dex: 0.12, vit: 0.4, ene: 0.36 },
-            weapon: 'orb'
+            weapon: 'orb',
+            support: ['Chilling Armor', 'Enchant', 'Frost Nova', 'Fire Ball']
         }
     ],
     assassin: [
@@ -133,7 +145,8 @@ export const PATHS = {
             actives: ['Lightning Sentry', 'Death Sentry', 'Charged Bolt Sentry', 'Shock Field', 'Wake of Fire Sentry'],
             passives: ['Fade', 'Weapon Block', 'Claw Mastery', 'Venom', 'Quickness'],
             stats: { str: 0.2, dex: 0.25, vit: 0.4, ene: 0.15 },
-            weapon: 'claw'
+            weapon: 'claw',
+            support: ['Blade Shield', 'Blade Fury', 'Psychic Hammer']
         },
         {
             id: 'martial',
@@ -142,7 +155,8 @@ export const PATHS = {
             actives: ['Tiger Strike', 'Fists of Fire', 'Claws of Thunder', 'Cobra Strike', 'Dragon Claw'],
             passives: ['Claw Mastery', 'Weapon Block', 'Fade', 'Venom', 'Quickness'],
             stats: { str: 0.3, dex: 0.3, vit: 0.3, ene: 0.1 },
-            weapon: 'claw'
+            weapon: 'claw',
+            support: ['Blade Shield', 'Dragon Talon', 'Psychic Hammer']
         }
     ],
     druid: [
@@ -154,18 +168,20 @@ export const PATHS = {
             passives: ['Cyclone Armor', 'Heart of Wolverine', 'Spirit of Barbs'],
             spirit: 'Oak Sage',
             stats: { str: 0.12, dex: 0.13, vit: 0.45, ene: 0.3 },
-            weapon: 'pelt'
+            weapon: 'pelt',
+            support: ['Molten Boulder', 'Eruption', 'Summon Grizzly', 'Summon Fenris', 'Firestorm']
         },
         {
             id: 'werewolf',
             name: 'Hombre lobo',
             desc: 'Se transforma en lobo: Furia, Rabia salvaje y Rabia contagiosa a toda velocidad.',
             actives: ['Fury', 'Feral Rage', 'Rabies', 'Summon Grizzly', 'Summon Fenris'],
-            passives: ['Shape Shifting', 'Spirit of Barbs', 'Cyclone Armor'],
+            passives: ['Shape Shifting', 'Spirit of Barbs'],
             spirit: 'Heart of Wolverine',
             free: ['Wearwolf'],
             stats: { str: 0.35, dex: 0.25, vit: 0.32, ene: 0.08 },
-            weapon: 'pelt'
+            weapon: 'pelt',
+            support: ['Oak Sage', 'Raven', 'Fire Claws', 'Hunger']
         }
     ]
 };
@@ -195,6 +211,7 @@ export function pathBuild(p) {
     push(p.spirit);
     push(p.aura2);
     for (const k of p.free || []) push(k);
+    for (const k of p.support || []) push(k);
     return out;
 }
 
@@ -206,7 +223,7 @@ export function pathBuild(p) {
 const BOW = ['Magic Arrow', 'Fire Arrow', 'Cold Arrow', 'Multiple Shot', 'Exploding Arrow', 'Ice Arrow', 'Guided Arrow', 'Strafe', 'Immolation Arrow', 'Freezing Arrow'];
 const SPEAR = ['Jab', 'Power Strike', 'Poison Javelin', 'Impale', 'Lightning Bolt', 'Charged Strike', 'Plague Javelin', 'Fend', 'Lightning Strike', 'Lightning Fury'];
 // Druida: transformado no lanza hechizos elementales (como en D2), y el elemental no ataca en forma de bestia
-const DRUID_ELEM = ['Firestorm', 'Molten Boulder', 'Arctic Blast', 'Fissure', 'Twister', 'Tornado', 'Hurricane', 'Volcano', 'Armageddon'];
+const DRUID_ELEM = ['Firestorm', 'Molten Boulder', 'Arctic Blast', 'Fissure', 'Eruption', 'Twister', 'Tornado', 'Hurricane', 'Volcano', 'Armageddon'];
 const DRUID_SHIFT = ['Feral Rage', 'Rabies', 'Fury', 'Maul', 'Shock Wave', 'Fire Claws', 'Hunger'];
 export const PATH_EXCLUDE = {
     javazon: BOW,

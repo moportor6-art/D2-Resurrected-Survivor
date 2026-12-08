@@ -1,5 +1,7 @@
-El equipo se ve en el héroe: el personaje se compone por capas como en Diablo II, así que el casco, la armadura (ligera, media o pesada), el arma, el escudo y las dos armas del Bárbaro aparecen al equiparlos, con la animación de cada tipo de arma.
-Recetario del Cubo Horádrico: las 131 recetas originales de D2 (gemas, runas, pociones, ranuras, mejorar a excepcional y élite, artesanía de Golpe, Sangre, Hechicero y Seguridad, rehacer objetos y más), con las que ya puedes hacer marcadas.
-Botón Combinar: toma solo los ingredientes de la mochila, el cubo y el alijo y deja el resultado en la mochila.
-Nuevos objetos artesanales (naranjas) como en D2.
-La Amazona empieza con un arco.
+Salir de la partida ahora pide confirmación, y los botones del menú de pausa ya no se activan con el toque que cerró otra ventana (antes, al pulsar Aceptar en Opciones gráficas se podía salir de la partida sin querer).
+El botón Atrás de Android ya no cierra el juego: cierra la ventana abierta o pausa la partida.
+Al elegir camino se borran todas las habilidades anteriores, activas y pasivas, y se devuelven todos los puntos para el camino nuevo (comprobado en los 14 caminos).
+Si el camino aún no llena todas las casillas, se completan con las habilidades y pasivas más populares de ese camino (auras de apoyo al 50 % en el Paladín, maldiciones en el Nigromante, Garras de fuego y Hambre nuevas para el Hombre lobo…).
+El arma del camino se equipa y se ve: la Lancera deja el arco en la mochila y toma una jabalina, Torbellino un mandoble, Frenesí dos armas, Martillos y Castigador su escudo, el Nigromante su cabeza, la Hechicera su orbe…; lo que tu camino no puede usar ya no se dibuja.
+La Asesina empieza con un katar y el Druida con una porra (antes llevaban un arma que no podían usar).
+El héroe ya no se ve pixelado ni naranja al recibir golpes o estados.

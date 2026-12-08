@@ -400,8 +400,11 @@ export class Player {
                 if (this.auraFront) this.auraFront.t = this.auraAnim.t;
                 this.auraAnim.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85, filter: this.auraTint });
             }
+            // 0.76: el destello al recibir daño era naranja intenso y, con hordas, el héroe se veía siempre naranja;
+            // ahora es un destello rojizo suave y a resolución completa
             this.anim.draw(ctx, this.x, this.y + 6, {
-                filter: this.hurtFlash > 0 ? 'sepia(1) saturate(6) hue-rotate(-30deg)' : (Player.statusTint?.() ?? undefined)
+                filter: this.hurtFlash > 0 ? 'brightness(1.35) sepia(0.35) hue-rotate(-25deg) saturate(1.6)' : (Player.statusTint?.() ?? undefined),
+                fullTint: true
             });
             if (this.auraFront) this.auraFront.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85, filter: this.auraTint });
             this._renderGarlic(ctx);

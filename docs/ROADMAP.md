@@ -322,29 +322,33 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ Objetos **artesanales** (color naranja como en D2) con sus propiedades fijas + 1-4 afijos
 - ❌ Recetas de misiones, portales (vacas, Pandemonio), flechas/virotes y reparar: no existen en el survivor
 
-### 0.76 · Arreglos urgentes ❌ (siguiente · prioridad 1)
+### 0.76 · Arreglos urgentes ✅
 **Menú de pausa seguro**
-- ❌ «Salir de la partida» pide confirmación («¿Seguro que quieres salir?» Sí / No)
-- ❌ Los botones del menú no se activan con el toque que cerró otro panel (al volver de Opciones gráficas el dedo caía
+- ✅ «Salir de la partida» pide confirmación («¿Seguro que quieres salir?» Sí / No)
+- ✅ Los botones del menú no se activan con el toque que cerró otro panel (al volver de Opciones gráficas el dedo caía
   sobre «Salir» y cerraba la partida): un toque solo cuenta si empieza y termina en el mismo botón, y los botones
   quedan inactivos un instante al abrir cada panel
 
 **Cambio de camino (clase) bien hecho en los 7 personajes y sus 14 caminos**
-- ❌ Al elegir camino se borran TODAS las habilidades anteriores, activas y **pasivas**, y se devuelven todos los
+- ✅ Al elegir camino se borran TODAS las habilidades anteriores, activas y **pasivas**, y se devuelven todos los
   puntos para repartirlos solo en las del camino elegido (comprobarlo uno a uno con pruebas automáticas)
-- ❌ Si al camino aún le faltan habilidades o pasivas para llenar las casillas (por nivel), se completan con las más
+- ✅ Si al camino aún le faltan habilidades o pasivas para llenar las casillas (por nivel), se completan con las más
   populares de ese camino/clase (p. ej. Hombre lobo a nivel 12), nunca con las de otra arma
-- ❌ **El arma del camino se equipa y se ve**: Jabalinas/Lancera recibe una jabalina o lanza (y deja el arco),
+- ✅ **El arma del camino se equipa y se ve**: Jabalinas/Lancera recibe una jabalina o lanza (y deja el arco),
   Arquera un arco, Torbellino un arma a dos manos, Martillos/Castigador arma de una mano y escudo, Nigromante
   invocador/veneno su varita y cabeza, Hechicera su bastón u orbe, Asesina sus garras…; el arma que no es del
   camino se desequipa a la mochila y no se dibuja
-- ❌ Revisar que ninguna habilidad del camino use el arma equivocada (Lancera con lanza/jabalina en la mano)
+- ✅ Revisar que ninguna habilidad del camino use el arma equivocada (Lancera con lanza/jabalina en la mano)
+
+- ✅ El botón Atrás de Android cierra la ventana abierta o pausa (ya no cierra el juego)
+- ✅ Casillas de apoyo: auras al 50 % (Paladín), maldiciones (Nigromante), Garras de fuego y Hambre nuevas (Hombre lobo)
+- ✅ La Asesina empieza con katar y el Druida con porra (antes llevaban armas que no podían usar)
 
 **Héroe**
-- ❌ El héroe se veía pixelado y naranja al recibir un estado (quemado/maldición): el tinte de estado se hacía a media
+- ✅ El héroe se veía pixelado y naranja al recibir un estado (quemado/maldición): el tinte de estado se hacía a media
   resolución sobre las capas nuevas; hacerlo a resolución completa
 
-### 0.77 · Hoja de personaje y equilibrio como D2 ❌ (prioridad 2)
+### 0.77 · Hoja de personaje y equilibrio como D2 ❌ (siguiente)
 - ❌ Debajo de cada atributo: qué te da ahora, cuánto sube por punto y el tope (p. ej. Energía 45 → +2 de maná por
   punto, 83 de maná, regeneración 1,19/s; Vitalidad → vida por punto de tu clase)
 - ❌ Estadísticas completas: vida y maná (actual / máximo), regeneración de vida y de maná, daño físico y mágico por
@@ -386,7 +390,7 @@ escalado en cada fotograma, lienzo a 2x).
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ❌ 0.76 Arreglos urgentes (menú seguro, cambio de camino, arma del camino) · ❌ 0.77 Hoja de personaje y equilibrio · ❌ 0.78 Hechizos (talismanes) · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ❌ 0.77 Hoja de personaje y equilibrio · ❌ 0.78 Hechizos (talismanes) · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
@@ -403,7 +407,7 @@ escalado en cada fotograma, lienzo a 2x).
 | **0.65 · Objetos originales de D2** | **Todos los objetos de D2** extraídos de los MPQ con sus nombres en español e iconos originales: bases normales/excepcionales/élite, prefijos y sufijos reales, **raros**, **únicos** (~380), **de conjunto** (~125), **talismanes** pequeños, grandes y grandes talismanes, **joyas**, **gemas**, **runas y palabras rúnicas**. **Propiedades clave que funcionan** (~40–50): vida, maná, regeneración de vida y maná, robo de vida y maná, resistencias, +habilidades (de clase, de pestaña y sueltas), velocidad de ataque y de carrera, daño y daño %, crítico/golpe mortal, golpe aplastante, herida abierta, reducción de daño, índice de ataque, defensa, bloqueo, hallazgo mágico y oro, probabilidad de lanzar habilidades al golpear o al ser golpeado, auras de palabras rúnicas. Las propiedades sin sentido en un survivor (durabilidad, aguante, patada, cantidad de arrojadizas, reparación) se muestran pero no hacen nada, y las cargas de Teletransporte se cambian por otra propiedad (sin teletransportes). **Botín solo de tu clase (opción A)**: todo lo que cae lo puede usar tu personaje (objetos de clase solo los suyos, armas y armaduras que puede llevar). | d2data, d2exp |
 | **0.7 · Gemas, joyas, Cubo y doble arma** | Gemas de D2 (7 tipos × 5 calidades) y joyas para engastar; **Cubo Horádrico con las recetas originales** (gemas, runas, pociones, ranuras, mejorar únicos, rehacer mágicos/raros, vaciar ranuras); cargas de habilidad; Bárbaro con dos armas; Equipar lo mejor pregunta antes de cambiar un único. | d2data |
 | **0.75 · El equipo se ve en el héroe** | Héroe compuesto por capas en tiempo real como D2 (casco, armadura ligera/media/pesada, arma, escudo, segunda arma) con las animaciones de cada tipo de arma. | d2char, d2exp |
-| **0.76 · Arreglos urgentes** | Confirmar al salir y menú sin toques fantasma; cambio de camino que borra todas las habilidades (también pasivas) y rellena con las populares; el arma del camino se equipa y se ve; tinte de estado del héroe a resolución completa. | — |
+| **0.76 · Arreglos urgentes** ✅ | Confirmar al salir y menú sin toques fantasma; cambio de camino que borra todas las habilidades (también pasivas) y rellena con las populares; el arma del camino se equipa y se ve; tinte de estado del héroe a resolución completa. | — |
 | **0.77 · Hoja de personaje y equilibrio** | Cada atributo explica qué da, por punto y su tope; estadísticas completas; vida ×2 explicada; los magos regeneran más maná (por clase y +1 % por punto de Energía). | — |
 | **0.78 · Hechizos (talismanes)** | Hechizo pequeño, grande y gigante con sus afijos (+1 a rama en el gigante); únicos chetados (Aniquilus, Antorcha, Gheed) con probabilidad muy baja. | — |
 | **0.8 · Menús originales de D2** | Menú principal con el logo en llamas, selector oficial de personajes con animaciones reescaladas con IA, menú de pausa como D2 (Opciones, Guardar y salir), paneles con gráficos de D2. | d2data, d2exp |

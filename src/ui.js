@@ -701,6 +701,7 @@ export class UI {
 
     showPause() {
         this.els.pauseMenu.style.display = 'flex';
+        window.dispatchEvent(new Event('d2-panel')); // 0.76: sin toques fantasma al abrir
     }
     hidePause() {
         this.els.pauseMenu.style.display = 'none';

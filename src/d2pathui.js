@@ -124,8 +124,9 @@ export class PathUI {
         else fillSlots(rpg);
         if (rpg.auto.stats) rpg.autoAllocate?.();
         rpg.recompute();
+        const gear = rpg.ensurePathGear?.() || { removed: [], given: [] }; // 0.76: el arma del camino
         g.syncSkillWeapons();
-        g.onPathChosen?.(id, refund);
+        g.onPathChosen?.(id, refund, gear);
         this.close();
     }
 }
