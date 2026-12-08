@@ -124,6 +124,7 @@ export class Game {
         this.mines = [];
         this.lootDrops = [];
         this.corpses = [];
+        this._dyingTimer = 0;
 
         this.player = null;
         // RPG layer (Diablo-II style). Null while the mode is off (speedrun,
@@ -582,6 +583,7 @@ export class Game {
         this.mines = [];
         this.lootDrops = [];
         this.corpses = [];
+        this._dyingTimer = 0;
         this._rpgOpen = false;
         this.rpgUI?.close();
         this._bossesSpawned.clear();
@@ -1153,8 +1155,22 @@ export class Game {
             this._renderTutorialBanner();
         }
 
+        // Muerte con la animación de D2 antes de la pantalla de "HAS MUERTO".
+        if (this._dyingTimer > 0) {
+            this._dyingTimer -= dt;
+            this.player.anim?.update(dt);
+            this._updateParticlesAndText(dt);
+            if (this._dyingTimer <= 0) this.gameOver();
+            return;
+        }
         this.player.update(dt, this);
         if (this.player.dead) {
+            if (this.player.anim?.has('dt') && !this.replayActive) {
+                this.player.anim.play('dt', true);
+                this._dyingTimer = 1.8;
+                this.shake?.(0.3);
+                return;
+            }
             this.gameOver();
             return;
         }
