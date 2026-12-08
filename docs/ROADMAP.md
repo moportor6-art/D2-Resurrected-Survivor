@@ -322,9 +322,56 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ Objetos **artesanales** (color naranja como en D2) con sus propiedades fijas + 1-4 afijos
 - ❌ Recetas de misiones, portales (vacas, Pandemonio), flechas/virotes y reparar: no existen en el survivor
 
+### 0.76 · Arreglos urgentes ❌ (siguiente · prioridad 1)
+**Menú de pausa seguro**
+- ❌ «Salir de la partida» pide confirmación («¿Seguro que quieres salir?» Sí / No)
+- ❌ Los botones del menú no se activan con el toque que cerró otro panel (al volver de Opciones gráficas el dedo caía
+  sobre «Salir» y cerraba la partida): un toque solo cuenta si empieza y termina en el mismo botón, y los botones
+  quedan inactivos un instante al abrir cada panel
+
+**Cambio de camino (clase) bien hecho en los 7 personajes y sus 14 caminos**
+- ❌ Al elegir camino se borran TODAS las habilidades anteriores, activas y **pasivas**, y se devuelven todos los
+  puntos para repartirlos solo en las del camino elegido (comprobarlo uno a uno con pruebas automáticas)
+- ❌ Si al camino aún le faltan habilidades o pasivas para llenar las casillas (por nivel), se completan con las más
+  populares de ese camino/clase (p. ej. Hombre lobo a nivel 12), nunca con las de otra arma
+- ❌ **El arma del camino se equipa y se ve**: Jabalinas/Lancera recibe una jabalina o lanza (y deja el arco),
+  Arquera un arco, Torbellino un arma a dos manos, Martillos/Castigador arma de una mano y escudo, Nigromante
+  invocador/veneno su varita y cabeza, Hechicera su bastón u orbe, Asesina sus garras…; el arma que no es del
+  camino se desequipa a la mochila y no se dibuja
+- ❌ Revisar que ninguna habilidad del camino use el arma equivocada (Lancera con lanza/jabalina en la mano)
+
+**Héroe**
+- ❌ El héroe se veía pixelado y naranja al recibir un estado (quemado/maldición): el tinte de estado se hacía a media
+  resolución sobre las capas nuevas; hacerlo a resolución completa
+
+### 0.77 · Hoja de personaje y equilibrio como D2 ❌ (prioridad 2)
+- ❌ Debajo de cada atributo: qué te da ahora, cuánto sube por punto y el tope (p. ej. Energía 45 → +2 de maná por
+  punto, 83 de maná, regeneración 1,19/s; Vitalidad → vida por punto de tu clase)
+- ❌ Estadísticas completas: vida y maná (actual / máximo), regeneración de vida y de maná, daño físico y mágico por
+  tipo (fuego, frío, rayo, veneno), velocidad de ataque/lanzamiento/carrera, robo de vida/maná, golpe aplastante,
+  resistencias con su máximo (75 %), hallazgo mágico y oro, +habilidades
+- ❌ **Vida como D2**: hoy la vida es el doble de la de D2 (Nigromante nivel 10 con 40 de Vitalidad: D2 = 108, juego = 217)
+  porque el survivor tiene hordas; el maná ya es exacto (83). Opción: vida exacta de D2 y ajustar el daño de los
+  monstruos, o mantener ×2 y mostrarlo claro en la hoja
+
+### 0.8 · Menús originales de D2 ❌ (prioridad 3)
+- ❌ **Menú principal original** (logo de Diablo II en llamas, botones de piedra de D2) en lugar del de la plantilla
+- ❌ **Un jugador → selector de personaje oficial**: las 7 clases junto a la hoguera con sus animaciones originales
+  (quieto, al elegirlo se acerca y vuelve) **reescaladas con IA**, nombre del personaje, crear / borrar personaje
+- ❌ **Menú de pausa como el de D2**: Opciones · Guardar y salir de la partida · Volver al juego; dentro de
+  Opciones: Sonido, Vídeo (las opciones gráficas), Automapa, Configurar controles, Pociones automáticas, Botín y filtro
+- ❌ **Guardar y salir**: guarda el personaje (nivel, equipo, inventario, alijo, cubo, habilidades, camino) para
+  continuar después desde el selector
+- ❌ Hoja de personaje, inventario y panel del Mercader con los gráficos originales de D2 (sin aspecto de plantilla)
+
+### 0.82 · Cinemáticas y música ❌ (necesita d2video, d2xvideo, d2music, d2xmusic, d2speech, d2xtalk)
+- ❌ Intro de Diablo II y de Lord of Destruction al abrir el juego (se pueden saltar y volver a ver)
+- ❌ Música original por zona y del menú
+
 ### Pendiente
-- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo · ❌ 0.8 Menús, cinemáticas y música · ❌ 0.83 Survivor completo
-- ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
+- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
+- ❌ 0.76 Arreglos urgentes (menú seguro, cambio de camino, arma del camino) · ❌ 0.77 Hoja de personaje y equilibrio · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -340,7 +387,10 @@ escalado en cada fotograma, lienzo a 2x).
 | **0.65 · Objetos originales de D2** | **Todos los objetos de D2** extraídos de los MPQ con sus nombres en español e iconos originales: bases normales/excepcionales/élite, prefijos y sufijos reales, **raros**, **únicos** (~380), **de conjunto** (~125), **talismanes** pequeños, grandes y grandes talismanes, **joyas**, **gemas**, **runas y palabras rúnicas**. **Propiedades clave que funcionan** (~40–50): vida, maná, regeneración de vida y maná, robo de vida y maná, resistencias, +habilidades (de clase, de pestaña y sueltas), velocidad de ataque y de carrera, daño y daño %, crítico/golpe mortal, golpe aplastante, herida abierta, reducción de daño, índice de ataque, defensa, bloqueo, hallazgo mágico y oro, probabilidad de lanzar habilidades al golpear o al ser golpeado, auras de palabras rúnicas. Las propiedades sin sentido en un survivor (durabilidad, aguante, patada, cantidad de arrojadizas, reparación) se muestran pero no hacen nada, y las cargas de Teletransporte se cambian por otra propiedad (sin teletransportes). **Botín solo de tu clase (opción A)**: todo lo que cae lo puede usar tu personaje (objetos de clase solo los suyos, armas y armaduras que puede llevar). | d2data, d2exp |
 | **0.7 · Gemas, joyas, Cubo y doble arma** | Gemas de D2 (7 tipos × 5 calidades) y joyas para engastar; **Cubo Horádrico con las recetas originales** (gemas, runas, pociones, ranuras, mejorar únicos, rehacer mágicos/raros, vaciar ranuras); cargas de habilidad; Bárbaro con dos armas; Equipar lo mejor pregunta antes de cambiar un único. | d2data |
 | **0.75 · El equipo se ve en el héroe** | Héroe compuesto por capas en tiempo real como D2 (casco, armadura ligera/media/pesada, arma, escudo, segunda arma) con las animaciones de cada tipo de arma. | d2char, d2exp |
-| **0.8 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. Resto de opciones: idioma, audio y controles (el menú gráfico se adelanta a la 0.4.1). Música original. | d2data, d2music |
+| **0.76 · Arreglos urgentes** | Confirmar al salir y menú sin toques fantasma; cambio de camino que borra todas las habilidades (también pasivas) y rellena con las populares; el arma del camino se equipa y se ve; tinte de estado del héroe a resolución completa. | — |
+| **0.77 · Hoja de personaje y equilibrio** | Cada atributo explica qué da, por punto y su tope; estadísticas completas; vida como D2 (decidir ×2). | — |
+| **0.8 · Menús originales de D2** | Menú principal con el logo en llamas, selector oficial de personajes con animaciones reescaladas con IA, menú de pausa como D2 (Opciones, Guardar y salir), paneles con gráficos de D2. | d2data, d2exp |
+| **0.82 · Cinemáticas y música** | Intros de D2 y LoD, música original. | d2video, d2xvideo, d2music, d2xmusic |
 | **0.83 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
 
 **Hito 0.8**: Survivor completo y disfrutable, con toda la interfaz de D2.
