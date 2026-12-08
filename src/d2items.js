@@ -63,8 +63,8 @@ const CLASS_WEAPONS = {
     amazon: ['bow', 'xbow', 'javelin', 'spear'],
     sorceress: ['orb', 'staff', 'wand', 'dagger'],
     necromancer: ['wand', 'dagger'],
-    paladin: ['sword', 'mace', 'scepter', 'axe'],
-    barbarian: ['sword', 'axe', 'mace'],
+    paladin: ['sword', 'mace', 'scepter', 'axe', 'polearm'],
+    barbarian: ['sword', 'axe', 'mace', 'polearm', 'spear'],
     druid: ['staff', 'mace'],
     assassin: ['claw']
 };

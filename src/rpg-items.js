@@ -24,6 +24,9 @@ import {
     STAT_INFO,
     UNIQUES
 } from './rpg-data.js';
+import { D2DB } from './d2itemdb-data.js';
+import { baseByCode, d2ItemMods, makeAffixed, matchD2Runeword, rollProps, runeSocketProps, setPool, uniquePool } from './d2gen.js';
+import { applyProp, propText } from './d2props.js';
 
 let _uidCounter = 0;
 export function newUid() {
@@ -103,12 +106,16 @@ export function itemMods(item, out = {}) {
     if (!item || item.kind !== 'gear') return out;
     addMods(out, item.mods || {});
     for (const a of item.affixes || []) out[a.stat] = (out[a.stat] || 0) + a.val;
+    // 0.65: propiedades originales de D2 (afijos, únicos, conjuntos, palabras rúnicas)
+    if (item.props) d2ItemMods(item, out, item.code ? baseByCode(item.code) : null);
     const kind = socketKind(item);
     for (const name of item.socketed || []) {
         const r = RUNE_BY_NAME[name];
-        if (r) addMods(out, r[kind]);
+        if (!r) continue;
+        if (item.code) for (const p of runeSocketProps(r.idx, item.slot)) applyProp(out, [p[0], p[1], p[2], p[3]], null);
+        else addMods(out, r[kind]);
     }
-    if (item.runeword) {
+    if (item.runeword && !item.props) {
         const rw = RUNEWORDS.find((x) => x.id === item.runeword);
         if (rw) addMods(out, rw.mods);
     }
@@ -140,6 +147,17 @@ export function insertRune(item, runeName) {
     if (!RUNE_BY_NAME[runeName]) return { ok: false, reason: 'Runa desconocida' };
     if (!canSocket(item)) return { ok: false, reason: 'Sin ranuras libres' };
     item.socketed.push(runeName);
+    if (item.code && item.rarity === 'normal' && item.socketed.length === item.sockets) {
+        const d2rw = matchD2Runeword(item, null, RUNES.map((r) => r.name));
+        if (d2rw) {
+            item.runeword = d2rw.id;
+            item.rarity = 'runeword';
+            item.name = d2rw.n;
+            item.props = (item.props || []).concat(rollProps(d2rw.p, Math.random));
+            return { ok: true, runeword: { name: d2rw.n } };
+        }
+        return { ok: true };
+    }
     const rw = matchRuneword(item);
     if (rw) {
         item.runeword = rw.id;
@@ -153,7 +171,7 @@ export function insertRune(item, runeName) {
 /** Larzuk-style: add one socket to a Normal item. Mutates; returns bool. */
 export function addSocket(item) {
     if (!item || item.kind !== 'gear' || item.rarity !== 'normal') return false;
-    const max = MAX_SOCKETS[item.slot] || 0;
+    const max = !MAX_SOCKETS[item.slot] ? 0 : item.code ? baseByCode(item.code)?.maxSock || 0 : MAX_SOCKETS[item.slot] || 0;
     if ((item.sockets || 0) >= max) return false;
     item.sockets = (item.sockets || 0) + 1;
     return true;
@@ -176,12 +194,13 @@ const SLOT_WEIGHTS = {
 };
 
 export function pickBase(slot, ilvl, rng = Math.random, allow = null) {
-    const maxTier = ilvl < 8 ? 1 : ilvl < 20 ? 2 : 3;
-    let pool = BASES.filter((b) => b.slot === slot && b.tier <= maxTier && (!allow || allow(b, slot)));
+    // 0.65: bases originales de D2 cuyo nivel de calidad (escalado) ya toca
+    let pool = BASES.filter((b) => !b.legacy && b.slot === slot && b.qlvl <= ilvl && (!allow || allow(b, slot)));
+    if (!pool.length) pool = BASES.filter((b) => !b.legacy && b.slot === slot && (!allow || allow(b, slot)));
     if (!pool.length) pool = BASES.filter((b) => b.slot === slot && (!allow || allow(b, slot)));
     if (!pool.length) return null;
-    const top = Math.max(...pool.map((b) => b.tier));
-    return pickWeighted(pool, (b) => (b.tier === top ? 3 : b.tier === top - 1 ? 1 : 0.3), rng);
+    // las más cercanas a tu nivel pesan más (como el tesoro de D2)
+    return pickWeighted(pool, (b) => 1 + (b.qlvl || 1) / Math.max(1, ilvl) * 2, rng);
 }
 
 function rollAffixValue(aff, ilvl, rng) {
@@ -232,7 +251,8 @@ function baseItem(slot, base, rarity, ilvl) {
         mods: { ...(base?.mods || {}) },
         affixes: [],
         sockets: 0,
-        socketed: []
+        socketed: [],
+        ...(base?.d2 ? { code: base.code, reqStr: base.reqStr || 0, reqDex: base.reqDex || 0, props: [] } : {})
     };
 }
 
@@ -284,17 +304,43 @@ export function generateItem(opts = {}) {
     let rarity =
         opts.rarity || rollRarity(rng, { mf: opts.mf, boss: opts.boss, minRarity: opts.minRarity });
 
+    const allowBase = opts.allow || null;
+    // pieza o único concretos (pruebas, recompensas)
+    if (opts.d2set) {
+        rarity = 'set';
+        opts = { ...opts, _piece: D2DB.setitems.find((x) => x.id === opts.d2set) };
+    }
+    if (opts.d2unique) {
+        rarity = 'unique';
+        opts = { ...opts, _uniq: D2DB.uniques.find((x) => x.id === opts.d2unique) };
+    }
     if (rarity === 'unique') {
-        const pool = UNIQUES.filter((u) => u.req <= ilvl + 6 && (!opts.slot || u.slot === opts.slot) && (!opts.allow || opts.allow(BASES.find((b) => b.name === u.base) || null, u.slot)));
-        if (pool.length) return makeFixed(pool[Math.floor(rng() * pool.length)], 'unique', ilvl, rng, { unique: true });
+        const pool = opts._uniq ? [opts._uniq] : uniquePool(ilvl, allowBase, opts.slot);
+        if (pool.length) {
+            const u = pickWeighted(pool, (x) => Math.max(1, x.rar || 1), rng);
+            const base = baseByCode(u.c);
+            const item = baseItem(base.slot, base, 'unique', ilvl);
+            item.name = u.n;
+            item.unique = true;
+            item.d2u = u.id;
+            item.req = Math.max(base.req, Math.round((u.r || 1) * 0.5));
+            item.props = rollProps(u.p, rng);
+            return item;
+        }
         rarity = 'rare';
     }
     if (rarity === 'set') {
-        const set = SETS.tal_rasha;
-        const pool = set.pieces.filter((p) => p.req <= ilvl + 6 && (!opts.slot || p.slot === opts.slot) && (!opts.allow || opts.allow(BASES.find((b) => b.name === p.base) || null, p.slot)));
+        const pool = opts._piece ? [opts._piece] : setPool(ilvl, allowBase, opts.slot);
         if (pool.length) {
             const piece = pool[Math.floor(rng() * pool.length)];
-            return makeFixed(piece, 'set', ilvl, rng, { set: set.id, setPiece: piece.id });
+            const base = baseByCode(piece.c);
+            const item = baseItem(base.slot, base, 'set', ilvl);
+            item.name = piece.n;
+            item.set = piece.set;
+            item.setPiece = piece.id;
+            item.req = Math.max(base.req, Math.round((piece.r || 1) * 0.5));
+            item.props = rollProps(piece.p, rng);
+            return item;
         }
         rarity = 'rare';
     }
@@ -302,37 +348,20 @@ export function generateItem(opts = {}) {
     const slot = opts.slot || pickWeighted(Object.keys(SLOT_WEIGHTS), (k) => SLOT_WEIGHTS[k], rng);
     // botín de tu personaje: solo bases que puede usar (0.6)
     const base = pickBase(slot, ilvl, rng, opts.allow) || pickBase(slot, ilvl, rng);
-    if (slot === 'charm' && rarity === 'normal') rarity = 'magic';
+    if (slot === 'charm' && (rarity === 'normal' || rarity === 'rare')) rarity = 'magic';
     const item = baseItem(slot, base, rarity, ilvl);
-    item.req = Math.max(base.req, Math.round(ilvl * 0.6));
     if (rarity === 'normal') {
-        item.req = base.req;
-        item.sockets = rollSockets(slot, rng);
-    } else if (rarity === 'magic') {
-        const n = rng() < 0.5 ? 1 : 2;
-        const picks =
-            n === 2
-                ? [
-                      ...rollAffixes(slot, 1, ilvl, rng, ['prefix']),
-                      ...rollAffixes(slot, 1, ilvl, rng, ['suffix'])
-                  ]
-                : rollAffixes(slot, 1, ilvl, rng);
-        // keep stats distinct
-        const seen = new Set();
-        const uniq = picks.filter((p) => (seen.has(p.stat) ? false : seen.add(p.stat)));
-        item.affixes = uniq.map(({ stat, val }) => ({ stat, val }));
-        const pre = uniq.find((p) => p.def.kind === 'prefix');
-        const suf = uniq.find((p) => p.def.kind === 'suffix');
-        item.name = [pre?.def.name, base.name, suf?.def.name].filter(Boolean).join(' ');
-        if (slot === 'charm' && !item.affixes.length) item.affixes = [];
-    } else {
-        const count = 3 + (rng() < 0.5 ? 1 : 0) + (rng() < 0.2 ? 1 : 0);
-        const picks = rollAffixes(slot, count, ilvl, rng);
-        item.affixes = picks.map(({ stat, val }) => ({ stat, val }));
-        item.name = `${RARE_NAMES_A[Math.floor(rng() * RARE_NAMES_A.length)]} ${
-            RARE_NAMES_B[Math.floor(rng() * RARE_NAMES_B.length)]
-        }`;
+        // ranuras: hasta las de la base (limitadas por el nivel, como en D2)
+        const max = Math.min(base.maxSock || 0, ilvl < 13 ? 3 : ilvl < 20 ? 4 : 6, slot === 'shield' || slot === 'helm' ? 3 : 6);
+        item.sockets = max && rng() < 0.4 ? 1 + Math.floor(rng() * max) : 0;
+        return item;
     }
+    makeAffixed(item, base, rarity, ilvl, rng, opts.classId || null);
+    if (rarity === 'rare') {
+        item.name = `${RARE_NAMES_A[Math.floor(rng() * RARE_NAMES_A.length)]} ${RARE_NAMES_B[Math.floor(rng() * RARE_NAMES_B.length)]}`;
+    }
+    // requisito de nivel: el del afijo más exigente (escalado)
+    item.req = Math.max(base.req, Math.min(Math.round(ilvl * 0.6), base.req + 12));
     return item;
 }
 
@@ -403,6 +432,62 @@ export function gamblePrice(slot, ilvl) {
  * @param {{level?:number, setCount?:number}} ctx
  * @returns {{title:string, sub:string, color:string, lines:Array<{t:string,c:string}>}}
  */
+/** Descripción al estilo de D2 (0.65): base, propiedades originales, ranuras, conjunto y requisitos. */
+function describeD2(item, ctx, color) {
+    const lines = [];
+    const base = baseByCode(item.code);
+    const b = base?.d2;
+    if (b?.d && item.slot === 'weapon') lines.push({ t: `${b.h2 ? 'Daño a dos manos' : 'Daño a una mano'}: ${b.d[0]} a ${b.d[1]}`, c: 'base' });
+    if (b?.ac && b.ac[1]) lines.push({ t: `Defensa: ${b.ac[0]}-${b.ac[1]}`, c: 'base' });
+    if (b?.bl) lines.push({ t: `Probabilidad de bloquear: ${b.bl}%`, c: 'base' });
+    const cls = { unique: 'unique', set: 'set', runeword: 'unique' }[item.rarity] || 'affix';
+    for (const p of item.props || []) {
+        const t = propText(p);
+        if (t) lines.push({ t, c: cls });
+    }
+    if (item.sockets) {
+        lines.push({ t: `Ranuras: ${item.socketed.length}/${item.sockets}${item.socketed.length ? ` (${item.socketed.join(' · ')})` : ''}`, c: 'socket' });
+        for (const name of item.socketed) {
+            const r = RUNE_BY_NAME[name];
+            if (!r) continue;
+            for (const p of runeSocketProps(r.idx, item.slot)) {
+                const t = propText([p[0], p[1], p[2], p[3]]);
+                if (t) lines.push({ t: `${name}: ${t}`, c: 'rune' });
+            }
+        }
+    }
+    if (item.set && D2DB.sets[item.set]) {
+        const set = D2DB.sets[item.set];
+        const have = ctx.setCount || 0;
+        const piece = D2DB.setitems.find((x) => x.id === item.setPiece);
+        for (const n of Object.keys(piece?.b || {})) {
+            const on = have >= Number(n);
+            for (const p of piece.b[n]) {
+                const t = propText([p[0], p[1], p[2], p[3]]);
+                if (t) lines.push({ t: `${t} (${n} piezas)`, c: on ? 'set' : 'hint' });
+            }
+        }
+        lines.push({ t: `${set.n} (${have}/${set.pieces.length})`, c: 'set' });
+        for (const n of Object.keys(set.part || {})) {
+            const on = have >= Number(n);
+            for (const p of set.part[n]) {
+                const t = propText([p[0], p[1], p[2], p[3]]);
+                if (t) lines.push({ t: `${n} piezas: ${t}`, c: on ? 'set' : 'hint' });
+            }
+        }
+        for (const p of set.full || []) {
+            const t = propText([p[0], p[1], p[2], p[3]]);
+            if (t) lines.push({ t: `Conjunto completo: ${t}`, c: have >= set.pieces.length ? 'set' : 'hint' });
+        }
+    }
+    const attrs = ctx.attrs || {};
+    if (item.reqStr) lines.push({ t: `Fuerza requerida: ${item.reqStr}`, c: (attrs.str ?? 999) >= item.reqStr ? 'hint' : 'bad' });
+    if (item.reqDex) lines.push({ t: `Destreza requerida: ${item.reqDex}`, c: (attrs.dex ?? 999) >= item.reqDex ? 'hint' : 'bad' });
+    lines.push({ t: `Nivel requerido: ${item.req}`, c: (ctx.level || 1) >= item.req ? 'hint' : 'bad' });
+    const sub = item.slot === 'charm' ? `${item.base} (funciona en la mochila)` : `${item.base} · ${SLOT_INFO[item.slot]?.name || item.slot}`;
+    return { title: item.name, sub, color, lines };
+}
+
 export function describeItem(item, ctx = {}) {
     if (!item) return { title: '', sub: '', color: '#fff', lines: [] };
     const color = itemColor(item);
@@ -421,14 +506,21 @@ export function describeItem(item, ctx = {}) {
         return { title: item.name, sub: 'Poción', color, lines };
     }
     if (item.kind === 'rune') {
-        const r = RUNES[item.idx];
-        lines.push({ t: 'En arma:', c: 'hint' });
-        for (const s in r.weapon) lines.push({ t: formatStat(s, r.weapon[s]), c: 'affix' });
-        lines.push({ t: 'En armadura, casco o escudo:', c: 'hint' });
-        for (const s in r.armor) lines.push({ t: formatStat(s, r.armor[s]), c: 'affix' });
+        // 0.65: propiedades originales de la runa (gems.txt)
+        const show = (title, slot) => {
+            lines.push({ t: title, c: 'hint' });
+            for (const p of runeSocketProps(item.idx, slot)) {
+                const t = propText([p[0], p[1], p[2], p[3]]);
+                if (t) lines.push({ t, c: 'affix' });
+            }
+        };
+        show('En armas:', 'weapon');
+        show('En armaduras y cascos:', 'armor');
+        show('En escudos:', 'shield');
         lines.push({ t: 'Engástala en un objeto con ranuras', c: 'hint' });
         return { title: `Runa ${item.name}`, sub: `Runa #${item.idx + 1}`, color, lines };
     }
+    if (item.code) return describeD2(item, ctx, color);
     for (const s in item.mods || {}) lines.push({ t: formatStat(s, item.mods[s]), c: 'base' });
     for (const a of item.affixes || []) {
         lines.push({ t: formatStat(a.stat, a.val), c: a.fixed ? 'unique' : 'affix' });

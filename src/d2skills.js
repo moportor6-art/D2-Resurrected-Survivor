@@ -10,6 +10,7 @@ import { Animator, drawShadow } from './d2sprites.js';
 import { Minion } from './d2combat.js';
 import { manaCost } from './d2mana.js';
 import { playerHits } from './d2rules.js';
+import { setSkillNames, skillBonus } from './d2props.js';
 import { PATH_LEVEL, UNIVERSAL, pathBuild, pathById, pathExcludes } from './d2paths.js';
 import {
     AUTO_BUILD,
@@ -29,6 +30,10 @@ export async function loadTree() {
     if (TREE) return TREE;
     try {
         TREE = await (await fetch('./assets/d2/skills/tree.json')).json();
+        // nombres en español para las propiedades de los objetos (+2 a Flecha mágica…)
+        const names = {};
+        for (const c of Object.values(TREE)) for (const sk of c.skills || []) names[sk.key] = sk.name;
+        setSkillNames(names);
     } catch {
         TREE = {};
     }
@@ -275,6 +280,33 @@ function pathTo(rpg, key, seen = new Set()) {
 }
 
 /** Suma de modificadores de pasivas equipadas y del aura activa. */
+// efectos al golpear de los objetos (d2hit.js lo registra; evita importación circular)
+let onHitHook = null;
+export function setOnHitHook(fn) {
+    onHitHook = fn;
+}
+
+/** Nivel efectivo de una habilidad: puntos + bonificaciones de objetos (+todas, +clase, +pestaña, +habilidad). */
+export function effLevel(rpg, key, mods = rpg.mods) {
+    const L = rpg.skills?.[key] || 0;
+    if (!L) return 0;
+    const info = skillInfo(rpg.classId, key);
+    return L + skillBonus(mods, rpg.classId, key, info?.page, SKILL_DB[key]?.el);
+}
+
+/** Auras que dan los objetos (Perspicacia: Meditación, Infinito: Convicción…). */
+export function itemAuraMods(mods) {
+    for (const k of Object.keys(mods)) {
+        if (!k.startsWith('aura:')) continue;
+        const db = SKILL_DB[k.slice(5)];
+        const L = Math.max(1, Math.round(mods[k] * 0.5));
+        if (db?.mods) for (const [m, v] of Object.entries(db.mods)) {
+            const key = m === 'dmgPct' ? 'damagePct' : m;
+            mods[key] = (mods[key] || 0) + lv(v, L);
+        }
+    }
+}
+
 export function skillMods(rpg, mods) {
     const add = (src, L, f = 1) => {
         for (const [m, v] of Object.entries(src)) {
@@ -288,16 +320,17 @@ export function skillMods(rpg, mods) {
     for (const k of currentPath(rpg)?.free || []) if (rpg.skills[k] && SKILL_DB[k]?.k === 'passive') on.add(k);
     for (const k of on) {
         const db = SKILL_DB[k];
-        if (db?.mods) add(db.mods, rpg.skills[k] || 1);
+        if (db?.mods) add(db.mods, effLevel(rpg, k, mods) || 1);
     }
     if (rpg.aura) {
         const db = SKILL_DB[rpg.aura];
-        if (db?.mods) add(db.mods, rpg.skills[rpg.aura] || 1);
+        if (db?.mods) add(db.mods, effLevel(rpg, rpg.aura, mods) || 1);
     }
     if (rpg.aura2 && rpg.aura2 !== rpg.aura) {
         const db = SKILL_DB[rpg.aura2];
-        if (db?.mods) add(db.mods, rpg.skills[rpg.aura2] || 1, 0.5);
+        if (db?.mods) add(db.mods, effLevel(rpg, rpg.aura2, mods) || 1, 0.5);
     }
+    itemAuraMods(mods);
 }
 
 /** Transformación activa (Hombre lobo): token del sprite o null. */
@@ -352,7 +385,9 @@ function hitEnemy(game, e, dmg, db, opts = {}) {
         color = '#ffee44';
     }
     const hp0 = e.hp;
-    e.takeDamage(d, { el: db.el, noSplash: opts.noSplash });
+    const pierce = game.rpg?.mods?.['pierce_' + (db.el === 'poison' ? 'pois' : db.el)] || 0;
+    e.takeDamage(d, { el: db.el, noSplash: opts.noSplash, pierce });
+    if (!opts.quiet && !opts.noProc) onHitHook?.(game, e, db.el === 'phys' || !db.el);
     if (game.save?.settings?.damageNumbers !== false && !opts.quiet) {
         // número real tras resistencias; «Inmune» si no le hace nada (como en D2)
         const real = Math.max(0, hp0 - e.hp);

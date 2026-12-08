@@ -529,6 +529,11 @@ export class Enemy {
             s.burn = Math.max(s.burn, o.burn);
             s.burnT = Math.max(s.burnT, o.dur || 2);
         }
+        if (o.bleed) {
+            // heridas abiertas (daño físico con el tiempo)
+            s.bleed = Math.max(s.bleed || 0, o.bleed);
+            s.bleedT = Math.max(s.bleedT || 0, o.dur || 4);
+        }
         if (o.knockX || o.knockY) {
             s.kx += (o.knockX || 0) * res;
             s.ky += (o.knockY || 0) * res;
@@ -566,10 +571,12 @@ export class Enemy {
             if (st.curseT <= 0) Object.assign(st, { amp: 0, weaken: 0, reflect: 0, tap: 0, elemAmp: 0, curseTint: null });
         }
         st.dotTick -= dt;
-        if (st.dotTick <= 0 && (st.poisonT > 0 || st.burnT > 0)) {
+        if (st.bleedT > 0) st.bleedT -= dt;
+        if (st.dotTick <= 0 && (st.poisonT > 0 || st.burnT > 0 || st.bleedT > 0)) {
             st.dotTick = 0.5;
             if (st.poisonT > 0 && st.poison > 0) this.takeDamage(st.poison * 0.5, { noSplash: true, el: 'pois' });
             if (st.burnT > 0 && st.burn > 0) this.takeDamage(st.burn * 0.5, { noSplash: true, el: 'fire' });
+            if (st.bleedT > 0 && st.bleed > 0) this.takeDamage(st.bleed * 0.5, { noSplash: true, el: 'phys' });
         }
         if (st.poisonT > 0) st.poisonT -= dt;
         if (st.burnT > 0) st.burnT -= dt;
@@ -760,7 +767,7 @@ export class Enemy {
         if (R >= 100) {
             dmg = 0;
             this._immuneT = 0.6; // destello de «Inmune»
-        } else if (R) dmg *= 1 - R / 100; // negativa = más daño (Andariel y el fuego)
+        } else if (R) dmg *= 1 - Math.max(-100, R - (opts?.pierce || 0)) / 100; // negativa = más daño; «-X% resistencia» de los objetos
         Enemy.onHurt?.(this, dmg);
         if (this.shielded && this.shieldHp > 0) {
             const reduction = this.type.damageReduction ?? 0.5;

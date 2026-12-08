@@ -2277,31 +2277,21 @@ body {
     margin-top: 6px !important;
 }
 .d2belt {
-    display: flex;
-    gap: 3px;
-    background: #0b0a08;
-    border: 2px solid #3d3626;
-    padding: 3px;
     width: max-content;
 }
-.d2beltslot {
+.d2belt .rpg-cell.d2beltcell {
     position: relative;
-    width: var(--cell);
-    height: var(--cell);
+    border: 1px solid rgba(110, 96, 64, 0.35) !important;
+    border-radius: 0;
 }
-.d2beltslot > i {
+.d2belt .rpg-cell.d2beltcell::before {
+    content: attr(data-n);
     position: absolute;
     left: 2px;
     top: 0;
     font-size: 9px;
+    line-height: 1;
     color: #8a7444;
-    font-style: normal;
-    pointer-events: none;
-    z-index: 1;
-}
-.d2beltslot .rpg-cell {
-    width: 100%;
-    height: 100%;
 }
 .rpg-cell.d2beltcell {
     border-color: #5a4a2c !important;
@@ -2327,4 +2317,7 @@ body {
 }
 .d2pickall:active {
     background: #3a2c14;
+}
+.d2tree-lvl.bonus {
+    color: #8fa8ff !important;
 }

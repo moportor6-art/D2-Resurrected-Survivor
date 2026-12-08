@@ -41,6 +41,9 @@ import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2dat
 import { autoLearn, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
 import { PATH_LEVEL } from './d2paths.js';
 import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
+import { D2DB } from './d2itemdb-data.js';
+import { d2ItemProcs } from './d2gen.js';
+import { applyProp, setPropCtx } from './d2props.js';
 import { drawFlippy, isImportant, labelColor, labelText, loadLootPrefs, lootDecision, lootPrefsVersion, makeFlippy } from './d2loot.js';
 
 const STARTER_WEAPON = {
@@ -415,15 +418,32 @@ export class RpgState {
 
     recompute() {
         this._rememberEquip();
+        setPropCtx(this.level, this.classId);
         const mods = {};
         const counts = {};
+        const procs = [];
+        const pieces = [];
         for (const slot of EQUIP_SLOTS) {
             const it = this.equip[slot];
             if (!it) continue;
             if (!this.isActive(it)) continue; // requisito de nivel aún no alcanzado
             itemMods(it, mods);
+            d2ItemProcs(it, procs);
             if (it.set) counts[it.set] = (counts[it.set] || 0) + 1;
+            if (it.setPiece) pieces.push(it);
         }
+        // bonificaciones de conjunto de D2: de cada pieza, parciales del conjunto y conjunto completo
+        for (const it of pieces) {
+            const piece = D2DB.setitems.find((x) => x.id === it.setPiece);
+            for (const n in piece?.b || {}) if (counts[it.set] >= Number(n)) for (const p of piece.b[n]) applyProp(mods, p, null);
+        }
+        for (const setId in counts) {
+            const ds = D2DB.sets[setId];
+            if (!ds) continue;
+            for (const n in ds.part) if (counts[setId] >= Number(n)) for (const p of ds.part[n]) applyProp(mods, p, null);
+            if (counts[setId] >= ds.pieces.length) for (const p of ds.full) applyProp(mods, p, null);
+        }
+        this.procs = procs;
         let charms = 0;
         for (const it of this.bag) {
             if (it && it.kind === 'gear' && it.slot === 'charm' && charms < RPG.CHARM_LIMIT) {
@@ -433,6 +453,7 @@ export class RpgState {
         }
         for (const setId in counts) {
             const set = SETS[setId];
+            if (!set) continue;
             for (const n in set.bonuses) if (counts[setId] >= Number(n)) addMods(mods, set.bonuses[n]);
         }
         // pasivas equipadas y aura activa del árbol de D2
@@ -457,6 +478,12 @@ export class RpgState {
             const ratio = this.player.maxHp > 0 ? this.player.hp / this.player.maxHp : 1;
             this.player.recalculateStats();
             this.player.hp = Math.min(this.player.maxHp, Math.max(1, ratio * this.player.maxHp));
+        }
+        // +habilidades de los objetos: el nivel de las habilidades cambia con el equipo
+        const sig = Object.keys(mods).filter((k) => k.includes(':') || k === 'allSkills').map((k) => k + mods[k]).join();
+        if (sig !== this._skSig) {
+            this._skSig = sig;
+            this.game?.syncSkillWeapons?.();
         }
     }
 
@@ -564,6 +591,8 @@ export class RpgState {
         if (!item || item.kind !== 'gear') return { ok: false, reason: 'No se puede equipar' };
         if (!SLOT_TARGETS[item.slot]) return { ok: false, reason: 'Funciona desde la mochila' };
         if (this.level < item.req) return { ok: false, reason: `Requiere nivel ${item.req}` };
+        if (item.reqStr && (this.attrs?.str ?? 0) < item.reqStr) return { ok: false, reason: `Requiere ${item.reqStr} de fuerza` };
+        if (item.reqDex && (this.attrs?.dex ?? 0) < item.reqDex) return { ok: false, reason: `Requiere ${item.reqDex} de destreza` };
         if (!canUseItem(this, item)) return { ok: false, reason: 'No es para tu personaje' };
         const b = baseOf(item);
         const w = this.equip.weapon;
@@ -1003,6 +1032,9 @@ export class RpgState {
     }
 
     onDamageDealt(dmg) {
+        // robo de maná de D2
+        const ms = this.mods.manasteal;
+        if (ms && this.player && this.player.maxMana > 0) this.player.mana = Math.min(this.player.maxMana, this.player.mana + Math.min(dmg * ms, 6));
         const ls = this.mods.lifesteal;
         if (!ls || !this.player || this.player.dead) return;
         const heal = Math.min(dmg * ls, this._lsBudget);
@@ -1074,7 +1106,8 @@ export class RpgState {
         const g = (k) => m[k] || 0;
         const off = g('damagePct') * 100 + g('physPct') * 60 + g('critChance') * 120 + g('cooldownPct') * 120 + g('areaPct') * 40 + g('lifesteal') * 200 + (g('str') + g('dex')) * 0.6;
         const def = g('armor') * 1.2 + g('maxHp') * 0.5 + g('dmgReduction') * 150 + g('dodge') * 120 + g('regen') * 8 + g('vit') * 1 + (g('resAll') + g('res_fire') + g('res_cold') + g('res_ltng') + g('res_pois')) * 60;
-        const util = g('maxMana') * 0.3 + g('manaRegenPct') * 40 + g('ene') * 0.5 + g('speedPct') * 60 + g('magicFind') * 20 + g('expPct') * 30 + g('minionPct') * 50;
+        const skills = (g('allSkills') + Object.keys(m).filter((k) => k.startsWith('cls:' + this.classId) || k.startsWith('tab:') || k.startsWith('sk:')).reduce((a, k) => a + m[k] * 0.5, 0)) * 25;
+        const util = skills + g('maxMana') * 0.3 + g('manaRegenPct') * 40 + g('ene') * 0.5 + g('speedPct') * 60 + g('magicFind') * 20 + g('expPct') * 30 + g('minionPct') * 50;
         if (prio === 'damage') return off * 1.6 + def * 0.4 + util * 0.5;
         if (prio === 'defense') return off * 0.4 + def * 1.6 + util * 0.5;
         // según el camino: los lanzadores valoran maná y área; los de cuerpo a cuerpo, daño y defensa

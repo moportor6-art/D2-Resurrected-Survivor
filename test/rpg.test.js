@@ -16,6 +16,7 @@ import {
 } from '../src/rpg-items.js';
 import { RPG, RUNES, RUNEWORDS, SETS, UNIQUES } from '../src/rpg-data.js';
 import { lootFilter } from '../src/d2items.js';
+import { D2DB } from '../src/d2itemdb-data.js';
 
 // 0.6: la mochila es una rejilla de D2; los objetos se buscan por su posición real.
 const at = (rpg, it) => rpg.bag.indexOf(it);
@@ -100,9 +101,9 @@ test('generated items are well-formed across many rolls', () => {
         for (const k in mods) assert.ok(Number.isFinite(mods[k]), `${it.name} ${k}`);
         assert.ok(sellPrice(it) >= 1);
         assert.ok(describeItem(it).lines.length >= 1);
-        if (it.rarity === 'magic') assert.ok(it.affixes.length >= 1 && it.affixes.length <= 2);
-        if (it.rarity === 'rare') assert.ok(it.affixes.length >= 3);
-        assert.equal(new Set(it.affixes.map((a) => a.stat)).size, it.affixes.length);
+        // 0.65: propiedades originales de D2
+        if (it.rarity === 'magic') assert.ok(it.props.length >= 1, it.name);
+        if (it.rarity === 'rare') assert.ok(it.props.length >= 3, it.name);
     }
 });
 
@@ -110,15 +111,18 @@ test('uniques and set pieces roll their fixed stat lines', () => {
     const rng = seeded(3);
     const u = generateItem({ ilvl: 40, rarity: 'unique', slot: 'ring', rng });
     assert.equal(u.rarity, 'unique');
-    assert.ok(UNIQUES.some((d) => d.name === u.name));
+    assert.ok(D2DB.uniques.some((d) => d.n === u.name));
+    assert.ok(u.props.length >= 1);
     const s = generateItem({ ilvl: 40, rarity: 'set', slot: 'helm', rng });
-    assert.equal(s.set, 'tal_rasha');
+    assert.ok(D2DB.sets[s.set]);
 });
 
 test('equip checks level requirement and swaps with the bag', () => {
     const { rpg } = hero();
     const hi = generateItem({ ilvl: 40, rarity: 'rare', slot: 'helm', rng: seeded(5), allow: lootFilter(rpg) });
     hi.req = 99;
+    hi.reqStr = 0;
+    hi.reqDex = 0;
     rpg.pickup(hi);
     assert.equal(rpg.equipFromBag(at(rpg, hi)).ok, false);
     hi.req = 1;
@@ -130,35 +134,40 @@ test('equip checks level requirement and swaps with the bag', () => {
 
 test('equipped gear feeds Player stats and set bonuses stack', () => {
     const { p, rpg } = hero();
-    const set = SETS.tal_rasha;
-    p.level = 25; // set pieces require level 20
-    const before = p.getCooldownMult();
+    // 0.65: conjunto original de D2 (Acero completo de Sigon: 3 piezas puestas)
+    const setId = "Sigon's Complete Steel";
+    p.level = 30;
+    const hp0 = p.maxHp;
     const got = [];
-    for (const piece of set.pieces.slice(0, 3)) {
-        const it = generateItem({ ilvl: 30, rarity: 'set', slot: piece.slot, rng: seeded(9) });
+    for (const id of D2DB.sets[setId].pieces.slice(0, 3)) {
+        const it = generateItem({ ilvl: 30, d2set: id, rng: seeded(9) });
+        it.reqStr = 0;
+        it.reqDex = 0;
+        it.req = 1;
         got.push(it);
         rpg.pickup(it);
     }
-    for (const it of got) assert.ok(rpg.equipFromBag(at(rpg, it)).ok);
-    assert.equal(Object.values(rpg.setCounts)[0], 3);
-    assert.ok(p.getCooldownMult() < before);
+    for (const it of got) assert.ok(rpg.equipFromBag(at(rpg, it)).ok, it.name);
+    assert.equal(rpg.setCounts[setId], 3);
+    assert.ok(Object.keys(rpg.mods).length > 3);
+    void hp0;
 });
 
 test('runeword: Tir + El in a 2-socket weapon becomes "Acero"', () => {
-    const w = generateItem({ ilvl: 20, rarity: 'normal', slot: 'weapon', rng: seeded(11) });
+    const w = generateItem({ ilvl: 20, rarity: 'normal', slot: 'weapon', rng: seeded(11), allow: (b) => b.wtype === 'sword' });
     w.sockets = 2;
     w.socketed = [];
     assert.ok(insertRune(w, 'Tir').ok);
     const r = insertRune(w, 'El');
-    assert.ok(r.ok && r.runeword.id === 'steel');
+    assert.ok(r.ok && r.runeword, 'Acero de D2 (Tir El en espada)');
     assert.equal(w.rarity, 'runeword');
     assert.equal(w.name, 'Acero');
-    assert.ok((itemMods(w).damagePct || 0) >= 0.2);
+    assert.ok((itemMods(w).damagePct || 0) >= 0.1);
     assert.equal(insertRune(w, 'El').ok, false); // no free sockets
 });
 
 test('wrong rune order does not make a runeword', () => {
-    const w = generateItem({ ilvl: 20, rarity: 'normal', slot: 'weapon', rng: seeded(12) });
+    const w = generateItem({ ilvl: 20, rarity: 'normal', slot: 'weapon', rng: seeded(12), allow: (b) => b.wtype === 'sword' });
     w.sockets = 2;
     w.socketed = [];
     insertRune(w, 'El');

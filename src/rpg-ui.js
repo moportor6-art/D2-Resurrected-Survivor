@@ -225,6 +225,11 @@ export class RpgUI {
             case 'close':
                 return this.game.closeRpg();
             case 'tab':
+                // «Habilidades» abre el árbol original de D2 (la pestaña vieja de la plantilla ya no se usa)
+                if (el.dataset.tab === 'skills') {
+                    this.game.closeRpg();
+                    return this.game.openTree();
+                }
                 return this.setTab(el.dataset.tab);
             case 'stat':
                 rpg.addStat(el.dataset.key, Number(el.dataset.n || 1));
@@ -621,12 +626,13 @@ export class RpgUI {
             <button type="button" class="rpg-act primary" data-act="best" title="Solo objetos que tu personaje puede usar">Equipar lo mejor</button>
             <button type="button" class="rpg-act${eq.auto ? ' primary' : ''}" data-act="bestauto">Auto: ${eq.auto ? 'Sí' : 'No'}</button>
             <button type="button" class="rpg-act" data-act="prio">Prioridad: ${PRIO_NAMES[eq.prio] || 'Camino'}</button></div>`;
+        // cinturón con las mismas casillas que la mochila (como en D2)
         const belt = rpg.belt
-            .map((b, i) => `<div class="d2beltslot"><i>${i + 1}</i>${this._cell('belt', i, rpg.getAt('belt', i), ' d2item')}</div>`)
+            .map((b, i) => this._cell('belt', i, rpg.getAt('belt', i), ' d2item', `grid-column:${i + 1};grid-row:1`).replace('<button ', `<button data-n="${i + 1}" `))
             .join('');
         const bag = `<div class="d2box"><h3>Inventario <small>(${used}/${RPG.BAG_SIZE} · desliza para ver más)</small></h3>
             <div class="d2scroll" style="max-height:calc(${RPG.BAG_VISIBLE_ROWS} * var(--cell) + 4px)">${this._gridHtml('bag', RPG.BAG_COLS, RPG.BAG_ROWS)}</div>
-            <h3 class="d2belth">Cinturón <small>(toca una poción y luego una casilla)</small></h3><div class="d2belt">${belt}</div></div>`;
+            <h3 class="d2belth">Cinturón <small>(toca una poción y luego una casilla)</small></h3><div class="d2grid d2belt" style="grid-template-columns:repeat(4,var(--cell));grid-template-rows:var(--cell)">${belt}</div></div>`;
         let left = '';
         if (view === 'bag') {
             const paper = EQUIP_SLOTS.map((s) => {
@@ -692,7 +698,8 @@ export class RpgUI {
         }
         const d = describeItem(it, {
             level: rpg.level,
-            setCount: it.set ? rpg.setCounts[it.set] || 0 : 0
+            setCount: it.set ? rpg.setCounts[it.set] || 0 : 0,
+            attrs: rpg.attrs
         });
         let lines = d.lines.map((l) => `<div class="rpg-l ${l.c}">${esc(l.t)}</div>`).join('');
         let buttons = '';

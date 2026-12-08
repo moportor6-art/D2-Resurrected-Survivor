@@ -699,7 +699,9 @@ export class Act1 {
         if (el === 'cold') {
             // la resistencia al frío acorta el enfriamiento
             const r = Math.max(0, playerRes(rpg, 'cold'));
-            this.chill = Math.max(this.chill, (dur || 2) * (1 - r * 0.6));
+            // objetos: «No se puede congelar» y «Duración de congelación a la mitad»
+            const k = rpg?.mods?.noFreeze ? 0.25 : rpg?.mods?.halfFreeze ? 0.5 : 1;
+            this.chill = Math.max(this.chill, (dur || 2) * (1 - r * 0.6) * k);
         }
         if (el === 'pois' || el === 'poison') {
             const r = playerRes(rpg, 'pois');

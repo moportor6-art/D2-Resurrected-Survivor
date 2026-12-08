@@ -17,6 +17,7 @@
 import { playerHits } from './d2rules.js';
 import { Animator, Corpse, drawShadow } from './d2sprites.js';
 import { castSkill } from './d2skills.js';
+import { onPlayerHit } from './d2hit.js';
 
 /** Definiciones (se añaden a WEAPONS en data.js). `starter`: solo por clase. */
 export const D2_WEAPONS = {
@@ -157,6 +158,7 @@ function fireStrike(weapon, player, game, def) {
         if (!playerHits(game, e)) continue;
         const dmg = weapon._rollCrit(player, game, base, e.x, e.y - 22, '#ffffff');
         e.takeDamage(dmg);
+        if (def.phys) onPlayerHit(game, e, true);
         hits++;
     }
     game.sfx?.play(def.sfx, 0.5);
@@ -302,6 +304,7 @@ export class D2Missile {
         if (this.def.phys && !playerHits(game, e)) return;
         const dmg = this.weapon._rollCrit(game.player, game, this.damage, e.x, e.y - 22, '#ffffff');
         e.takeDamage(dmg);
+        if (this.def.phys) onPlayerHit(game, e, true);
         game.sfx?.play(this.def.hitSfx, 0.4);
         if (this.def.hitFx) game.spawnFx?.(this.def.hitFx, e.x, e.y - 10, { scale: this.explode ? 1.6 : 1 });
         if (this.explode) {

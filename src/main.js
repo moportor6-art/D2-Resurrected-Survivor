@@ -42,7 +42,8 @@ import { Updater } from './updater.js';
 import { Act1 } from './d2act1.js';
 import { PathUI } from './d2pathui.js';
 import { pathById, PATH_FORCE_LEVEL, pathsFor } from './d2paths.js';
-import { transformOf } from './d2skills.js';
+import { effLevel, transformOf } from './d2skills.js';
+import { installHitHooks, proc as itemProc } from './d2hit.js';
 import { SkillMissile, loadTree, skillInfo, tickAura } from './d2skills.js';
 import { SKILL_DB } from './d2skilldb.js';
 import { D2TreeUI } from './d2tree.js';
@@ -263,6 +264,7 @@ export class Game {
             note: () => 'Lo que no se recoge se queda en el suelo con su nombre: tócalo para recogerlo. Con auto-vender se convierte en oro al pasar por encima.'
         });
         loadFlippy();
+        installHitHooks();
         this.autoTuner = new AutoTuner(this);
         this.updater = new Updater();
         Updater.ready();
@@ -1537,6 +1539,11 @@ export class Game {
                 // Doncella de Hierro y Espinas: el enemigo recibe parte del golpe
                 const refl = (e.st?.curseT > 0 ? e.st.reflect : 0) + (this.rpg?.mods.thorns || 0);
                 if (refl > 0) e.takeDamage(hd * refl, { noSplash: true });
+                // objetos de D2: espinas (daño fijo al atacante), daño recibido al maná y «al recibir golpe»
+                const m = this.rpg?.mods;
+                if (m?.thornsFlat) e.takeDamage(m.thornsFlat, { noSplash: true });
+                if (m?.dmgToMana && this.player.maxMana > 0) this.player.mana = Math.min(this.player.maxMana, this.player.mana + hd * m.dmgToMana);
+                itemProc(this, 'gethit', e);
                 this.createFloatingText(
                     Math.round(hd),
                     this.player.x,
@@ -1719,6 +1726,11 @@ export class Game {
 
     _rpgOnKill(e) {
         if (!this.rpg) return;
+        // objetos de D2: vida/maná por cada muerte y «al matar»
+        const m = this.rpg.mods;
+        if (m.lifeOnKill) this.player.heal(m.lifeOnKill);
+        if (m.manaOnKill && this.player.maxMana > 0) this.player.mana = Math.min(this.player.maxMana, this.player.mana + m.manaOnKill);
+        itemProc(this, 'kill', e);
         const drops = rollDrops({
             ilvl: this.rpgIlvl(),
             mf: this.rpg.mods.magicFind || 0,
@@ -2482,7 +2494,7 @@ export class Game {
                 });
                 w.cooldown = 0.2;
             }
-            w.level = rpg.skills[key] || 1;
+            w.level = effLevel(rpg, key) || 1; // + objetos (+habilidades)
             list.push(w);
         }
         p.weapons = list;

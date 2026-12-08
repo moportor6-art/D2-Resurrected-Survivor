@@ -243,8 +243,42 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ **Enfriado: el monstruo ataca y dispara a la mitad de velocidad**; congelado no ataca
 - ❌ Dificultades Pesadilla/Infierno con sus resistencias más altas → 0.8
 
+### 0.65 · Objetos originales de D2 + arreglos ✅
+**Objetos de D2 (extraídos de los MPQ con sus nombres en español)**
+- ✅ **498 bases** originales normales, excepcionales y de élite (armas, armaduras, cascos, escudos, guantes, botas,
+  cinturones, anillos, amuletos y hechizos), con su daño, defensa, bloqueo, ranuras máximas y requisitos
+- ✅ **587 prefijos y 574 sufijos mágicos** reales (por tipo de objeto y nivel), nombres en español con su género
+  («Espada larga robusta de la ballena»); **raros** con 3–6 afijos
+- ✅ **376 únicos** y **127 piezas de 33 conjuntos** con sus propiedades originales, bonificaciones de cada pieza,
+  parciales del conjunto y de conjunto completo
+- ✅ **33 runas** con sus propiedades de gems.txt (arma / casco y armadura / escudo) y **78 palabras rúnicas** (con su
+  tipo de objeto y número de ranuras exactos: Acero, Perspicacia, Espíritu, Enigma, Infinito…)
+- ✅ **~90 propiedades que funcionan**: daño %, daño mín./máx., daño contra muertos vivientes/demonios, golpe mortal,
+  **golpe aplastante**, **heridas abiertas**, ignorar defensa, perforar, ralentizar/congelar al objetivo, **daño de
+  fuego/frío/rayos/veneno/magia añadido**, +% daño de habilidades de un elemento, **−% resistencia enemiga**, defensa
+  y defensa %, bloqueo, reducción de daño, recuperación de impacto, espinas, no se puede congelar, **resistencias**,
+  absorción, atributos, vida y maná (fijos, % y por nivel), **regeneración de vida y de maná**, **robo de vida y de
+  maná**, vida/maná al matar, daño recibido al maná, velocidad de ataque/lanzamiento/carrera, índice de ataque,
+  hallazgo mágico y oro, experiencia, **+a todas las habilidades, +habilidades de clase, de pestaña y sueltas**
+  (se ven en el árbol en azul), **auras de los objetos** y **probabilidad de lanzar habilidad** al golpear, al recibir
+  un golpe, al matar o al subir de nivel
+- ✅ Descripción al estilo de D2 (daño/defensa de la base, propiedades, ranuras, conjunto, Fuerza/Destreza/nivel
+  requeridos en rojo si no llegas)
+- ✅ Escala survivor: niveles, requisitos y Fuerza/Destreza de D2 a la mitad (una partida dura ~30 niveles)
+- ✅ Botín solo de tu personaje (opción A) con las bases nuevas; armas de asta para Bárbaro y Paladín
+- ✅ Los objetos de antes siguen funcionando
+- ❌ Gemas y joyas (el cubo y las recetas) → 0.7
+- ❌ Usar las cargas de habilidad (se muestran) → 0.7
+- ❌ Frenesí con dos armas y que el equipo cambie el aspecto del héroe → 0.7
+- ❌ Preguntar antes de cambiar un único (ahora simplemente no se toca) → 0.7
+
+**Arreglos**
+- ✅ El cinturón del inventario usa las mismas casillas que la mochila
+- ✅ La pestaña «Habilidades» del panel abre el árbol original de D2 (la de la plantilla con iconos genéricos ya no se
+  usaba y gastaba los mismos puntos)
+
 ### Pendiente
-- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ❌ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
+- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

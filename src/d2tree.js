@@ -7,7 +7,7 @@
  */
 
 import { SKILL_DB, isActive, isAura, isPassive, lv } from './d2skilldb.js';
-import { canLearn, currentPath, equip, isEquipped, isFree, learn, skillInfo, slotInfo, treeFor, unequip } from './d2skills.js';
+import { canLearn, currentPath, effLevel, equip, isEquipped, isFree, learn, skillInfo, slotInfo, treeFor, unequip } from './d2skills.js';
 import { PATH_LEVEL, pathsFor } from './d2paths.js';
 import { manaCost } from './d2mana.js';
 
@@ -155,7 +155,9 @@ export class D2TreeUI {
             if (!db || db.k === 'blocked') b.classList.add('noeffect');
             if (s.key === this.sel) b.classList.add('sel');
             if (rpg.aura === s.key) b.classList.add('aura');
-            if (L) el('div', 'd2tree-lvl', b, String(L));
+            // como en D2: el nivel incluye los +habilidades de los objetos (en azul si los hay)
+            const EL = L ? effLevel(rpg, s.key) : 0;
+            if (L) el('div', 'd2tree-lvl' + (EL > L ? ' bonus' : ''), b, String(EL));
             b.title = s.name;
             b.addEventListener('click', () => {
                 if (this.sel === s.key && canLearn(rpg, s.key).ok) {
@@ -185,7 +187,8 @@ export class D2TreeUI {
         const db = SKILL_DB[sk.key];
         const L = rpg.skills[sk.key] || 0;
         el('h3', '', box, sk.name);
-        el('div', 'd2tree-lv', box, L ? `Nivel actual: ${L}` : 'Sin aprender');
+        const EL = L ? effLevel(rpg, sk.key) : 0;
+        el('div', 'd2tree-lv', box, L ? `Nivel actual: ${EL}${EL > L ? ` (${L} + ${EL - L} de objetos)` : ''}` : 'Sin aprender');
         if (sk.long || sk.short) el('div', 'd2tree-desc', box, sk.long || sk.short);
         let kind;
         if (!db) kind = 'Solo prerrequisito por ahora (sin efecto en el survivor).';

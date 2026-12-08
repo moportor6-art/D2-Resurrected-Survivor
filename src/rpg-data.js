@@ -10,6 +10,8 @@
  * Dependencies: none.
  */
 
+import { buildD2Bases, registerBases } from './d2gen.js';
+
 export const RPG = {
     STAT_POINTS_PER_LEVEL: 5,
     SKILL_POINTS_PER_LEVEL: 1,
@@ -404,6 +406,11 @@ export const BASES = [
     { id: 'large_charm', code: 'cm2', slot: 'charm', name: 'Talismán Grande', tier: 2, req: 1, mods: {} },
     { id: 'grand_charm', code: 'cm3', slot: 'charm', name: 'Gran Talismán', tier: 3, req: 1, mods: {} }
 ];
+// 0.65: las bases de la plantilla quedan como «antiguas» (siguen funcionando en los objetos
+// guardados) y el botín usa las 500 bases originales de D2.
+for (const b of BASES) b.legacy = true;
+BASES.push(...buildD2Bases());
+registerBases(BASES);
 
 // ---------------------------------------------------------------------------
 // Magic / rare affixes. Values are the "typical" range at ilvl ~25; the item
