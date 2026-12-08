@@ -17,7 +17,7 @@ export const RPG = {
     STASH_SIZE: 24,
     BELT_SLOTS: 4,
     BELT_STACK: 10,
-    POTION_COOLDOWN: 1.2, // seconds between potions
+    POTION_COOLDOWN: 0.5, // seconds between potions
     LOOT_LIFETIME: 90, // seconds a drop stays on the ground
     LOOT_PICKUP_RADIUS: 30,
     LOOT_MAGNET_RADIUS: 110, // gold / potions / runes slide toward the hero
@@ -99,26 +99,29 @@ export const DEFAULT_CLASS = 'barbarian';
 // Attributes (the 5 points per level go here)
 // ---------------------------------------------------------------------------
 export const ATTRS = {
-    str: { name: 'Fuerza', icon: '💪', desc: '+0.6% daño y +0.12 armadura por punto' },
+    str: { name: 'Fuerza', icon: '💪', desc: '+1% daño físico y +0.1 armadura por punto' },
     dex: {
         name: 'Destreza',
         icon: '🎯',
-        desc: '+0.25% crítico, +0.2% esquiva y +0.15% velocidad por punto'
+        desc: '+0.4% daño físico, +0.15% esquiva y +0.15% crítico por punto'
     },
-    vit: { name: 'Vitalidad', icon: '❤️', desc: '+3 vida máxima y +0.03 regeneración/s por punto' },
+    vit: { name: 'Vitalidad', icon: '❤️', desc: 'Vida máxima según la clase (como en D2)' },
     ene: {
         name: 'Energía',
         icon: '🔷',
-        desc: '-0.25% enfriamiento, +0.3% área y +0.4% imán por punto'
+        desc: 'Maná máximo según la clase; más maná = más regeneración'
     }
 };
 export const ATTR_KEYS = ['str', 'dex', 'vit', 'ene'];
 // Per-point effect, applied to (total attribute - ATTR_BASELINE).
 export const ATTR_EFFECT = {
-    str: { damagePct: 0.006, armor: 0.12 },
-    dex: { critChance: 0.0025, dodge: 0.002, speedPct: 0.0015 },
-    vit: { maxHp: 3, regen: 0.03 },
-    ene: { cooldownPct: 0.0025, areaPct: 0.003, magnetPct: 0.004 }
+    // Como D2: la Fuerza sube el daño físico (+1% por punto) y la Destreza
+    // la precisión/esquiva. Vitalidad y Energía dan vida y maná según la clase
+    // (ver d2data.js), no aparecen aquí.
+    str: { physPct: 0.01, armor: 0.1 },
+    dex: { physPct: 0.004, dodge: 0.0015, critChance: 0.0015 },
+    vit: {},
+    ene: {}
 };
 
 // ---------------------------------------------------------------------------
@@ -500,13 +503,19 @@ export const RUNEWORDS = [
 // Potions
 // ---------------------------------------------------------------------------
 export const POTIONS = {
+    // Valores de D2 (vida x LIFE_SCALE al beber). Entran poco a poco (D2.POTION_DURATION).
     hp1: { id: 'hp1', name: 'Poción de Vida Menor', icon: '🧪', color: '#ff5d5d', tier: 1, heal: 30, price: 25 },
-    hp2: { id: 'hp2', name: 'Poción de Vida Ligera', icon: '🧪', color: '#ff5d5d', tier: 2, heal: 60, price: 50 },
-    hp3: { id: 'hp3', name: 'Poción de Vida', icon: '🧪', color: '#ff4040', tier: 3, heal: 110, price: 90 },
-    hp4: { id: 'hp4', name: 'Poción de Vida Mayor', icon: '🧪', color: '#ff2a2a', tier: 4, heal: 190, price: 150 },
-    hp5: { id: 'hp5', name: 'Poción de Vida Suprema', icon: '🧪', color: '#ff1010', tier: 5, heal: 300, price: 240 },
-    rv1: { id: 'rv1', name: 'Poción Rejuvenecedora', icon: '⚗️', color: '#c77dff', tier: 3, healPct: 0.35, price: 160 },
-    rv2: { id: 'rv2', name: 'Rejuvenecedora Completa', icon: '⚗️', color: '#e0a8ff', tier: 5, healPct: 0.8, price: 380 }
+    hp2: { id: 'hp2', name: 'Poción de Vida Ligera', icon: '🧪', color: '#ff5d5d', tier: 2, heal: 90, price: 50 },
+    hp3: { id: 'hp3', name: 'Poción de Vida', icon: '🧪', color: '#ff4040', tier: 3, heal: 150, price: 90 },
+    hp4: { id: 'hp4', name: 'Poción de Vida Mayor', icon: '🧪', color: '#ff2a2a', tier: 4, heal: 270, price: 150 },
+    hp5: { id: 'hp5', name: 'Poción de Vida Suprema', icon: '🧪', color: '#ff1010', tier: 5, heal: 320, price: 240 },
+    mp1: { id: 'mp1', name: 'Poción de Maná Menor', icon: '🧴', color: '#5d7bff', tier: 1, mana: 20, price: 20 },
+    mp2: { id: 'mp2', name: 'Poción de Maná Ligera', icon: '🧴', color: '#5d7bff', tier: 2, mana: 40, price: 40 },
+    mp3: { id: 'mp3', name: 'Poción de Maná', icon: '🧴', color: '#4060ff', tier: 3, mana: 80, price: 80 },
+    mp4: { id: 'mp4', name: 'Poción de Maná Mayor', icon: '🧴', color: '#2a4aff', tier: 4, mana: 150, price: 130 },
+    mp5: { id: 'mp5', name: 'Poción de Maná Suprema', icon: '🧴', color: '#1030ff', tier: 5, mana: 250, price: 200 },
+    rv1: { id: 'rv1', name: 'Poción Rejuvenecedora', icon: '⚗️', color: '#c77dff', tier: 3, healPct: 0.35, manaPct: 0.35, price: 160 },
+    rv2: { id: 'rv2', name: 'Rejuvenecedora Completa', icon: '⚗️', color: '#e0a8ff', tier: 5, healPct: 1, manaPct: 1, price: 380 }
 };
 
 // Words shown to the player ------------------------------------------------

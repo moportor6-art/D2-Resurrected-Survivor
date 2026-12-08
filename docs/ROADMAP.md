@@ -18,7 +18,7 @@ Filosofía: poco y sólido antes que mucho a medias. Cada versión deja el juego
   | Asesina | Golpe con garras + Explosión de Fuego (trampa) | Mezcla física/trampas |
   | Hechicera | Proyectil de Fuego, coste de maná mínimo | Su hechizo base |
   | Nigromante | Dientes + **Resucitar Esqueleto con los cadáveres** | Su invocación compensa su debilidad física |
-  | Druida | Golpe físico + Invocar Cuervo | Naturaleza/invocación |
+  | Druida | Golpe físico + Lobo Espiritual | Invocación (el gráfico del cuervo no está en los MPQ) |
 
 - **Auto-asignar puntos (activable/desactivable)**: cada clase tiene un perfil inteligente de reparto.
   Primero cubre los requisitos de Fuerza/Destreza del equipo que lleva; el resto va por porcentajes:
@@ -54,10 +54,32 @@ Filosofía: poco y sólido antes que mucho a medias. Cada versión deja el juego
   Torbellino se adapta a giro **en el sitio**.
 - Nada de anuncios, donaciones ni ventas.
 
-## Hecho
+## Estado
 
-- **0.1**: pipeline propio MPQ → DCC → PNG, escalado x2 con IA, los 7 personajes en 16 direcciones,
-  monstruos del Acto I y Andariel con muerte y cadáveres, interfaz en español, APK y EXE automáticos.
+Leyenda: ✅ hecho · ❌ pendiente
+
+### 0.1 ✅
+- ✅ Pipeline propio MPQ → DCC → PNG y escalado x2 con IA
+- ✅ Los 7 personajes en 16 direcciones con 6 animaciones
+- ✅ Monstruos del Acto I y Andariel con muerte y cadáveres
+- ✅ Interfaz en español, APK y EXE automáticos
+
+### 0.2 · Núcleo D2 ✅
+- ✅ HUD real de D2: panel con ángel y demonio, globos de vida y maná, cinturón con las pociones originales, barra de experiencia, fuente de D2
+- ✅ Minipanel original (Personaje, Inventario, Habilidades, Menú) y botones de nuevo punto
+- ✅ Vida y maná con las fórmulas de D2 por clase (nivel, Vitalidad, Energía); Fuerza y Destreza suben el daño físico
+- ✅ Regeneración de maná y pociones de vida, maná y rejuvenecimiento (entran poco a poco, como en D2)
+- ✅ Ataque inicial de cada clase: Bárbaro, Paladín (+ aura de Poder visible), Asesina (garras + Explosión de Fuego), Druida (+ Lobo Espiritual), Amazona (flechas), Hechicera (Proyectil de Fuego), Nigromante (Dientes + Resucitar Esqueleto con cadáveres)
+- ✅ Sin maná, los lanzadores golpean con el arma
+- ✅ Golpe Devastador (daño en área de cada impacto, crece con el nivel)
+- ✅ Auto-reparto de atributos por clase con botón AUTO y efecto al activar/desactivar
+- ✅ Sonidos originales (golpes, flechas, hechizos, pociones, subida de nivel, muertes de monstruos y del héroe)
+- ❌ Auto-aprender habilidades → pasa a la 0.3 con el árbol original
+- ❌ Iconos de habilidad en las casillas izquierda/derecha del panel → 0.3
+
+### Pendiente
+- ❌ 0.3 Habilidades · ❌ 0.4 Acto I · ❌ 0.5 Botín · ❌ 0.6 Menús · ❌ 0.7 Survivor completo
+- ❌ 0.8–0.95 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.7)
 

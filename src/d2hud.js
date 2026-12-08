@@ -1,0 +1,329 @@
+/**
+ * @module d2hud
+ * @description HUD original de Diablo II dibujado en el canvas: panel
+ * inferior (ángel y demonio), globos de vida y maná, cinturón con pociones,
+ * barra de experiencia, botones de nuevo punto, minipanel y botón AUTO.
+ * Todo con los gráficos del juego (escalados x2 con IA) y su fuente.
+ *
+ * Coordenadas: el panel mide 704×130 px "naturales" (800×600 de D2) y se
+ * dibuja a S=1.5 centrado en el canvas de 1200×800.
+ */
+
+const BASE = './assets/d2/ui/';
+const W = 1200;
+const H = 800;
+const S = 1.5;
+const PANEL_W = 704;
+const PANEL_H = 130; // incluye el hueco de los globos sobre la piedra
+const X0 = (W - PANEL_W * S) / 2;
+const ORDER = [0, 1, 2, 3, 4, 5];
+const XS = [0, 117, 245, 373, 501, 587];
+
+/** Natural -> canvas */
+const cx = (nx) => X0 + nx * S;
+const cy = (ny) => H - (PANEL_H - ny) * S;
+
+const POTION_ICON = {
+    hp1: 'hp1', hp2: 'hp2', hp3: 'hp3', hp4: 'hp4', hp5: 'hp5',
+    mp1: 'mp1', mp2: 'mp2', mp3: 'mp3', mp4: 'mp4', mp5: 'mp5',
+    rv1: 'rps', rv2: 'rpl'
+};
+
+// Zonas táctiles (naturales)
+const BELT = { x: 375, y: 92, w: 30.5, h: 30 };
+const PILLAR = { x: 336, y: 78, w: 34, h: 50 };
+const LVL_STATS = { x: 160, y: 56, w: 30, h: 30 };
+const LVL_SKILLS = { x: 514, y: 56, w: 30, h: 30 };
+const AUTO = { x: 188, y: 58, w: 66, h: 24 };
+const MINI = { x: 264, y: 50, w: 176, h: 26 };
+const MINI_BTNS = [
+    { frame: 0, act: 'stats', label: 'Personaje (C)' },
+    { frame: 2, act: 'inv', label: 'Inventario (I)' },
+    { frame: 4, act: 'skills', label: 'Habilidades (T)' },
+    { frame: 14, act: 'menu', label: 'Menú (Esc)' }
+];
+
+function loadImage(src) {
+    return new Promise((ok) => {
+        const im = new Image();
+        im.onload = () => ok(im);
+        im.onerror = () => ok(null);
+        im.src = src;
+    });
+}
+
+export class D2Hud {
+    constructor() {
+        this.ready = false;
+        this.img = {};
+        this.fonts = {};
+        this.miniOpen = false;
+        this.banner = null; // {text, color, t, dur}
+        this.press = null;
+        this._tints = new Map();
+        this._load();
+    }
+
+    async _load() {
+        try {
+            const meta = await (await fetch(BASE + 'ui.json')).json();
+            const jobs = [];
+            for (const [name, frames] of Object.entries(meta)) {
+                frames.forEach((_, i) => {
+                    const key = `${name}_${i}`;
+                    jobs.push(loadImage(`${BASE}${key}.png`).then((im) => (this.img[key] = im)));
+                });
+            }
+            for (const f of ['font16', 'fontexocet10', 'font30']) {
+                jobs.push(
+                    Promise.all([fetch(`${BASE}${f}.json`).then((r) => r.json()), loadImage(`${BASE}${f}.png`)]).then(
+                        ([m, im]) => (this.fonts[f] = { ...m, img: im })
+                    )
+                );
+            }
+            await Promise.all(jobs);
+            this.ready = true;
+        } catch (e) {
+            console.warn('[d2hud]', e);
+        }
+    }
+
+    // ---------------------------------------------------------------- texto
+    _tinted(font, color) {
+        const key = font + color;
+        let c = this._tints.get(key);
+        if (c) return c;
+        const f = this.fonts[font];
+        if (!f?.img) return null;
+        c = document.createElement('canvas');
+        c.width = f.img.width;
+        c.height = f.img.height;
+        const g = c.getContext('2d');
+        g.drawImage(f.img, 0, 0);
+        g.globalCompositeOperation = 'source-in';
+        g.fillStyle = color;
+        g.fillRect(0, 0, c.width, c.height);
+        this._tints.set(key, c);
+        return c;
+    }
+
+    textWidth(str, font = 'font16', scale = 1) {
+        const f = this.fonts[font];
+        if (!f) return 0;
+        let w = 0;
+        for (const ch of str) w += (f.glyphs[ch.charCodeAt(0)]?.[4] ?? 6) * scale;
+        return w;
+    }
+
+    /** Texto con la fuente de D2. align: 'left' | 'center' | 'right'. */
+    text(ctx, str, x, y, { font = 'font16', color = '#c7b377', scale = 1.5, align = 'left', shadow = true } = {}) {
+        const f = this.fonts[font];
+        if (!f) return;
+        const w = this.textWidth(str, font, scale);
+        let px = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+        const atlas = this._tinted(font, color);
+        const sh = shadow ? this._tinted(font, '#000000') : null;
+        for (const ch of str) {
+            const g = f.glyphs[ch.charCodeAt(0)];
+            if (!g) {
+                px += 6 * scale;
+                continue;
+            }
+            const [gx, gy, gw, gh, adv] = g;
+            if (sh) ctx.drawImage(sh, gx, gy, gw, gh, px + scale, y + scale, gw * scale, gh * scale);
+            ctx.drawImage(atlas, gx, gy, gw, gh, px, y, gw * scale, gh * scale);
+            px += adv * scale;
+        }
+    }
+
+    _draw(ctx, key, nx, nyBottom, alpha = 1) {
+        const im = this.img[key];
+        if (!im) return;
+        const w = (im.width / 2) * S;
+        const h = (im.height / 2) * S;
+        const prev = ctx.globalAlpha;
+        ctx.globalAlpha = prev * alpha;
+        ctx.drawImage(im, cx(nx), cy(nyBottom) - h, w, h);
+        ctx.globalAlpha = prev;
+    }
+
+    /** Globo de vida/maná lleno de abajo arriba según pct. */
+    _globe(ctx, frame, nx, pct) {
+        const im = this.img[`globe_${frame}`];
+        if (!im) return;
+        const size = 80 * S;
+        const x = cx(nx);
+        const yTop = cy(PANEL_H - 14) - size;
+        const p = Math.max(0, Math.min(1, pct));
+        const sh = im.height * p;
+        if (sh <= 0) return;
+        ctx.drawImage(im, 0, im.height - sh, im.width, sh, x, yTop + size - size * p, size, size * p);
+    }
+
+    // ---------------------------------------------------------------- dibujo
+    render(ctx, game) {
+        if (!this.ready || !game.player) return;
+        const p = game.player;
+        const rpg = game.rpg;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        // globos detrás del panel
+        this._globe(ctx, p.poisoned ? 2 : 0, 35, p.hp / p.maxHp);
+        this._globe(ctx, 1, 594, p.maxMana ? p.mana / p.maxMana : 0);
+        // panel
+        ORDER.forEach((f, i) => this._draw(ctx, `ctrlpnl_${f}`, XS[i], PANEL_H));
+        // brillo del cristal
+        this._draw(ctx, 'overlap_0', 33, PANEL_H - 6, 0.9);
+        this._draw(ctx, 'overlap_1', 593, PANEL_H - 6, 0.9);
+
+        // textos de vida y maná sobre los globos
+        this.text(ctx, `Vida: ${Math.ceil(p.hp)}/${Math.round(p.maxHp)}`, cx(75), cy(28), {
+            align: 'center', color: '#f0e6d2', scale: 1.4
+        });
+        if (p.maxMana) {
+            this.text(ctx, `Maná: ${Math.floor(p.mana)}/${Math.round(p.maxMana)}`, cx(634), cy(28), {
+                align: 'center', color: '#f0e6d2', scale: 1.4
+            });
+        }
+
+        // barra de experiencia (fina, sobre la de aguante)
+        const xpPct = Math.max(0, Math.min(1, p.exp / p.expToNext));
+        ctx.fillStyle = '#c8a040';
+        ctx.fillRect(cx(207), cy(90), 120 * S * xpPct, 3 * S);
+        // caja de aguante -> nivel, tiempo y bajas
+        const t = Math.floor(game.gameTime);
+        const mm = String(Math.floor(t / 60)).padStart(2, '0');
+        const ss = String(t % 60).padStart(2, '0');
+        this.text(ctx, `Nv ${p.level}  ${mm}:${ss}  ${game.kills}`, cx(276), cy(104), {
+            align: 'center', color: '#c7b377', scale: 1.12
+        });
+
+        // cinturón
+        if (rpg) {
+            for (let i = 0; i < 4; i++) {
+                const slot = rpg.belt[i];
+                const bx = BELT.x + i * BELT.w;
+                if (slot) {
+                    const im = this.img[`${POTION_ICON[slot.pid] || 'hp1'}_0`];
+                    if (im) {
+                        const iw = (im.width / 2) * S * 0.95;
+                        const ih = (im.height / 2) * S * 0.95;
+                        ctx.drawImage(im, cx(bx + BELT.w / 2) - iw / 2, cy(BELT.y + BELT.h / 2) - ih / 2, iw, ih);
+                    }
+                    this.text(ctx, String(slot.count), cx(bx + BELT.w - 2), cy(BELT.y + BELT.h - 9), {
+                        align: 'right', color: '#ffffff', scale: 1.1
+                    });
+                }
+                this.text(ctx, String(i + 1), cx(bx + 2), cy(BELT.y + 1), { color: '#8a7a55', scale: 1 });
+            }
+            if (rpg.potionCooldown > 0) {
+                ctx.fillStyle = 'rgba(0,0,0,0.35)';
+                ctx.fillRect(cx(BELT.x), cy(BELT.y), BELT.w * 4 * S, BELT.h * S);
+            }
+        }
+
+        // botones de nuevo punto (como en D2)
+        if (rpg?.statPoints > 0) {
+            const pr = this.press === 'levelStats';
+            this._draw(ctx, `levelbtn_${pr ? 1 : 0}`, LVL_STATS.x, LVL_STATS.y + LVL_STATS.h);
+            this.text(ctx, 'Atributos', cx(LVL_STATS.x + 15), cy(LVL_STATS.y - 9), { align: 'center', scale: 1.1, color: '#f0e6d2' });
+        }
+        if (rpg?.skillPoints > 0) {
+            const pr = this.press === 'levelSkills';
+            this._draw(ctx, `levelbtn_${pr ? 1 : 0}`, LVL_SKILLS.x, LVL_SKILLS.y + LVL_SKILLS.h);
+            this.text(ctx, 'Habilidad', cx(LVL_SKILLS.x + 15), cy(LVL_SKILLS.y - 9), { align: 'center', scale: 1.1, color: '#f0e6d2' });
+        }
+
+        // botón AUTO (auto-reparto de atributos)
+        if (rpg) this._autoButton(ctx, rpg.auto.stats);
+
+        // minipanel
+        if (this.miniOpen) {
+            this._draw(ctx, 'minipanel_0', MINI.x, MINI.y + MINI.h);
+            MINI_BTNS.forEach((b, i) => {
+                const pr = this.press === 'mini' + i;
+                this._draw(ctx, `minipanelbtn_${b.frame + (pr ? 1 : 0)}`, MINI.x + 4 + i * 43, MINI.y + 23);
+            });
+        }
+
+        this._renderBanner(ctx, game);
+        ctx.restore();
+    }
+
+    _autoButton(ctx, on) {
+        const x = cx(AUTO.x);
+        const y = cy(AUTO.y);
+        const w = AUTO.w * S;
+        const h = AUTO.h * S;
+        const t = performance.now() / 1000;
+        ctx.save();
+        if (on) {
+            ctx.shadowColor = 'rgba(255,190,60,0.9)';
+            ctx.shadowBlur = 10 + Math.sin(t * 4) * 5;
+        }
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, on ? '#6b4a12' : '#2a2620');
+        g.addColorStop(1, on ? '#2e1d05' : '#12100c');
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, h);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = on ? '#e8c060' : '#5a4f3a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+        ctx.restore();
+        this.text(ctx, on ? 'AUTO: SÍ' : 'AUTO: NO', x + w / 2, y + 7, {
+            align: 'center', scale: 1.3, color: on ? '#ffd870' : '#8a8070'
+        });
+    }
+
+    /** Aviso grande en pantalla (fuente Exocet de D2). */
+    showBanner(text, color = '#e8c060', dur = 1.8) {
+        this.banner = { text, color, t: 0, dur };
+    }
+
+    _renderBanner(ctx, game) {
+        const b = this.banner;
+        if (!b) return;
+        b.t += 1 / 60;
+        if (b.t > b.dur) {
+            this.banner = null;
+            return;
+        }
+        const k = b.t / b.dur;
+        const a = k < 0.15 ? k / 0.15 : k > 0.75 ? (1 - k) / 0.25 : 1;
+        ctx.save();
+        ctx.globalAlpha = a;
+        const scale = 2.6 + (k < 0.15 ? (0.15 - k) * 4 : 0);
+        this.text(ctx, b.text, W / 2, 190, { font: 'fontexocet10', align: 'center', color: b.color, scale });
+        ctx.restore();
+    }
+
+    // ---------------------------------------------------------------- toque
+    _in(r, x, y) {
+        return x >= cx(r.x) && x <= cx(r.x + r.w) && y >= cy(r.y) && y <= cy(r.y + r.h);
+    }
+
+    /** ¿El punto (canvas) cae en el HUD? Devuelve la acción o null. */
+    hit(x, y, game) {
+        if (!this.ready) return null;
+        const rpg = game.rpg;
+        if (this.miniOpen) {
+            for (let i = 0; i < MINI_BTNS.length; i++) {
+                const r = { x: MINI.x + 4 + i * 43, y: MINI.y + 3, w: 20, h: 20 };
+                if (this._in(r, x, y)) return { act: MINI_BTNS[i].act, press: 'mini' + i };
+            }
+            if (this._in(MINI, x, y)) return { act: 'none' };
+        }
+        if (this._in(PILLAR, x, y)) return { act: 'pillar' };
+        for (let i = 0; i < 4; i++) {
+            const r = { x: BELT.x + i * BELT.w, y: BELT.y, w: BELT.w, h: BELT.h };
+            if (this._in(r, x, y)) return { act: 'belt', i };
+        }
+        if (rpg?.statPoints > 0 && this._in(LVL_STATS, x, y)) return { act: 'stats', press: 'levelStats' };
+        if (rpg?.skillPoints > 0 && this._in(LVL_SKILLS, x, y)) return { act: 'skills', press: 'levelSkills' };
+        if (rpg && this._in(AUTO, x, y)) return { act: 'auto' };
+        // el resto del panel (piedra) también es HUD: no mueve al héroe
+        if (y > cy(PANEL_H - 55) && x > cx(0) && x < cx(PANEL_W)) return { act: 'none' };
+        return null;
+    }
+}

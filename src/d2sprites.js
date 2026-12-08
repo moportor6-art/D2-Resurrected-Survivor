@@ -235,7 +235,10 @@ export class Animator {
         // muy lento en móviles con cientos de enemigos.
         const src = opts.filter ? tinted(imgs[si], opts.filter) : imgs[si];
         const dx = x + ox * k, dy = y + oy * k, dw = sw * k, dh = sh * k;
+        const op0 = ctx.globalCompositeOperation;
+        if (opts.blend === 'add' || sp.data.blend === 'add') ctx.globalCompositeOperation = 'lighter';
         ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+        ctx.globalCompositeOperation = op0;
         if (opts.flash) {
             // destello de golpe: segunda pasada aditiva
             const op = ctx.globalCompositeOperation;

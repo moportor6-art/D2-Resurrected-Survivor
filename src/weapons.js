@@ -15,7 +15,8 @@
  *   - class Weapon
  */
 
-import { Mine, OrbitShard, Projectile } from './entities.js';
+import { Enemy, Mine, OrbitShard, Projectile } from './entities.js';
+import { d2Fire } from './d2combat.js';
 
 export class Weapon {
     constructor(def) {
@@ -46,10 +47,19 @@ export class Weapon {
         }
         this.cooldown -= dt;
         if (this.cooldown <= 0) {
-            this.fire(player, game);
+            // Las auras golpean muy seguido: sin Golpe Devastador para no saturar.
+            const aura = this.def.type === 'aura';
+            if (aura) Enemy.splashLock = true;
+            const fired = this.fire(player, game);
+            if (aura) Enemy.splashLock = false;
+            if (fired === false) {
+                // sin objetivo / sin maná / sin cadáver: reintenta pronto
+                this.cooldown = 0.15;
+                return;
+            }
             this.cooldown = this.getCooldown(player);
             // Animación de ataque del personaje de D2 (las auras no la usan).
-            if (this.def.type !== 'aura' && this.def.type !== 'orbit') player.onAttack?.(game);
+            if (!aura && this.def.type !== 'orbit' && this.def.type !== 'd2summon') player.onAttack?.(game);
         }
     }
 
@@ -127,6 +137,7 @@ export class Weapon {
     }
 
     fire(player, game) {
+        if (this.def.type.startsWith('d2')) return d2Fire(this, player, game);
         switch (this.def.type) {
             case 'melee':
                 return this._fireMelee(player, game);

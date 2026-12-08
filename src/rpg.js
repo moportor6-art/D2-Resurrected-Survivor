@@ -37,6 +37,7 @@ import {
     itemMods,
     sellPrice
 } from './rpg-items.js';
+import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2data.js';
 
 const STARTER_WEAPON = {
     barbarian: 'hand_axe',
@@ -149,10 +150,13 @@ export class RpgState {
         this.player = null;
         this.game = null;
         this._lsBudget = 0;
+        this.pools = null; // vida/maná de D2 (d2data.js)
+        this.auto = loadAutoPrefs(); // auto-reparto de atributos / habilidades
 
         if (starter) {
             this.equip.weapon = generateStarterWeapon(STARTER_WEAPON[this.classId]);
-            this.belt[0] = { pid: 'hp1', count: 3 };
+            this.belt[0] = { pid: 'hp1', count: 4 };
+            this.belt[1] = { pid: 'mp1', count: 3 };
         }
         this.recompute();
     }
@@ -174,6 +178,43 @@ export class RpgState {
     grantLevels(n = 1) {
         this.statPoints += RPG.STAT_POINTS_PER_LEVEL * n;
         this.skillPoints += RPG.SKILL_POINTS_PER_LEVEL * n;
+        if (this.auto.stats) this.autoAllocate();
+        else this.recompute(); // la vida/maná por nivel de D2
+    }
+
+    /** Requisitos de Fuerza/Destreza más altos del equipo y la mochila. */
+    _gearReqs() {
+        const r = { str: 0, dex: 0 };
+        const all = Object.values(this.equip).concat(this.bag);
+        for (const it of all) {
+            if (!it || it.kind !== 'gear') continue;
+            if (it.reqStr > r.str) r.str = it.reqStr;
+            if (it.reqDex > r.dex) r.dex = it.reqDex;
+        }
+        return r;
+    }
+
+    /** Reparte los puntos pendientes con el perfil de la clase. */
+    autoAllocate() {
+        const added = { str: 0, dex: 0, vit: 0, ene: 0 };
+        const reqs = this._gearReqs();
+        const attrs = { ...this.attrs };
+        while (this.statPoints > 0) {
+            const k = pickAutoStat(this.classId, this.alloc, attrs, reqs);
+            this.alloc[k]++;
+            attrs[k]++;
+            added[k]++;
+            this.statPoints--;
+        }
+        this.recompute();
+        return added;
+    }
+
+    /** Activa/desactiva el auto-reparto ('stats' | 'skills'). */
+    setAuto(kind, on) {
+        this.auto[kind] = !!on;
+        saveAutoPrefs(this.auto);
+        if (on && kind === 'stats' && this.statPoints > 0) this.autoAllocate();
         this.version++;
     }
 
@@ -261,13 +302,15 @@ export class RpgState {
         for (const k of ATTR_KEYS) {
             const total = base[k] + this.alloc[k] + (mods[k] || 0);
             this.attrs[k] = total;
-            const eff = Math.max(0, total - RPG.ATTR_BASELINE);
+            // Como en D2: lo que cuenta es lo que subes sobre los iniciales de la clase.
+            const eff = Math.max(0, total - base[k]);
             for (const s in ATTR_EFFECT[k]) mods[s] = (mods[s] || 0) + ATTR_EFFECT[k][s] * eff;
         }
         for (const s in CAPS) if (mods[s] > CAPS[s]) mods[s] = CAPS[s];
         const armor = mods.armor || 0;
         this.armorReduction = Math.min(0.5, armor / (armor + 40 + this.level * 6));
         this.mods = mods;
+        this.pools = d2Pools(this.classId, this.level, this.attrs);
         this.setCounts = counts;
         this.version++;
         if (this.player) {
@@ -416,8 +459,7 @@ export class RpgState {
         const slot = this.belt[beltIdx];
         if (!slot || !this.player || this.player.dead) return false;
         if (this.potionCooldown > 0) return false;
-        const p = this.player;
-        if (p.hp >= p.maxHp) return false;
+        if (!this._potionUseful(slot.pid)) return false;
         this._drink(slot.pid);
         slot.count--;
         if (slot.count <= 0) this.belt[beltIdx] = null;
@@ -428,21 +470,42 @@ export class RpgState {
     useBagPotion(i) {
         const it = this.bag[i];
         if (!it || it.kind !== 'potion' || this.potionCooldown > 0) return false;
-        if (this.player.hp >= this.player.maxHp) return false;
+        if (!this._potionUseful(it.pid)) return false;
         this._drink(it.pid);
         this.bag[i] = null;
         this.recompute();
         return true;
     }
 
+    _potionUseful(pid) {
+        const def = POTIONS[pid];
+        const p = this.player;
+        if (!def || !p) return false;
+        if (def.mana) return p.mana < p.maxMana;
+        if (def.healPct) return p.hp < p.maxHp || p.mana < p.maxMana;
+        return p.hp < p.maxHp;
+    }
+
     _drink(pid) {
         const def = POTIONS[pid];
         const p = this.player;
         const eff = 1 + (this.mods.potionPct || 0);
-        const amount = Math.round((def.heal ? def.heal : p.maxHp * def.healPct) * eff);
-        p.heal(amount);
+        if (def.healPct) {
+            // Rejuvenecedora: instantánea, vida y maná
+            const hp = Math.round(p.maxHp * def.healPct);
+            p.heal(hp);
+            p.mana = Math.min(p.maxMana, p.mana + p.maxMana * (def.manaPct || 0));
+            this.game?.createFloatingText?.(`+${hp}`, p.x, p.y - 44, '#d79bff');
+        } else {
+            // Vida/maná poco a poco, como en D2
+            const life = def.heal ? def.heal * D2.LIFE_SCALE * eff : 0;
+            const mana = def.mana ? def.mana * eff : 0;
+            p.addRegen?.(life, mana, D2.POTION_DURATION);
+            const txt = life ? `+${Math.round(life)}` : `+${Math.round(mana)}`;
+            this.game?.createFloatingText?.(txt, p.x, p.y - 44, life ? '#ff7b7b' : '#7b9bff');
+        }
         this.potionCooldown = RPG.POTION_COOLDOWN;
-        this.game?.createFloatingText?.(`+${amount}`, p.x, p.y - 44, '#ff7b7b');
+        this.game?.sfx?.play('potion');
     }
 
     tick(dt) {

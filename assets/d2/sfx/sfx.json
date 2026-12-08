@@ -1,0 +1,326 @@
+{
+"levelup": [
+"levelup_0.ogg"
+],
+"button": [
+"button_0.ogg"
+],
+"window": [
+"window_0.ogg"
+],
+"point": [
+"point_0.ogg"
+],
+"auto_on": [
+"auto_on_0.ogg"
+],
+"auto_off": [
+"auto_off_0.ogg"
+],
+"potion": [
+"potion_0.ogg"
+],
+"potion_ui": [
+"potion_ui_0.ogg"
+],
+"gold": [
+"gold_0.ogg"
+],
+"pickup": [
+"pickup_0.ogg"
+],
+"swing": [
+"swing_0.ogg",
+"swing_1.ogg",
+"swing_2.ogg",
+"swing_3.ogg"
+],
+"swing_big": [
+"swing_big_0.ogg",
+"swing_big_1.ogg",
+"swing_big_2.ogg",
+"swing_big_3.ogg"
+],
+"bow": [
+"bow_0.ogg",
+"bow_1.ogg",
+"bow_2.ogg",
+"bow_3.ogg"
+],
+"hit_sword": [
+"hit_sword_0.ogg",
+"hit_sword_1.ogg",
+"hit_sword_2.ogg",
+"hit_sword_3.ogg"
+],
+"hit_blunt": [
+"hit_blunt_0.ogg",
+"hit_blunt_1.ogg",
+"hit_blunt_2.ogg",
+"hit_blunt_3.ogg"
+],
+"hit_claw": [
+"hit_claw_0.ogg",
+"hit_claw_1.ogg",
+"hit_claw_2.ogg",
+"hit_claw_3.ogg"
+],
+"hit_arrow": [
+"hit_arrow_0.ogg",
+"hit_arrow_1.ogg",
+"hit_arrow_2.ogg",
+"hit_arrow_3.ogg"
+],
+"firebolt": [
+"firebolt_0.ogg",
+"firebolt_1.ogg",
+"firebolt_2.ogg"
+],
+"fire_hit": [
+"fire_hit_0.ogg",
+"fire_hit_1.ogg",
+"fire_hit_2.ogg"
+],
+"explode": [
+"explode_0.ogg",
+"explode_1.ogg",
+"explode_2.ogg"
+],
+"teeth": [
+"teeth_0.ogg",
+"teeth_1.ogg",
+"teeth_2.ogg"
+],
+"raise": [
+"raise_0.ogg",
+"raise_1.ogg",
+"raise_2.ogg"
+],
+"might": [
+"might_0.ogg"
+],
+"wolf_summon": [
+"wolf_summon_0.ogg"
+],
+"wolf_attack": [
+"wolf_attack_0.ogg",
+"wolf_attack_1.ogg",
+"wolf_attack_2.ogg",
+"wolf_attack_3.ogg"
+],
+"trap": [
+"trap_0.ogg"
+],
+"devastate": [
+"devastate_0.ogg",
+"devastate_1.ogg",
+"devastate_2.ogg"
+],
+"hurt_ba": [
+"hurt_ba_0.ogg",
+"hurt_ba_1.ogg",
+"hurt_ba_2.ogg",
+"hurt_ba_3.ogg"
+],
+"death_ba": [
+"death_ba_0.ogg",
+"death_ba_1.ogg"
+],
+"hurt_am": [
+"hurt_am_0.ogg",
+"hurt_am_1.ogg",
+"hurt_am_2.ogg",
+"hurt_am_3.ogg"
+],
+"death_am": [
+"death_am_0.ogg",
+"death_am_1.ogg"
+],
+"hurt_so": [
+"hurt_so_0.ogg",
+"hurt_so_1.ogg",
+"hurt_so_2.ogg",
+"hurt_so_3.ogg"
+],
+"death_so": [
+"death_so_0.ogg",
+"death_so_1.ogg",
+"death_so_2.ogg"
+],
+"hurt_ne": [
+"hurt_ne_0.ogg",
+"hurt_ne_1.ogg",
+"hurt_ne_2.ogg",
+"hurt_ne_3.ogg"
+],
+"death_ne": [
+"death_ne_0.ogg",
+"death_ne_1.ogg"
+],
+"hurt_pa": [
+"hurt_pa_0.ogg",
+"hurt_pa_1.ogg",
+"hurt_pa_2.ogg",
+"hurt_pa_3.ogg"
+],
+"death_pa": [
+"death_pa_0.ogg",
+"death_pa_1.ogg",
+"death_pa_2.ogg"
+],
+"hurt_ai": [
+"hurt_ai_0.ogg",
+"hurt_ai_1.ogg",
+"hurt_ai_2.ogg",
+"hurt_ai_3.ogg"
+],
+"death_ai": [
+"death_ai_0.ogg",
+"death_ai_1.ogg",
+"death_ai_2.ogg"
+],
+"hurt_dz": [
+"hurt_dz_0.ogg",
+"hurt_dz_1.ogg",
+"hurt_dz_2.ogg",
+"hurt_dz_3.ogg"
+],
+"death_dz": [
+"death_dz_0.ogg",
+"death_dz_1.ogg"
+],
+"mdeath_fa": [
+"mdeath_fa_0.ogg",
+"mdeath_fa_1.ogg",
+"mdeath_fa_2.ogg",
+"mdeath_fa_3.ogg"
+],
+"mhit_fa": [
+"mhit_fa_0.ogg",
+"mhit_fa_1.ogg",
+"mhit_fa_2.ogg",
+"mhit_fa_3.ogg"
+],
+"mattack_fa": [
+"mattack_fa_0.ogg",
+"mattack_fa_1.ogg",
+"mattack_fa_2.ogg",
+"mattack_fa_3.ogg"
+],
+"mdeath_fs": [
+"mdeath_fs_0.ogg",
+"mdeath_fs_1.ogg",
+"mdeath_fs_2.ogg",
+"mdeath_fs_3.ogg"
+],
+"mhit_fs": [
+"mhit_fs_0.ogg",
+"mhit_fs_1.ogg",
+"mhit_fs_2.ogg",
+"mhit_fs_3.ogg"
+],
+"mattack_fs": [
+"mattack_fs_0.ogg",
+"mattack_fs_1.ogg",
+"mattack_fs_2.ogg",
+"mattack_fs_3.ogg"
+],
+"mdeath_zm": [
+"mdeath_zm_0.ogg",
+"mdeath_zm_1.ogg",
+"mdeath_zm_2.ogg",
+"mdeath_zm_3.ogg"
+],
+"mhit_zm": [
+"mhit_zm_0.ogg",
+"mhit_zm_1.ogg",
+"mhit_zm_2.ogg",
+"mhit_zm_3.ogg"
+],
+"mattack_zm": [
+"mattack_zm_0.ogg",
+"mattack_zm_1.ogg",
+"mattack_zm_2.ogg",
+"mattack_zm_3.ogg"
+],
+"mdeath_sk": [
+"mdeath_sk_0.ogg",
+"mdeath_sk_1.ogg",
+"mdeath_sk_2.ogg",
+"mdeath_sk_3.ogg"
+],
+"mhit_sk": [
+"mhit_sk_0.ogg",
+"mhit_sk_1.ogg",
+"mhit_sk_2.ogg",
+"mhit_sk_3.ogg"
+],
+"mdeath_si": [
+"mdeath_si_0.ogg",
+"mdeath_si_1.ogg",
+"mdeath_si_2.ogg",
+"mdeath_si_3.ogg"
+],
+"mhit_si": [
+"mhit_si_0.ogg",
+"mhit_si_1.ogg",
+"mhit_si_2.ogg",
+"mhit_si_3.ogg"
+],
+"mattack_si": [
+"mattack_si_0.ogg",
+"mattack_si_1.ogg",
+"mattack_si_2.ogg",
+"mattack_si_3.ogg"
+],
+"mdeath_cr": [
+"mdeath_cr_0.ogg",
+"mdeath_cr_1.ogg",
+"mdeath_cr_2.ogg",
+"mdeath_cr_3.ogg"
+],
+"mhit_cr": [
+"mhit_cr_0.ogg",
+"mhit_cr_1.ogg",
+"mhit_cr_2.ogg",
+"mhit_cr_3.ogg"
+],
+"mattack_cr": [
+"mattack_cr_0.ogg",
+"mattack_cr_1.ogg",
+"mattack_cr_2.ogg",
+"mattack_cr_3.ogg"
+],
+"mdeath_bh": [
+"mdeath_bh_0.ogg",
+"mdeath_bh_1.ogg",
+"mdeath_bh_2.ogg",
+"mdeath_bh_3.ogg"
+],
+"mhit_bh": [
+"mhit_bh_0.ogg",
+"mhit_bh_1.ogg",
+"mhit_bh_2.ogg",
+"mhit_bh_3.ogg"
+],
+"mattack_bh": [
+"mattack_bh_0.ogg",
+"mattack_bh_1.ogg",
+"mattack_bh_2.ogg"
+],
+"mdeath_an": [
+"mdeath_an_0.ogg"
+],
+"mhit_an": [
+"mhit_an_0.ogg",
+"mhit_an_1.ogg",
+"mhit_an_2.ogg",
+"mhit_an_3.ogg"
+],
+"mattack_an": [
+"mattack_an_0.ogg",
+"mattack_an_1.ogg",
+"mattack_an_2.ogg",
+"mattack_an_3.ogg"
+]
+}

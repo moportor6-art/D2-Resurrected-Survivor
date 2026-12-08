@@ -1621,3 +1621,28 @@ body {
 .exp-fill {
     background: linear-gradient(#d8b860, #8c6a22);
 }
+
+/* ------------------------------------------------------------------ */
+/* HUD de D2 (v0.2): el panel, los globos y el cinturón se dibujan en  */
+/* el canvas; se ocultan los paneles HTML de la plantilla.             */
+/* ------------------------------------------------------------------ */
+#topLeft,
+#bottomLeft,
+#topRight > div:first-child,
+.rpg-hud {
+    display: none !important;
+}
+.weapon-icons {
+    top: 10px;
+    left: 10px;
+    bottom: auto;
+    right: auto;
+    justify-content: flex-start;
+}
+.joystick {
+    bottom: 26%;
+    left: 4%;
+}
+.special-skill-btn {
+    display: none !important;
+}

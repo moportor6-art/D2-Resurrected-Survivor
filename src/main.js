@@ -27,6 +27,10 @@ import {
 } from './entities.js';
 import { Weapon } from './weapons.js';
 import { CLASS_TOKENS, Corpse, preloadAll } from './d2sprites.js';
+import { D2CLASS, devastateStats } from './d2data.js';
+import { D2Fx } from './d2combat.js';
+import { D2Hud } from './d2hud.js';
+import { D2Sfx } from './d2audio.js';
 import { CLASSES, RPG } from './rpg-data.js';
 import { rollDrops } from './rpg-items.js';
 import { LootDrop, RpgState, loadClassPref } from './rpg.js';
@@ -164,6 +168,36 @@ export class Game {
 
         // Audio + input + UI
         this.audio = new AudioEngine(this.save.settings);
+        // Sonidos originales de D2. Los efectos sintetizados de la plantilla se
+        // redirigen a ellos; la música sintetizada se apaga hasta la de D2 (0.6).
+        this.sfx = new D2Sfx(() => {
+            const st = this.save.settings;
+            if (st.muted) return 0;
+            return (st.masterVolume ?? 1) * (st.sfxVolume ?? 1);
+        });
+        this.hud = new D2Hud();
+        this.d2Missiles = [];
+        this.minions = [];
+        this.fxList = [];
+        this.d2Staff = WEAPONS.D2_STAFF;
+        {
+            const a = this.audio;
+            const sf = this.sfx;
+            a.hit = () => {};
+            a.shoot = () => {};
+            a.explosion = () => sf.play('explode', 0.5);
+            a.pickup = () => sf.play('pickup', 0.4);
+            a.levelUp = () => sf.play('levelup', 0.7, 0.3);
+            a.damage = () => sf.play('hurt_' + (this.player?.anim?.tok || 'ba'), 0.55, 0.45);
+            a.death = () => sf.play('death_' + (this.player?.anim?.tok || 'ba'), 0.8, 1);
+            a.bossSpawn = () => sf.play('mattack_an', 0.8, 1);
+            a.startMusic = () => {};
+        }
+        this._installHudInput();
+        const unlockSfx = () => this.sfx.unlock();
+        window.addEventListener('pointerdown', unlockSfx);
+        window.addEventListener('keydown', unlockSfx);
+        window.addEventListener('touchstart', unlockSfx, { passive: true });
         this.input = new InputManager();
         // iter-19: haptic feedback engine. Reads the live save.settings ref
         // so toggling the Settings checkbox takes effect on the next event.
@@ -632,17 +666,28 @@ export class Game {
         // so leaderboards stay fair and recorded runs stay reproducible.
         this.rpg = null;
         Enemy.onDamaged = null;
+        Enemy.onHitSplash = null;
         if (!this.speedrunMode && !this.dailyMode && !this.replayActive) {
             const classId = loadClassPref();
             this.rpg = new RpgState({ classId });
             this.rpg.attach(this.player, this);
             Enemy.onDamaged = (d) => this.rpg?.onDamageDealt(d);
-            const wid = CLASSES[classId].weapon;
-            const wdef = Object.values(WEAPONS).find((w) => w.id === wid) || WEAPONS.WHIP;
-            this.player.weapons.push(new Weapon(wdef));
+            Enemy.onHitSplash = (e, d) => this._devastate(e, d);
+            // Esencia de la clase de D2: su ataque físico o hechizo inicial.
+            const d2c = D2CLASS[classId];
+            for (const id of d2c?.starters || []) {
+                const wdef = Object.values(WEAPONS).find((w) => w.id === id);
+                if (wdef) this.player.weapons.push(new Weapon(wdef));
+            }
+            if (!this.player.weapons.length) this.player.weapons.push(new Weapon(WEAPONS.WHIP));
+            this.player.aura = d2c?.aura || null;
         } else {
-            this.player.weapons.push(new Weapon(WEAPONS.WHIP));
+            this.player.weapons.push(new Weapon(WEAPONS.D2_STRIKE_BA));
         }
+        this.d2Missiles = [];
+        this.minions = [];
+        this.fxList = [];
+        this.hud.miniOpen = false;
         this.rpgUI?.setRpg(this.rpg);
         // Personaje de Diablo II según la clase elegida.
         {
@@ -1194,6 +1239,7 @@ export class Game {
 
         this._updateEnemies(dt, hpMult, dmgMult);
         this._updateProjectiles(dt);
+        this._updateD2(dt);
         this._updateEnemyProjectiles(dt);
         this._updateMines(dt);
         this._updateExpOrbs(dt);
@@ -1329,6 +1375,7 @@ export class Game {
 
     _onEnemyKilled(e, hpMult, dmgMult) {
         this.kills++;
+        if (e.d2) this.sfx.play('mdeath_' + e.d2.tok, e.boss ? 0.9 : 0.35, e.boss ? 0 : 0.09);
         if (e.d2 && e.anim?.sprite) {
             this.corpses.push(new Corpse(e, e.d2));
             if (this.corpses.length > 160) this.corpses.shift();
@@ -1871,6 +1918,8 @@ export class Game {
         // 3) Screen-space effects (flash, pulses, vignette) on top — these
         //    render relative to the viewport, not the world.
         this.effects.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        // 4) HUD original de Diablo II
+        if (this.player && this.state !== GameState.MENU) this.hud.render(ctx, this);
     }
 
     /**
@@ -1880,16 +1929,179 @@ export class Game {
      * bitmap cannot reproduce. This cuts per-enemy drawing calls from ~4
      * (gradient + two arcs + fill) to a single drawImage for the common case.
      */
+    /** Toques y clics sobre el HUD de D2 (canvas). */
+    _installHudInput() {
+        const cv = this.canvas;
+        if (!cv) return;
+        const onDown = (ev) => {
+            if (this.state !== GameState.PLAYING || !this.player) return;
+            const r = cv.getBoundingClientRect();
+            const pt = ev.touches ? ev.touches[0] : ev;
+            const x = ((pt.clientX - r.left) / r.width) * CONFIG.CANVAS_WIDTH;
+            const y = ((pt.clientY - r.top) / r.height) * CONFIG.CANVAS_HEIGHT;
+            const hit = this.hud.hit(x, y, this);
+            if (!hit) {
+                this.hud.miniOpen = false;
+                return;
+            }
+            ev.preventDefault?.();
+            ev.stopPropagation?.();
+            this._hudAction(hit);
+        };
+        cv.addEventListener('pointerdown', onDown);
+    }
+
+    _hudAction(hit) {
+        if (hit.press) {
+            this.hud.press = hit.press;
+            setTimeout(() => (this.hud.press = null), 140);
+        }
+        switch (hit.act) {
+            case 'belt':
+                if (this.rpg?.usePotion(hit.i)) this.rpgUI?.refreshHud(true);
+                break;
+            case 'pillar':
+                this.hud.miniOpen = !this.hud.miniOpen;
+                this.sfx.play('button', 0.5);
+                break;
+            case 'stats':
+            case 'skills':
+            case 'inv':
+                this.hud.miniOpen = false;
+                this.sfx.play('window', 0.5);
+                this.openRpg(hit.act);
+                break;
+            case 'menu':
+                this.hud.miniOpen = false;
+                this.sfx.play('button', 0.5);
+                this.togglePause();
+                break;
+            case 'auto':
+                this.toggleAutoStats();
+                break;
+        }
+    }
+
+    /** Activa/desactiva el auto-reparto con un efecto bien visible. */
+    toggleAutoStats() {
+        if (!this.rpg) return;
+        const on = !this.rpg.auto.stats;
+        const before = this.rpg.statPoints;
+        this.rpg.setAuto('stats', on);
+        const p = this.player;
+        if (on) {
+            this.hud.showBanner('AUTO-REPARTO ACTIVADO', '#ffd060');
+            this.sfx.play('auto_on', 0.8, 0.2);
+            this.createParticles(p.x, p.y - 30, '#ffcc33', 30);
+            this.createParticles(p.x, p.y - 30, '#ff6a00', 20);
+            this.spawnFx('fireexplode', p.x, p.y + 10, { scale: 1.1 });
+            this.effects.levelUp?.(p.x, p.y);
+            if (before > 0) this.createFloatingText(`+${before} puntos repartidos`, p.x, p.y - 90, '#ffd060');
+        } else {
+            this.hud.showBanner('AUTO-REPARTO DESACTIVADO', '#9a9080');
+            this.sfx.play('auto_off', 0.7, 0.2);
+            this.createParticles(p.x, p.y - 30, '#77706a', 26);
+            this.createParticles(p.x, p.y - 50, '#3a3633', 18);
+        }
+        this.shake(0.12);
+        this.rpgUI?.refreshHud(true);
+    }
+
+    /** Proyectiles, invocaciones y efectos de D2. */
+    _updateD2(dt) {
+        for (let i = this.d2Missiles.length - 1; i >= 0; i--) {
+            const m = this.d2Missiles[i];
+            m.update(dt, this);
+            if (m.shouldRemove) this.d2Missiles.splice(i, 1);
+        }
+        for (let i = this.minions.length - 1; i >= 0; i--) {
+            const m = this.minions[i];
+            m.update(dt, this);
+            if (m.dead) {
+                this.corpses.push(m.toCorpse());
+                this.corpses[this.corpses.length - 1].raised = true;
+                this.minions.splice(i, 1);
+            }
+        }
+        for (let i = this.fxList.length - 1; i >= 0; i--) {
+            const f = this.fxList[i];
+            f.update(dt);
+            if (f.shouldRemove) this.fxList.splice(i, 1);
+        }
+        if (this.fxList.length > 80) this.fxList.splice(0, this.fxList.length - 80);
+        if (this._slashes) {
+            for (let i = this._slashes.length - 1; i >= 0; i--) {
+                this._slashes[i].t += dt;
+                if (this._slashes[i].t > 0.18) this._slashes.splice(i, 1);
+            }
+        }
+    }
+
+    spawnFx(name, x, y, { scale = 1 } = {}) {
+        this.fxList.push(new D2Fx(name, x, y, scale));
+    }
+
+    /** Estela del golpe físico (arco brillante breve). */
+    slashFx(x, y, ang, range, full) {
+        (this._slashes ||= []).push({ x, y, ang, range, full, t: 0 });
+    }
+
+    _renderSlashes(ctx) {
+        if (!this._slashes) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const s of this._slashes) {
+            const k = s.t / 0.18;
+            ctx.strokeStyle = `rgba(255,230,170,${0.55 * (1 - k)})`;
+            ctx.lineWidth = 6 * (1 - k) + 1;
+            ctx.beginPath();
+            if (s.full) ctx.arc(s.x, s.y + 30, s.range * (0.6 + 0.4 * k), 0, Math.PI * 2);
+            else ctx.arc(s.x, s.y + 30, s.range * (0.6 + 0.4 * k), s.ang - 0.9, s.ang + 0.9);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    /**
+     * Golpe Devastador (pasiva común): parte de cada impacto salpica a los
+     * enemigos cercanos, físico o mágico. Crece con el nivel del héroe.
+     */
+    _devastate(target, dmg) {
+        if (!this.player || dmg <= 0) return;
+        const { pct, radius } = devastateStats(this.player.level);
+        const splash = dmg * pct;
+        if (splash < 0.5) return;
+        let n = 0;
+        for (const o of this.spatial.queryRect(target.x, target.y, radius)) {
+            if (o === target || o.hp <= 0) continue;
+            if (Math.hypot(o.x - target.x, o.y - target.y) > radius) continue;
+            o.takeDamage(splash, { noSplash: true });
+            if (++n >= 8) break;
+        }
+        if (n > 0) {
+            const now = this.gameTime;
+            if (now - (this._lastDevFx || 0) > 0.12) {
+                this._lastDevFx = now;
+                this.spawnFx('spark', target.x, target.y - 18, { scale: 2.2 });
+                this.sfx.play('devastate', 0.18, 0.25);
+            }
+        }
+    }
+
     _renderActors(ctx) {
         const list = this._actorBuf || (this._actorBuf = []);
         list.length = 0;
         for (const e of this.enemies) list.push(e);
+        for (const m of this.minions) list.push(m);
         if (this.player) list.push(this.player);
         list.sort((a, b) => a.y - b.y);
         for (const a of list) {
-            if (a === this.player) a.render(ctx);
+            if (a === this.player || a.kind) a.render(ctx);
             else if (!a.renderSprite?.(ctx)) this._renderEnemyFallback(ctx, a);
         }
+        for (const m of this.d2Missiles) m.render(ctx);
+        for (const f of this.fxList) f.render(ctx);
+        this._renderSlashes(ctx);
     }
 
     _renderEnemyFallback(ctx, e) {

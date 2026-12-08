@@ -1067,6 +1067,8 @@ function buildUpgradePool(player) {
     const maxed = [];
     for (const weapon of Object.values(WEAPONS)) {
         const existing = player.weapons.find((w) => w.id === weapon.id);
+        // Las habilidades iniciales de D2 son de su clase: solo se ofrecen para subirlas.
+        if ((weapon.starter && !existing) || weapon.hidden) continue;
         if (existing) {
             if (existing.level < CONFIG.WEAPON_MAX_LEVEL) {
                 live.push({ type: 'weapon', data: weapon });

@@ -343,8 +343,8 @@ export function generateRune(ilvl, rng = Math.random, boost = 0) {
 export function generatePotion(ilvl, rng = Math.random, pid) {
     if (!pid) {
         const tier = Math.min(5, 1 + Math.floor(ilvl / 9));
-        pid = `hp${tier}`;
-        if (tier >= 3 && rng() < 0.15) pid = tier >= 5 ? 'rv2' : 'rv1';
+        pid = rng() < 0.45 ? `mp${tier}` : `hp${tier}`;
+        if (rng() < 0.08) pid = tier >= 5 ? 'rv2' : 'rv1';
     }
     return { uid: newUid(), kind: 'potion', pid, name: POTIONS[pid].name, rarity: 'potion' };
 }
@@ -406,7 +406,11 @@ export function describeItem(item, ctx = {}) {
     if (item.kind === 'potion') {
         const p = POTIONS[item.pid];
         lines.push({
-            t: p.heal ? `Restaura ${p.heal} de vida` : `Restaura ${Math.round(p.healPct * 100)}% de la vida`,
+            t: p.heal
+                ? `Restaura ${p.heal * 2} de vida`
+                : p.mana
+                  ? `Restaura ${p.mana} de maná`
+                  : `Restaura ${Math.round(p.healPct * 100)}% de vida y maná`,
             c: 'base'
         });
         lines.push({ t: 'Teclas 1-4 para usar (cinturón)', c: 'hint' });

@@ -18,6 +18,7 @@
 import { CONFIG } from './config.js';
 import { ENEMIES } from './data.js';
 import { Animator, ENEMY_SPRITES, drawShadow, isCaster } from './d2sprites.js';
+import { D2 } from './d2data.js';
 
 export class Player {
     constructor(x, y) {
@@ -42,6 +43,30 @@ export class Player {
         // Sprite de D2 (lo asigna main.js según la clase). Null en tests.
         this.anim = null;
         this.hurtFlash = 0;
+        // Maná de D2 (sin capa RPG queda a 0 y las habilidades no lo piden).
+        this.maxMana = 0;
+        this.mana = 0;
+        this.regens = []; // pociones: {life, mana, t} por segundo
+        this.aura = null; // 'might' para el Paladín
+        this.auraAnim = null;
+    }
+
+    /** Vida/maná que entra poco a poco (pociones de D2). */
+    addRegen(life, mana, dur) {
+        this.regens.push({ life: life / dur, mana: mana / dur, t: dur });
+    }
+
+    /** Gasta maná; devuelve false si no alcanza. */
+    spendMana(cost) {
+        if (!cost) return true;
+        if (this.mana < cost) return false;
+        this.mana -= cost;
+        return true;
+    }
+
+    /** Multiplicador extra del daño físico (Fuerza/Destreza de D2). */
+    getPhysMult() {
+        return 1 + (this.rpg?.mods.physPct ?? 0);
     }
 
     /** Asigna el personaje de D2 (token: 'ba', 'am', 'so', ...). */
@@ -93,6 +118,22 @@ export class Player {
             a.update(dt);
         }
         if (this.hurtFlash > 0) this.hurtFlash -= dt;
+
+        // Maná de D2: se llena en MANA_REGEN_FULL_SECONDS (más maná, más regeneración)
+        if (this.maxMana > 0) {
+            const regen =
+                (this.maxMana / D2.MANA_REGEN_FULL_SECONDS) * (1 + (this.rpg?.mods.manaRegenPct ?? 0));
+            this.mana = Math.min(this.maxMana, this.mana + regen * dt);
+        }
+        for (let i = this.regens.length - 1; i >= 0; i--) {
+            const r = this.regens[i];
+            const step = Math.min(dt, r.t);
+            if (r.life) this.heal(r.life * step);
+            if (r.mana) this.mana = Math.min(this.maxMana, this.mana + r.mana * step);
+            r.t -= dt;
+            if (r.t <= 0) this.regens.splice(i, 1);
+        }
+        this.auraAnim?.update(dt);
 
         // Clamp to the playable arena. iter-10 introduced a scrolling camera,
         // so the bound is now the arena (2400×1600), not the viewport. Without
@@ -156,6 +197,15 @@ export class Player {
     recalculateStats() {
         const prevMaxHp = this.maxHp;
         const rm = this.rpg?.mods;
+        const pools = this.rpg?.pools;
+        if (pools) {
+            // Vida y maná de D2 según clase, nivel, Vitalidad y Energía
+            this.baseMaxHp = pools.life;
+            const prevMana = this.maxMana;
+            this.maxMana = (pools.mana + (rm?.maxMana ?? 0)) * (1 + (rm?.maxManaPct ?? 0));
+            if (prevMana === 0) this.mana = this.maxMana;
+            else this.mana = Math.min(this.maxMana, this.mana + Math.max(0, this.maxMana - prevMana));
+        }
         this.maxHp =
             (this.baseMaxHp + (rm?.maxHp ?? 0)) *
             this._passiveMult('maxHpMult') *
@@ -165,7 +215,9 @@ export class Player {
     }
 
     getDamageMult() {
-        return this._passiveMult('damageMult') * (1 + (this.rpg?.mods.damagePct ?? 0));
+        // Aura de Poder del Paladín: +25% de daño
+        const aura = this.aura === 'might' ? 1.25 : 1;
+        return this._passiveMult('damageMult') * (1 + (this.rpg?.mods.damagePct ?? 0)) * aura;
     }
     getAreaMult() {
         return this._passiveMult('areaMult') * (1 + (this.rpg?.mods.areaPct ?? 0));
@@ -286,9 +338,20 @@ export class Player {
 
         if (this.anim?.sprite) {
             drawShadow(ctx, this.x, this.y + 2, 22);
+            if (this.aura && !this.auraAnim) {
+                this.auraAnim = new Animator('missiles', 'mightback');
+                this.auraAnim.play('all');
+                this.auraFront = new Animator('missiles', 'mightfront');
+                this.auraFront.play('all');
+            }
+            if (this.auraAnim) {
+                this.auraFront.t = this.auraAnim.t;
+                this.auraAnim.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85 });
+            }
             this.anim.draw(ctx, this.x, this.y + 6, {
                 filter: this.hurtFlash > 0 ? 'sepia(1) saturate(6) hue-rotate(-30deg)' : undefined
             });
+            if (this.auraAnim) this.auraFront.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85 });
             this._renderGarlic(ctx);
             ctx.restore();
             return;
@@ -544,7 +607,7 @@ export class Enemy {
         }
     }
 
-    takeDamage(damage) {
+    takeDamage(damage, opts) {
         let dmg = damage;
         if (this.shielded && this.shieldHp > 0) {
             const reduction = this.type.damageReduction ?? 0.5;
@@ -558,6 +621,8 @@ export class Enemy {
         this.hp -= dmg;
         this.flashTimer = 0.08;
         Enemy.onDamaged?.(dmg);
+        // Golpe Devastador: parte del golpe salpica en área (ver main.js).
+        if (!Enemy.splashLock && !opts?.noSplash) Enemy.onHitSplash?.(this, dmg);
     }
 
     /** Dibujo con sprite de D2. Devuelve false si todavía no está cargado. */

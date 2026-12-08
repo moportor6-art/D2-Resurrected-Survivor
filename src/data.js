@@ -22,9 +22,13 @@
 // Level scaling is uniform: damage +20% per level, cooldown ×0.92, range +10%.
 // Level 5 triggers a weapon's "evolution" flag (see weapons.js).
 // ---------------------------------------------------------------------------
+import { D2_WEAPONS } from './d2combat.js';
+
 export const WEAPONS = {
+    ...D2_WEAPONS,
     WHIP: {
         id: 'whip',
+        phys: true,
         name: 'Golpe Doble',
         icon: '⚔️',
         description: 'Golpea a ambos lados del héroe. Evoluciona: Torbellino.',
@@ -55,6 +59,7 @@ export const WEAPONS = {
     },
     KNIFE: {
         id: 'knife',
+        phys: true,
         name: 'Jabalina',
         icon: '🗡️',
         description: 'Jabalina perforante lanzada al frente. Evoluciona: abanico de 5.',
@@ -166,6 +171,7 @@ export const WEAPONS = {
     },
     BOOMERANG: {
         id: 'boomerang',
+        phys: true,
         name: 'Hacha Arrojadiza',
         icon: '🪃',
         description: 'Sale disparada y vuelve al héroe. Evoluciona: doble arco.',

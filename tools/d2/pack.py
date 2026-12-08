@@ -80,7 +80,8 @@ def main():
     src, dst = sys.argv[1], sys.argv[2]
     quality = int(sys.argv[3]) if len(sys.argv) > 3 else 88
     index = {}
-    for kind in ('chars', 'monsters'):
+    kinds = sys.argv[4].split(',') if len(sys.argv) > 4 else ['chars', 'monsters']
+    for kind in kinds:
         kd = os.path.join(src, kind)
         if not os.path.isdir(kd):
             continue
@@ -91,6 +92,8 @@ def main():
             od = os.path.join(dst, kind, tok)
             os.makedirs(od, exist_ok=True)
             out = {'id': tok, 'name': meta['name'], 'scale': scale, 'anims': {}}
+            if meta.get('blend'):
+                out['blend'] = meta['blend']
             for mode, ma in meta['anims'].items():
                 md = os.path.join(ed, mode)
                 if not os.path.exists(os.path.join(md, 'trims.json')):
@@ -101,8 +104,12 @@ def main():
                 json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
             index.setdefault(kind, []).append(tok)
             print('empaquetado', kind, tok, list(out['anims']))
-    with open(os.path.join(dst, 'index.json'), 'w') as f:
-        json.dump(index, f)
+    ip = os.path.join(dst, 'index.json')
+    old = json.load(open(ip)) if os.path.exists(ip) else {}
+    for k, v in index.items():
+        old[k] = sorted(set(old.get(k, [])) | set(v))
+    with open(ip, 'w') as f:
+        json.dump(old, f)
 
 
 if __name__ == '__main__':
