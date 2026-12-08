@@ -190,7 +190,8 @@ export const SKILL_DB = {
 
     // ------------------------------------------------------------ ASESINA
     'Fire Trauma': { k: 'proj', mis: 'firetrap', el: 'fire', dmg: [14, 5], mana: 1.5, cd: 1.5, lob: true, explode: 75, hit: 'fireexplode', sfx: 'trap', essence: true },
-    'Shock Field': { k: 'proj', mis: 'chargedbolt', el: 'ltng', dmg: [8, 3], mana: 2.5, cd: 1.4, speed: 300, count: [6, 0.25], spread: 18, wobble: true, sfx: 'zap' },
+    // Red de conmoción: púas lanzadas que forman una red de rayos en el suelo (como en D2)
+    'Shock Field': { k: 'zone', air: 'shockfieldair', zone: 'shockfield', web: [3, 0.25], el: 'ltng', dmg: [10, 3.5], mana: 2.5, cd: 1.4, zoneDur: 2.2, range: 380, sfx: 'zap' },
     'Charged Bolt Sentry': { k: 'sentry', tok: 'lg', shoot: 'Charged Bolt', dmg: [6, 2], mana: 4, cd: 4, life: 10, rate: 1.2, max: [2, 0.15] },
     'Wake of Fire Sentry': { k: 'sentry', tok: 'lg', shoot: 'Inferno', dmg: [8, 3], mana: 5, cd: 5, life: 10, rate: 1.0, max: [2, 0.15] },
     'Blade Fury': { k: 'proj', mis: 'bladefragment1', el: 'phys', dmg: [10, 3], mana: 1.5, cd: 0.6, speed: 620, count: [2, 0.2], spread: 6, pierce: true, sfx: 'swing' },

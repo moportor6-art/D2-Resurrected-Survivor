@@ -121,7 +121,7 @@ export class LayeredAnimator extends Animator {
         this.look = look;
         this.cache.clear();
         // precargar lo habitual
-        for (const m of ['nu', 'rn', 'a1', 'sc']) this._layered(m);
+        for (const m of ['nu', 'rn', 'a1', 'sc', 'gh', 'a2', 's1']) this._layered(m); // 0.79: también recibir golpe
     }
 
     /** Datos de la animación por capas si están listos (o null). */

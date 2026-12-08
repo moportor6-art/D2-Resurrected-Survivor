@@ -846,9 +846,48 @@ class SkyStrike {
     }
 }
 
+/**
+ * 0.79: Red de conmoción (Asesina) como en D2: lanza unas púas («shock field in air», las abrojos de la
+ * Asesina) que caen alrededor del enemigo y se convierten en una red de rayos en el suelo («shock field on
+ * ground»). Antes usaba el Rayo cargado de la Hechicera.
+ */
+class WebThrow {
+    constructor(game, key, L, db, fx, fy, tx, ty, dmg, delay) {
+        Object.assign(this, { key, L, db, fx, fy, tx, ty, dmg, t: -delay, dur: 0.38, shouldRemove: false });
+        this.anim = new Animator('missiles', db.air);
+        this.anim.play('all');
+        this.anim.dirVec = { x: tx - fx, y: ty - fy };
+    }
+    update(dt, game) {
+        this.t += dt;
+        this.anim.update(dt);
+        if (this.t < this.dur) return;
+        this.shouldRemove = true;
+        game.d2Zones.push(new SkillZone(game, this.key, this.L, this.db, this.tx, this.ty, this.db.zoneDur, this.dmg, 34, 0.35));
+    }
+    render(ctx) {
+        if (this.t < 0) return;
+        const k = this.t / this.dur;
+        const x = this.fx + (this.tx - this.fx) * k;
+        const y = this.fy + (this.ty - this.fy) * k - Math.sin(k * Math.PI) * 70;
+        this.anim.draw(ctx, x, y, { scale: 1.4 });
+    }
+}
+
 // ---- zonas en el suelo
 function fireZone(game, key, L, db, o, target) {
     const dmg = skillDamage(game, key, L, lv(db.dmg, L));
+    if (db.web) {
+        const n = Math.max(1, Math.floor(lv(db.web, L)));
+        const base = Math.atan2(target.y - o.y, target.x - o.x);
+        for (let i = 0; i < n; i++) {
+            // en abanico alrededor del enemigo, como las púas de D2
+            const a = base + (i - (n - 1) / 2) * 0.5;
+            const d = 24 + (i % 2) * 26;
+            game.d2Zones.push(new WebThrow(game, key, L, db, o.x, o.y - 30, target.x + Math.cos(a) * d, target.y + Math.sin(a) * d, dmg, i * 0.05));
+        }
+        return;
+    }
     if (db.wall) {
         // Muro de fuego: perpendicular a la dirección del enemigo
         const a = Math.atan2(target.y - o.y, target.x - o.x) + Math.PI / 2;

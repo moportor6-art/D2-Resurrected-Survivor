@@ -398,6 +398,20 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ **Rendimiento**: los textos del HUD se dibujaban letra a letra (unos 300 dibujos por fotograma); ahora cada texto
   se compone una vez. Junto con el abanico de jabalinas, era lo que más bajaba los FPS en las hordas grandes
 
+### 0.79 · Arreglos ✅
+- ✅ **Amazona a nivel 1 con lanza disparando flechas**: la memoria de equipo le ponía la jabalina de una partida
+  anterior. Ahora siempre empieza con arco (la lanza/jabalina recordada va a la mochila y se equipa sola al elegir
+  la Lancera; con la Arquera se queda el arco) y el ataque normal sigue al arma que lleva (lanza → jabalinas)
+- ✅ **Tirones al subir de nivel y al golpear**: los efectos de las habilidades nuevas y las animaciones del héroe
+  (recibir golpe…) se cargaban y decodificaban justo al usarse por primera vez. Ahora se precargan al empezar la
+  partida y se decodifican fuera del dibujo
+- ✅ El brillo del botón AUTO usaba un desenfoque en cada fotograma (muy caro en el móvil): ahora es una imagen fija
+- ✅ El destello del héroe al recibir daño ya no crea copias teñidas (segunda pasada aditiva, como los enemigos)
+- ✅ Menos memoria de vídeo para copias teñidas (700 en vez de 3000)
+- ✅ **Red de conmoción (Asesina) como en D2**: usaba el Rayo cargado de la Hechicera. Ahora lanza sus púas (gráfico
+  original «shock field in air») que caen en abanico alrededor del enemigo y forman la red de rayos en el suelo
+  («shock field on ground»)
+
 ### 0.8 · Menús originales de D2 ❌ (siguiente)
 - ❌ **Menú principal original** (logo de Diablo II en llamas, botones de piedra de D2) en lugar del de la plantilla
 - ❌ **Un jugador → selector de personaje oficial**: las 7 clases junto a la hoguera con sus animaciones originales
@@ -414,7 +428,7 @@ escalado en cada fotograma, lienzo a 2x).
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ❌ 0.8 Menús originales de D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

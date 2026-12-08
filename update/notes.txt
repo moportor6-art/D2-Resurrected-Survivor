@@ -1,7 +1,4 @@
-Hoja de personaje original de Diablo II, con sus casillas y el botón + de D2. Toca un atributo para ver qué da, cuánto por punto, lo que tienes ahora, con tus puntos libres y el máximo.
-Hechizos como en D2: pequeño, grande y gigante con sus afijos originales (el gigante puede dar +1 a una rama de habilidades). Funcionan desde la mochila, sin tope, desde su nivel.
-Hechizos únicos muy raros de jefes y élites: Aniquilus, Antorcha del fuego del infierno (+3 a las habilidades de tu clase) y Fortuna de Gheed (más oro y hallazgo mágico, y el Mercader te rebaja los precios). De cada uno solo cuenta uno.
-La Lancera ya no lanza abanicos de jabalinas: como en D2, el ataque normal lanza una sola jabalina o flecha.
-Adiós a las «llamas» congeladas al matar: el espíritu de las Pícaras corruptas, los Espectros, Andariel y el Lobo espiritual ahora brillan y se desvanecen como en D2.
-Las nubes de veneno de las jabalinas son verdes y se disipan.
-Más FPS en las hordas grandes: los textos del HUD ya no se dibujan letra a letra.
+La Amazona siempre empieza con arco: una lanza o jabalina de otra partida va a la mochila y se equipa sola al elegir la Lancera. El ataque normal sigue al arma que lleva (lanza: jabalinas; arco: flechas).
+Sin tirones al subir de nivel ni al golpear: los efectos de las habilidades y las animaciones del héroe se cargan al empezar la partida.
+El brillo del botón AUTO y el destello del héroe al recibir daño ya no bajan los FPS.
+Red de conmoción de la Asesina como en D2: lanza sus púas, que caen alrededor del enemigo y forman una red de rayos en el suelo (antes usaba el Rayo cargado de la Hechicera).

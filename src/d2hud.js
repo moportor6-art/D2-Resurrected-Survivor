@@ -413,23 +413,42 @@ export class D2Hud {
         ctx.drawImage(atlas, sx, sy, 96, 96, cx(nx + 0.5), cy(ny + 0.5), w * S, h * S);
     }
 
+    _glow(w, h) {
+        const key = `${Math.round(w)}x${Math.round(h)}`;
+        if (this._glowC?.key === key) return this._glowC.c;
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(w + 40);
+        c.height = Math.ceil(h + 40);
+        const g = c.getContext('2d');
+        g.shadowColor = 'rgba(255,190,60,0.9)';
+        g.shadowBlur = 14;
+        g.fillStyle = '#6b4a12';
+        g.fillRect(20, 20, w, h);
+        this._glowC = { key, c };
+        return c;
+    }
+
     _autoButton(ctx, on) {
         const x = cx(AUTO.x);
         const y = cy(AUTO.y);
         const w = AUTO.w * S;
         const h = AUTO.h * S;
         const t = performance.now() / 1000;
-        ctx.save();
         if (on) {
-            ctx.shadowColor = 'rgba(255,190,60,0.9)';
-            ctx.shadowBlur = 10 + Math.sin(t * 4) * 5;
+            // 0.79: el brillo se dibujaba con shadowBlur en cada fotograma (muy caro en el móvil);
+            // ahora es una imagen hecha una vez, con su pulso por opacidad
+            const glow = this._glow(w, h);
+            ctx.save();
+            ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 4);
+            ctx.drawImage(glow, x - 20, y - 20, w + 40, h + 40);
+            ctx.restore();
         }
+        ctx.save();
         const g = ctx.createLinearGradient(0, y, 0, y + h);
         g.addColorStop(0, on ? '#6b4a12' : '#2a2620');
         g.addColorStop(1, on ? '#2e1d05' : '#12100c');
         ctx.fillStyle = g;
         ctx.fillRect(x, y, w, h);
-        ctx.shadowBlur = 0;
         ctx.strokeStyle = on ? '#e8c060' : '#5a4f3a';
         ctx.lineWidth = 2;
         ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);

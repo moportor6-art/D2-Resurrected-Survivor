@@ -26,11 +26,11 @@ import {
     registerWeaponClass
 } from './entities.js';
 import { Weapon } from './weapons.js';
-import { CLASS_TOKENS, Corpse, preloadAll, resetTintBudget, setSpriteSet, swapSpriteSet } from './d2sprites.js';
+import { CLASS_TOKENS, Corpse, preloadAll, resetTintBudget, setExtraPreload, setSpriteSet, swapSpriteSet } from './d2sprites.js';
 import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
 import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
 import { monsterHits } from './d2rules.js';
-import { loadItemAtlas, lootFilter } from './d2items.js';
+import { baseOf, loadItemAtlas, lootFilter } from './d2items.js';
 
 // Juego de sprites según la calidad elegida (originales de D2 o mejorados con IA)
 setSpriteSet(GFX.get().sprites);
@@ -46,7 +46,7 @@ import { castableSupport, effLevel, transformOf } from './d2skills.js';
 import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { D2EscMenu, loadMenuAssets } from './d2menu.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
-import { SkillMissile, loadTree, skillInfo, tickAura } from './d2skills.js';
+import { SkillMissile, loadTree, skillInfo, tickAura, treeFor } from './d2skills.js';
 import { SKILL_DB } from './d2skilldb.js';
 import { D2TreeUI } from './d2tree.js';
 import { CLASSES, RPG } from './rpg-data.js';
@@ -935,6 +935,15 @@ export class Game {
         {
             const cid = this.rpg ? loadClassPref() : 'barbarian';
             this.player.setD2Class(CLASS_TOKENS[cid] || 'ba');
+            // 0.79: también los efectos de las habilidades de la clase (antes se cargaban al usarse por primera vez)
+            const fx = new Set(['spark', 'firehit', 'fireexplode', 'iceexplode', 'blood1']);
+            for (const sk of treeFor(cid)?.skills || []) {
+                const db = SKILL_DB[sk.key];
+                if (!db) continue;
+                for (const f of ['mis', 'hit', 'zone', 'fx', 'boltMis', 'mark', 'air']) if (typeof db[f] === 'string') fx.add(db[f]);
+                for (const f of db.elemBurst || []) fx.add(f);
+            }
+            setExtraPreload([...fx]);
             preloadAll(cid);
         }
         // Snap camera to player at run start so the first frame doesn't show
@@ -2547,7 +2556,9 @@ export class Game {
         if (!p || !rpg) return;
         if (p.transformed !== (transformOf(rpg) || null)) this.applyTransform();
         // ataque básico según el camino (Jabalinas lanza jabalinas, no flechas)
-        const wantBasic = rpg.classId === 'amazon' ? (rpg.path === 'javazon' ? 'd2_javelin' : 'd2_arrow') : null;
+        // 0.79: según el arma que lleva (lanza/jabalina → jabalinas; arco → flechas), no solo según el camino
+        const wt = baseOf(rpg.equip.weapon)?.wtype;
+        const wantBasic = rpg.classId === 'amazon' ? (rpg.path === 'javazon' || wt === 'javelin' || wt === 'spear' ? 'd2_javelin' : 'd2_arrow') : null;
         if (wantBasic) {
             const other = wantBasic === 'd2_javelin' ? 'd2_arrow' : 'd2_javelin';
             const i = p.weapons.findIndex((w) => w.def.id === other);

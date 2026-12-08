@@ -63,7 +63,7 @@ export const ENEMY_SPRITES = {
 // color de campeón/estado llenaba la memoria del móvil. Aquí solo se guardan
 // los fotogramas usados, con un límite (se descartan los más antiguos).
 const tintCache = new Map(); // clave -> canvas
-const TINT_MAX = 3000;
+const TINT_MAX = 700; // 0.79: antes 3000 lienzos teñidos (mucha memoria de vídeo en el móvil)
 // Presupuesto de tintes nuevos por fotograma: crear un lienzo con filtro es lo
 // caro; si se acaba, ese monstruo se dibuja sin tinte en este fotograma y lo
 // recibe en el siguiente (no se nota y evita los tirones con hordas).
@@ -105,7 +105,9 @@ const loading = new Map();
 function loadImage(src) {
     return new Promise((resolve, reject) => {
         const img = new Image();
-        img.onload = () => resolve(img);
+        // 0.79: se decodifica antes de usarse (si no, el primer dibujo lo decodificaba en el hilo
+        // principal y el juego se trababa al subir de nivel o al golpear por primera vez con algo nuevo)
+        img.onload = () => (img.decode ? img.decode().catch(() => null).then(() => resolve(img)) : resolve(img));
         img.onerror = () => reject(new Error('No se pudo cargar ' + src));
         img.src = src;
     });
@@ -173,9 +175,15 @@ export function getSprite(kind, tok) {
     return sprites.get(`${kind}/${tok}`) || null;
 }
 
+/** 0.79: efectos que se usarán (habilidades de la clase, golpes): se cargan al empezar, no en mitad del combate. */
+let extraPreload = [];
+export function setExtraPreload(list) {
+    extraPreload = list || [];
+}
+
 /** Precarga la clase elegida y todos los monstruos usados. */
 export function preloadAll(classId, onProgress) {
-    const jobs = [];
+    const jobs = extraPreload.map((t) => ['missiles', t]);
     const tok = CLASS_TOKENS[classId];
     if (tok) jobs.push(['chars', tok]);
     if (tok === 'dz') jobs.push(['monsters', '40']); // Hombre lobo (camino de la Druida)

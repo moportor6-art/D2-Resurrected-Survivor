@@ -61,6 +61,9 @@ const STARTER_WEAPON = {
     druid: 'club'
 };
 
+/** 0.79: arma que lleva cada clase antes de elegir camino (la Amazona nace con arco). */
+const PRE_PATH_WEAPONS = { amazon: ['bow', 'xbow'] };
+
 /** (0.76) Arma (y mano izquierda) con la que empieza cada camino si no llevas una que le sirva. */
 const PATH_GEAR = {
     javazon: { weapon: 'javelin' },
@@ -299,15 +302,31 @@ export class RpgState {
             this.equip.weapon = generateStarterWeapon(STARTER_WEAPON[this.classId]);
             // 0.6: cada clase recuerda lo que llevaba puesto (lo de nivel alto queda en gris hasta alcanzarlo)
             const saved = loadEquipMemory(this.classId);
+            const later = [];
             for (const s of EQUIP_SLOTS) {
                 const it = saved[s] ? sanitizeItem(saved[s]) : null;
                 if (it && it.kind === 'gear' && (SLOT_TARGETS[it.slot] || []).concat(it.slot === 'weapon' ? ['shield'] : []).includes(s)) {
                     delete it.charges; // cargas llenas al empezar cada partida
+                    // 0.79: antes de elegir camino la clase lleva su arma de siempre (la Amazona, arco):
+                    // una lanza o jabalina recordada va a la mochila y se equipa sola si eliges la Lancera
+                    const pre = PRE_PATH_WEAPONS[this.classId];
+                    if (pre && it.slot === 'weapon' && !pre.includes(baseOf(it)?.wtype)) {
+                        later.push(it);
+                        continue;
+                    }
                     this.equip[s] = it;
                 }
             }
+            // un arco es a dos manos: lo de la mano izquierda también a la mochila
+            if (baseOf(this.equip.weapon)?.hand2 && this.equip.shield) {
+                later.push(this.equip.shield);
+                this.equip.shield = null;
+            }
+            this._preBag = later;
             this.belt[0] = { pid: 'hp1', count: 4 };
             this.belt[1] = { pid: 'mp1', count: 3 };
+            for (const it of this._preBag) this._put('bag', it);
+            delete this._preBag;
         }
         this.recompute();
     }
