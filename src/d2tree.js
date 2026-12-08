@@ -203,6 +203,15 @@ export class D2TreeUI {
             const mc = isActive(sk.key) ? manaCost(sk.key, n) ?? 0 : 0;
             if (mc > 0) lines.push(`Coste de maná: ${+mc.toFixed(1)}`);
             if (db.k === 'summon') lines.push(`Máximo: ${Math.max(1, Math.floor(lv(db.max, n)))} · Vida ${Math.round(lv(db.hp, n))}`);
+            // 0.8.2: lo que crece con el nivel, como en D2
+            const cnt = (v, cap) => Math.min(cap || 99, Math.floor(lv(v, n)));
+            const nxt = (v, cap) => (L ? `  →  ${Math.min(cap || 99, Math.floor(lv(v, n + 1)))}` : '');
+            if (Array.isArray(db.count) && db.count[1] && !db.nova) lines.push(`Proyectiles: ${cnt(db.count, db.countCap)}${nxt(db.count, db.countCap)}`);
+            if (Array.isArray(db.hits)) lines.push(`Golpes: ${cnt(db.hits, db.hitsCap)}${nxt(db.hits, db.hitsCap)}`);
+            if (db.stream) lines.push('Chorro continuo');
+            if (db.charge) lines.push('Golpe de carga: acumula hasta 3 cargas; un remate (Garra, Zarpa o Cola de dragón) las libera');
+            if (db.finisher) lines.push('Remate: libera todas las cargas acumuladas');
+            if (db.pctHp) lines.push(`Quita el ${Math.round(lv(db.pctHp, n) * 100)} % de la vida actual`);
             if (db.mods) {
                 for (const [m, v] of Object.entries(db.mods)) lines.push(modText(m, lv(v, n)) + (L ? `  →  ${modText(m, lv(v, n + 1)).split(' ').pop()}` : ''));
             }

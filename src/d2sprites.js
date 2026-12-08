@@ -201,7 +201,7 @@ export function preloadAll(classId, onProgress) {
     const jobs = extraPreload.map((t) => ['missiles', t]);
     const tok = CLASS_TOKENS[classId];
     if (tok) jobs.push(['chars', tok]);
-    if (tok === 'dz') jobs.push(['monsters', '40']); // Hombre lobo (camino de la Druida)
+    if (tok === 'dz') jobs.push(['monsters', '40'], ['monsters', 'TG']); // Hombre lobo y Hombre oso (caminos de la Druida)
     const mons = new Set(Object.values(ENEMY_SPRITES).map((m) => m.tok));
     for (const m of mons) jobs.push(['monsters', m]);
     let done = 0;

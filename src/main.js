@@ -49,7 +49,7 @@ import { installFront } from './d2front.js';
 import { drawAutomap, loadAutomap, saveAutomap } from './d2automap.js';
 import { applyRun, currentCharId, getChar, snapshotRun, updateChar } from './d2chars.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
-import { SkillMissile, loadTree, skillInfo, tickAura, treeFor } from './d2skills.js';
+import { SkillMissile, drawCharges, loadTree, skillInfo, tickAura, treeFor } from './d2skills.js';
 import { SKILL_DB } from './d2skilldb.js';
 import { D2TreeUI } from './d2tree.js';
 import { CLASSES, RPG } from './rpg-data.js';
@@ -2817,6 +2817,7 @@ export class Game {
         }
         this._renderSlashes(ctx);
         this.act1?.renderNames(ctx);
+        if (this.rpg?.maCharges) drawCharges(ctx, this); // 0.8.2: cargas de la Asesina
     }
 
     _renderEnemyFallback(ctx, e) {

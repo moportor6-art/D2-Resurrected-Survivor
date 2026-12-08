@@ -11,7 +11,7 @@ import { Minion } from './d2combat.js';
 import { manaCost } from './d2mana.js';
 import { playerHits } from './d2rules.js';
 import { setSkillNames, skillBonus } from './d2props.js';
-import { PATH_LEVEL, UNIVERSAL, pathBuild, pathById, pathExcludes } from './d2paths.js';
+import { PATH_LEVEL, UNIVERSAL, pathBuild, pathById, pathExcludes, pathNoEquip } from './d2paths.js';
 import {
     AUTO_BUILD,
     ESSENCE,
@@ -124,6 +124,9 @@ export function isEquipped(rpg, key) {
 export function equip(rpg, key) {
     if (!rpg.skills[key] || isEquipped(rpg, key)) return false;
     if (pathExcludes(rpg.path, key)) return false;
+    // 0.8.2: Hombre lobo / Hombre oso son prerrequisitos entre sí (Licantropía, Garras de fuego): la transformación
+    // que no es del camino se aprende pero no ocupa casilla ni transforma
+    if (SKILL_DB[key]?.transform || pathNoEquip(rpg.path, key)) return false;
     const p = currentPath(rpg);
     const s = slotInfo(rpg);
     if (p?.spirit === key) {
@@ -534,6 +537,11 @@ function fireProj(game, key, L, db, o, target, fromHero) {
         game.d2Missiles.push(new SkillBomb(game, key, L, db, o.x, oy, target.x, target.y, dmg));
         return;
     }
+    // 0.8.2: chorro continuo (Infierno, Ráfaga ártica, Furia de cuchillas) como al canalizar en D2
+    if (db.stream) {
+        game.d2Missiles.push(new SkillStream(game, key, L, db, o, fromHero, dmg, range));
+        return;
+    }
     const targets = db.each ? game.spatial.queryRect(o.x, o.y, range).filter((e) => Math.hypot(e.x - o.x, e.y - o.y) < range).slice(0, count) : null;
     for (let i = 0; i < count; i++) {
         let a;
@@ -542,6 +550,30 @@ function fireProj(game, key, L, db, o, target, fromHero) {
         else a = base + (i - (count - 1) / 2) * spread;
         game.d2Missiles.push(new SkillMissile(game, key, L, db, o.x, oy, a, dmg, range));
     }
+}
+
+/** 0.8.2: emite un proyectil cada `stream.every` s durante `stream.dur` s hacia el enemigo más cercano. */
+class SkillStream {
+    constructor(game, key, L, db, o, fromHero, dmg, range) {
+        Object.assign(this, { key, L, db, o: { x: o.x, y: o.y }, fromHero, dmg, range, t: 0, next: 0, shouldRemove: false });
+    }
+    update(dt, game) {
+        this.t += dt;
+        const { dur, every } = this.db.stream;
+        while (this.next <= this.t && this.next < dur) {
+            this.next += every;
+            const p = game.player;
+            const ox = this.fromHero ? p.x : this.o.x;
+            const oy = this.fromHero ? p.y - 30 : this.o.y - 20;
+            const tgt = nearestEnemy(game, ox, oy, this.range);
+            if (!tgt) continue;
+            // un poco de vaivén para que parezca un chorro y no una línea
+            const a = Math.atan2(tgt.y - oy, tgt.x - ox) + (Math.random() - 0.5) * (((this.db.spread || 6) * Math.PI) / 180);
+            game.d2Missiles.push(new SkillMissile(game, this.key, this.L, this.db, ox, oy, a, this.dmg, this.range));
+        }
+        if (this.t >= dur) this.shouldRemove = true;
+    }
+    render() {}
 }
 
 export class SkillMissile {
@@ -976,8 +1008,17 @@ function fireStrikeSkill(game, key, L, db, target) {
     const p = game.player;
     const basic = p.weapons[0];
     const baseDmg = 14 * (1 + (p.level - 1) * 0.05) * lv(db.mult, L);
-    const dmg = skillDamage(game, key, L, baseDmg);
-    const hits = db.hits || 1;
+    let dmg = skillDamage(game, key, L, baseDmg);
+    if (db.stack) {
+        // 0.8.2: Destrozar (D2): cada golpe seguido suma +20 % de daño (hasta `stack`); se pierde a los 4 s
+        const st = (game._stack ||= {});
+        const now = game.gameTime || 0;
+        const cur = st[key] && now - st[key].t < 4 ? st[key].n : 0;
+        dmg *= 1 + 0.2 * cur;
+        st[key] = { n: Math.min(db.stack, cur + 1), t: now };
+    }
+    // 0.8.2: los golpes pueden subir con el nivel ([base, por nivel]), con tope (Celo: 2 → 5 como en D2)
+    const hits = Math.min(db.hitsCap || 99, Math.floor(lv(db.hits || 1, L)));
     const range = (db.range || 100) * p.getAreaMult();
     const ang = Math.atan2(target.y - p.y, target.x - p.x);
     p.anim?.face(target.x - p.x, target.y - p.y);
@@ -995,17 +1036,35 @@ function fireStrikeSkill(game, key, L, db, target) {
                 while (da < -Math.PI) da += Math.PI * 2;
                 if (Math.abs(da) > half) continue;
                 hitEnemy(game, e, dmg, db, { L, from: p });
-                if (db.lifeSteal) p.heal(dmg * db.lifeSteal);
+                if (db.lifeSteal && !db.charge) p.heal(dmg * db.lifeSteal); // Cobra: roba al liberar la carga
             }
             game.slashFx?.(p.x, p.y - 30, a0, range, !!db.spin);
             if (db.spin) p.anim?.face(Math.cos(a0), Math.sin(a0));
         }, h * (db.spin ? 90 : 110));
     }
     if (db.selfHit) p.hp = Math.max(1, p.hp - p.maxHp * db.selfHit * 0.2);
+    if (db.charge) {
+        // 0.8.2: golpe de carga de la Asesina (D2): suma una carga (hasta 3); el efecto sale al rematar
+        const rpg = game.rpg;
+        const ch = rpg ? (rpg.maCharges ||= {}) : {};
+        ch[key] = Math.min(3, (ch[key] || 0) + 1);
+        const hasFinisher = rpg?.active?.some((k) => SKILL_DB[k]?.finisher);
+        // sin remate equipado, las cargas salen solas al llegar a 3 (que nunca se pierdan)
+        if (!hasFinisher && ch[key] >= 3) releaseCharges(game, target);
+    } else {
+        strikeEffects(game, key, L, db, target, dmg, 1);
+        if (db.finisher) releaseCharges(game, target); // remate: libera todas las cargas
+    }
+    p.anim?.play(p.caster ? 'sc' : 'a1', true, 1.8);
+}
+
+/** Efectos especiales de un golpe (ráfagas, cadenas, rayos…). `k` = cargas liberadas (0.8.2), multiplica el efecto. */
+function strikeEffects(game, key, L, db, target, dmg, k) {
+    const p = game.player;
     // ráfagas elementales (Puños de Fuego, Hojas de Hielo, Golpe del Fénix…)
     if (db.elemBurst) {
-        const bd = skillDamage(game, key, L, lv(db.burstDmg || [10, 3], L));
-        const br = (db.burstRadius || 60) * p.getAreaMult();
+        const bd = skillDamage(game, key, L, lv(db.burstDmg || [10, 3], L)) * k;
+        const br = (db.burstRadius || 60) * p.getAreaMult() * (k > 1 ? 1 + (k - 1) * 0.15 : 1);
         const fx = db.elemBurst[(Math.random() * db.elemBurst.length) | 0];
         game.spawnFx(fx, target.x, target.y - 10, { scale: br / 55 });
         for (const e of game.spatial.queryRect(target.x, target.y, br)) {
@@ -1024,19 +1083,68 @@ function fireStrikeSkill(game, key, L, db, target) {
         }
     }
     if (db.bolts) {
-        const n = Math.floor(lv(db.bolts, L));
+        const n = Math.min(24, Math.floor(lv(db.bolts, L)) * k);
         const sub = { ...db, k: 'proj', mis: db.boltMis, speed: 320, wobble: true, pierce: false, range: 260 };
         for (let i = 0; i < n; i++) {
             game.d2Missiles.push(new SkillMissile(game, key, L, sub, target.x, target.y - 25, (i / n) * Math.PI * 2, dmg * 0.4, 260));
         }
     }
-    p.anim?.play(p.caster ? 'sc' : 'a1', true, 1.8);
 }
+
+const CHARGE_COLOR = { 'Tiger Strike': '#ff5030', 'Cobra Strike': '#40d040', 'Fists of Fire': '#ff9020', 'Claws of Thunder': '#80c0ff', 'Blades of Ice': '#a0f0ff', 'Royal Strike': '#ffd040' };
+
+/** 0.8.2: libera las cargas de la Asesina sobre el objetivo: cada habilidad aplica su efecto × sus cargas. */
+function releaseCharges(game, target) {
+    const rpg = game.rpg;
+    const ch = rpg?.maCharges;
+    if (!ch || !target) return;
+    const p = game.player;
+    for (const [k, n] of Object.entries(ch)) {
+        if (!n) continue;
+        const sdb = SKILL_DB[k];
+        const Lk = Math.max(1, effLevel(rpg, k) || rpg.skills?.[k] || 1);
+        const base = skillDamage(game, k, Lk, 14 * (1 + (p.level - 1) * 0.05) * lv(sdb.mult, Lk));
+        // Golpe del tigre: daño extra por carga; Golpe de cobra: robo de vida por carga
+        if (k === 'Tiger Strike') hitEnemy(game, target, base * 0.5 * n, sdb, { L: Lk, noSplash: true });
+        if (sdb.lifeSteal) p.heal(base * sdb.lifeSteal * n);
+        strikeEffects(game, k, Lk, sdb, target, base, n);
+    }
+    rpg.maCharges = {};
+}
+
+/** Orbes de cargas sobre la Asesina (como en D2). */
+export function drawCharges(ctx, game) {
+    const ch = game.rpg?.maCharges;
+    const p = game.player;
+    if (!ch || !p) return;
+    const list = Object.entries(ch).filter(([, n]) => n > 0);
+    if (!list.length) return;
+    let i = 0;
+    const total = list.reduce((a, [, n]) => a + n, 0);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [k, n] of list) {
+        for (let j = 0; j < n; j++, i++) {
+            const a = (i / total) * Math.PI * 2 + performance.now() / 600;
+            const x = p.x + Math.cos(a) * 18;
+            const y = p.y - 95 + Math.sin(a) * 6;
+            ctx.fillStyle = CHARGE_COLOR[k] || '#ffffff';
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+    ctx.restore();
+}
+
 
 // ---- invocaciones
 function fireSummonSkill(game, key, L, db) {
     const p = game.player;
     const max = Math.min(db.maxCap || 99, Math.max(1, Math.floor(lv(db.max, L))));
+    // 0.8.2: como en D2, un solo gólem a la vez: invocar otro tipo retira el anterior
+    if (db.golem) for (const m of game.minions) if (m.skill !== key && SKILL_DB[m.skill]?.golem) m.dead = true;
     const mine = game.minions.filter((m) => m.skill === key);
     if (mine.length >= max) {
         // ya están todos: curar a los heridos
@@ -1080,7 +1188,7 @@ function fireSummonSkill(game, key, L, db) {
     if (revived) {
         m.scale = revived.map.scale || 1;
         m.tint = 'saturate(0.5) brightness(1.25)';
-        m.ttl = db.ttl || 120; // dura dos minutos, como en D2
+        m.ttl = db.ttl || 180; // 0.8.2: tres minutos, como en D2
     }
     m.ranged = db.ranged || null;
     m.burnAura = db.burnAura ? lv(db.burnAura, L) : 0;
@@ -1092,9 +1200,12 @@ function fireSummonSkill(game, key, L, db) {
 }
 
 // ---- centinelas (trampas, hidra)
+const TRAP_MAX = 5;
 function placeSentry(game, key, L, db, target) {
-    const max = Math.max(1, Math.floor(lv(db.max, L)));
-    const mine = game.sentries.filter((s) => s.key === key);
+    // 0.8.2: como en D2, hasta 5 trampas a la vez de cualquier tipo; la sexta reemplaza a la más vieja
+    const live = game.sentries.filter((s) => s.life > 0 && SKILL_DB[s.key]?.k === 'sentry' && SKILL_DB[s.key]?.tok === 'lg');
+    const max = db.tok === 'lg' ? TRAP_MAX : Math.max(1, Math.floor(lv(db.max, L)));
+    const mine = db.tok === 'lg' ? live : game.sentries.filter((s) => s.key === key);
     if (mine.length >= max) mine[0].life = 0; // reemplaza la más vieja
     const p = game.player;
     const x = p.x + (target.x - p.x) * 0.5 + (Math.random() - 0.5) * 40;

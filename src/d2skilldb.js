@@ -18,6 +18,9 @@
  *   passive pasiva (mods por nivel)
  *   blocked teletransporte/salto: no disponible en un survivor
  *
+ * charge / finisher (0.8.2): golpes de carga de la Asesina (hasta 3 cargas) y remates que las liberan.
+ * stream: { dur, every } (0.8.2): chorro continuo durante dur s, un proyectil cada every s.
+ * hits: golpes (número o [base, por nivel]) con hitsCap.
  * arc: abanico total en grados (0.8.1): los proyectiles se reparten en ese cono, como en D2.
  * dmg: [base, por nivel]. el: fire|cold|ltng|pois|mag|phys.
  * Los proyectiles (mis/hit/zone/emit) usan nombres de missiles.txt.
@@ -30,7 +33,7 @@ export const SKILL_DB = {
     'Magic Arrow': { k: 'proj', mis: 'magicarrow', el: 'mag', dmg: [14, 3], mana: 0.5, cd: 0.75, speed: 720, sfx: 'bow' },
     'Fire Arrow': { k: 'proj', mis: 'firearrow', hit: 'firehit', el: 'fire', dmg: [16, 4], mana: 1, cd: 0.85, speed: 680, burn: 4, sfx: 'bow' },
     'Cold Arrow': { k: 'proj', mis: 'coldarrow', hit: 'iceexplode', el: 'cold', dmg: [14, 3], mana: 1, cd: 0.85, speed: 680, slow: 0.4, sfx: 'bow' },
-    'Multiple Shot': { k: 'proj', mis: 'multipleshotarrow', el: 'phys', dmg: [8, 1.6], mana: 1.5, cd: 1.0, speed: 700, count: [3, 1], countCap: 24, spread: 6, sfx: 'bow' },
+    'Multiple Shot': { k: 'proj', mis: 'multipleshotarrow', el: 'phys', dmg: [8, 1.6], mana: 1.5, cd: 1.0, speed: 700, count: [2, 1], countCap: 24, arc: 60, sfx: 'bow' }, // 0.8.2: 2 +1/nivel en abanico, como D2
     'Exploding Arrow': { k: 'proj', mis: 'explodingarrow', hit: 'explodingarrowexp', el: 'fire', dmg: [18, 5], mana: 2, cd: 1.1, speed: 650, explode: 70, sfx: 'bow' },
     'Ice Arrow': { k: 'proj', mis: 'icearrow', hit: 'iceexplode', el: 'cold', dmg: [20, 5], mana: 2, cd: 1.1, speed: 680, freeze: 1.2, sfx: 'bow' },
     'Guided Arrow': { k: 'proj', mis: 'guidedarrow', el: 'phys', alwaysHit: true, dmg: [24, 6], mana: 2, cd: 0.9, speed: 620, homing: true, sfx: 'bow' },
@@ -55,7 +58,7 @@ export const SKILL_DB = {
 
     // ------------------------------------------------------------ HECHICERA
     'Fire Bolt': { k: 'proj', mis: 'firebolt', hit: 'firehit', el: 'fire', dmg: [16, 5], mana: 1, cd: 0.9, speed: 430, sfx: 'firebolt', essence: true },
-    'Inferno': { k: 'proj', mis: 'infernoflame1', el: 'fire', dmg: [8, 3], mana: 1.5, cd: 0.6, speed: 380, count: [3, 0.2], spread: 6, pierce: true, range: 200, sfx: 'firecast' },
+    'Inferno': { k: 'proj', mis: 'infernoflame1', el: 'fire', dmg: [3.2, 1.4], mana: 2.5, cd: 1.2, speed: 380, stream: { dur: 0.9, every: 0.06 }, spread: 6, pierce: true, range: 200, sfx: 'firecast' },
     'Fire Ball': { k: 'proj', mis: 'fireball', hit: 'explodingarrowexp', el: 'fire', dmg: [26, 8], mana: 2.5, cd: 1.1, speed: 460, explode: 75, sfx: 'fireball' },
     'Fire Wall': { k: 'zone', zone: 'firewall', el: 'fire', dmg: [14, 4], mana: 4, cd: 3.5, zoneDur: 4, wall: 6, sfx: 'firecast' },
     'Meteor': { k: 'rain', mis: 'meteor', hit: 'explodingarrowexp', mark: 'meteorcenter', el: 'fire', dmg: [55, 16], mana: 5, cd: 3, radius: 95, delay: 0.9, zone: 'meteorfire', zoneDur: 3, sfx: 'fireball' },
@@ -63,8 +66,9 @@ export const SKILL_DB = {
     'Warmth': P({ manaRegenPct: [0.3, 0.12] }),
     'Enchant': P({ firePct: [0.1, 0.03], physPct: [0.05, 0.02] }),
     'Fire Mastery': P({ firePct: [0.25, 0.07] }),
-    'Charged Bolt': { k: 'proj', mis: 'chargedbolt', el: 'ltng', dmg: [6, 1.3], mana: 1.5, cd: 0.9, speed: 330, count: [3, 1], countCap: 24, spread: 9, wobble: true, sfx: 'zap' },
-    'Static Field': { k: 'blast', el: 'ltng', pctHp: [0.12, 0.01], radius: [170, 6], mana: 3, cd: 4, ring: '#9ad7ff', sfx: 'zap' },
+    'Charged Bolt': { k: 'proj', mis: 'chargedbolt', el: 'ltng', dmg: [6, 1.3], mana: 1.5, cd: 0.9, speed: 330, count: [3, 1], countCap: 24, arc: 90, wobble: true, sfx: 'zap' },
+    'Static Field': { k: 'blast', el: 'ltng', pctHp: [0.25, 0], // 0.8.2: 25 % de la vida actual (D2); crece el radio
+         radius: [170, 6], mana: 3, cd: 4, ring: '#9ad7ff', sfx: 'zap' },
     'Nova': { k: 'proj', mis: 'nova', el: 'ltng', dmg: [14, 5], mana: 3, cd: 1.6, speed: 520, count: [24, 0], spread: 15, nova: true, pierce: true, range: 240, sfx: 'zap' },
     'Lightning': { k: 'chain', el: 'ltng', dmg: [26, 8], mana: 2.5, cd: 1.0, jumps: [0, 0], line: true, range: 520, sfx: 'zap' },
     'Chain Lightning': { k: 'chain', el: 'ltng', dmg: [22, 7], mana: 3, cd: 1.2, jumps: [3, 0.25], range: 480, sfx: 'zap' },
@@ -94,11 +98,11 @@ export const SKILL_DB = {
     'Bone Armor': P({ dmgReduction: [0.06, 0.012], armor: [5, 1.5] }),
     'Raise Skeleton': { k: 'summon', tok: 'sk', max: [2, 0.35], hp: [45, 12], dmg: [7, 2], speed: 165, mana: 3, cd: 2.2, corpse: true, essence: true },
     'Skeleton Mastery': P({ minionPct: [0.15, 0.06] }),
-    'Clay Golem': { k: 'summon', tok: 'g1', max: [1, 0], hp: [260, 60], dmg: [10, 3], speed: 130, mana: 10, cd: 8, scale: 1.1, slowHit: 0.4 },
+    'Clay Golem': { k: 'summon', golem: true, tok: 'g1', max: [1, 0], hp: [260, 60], dmg: [10, 3], speed: 130, mana: 10, cd: 8, scale: 1.1, slowHit: 0.4 },
     'Raise Skeletal Mage': { k: 'summon', tok: 'sk', max: [1, 0.3], hp: [35, 8], dmg: [9, 3], speed: 150, mana: 4, cd: 2.6, corpse: true, ranged: 'teeth', tint: 'hue-rotate(200deg) brightness(1.2)' },
-    'BloodGolem': { k: 'summon', tok: 'g2', max: [1, 0], hp: [320, 70], dmg: [14, 4], speed: 140, mana: 14, cd: 9, scale: 1.1, lifeLink: 0.3 },
-    'IronGolem': { k: 'summon', tok: 'g4', max: [1, 0], hp: [420, 90], dmg: [18, 5], speed: 130, mana: 18, cd: 10, scale: 1.1 },
-    'FireGolem': { k: 'summon', tok: 'g3', max: [1, 0], hp: [400, 80], dmg: [22, 7], speed: 140, mana: 20, cd: 10, scale: 1.15, burnAura: [10, 4] },
+    'BloodGolem': { k: 'summon', golem: true, tok: 'g2', max: [1, 0], hp: [320, 70], dmg: [14, 4], speed: 140, mana: 14, cd: 9, scale: 1.1, lifeLink: 0.3 },
+    'IronGolem': { k: 'summon', golem: true, tok: 'g4', max: [1, 0], hp: [420, 90], dmg: [18, 5], speed: 130, mana: 18, cd: 10, scale: 1.1 },
+    'FireGolem': { k: 'summon', golem: true, tok: 'g3', max: [1, 0], hp: [400, 80], dmg: [22, 7], speed: 140, mana: 20, cd: 10, scale: 1.15, burnAura: [10, 4] },
     'Golem Mastery': P({ minionPct: [0.2, 0.06] }),
     'Summon Resist': P({ minionPct: [0.1, 0.04] }),
     'Amplify Damage': { k: 'curse', mis: 'curseamplifydamage', amp: [0.25, 0.03], radius: [110, 5], dur: 6, mana: 3, cd: 4, tint: '#c03030' },
@@ -112,7 +116,7 @@ export const SKILL_DB = {
     'Sacrifice': { k: 'strike', el: 'phys', mult: [1.6, 0.12], cd: 0.9, range: 100, selfHit: 0.04, sfx: 'swing' },
     'Smite': { k: 'strike', el: 'phys', alwaysHit: true, mult: [1.3, 0.1], cd: 0.9, range: 95, stun: 0.8, knock: 30, sfx: 'swing' },
     'Holy Bolt': { k: 'proj', mis: 'holybolt', el: 'mag', dmg: [18, 6], mana: 1.5, cd: 0.9, speed: 520, pierce: true, sfx: 'holybolt' },
-    'Zeal': { k: 'strike', el: 'phys', mult: [0.9, 0.06], hits: 4, cd: 0.9, range: 105, sfx: 'swing' },
+    'Zeal': { k: 'strike', el: 'phys', mult: [0.9, 0.06], hits: [2, 1], hitsCap: 5, cd: 0.9, range: 105, sfx: 'swing' },
     'Charge': { k: 'blocked' },
     'Vengeance': { k: 'strike', el: 'fire', mult: [1.3, 0.1], cd: 0.9, mana: 2, range: 105, elemBurst: ['firehit', 'iceexplode'], sfx: 'swing' },
     'Blessed Hammer': { k: 'proj', mis: 'blessedhammer', el: 'mag', dmg: [20, 7], mana: 2.5, cd: 0.9, speed: 260, spiral: true, pierce: true, range: 900, sfx: 'hammer' },
@@ -172,15 +176,15 @@ export const SKILL_DB = {
     // ------------------------------------------------------------ DRUIDA
     'Raven': { k: 'summon', tok: 'hk', max: [1, 1], maxCap: 5, hp: [30, 6], dmg: [6, 2], speed: 260, mana: 3, cd: 3, fly: true },
     'Oak Sage': P({ maxHpPct: [0.15, 0.04] }),
-    'Summon Spirit Wolf': { k: 'summon', tok: 'wf', max: [1, 0.3], hp: [70, 18], dmg: [9, 3], speed: 230, mana: 5, cd: 5, tint: 'hue-rotate(160deg) brightness(1.3)', essence: true },
+    'Summon Spirit Wolf': { k: 'summon', tok: 'wf', max: [1, 1], maxCap: 5, hp: [70, 18], dmg: [9, 3], speed: 230, mana: 5, cd: 5, tint: 'hue-rotate(160deg) brightness(1.3)', essence: true },
     'Heart of Wolverine': P({ dmgPct: [0.2, 0.05] }),
-    'Summon Fenris': { k: 'summon', tok: 'wf', max: [1, 0.25], hp: [140, 30], dmg: [16, 5], speed: 220, mana: 8, cd: 7, scale: 1.25, tint: 'saturate(1.6) brightness(0.8)' },
+    'Summon Fenris': { k: 'summon', tok: 'wf', max: [1, 1], maxCap: 3, hp: [140, 30], dmg: [16, 5], speed: 220, mana: 8, cd: 7, scale: 1.25, tint: 'saturate(1.6) brightness(0.8)' },
     'Spirit of Barbs': P({ thorns: [3, 0.8] }),
     'Summon Grizzly': { k: 'summon', tok: 'b7', max: [1, 0], hp: [500, 100], dmg: [30, 8], speed: 160, mana: 18, cd: 10, scale: 1.1 },
     'Shape Shifting': P({ maxHpPct: [0.12, 0.03] }),
     'Firestorm': { k: 'proj', mis: 'firestormmaker', el: 'fire', dmg: [10, 4], mana: 2, cd: 1.2, speed: 380, count: [3, 0], spread: 10, pierce: true, range: 330, trail: 'firestorm', sfx: 'firecast' },
     'Molten Boulder': { k: 'proj', mis: 'moltenboulder', el: 'fire', dmg: [30, 9], mana: 4, cd: 1.8, speed: 260, pierce: true, knock: 50, range: 500, trail: 'firestorm', sfx: 'firecast' },
-    'Arctic Blast': { k: 'proj', mis: 'arcticblast1', el: 'cold', dmg: [10, 4], mana: 2, cd: 0.7, speed: 420, count: [3, 0.2], spread: 10, pierce: true, range: 210, slow: 0.5, sfx: 'icebolt' },
+    'Arctic Blast': { k: 'proj', mis: 'arcticblast1', el: 'cold', dmg: [3.4, 1.5], mana: 3, cd: 1.2, speed: 420, stream: { dur: 0.9, every: 0.06 }, spread: 10, pierce: true, range: 210, slow: 0.5, sfx: 'icebolt' },
     // 0.8.1: Fisura como en D2: grietas en el suelo que escupen fuego (antes usaba el Volcán cayendo del cielo)
     'Eruption': { k: 'rain', mark: 'eruptioncrack', hit: 'eruptionsmoke', el: 'fire', dmg: [24, 8], mana: 5, cd: 2.6, radius: 50, shards: [6, 0.3], over: 1.5, delay: 0.25, sfx: 'firecast' },
     'Cyclone Armor': P({ elemReduction: [0.12, 0.02] }),
@@ -196,7 +200,7 @@ export const SKILL_DB = {
     'Shock Field': { k: 'zone', air: 'shockfieldair', zone: 'shockfield', web: [3, 0.25], el: 'ltng', dmg: [10, 3.5], mana: 2.5, cd: 1.4, zoneDur: 2.2, range: 380, sfx: 'zap' },
     'Charged Bolt Sentry': { k: 'sentry', tok: 'lg', shoot: 'Charged Bolt', dmg: [6, 2], mana: 4, cd: 4, life: 10, rate: 1.2, max: [2, 0.15] },
     'Wake of Fire Sentry': { k: 'sentry', tok: 'lg', shoot: 'Inferno', dmg: [8, 3], mana: 5, cd: 5, life: 10, rate: 1.0, max: [2, 0.15] },
-    'Blade Fury': { k: 'proj', mis: 'bladefragment1', el: 'phys', dmg: [10, 3], mana: 1.5, cd: 0.6, speed: 620, count: [2, 0.2], spread: 6, pierce: true, sfx: 'swing' },
+    'Blade Fury': { k: 'proj', mis: 'bladefragment1', el: 'phys', dmg: [5, 1.5], mana: 2, cd: 1.2, speed: 620, stream: { dur: 1.0, every: 0.12 }, spread: 4, pierce: true, sfx: 'swing' },
     'Lightning Sentry': { k: 'sentry', tok: 'lg', shoot: 'Lightning', dmg: [24, 8], mana: 7, cd: 6, life: 10, rate: 1.0, max: [2, 0.15] },
     'Inferno Sentry': { k: 'sentry', tok: 'lg', shoot: 'Inferno', dmg: [16, 5], mana: 8, cd: 6, life: 10, rate: 0.8, max: [2, 0.15] },
     'Death Sentry': { k: 'sentry', tok: 'lg', shoot: 'Lightning', dmg: [20, 6], mana: 9, cd: 7, life: 10, rate: 1.0, max: [2, 0.15], corpseBoom: true },
@@ -212,18 +216,22 @@ export const SKILL_DB = {
     'Mind Blast': { k: 'rain', mis: 'mindblast center', el: 'mag', dmg: [16, 5], mana: 3, cd: 2, radius: 70, delay: 0.2, stun: 0.6, sfx: 'hammer' },
     'Venom': P({ poisonOnHit: [6, 2] }),
     'Shadow Master': { k: 'summon', tok: 'ai', chars: true, max: [1, 0], hp: [320, 60], dmg: [24, 7], speed: 210, mana: 14, cd: 9, tint: 'brightness(0.5) hue-rotate(180deg)' },
-    'Tiger Strike': { k: 'strike', el: 'phys', mult: [1.5, 0.12], cd: 0.7, range: 95, sfx: 'swing' },
-    'Dragon Talon': { k: 'strike', el: 'phys', mult: [1.2, 0.1], hits: 2, cd: 0.6, range: 95, sfx: 'swing' },
-    'Fists of Fire': { k: 'strike', el: 'fire', mult: [1.2, 0.1], cd: 0.6, mana: 1, range: 95, elemBurst: ['fistsoffireexplode'], burstDmg: [10, 4], sfx: 'swing' },
-    'Dragon Claw': { k: 'strike', el: 'phys', mult: [1.0, 0.08], hits: 2, cd: 0.5, range: 95, sfx: 'swing' },
-    'Cobra Strike': { k: 'strike', el: 'phys', mult: [1.3, 0.1], cd: 0.7, range: 95, lifeSteal: 0.1, sfx: 'swing' },
-    'Claws of Thunder': { k: 'strike', el: 'ltng', mult: [1.2, 0.1], cd: 0.7, mana: 1.5, range: 95, bolts: [4, 0.25], boltMis: 'chargedbolt', sfx: 'zap' },
-    'Dragon Tail': { k: 'strike', el: 'fire', mult: [1.6, 0.12], cd: 1.0, mana: 1.5, range: 95, elemBurst: ['explodingarrowexp'], burstDmg: [20, 6], burstRadius: 80, sfx: 'swing_big' },
-    'Blades of Ice': { k: 'strike', el: 'cold', mult: [1.2, 0.1], cd: 0.7, mana: 1.5, range: 95, elemBurst: ['bladesoficeexplode'], burstDmg: [14, 5], burstRadius: 70, slow: 0.5, sfx: 'swing' },
+    'Tiger Strike': { k: 'strike', charge: true, el: 'phys', mult: [1.5, 0.12], cd: 0.7, range: 95, sfx: 'swing' },
+    'Dragon Talon': { k: 'strike', finisher: true, el: 'phys', mult: [1.2, 0.1], hits: 2, cd: 0.6, range: 95, sfx: 'swing' },
+    'Fists of Fire': { k: 'strike', charge: true, el: 'fire', mult: [1.2, 0.1], cd: 0.6, mana: 1, range: 95, elemBurst: ['fistsoffireexplode'], burstDmg: [10, 4], sfx: 'swing' },
+    'Dragon Claw': { k: 'strike', finisher: true, el: 'phys', mult: [1.0, 0.08], hits: 2, cd: 0.5, range: 95, sfx: 'swing' },
+    'Cobra Strike': { k: 'strike', charge: true, el: 'phys', mult: [1.3, 0.1], cd: 0.7, range: 95, lifeSteal: 0.1, sfx: 'swing' },
+    'Claws of Thunder': { k: 'strike', charge: true, el: 'ltng', mult: [1.2, 0.1], cd: 0.7, mana: 1.5, range: 95, bolts: [4, 0.25], boltMis: 'chargedbolt', sfx: 'zap' },
+    'Dragon Tail': { k: 'strike', finisher: true, el: 'fire', mult: [1.6, 0.12], cd: 1.0, mana: 1.5, range: 95, elemBurst: ['explodingarrowexp'], burstDmg: [20, 6], burstRadius: 80, sfx: 'swing_big' },
+    'Blades of Ice': { k: 'strike', charge: true, el: 'cold', mult: [1.2, 0.1], cd: 0.7, mana: 1.5, range: 95, elemBurst: ['bladesoficeexplode'], burstDmg: [14, 5], burstRadius: 70, slow: 0.5, sfx: 'swing' },
     // 0.5 · caminos de clase: habilidades que faltaban
     'Power Strike': { k: 'strike', el: 'ltng', mult: [1.3, 0.12], cd: 0.8, range: 105, elemBurst: ['chargedstrikebolt'], burstDmg: [14, 5], burstRadius: 60, sfx: 'zap' },
     'Lightning Strike': { k: 'strike', el: 'ltng', mult: [1.25, 0.1], cd: 1.0, range: 105, chainAfter: [3, 0.25], chainDmg: [16, 6], sfx: 'zap' },
-    'Revive': { k: 'summon', revive: true, max: [1, 0.25], hp: [140, 30], dmg: [14, 4], speed: 170, cd: 4, corpse: true, ttl: 120 },
+    'Revive': { k: 'summon', revive: true, max: [1, 1], maxCap: 20, hp: [140, 30], dmg: [14, 4], speed: 170, cd: 4, corpse: true, ttl: 180 }, // 0.8.2: tantos como nivel, 180 s
+    // 0.8.2: Hombre oso (sprite TG de D2): más vida y defensa, algo más lento; Destrozar acumula golpes y Onda de choque aturde
+    'Wearbear': { k: 'passive', transform: 'TG', mods: { maxHpPct: [0.25, 0.03], armor: [10, 4], damagePct: [0.15, 0.03], speedPct: [-0.08, 0] } },
+    'Maul': { k: 'strike', el: 'phys', mult: [1.3, 0.1], cd: 0.9, range: 110, knock: 40, stack: 3, sfx: 'swing_big' },
+    'Shock Wave': { k: 'blast', el: 'phys', dmg: [20, 6], radius: [150, 5], stun: 1.0, cd: 3, mana: 3, fx: 'warcry', sfx: 'warcry' },
     'Wearwolf': { k: 'passive', transform: '40', mods: { maxHpPct: [0.15, 0.02], speedPct: [0.12, 0.01], cooldownPct: [0.1, 0.01], damagePct: [0.1, 0.02] } },
     'Fury': { k: 'strike', el: 'phys', mult: [0.85, 0.07], hits: 5, cd: 0.9, range: 100, sfx: 'swing' },
     'Feral Rage': { k: 'strike', el: 'phys', mult: [1.15, 0.09], hits: 2, cd: 0.6, range: 100, lifeSteal: 0.05, sfx: 'swing' },
@@ -231,7 +239,7 @@ export const SKILL_DB = {
     'Fire Claws': { k: 'strike', el: 'fire', mult: [1.2, 0.1], cd: 0.9, range: 100, hit: 'firehit', sfx: 'swing' },
     'Hunger': { k: 'strike', el: 'phys', mult: [1.05, 0.07], cd: 0.8, range: 100, lifeSteal: 0.12, sfx: 'swing' },
     'Rabies': { k: 'strike', el: 'pois', mult: [1.0, 0.06], cd: 1.1, range: 100, poison: [24, 7], spreadPoison: 140, sfx: 'swing' },
-    'Royal Strike': { k: 'strike', el: 'fire', mult: [1.5, 0.12], cd: 1.0, mana: 2, range: 100, elemBurst: ['explodingarrowexp', 'freezingarrowexp1'], burstDmg: [26, 8], burstRadius: 90, sfx: 'swing_big' }
+    'Royal Strike': { k: 'strike', charge: true, el: 'fire', mult: [1.5, 0.12], cd: 1.0, mana: 2, range: 100, elemBurst: ['explodingarrowexp', 'freezingarrowexp1'], burstDmg: [26, 8], burstRadius: 90, sfx: 'swing_big' }
 };
 
 /** Habilidad inicial (esencia) por clase: van fijas y con 1 punto gratis. */

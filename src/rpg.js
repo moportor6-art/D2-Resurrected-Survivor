@@ -80,7 +80,8 @@ const PATH_GEAR = {
     trapsin: { weapon: 'katar' },
     martial: { weapon: 'katar', shield: 'katar' },
     wind: { weapon: 'short_staff' },
-    werewolf: { weapon: 'club' }
+    werewolf: { weapon: 'club' },
+    werebear: { weapon: 'club' }
 };
 
 const CAPS = {

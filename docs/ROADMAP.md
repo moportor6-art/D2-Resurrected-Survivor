@@ -463,37 +463,33 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ✅ **Druida: Fisura** con sus gráficos de D2 (grietas de lava en el suelo que escupen fuego alrededor del objetivo);
   antes dejaba caer el Volcán desde el cielo
 
-### 0.8.2 · Habilidades fieles a D2 ❌ (siguiente)
-Revisión de las 7 clases contra la lógica de D2 (lo de la 0.8.1 aparte). Lo marcado *(decidir)* cambia el equilibrio
-del survivor y se decide antes de tocarlo.
-- ❌ **Abanico de los proyectiles múltiples** (Disparo múltiple, Rayo cargado, Furia de cuchillas; Dientes ya en la 0.8.1): hoy salen
-  casi en línea (6–9°); en D2 se abren en abanico
-- ❌ **Disparo múltiple**: en D2 son 2 flechas al nivel 1 (+1 por nivel); aquí 3
-- ❌ **Campo estático**: en D2 quita el 25 % de la vida actual (fijo, crece el radio); aquí 12 % +1 % por nivel
-- ❌ **Lobos espirituales / Lobos feroces**: en D2 1 lobo más por nivel (hasta 5 y 3); aquí crecen muy despacio
-- ❌ **Revivir**: en D2 revives tantos monstruos como nivel tiene la habilidad (180 s); aquí 1 +1 cada 4 niveles (120 s)
-- ❌ **Gólems**: en D2 solo un gólem a la vez (de cualquier tipo); revisar que no convivan Arcilla, Sangre, Hierro y Fuego
-- ❌ **Trampas de la Asesina**: en D2 hasta 5 trampas a la vez (de cualquier tipo); aquí 2 por tipo
-- ❌ **Artes marciales de la Asesina**: en D2 los golpes de carga (Golpe del tigre, Puños de fuego, Garras de trueno,
-  Hojas de hielo, Golpe de cobra) acumulan hasta 3 cargas que se liberan con un remate (Garra/Cola de dragón,
-  Golpe del fénix); aquí son golpes sueltos con explosión
-- ❌ **Celo del Paladín**: en D2 los golpes suben con el nivel (2 → 5); aquí 4 fijos
-- ❌ **Infierno / Ráfaga ártica / Furia de cuchillas**: en D2 son chorros continuos mientras se canaliza; aquí ráfagas
-- ❌ *(decidir)* **Rayo sagrado y Santuario** solo dañan a no-muertos en D2 (y el Rayo sagrado cura aliados);
-  aquí dañan a todo. Hacerlo fiel debilita al Paladín fuera del Cementerio, el Monasterio y las Catacumbas
-- ❌ **Druida: tercer camino «Hombre oso»** (además de Viento y Hombre lobo): se transforma en oso con el sprite de
-  D2 (más vida y defensa, más lento) y sus habilidades: Zarpazo (Maul, el daño crece con cada golpe), Onda de choque
-  (Shock Wave, aturde en línea), Licantropía (más vida y duración), Grizzly y Roble sabio como apoyo
-- ✅ Bien como en D2: Rayo cargado, Nova, Nova de veneno, Lanza y Espíritu de hueso, Cuervo, Martillos, Puño de los cielos,
-  Meteoro, Orbe helado, Ventisca, Armagedón, Red de conmoción (0.79), maldiciones (una por objetivo)
+### 0.8.2 · Habilidades fieles a D2 ✅
+- ✅ **Abanicos como D2**: Disparo múltiple (2 flechas al nivel 1, +1 por nivel, abanico de 60°) y Rayo cargado (90°);
+  Dientes ya en la 0.8.1
+- ✅ **Campo estático**: quita el 25 % de la vida actual en todos los niveles (crece el radio)
+- ✅ **Celo**: 2 golpes al nivel 1 y +1 por nivel hasta 5
+- ✅ **Chorros continuos**: Infierno, Ráfaga ártica y Furia de cuchillas lanzan un chorro durante un momento (mismo daño
+  por segundo que antes)
+- ✅ **Invocaciones**: Lobos espirituales +1 por nivel (hasta 5), Lobos feroces +1 por nivel (hasta 3), Revivir tantos
+  como nivel (hasta 20) durante 180 s, **un solo gólem a la vez** (otro tipo retira al anterior)
+- ✅ **Trampas de la Asesina**: hasta 5 a la vez de cualquier tipo; la sexta reemplaza a la más vieja
+- ✅ **Cargas de las artes marciales**: Golpe del tigre, de cobra, Puños de fuego, Garras de trueno, Hojas de hielo y
+  Golpe real acumulan hasta 3 cargas (orbes de colores sobre la Asesina); Garra, Zarpa y Cola de dragón las liberan
+  (cada efecto × sus cargas). Sin remate equipado se liberan solas al llegar a 3
+- ✅ **Druida: tercer camino «Hombre oso»** con el sprite de oso de D2 (reescalado con IA): más vida, defensa y daño, algo
+  más lento; Destrozar (+20 % por golpe seguido, hasta 3), Onda de choque (aturde alrededor), Licantropía, Grizzly y
+  Roble sabio. Las transformaciones que son prerrequisito de otro camino no ocupan casilla ni transforman
+- ✅ El árbol de habilidades muestra proyectiles, golpes, chorro, cargas y remates por nivel
+- ✅ *(decidido)* **Rayo sagrado y Santuario** siguen dañando a todo (excepción a la regla de D2: el Paladín no tiene
+  más ataques a distancia)
 
-### 0.82 · Cinemáticas y música ❌
+### 0.82 · Cinemáticas y música ❌ (siguiente)
 - ❌ Intro de Diablo II y de Lord of Destruction al abrir el juego (se pueden saltar y volver a ver)
 - ❌ Música original por zona y del menú
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ❌ 0.8.2 Habilidades fieles a D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

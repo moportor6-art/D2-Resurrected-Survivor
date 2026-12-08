@@ -194,6 +194,19 @@ export const PATHS = {
             stats: { str: 0.35, dex: 0.25, vit: 0.32, ene: 0.08 },
             weapon: 'pelt',
             support: ['Oak Sage', 'Raven', 'Fire Claws', 'Hunger']
+        },
+        {
+            // 0.8.2: tercer camino de la Druida, como el Hombre oso de D2
+            id: 'werebear',
+            name: 'Hombre oso',
+            desc: 'Se transforma en oso: mucha vida y defensa; Destrozar pega más fuerte a cada golpe y la Onda de choque aturde.',
+            actives: ['Maul', 'Shock Wave', 'Summon Grizzly', 'Fire Claws', 'Hunger'],
+            passives: ['Shape Shifting', 'Spirit of Barbs'],
+            spirit: 'Oak Sage',
+            free: ['Wearbear'],
+            stats: { str: 0.35, dex: 0.18, vit: 0.4, ene: 0.07 },
+            weapon: 'pelt',
+            support: ['Heart of Wolverine', 'Raven', 'Summon Fenris', 'Cyclone Armor']
         }
     ]
 };
@@ -215,7 +228,7 @@ export function pathBuild(p) {
     const a = p.actives || [];
     const s = p.passives || [];
     push(p.aura);
-    push(p.free?.includes('Wearwolf') ? 'Wearwolf' : null);
+    push(p.free?.find((k) => k === 'Wearwolf' || k === 'Wearbear') || null);
     for (let i = 0; i < Math.max(a.length, s.length); i++) {
         push(a[i]);
         push(s[i]);
@@ -241,8 +254,15 @@ export const PATH_EXCLUDE = {
     javazon: BOW,
     bowazon: SPEAR,
     werewolf: DRUID_ELEM,
+    // 0.8.2: Rabia y Furia son solo del lobo (Cólera salvaje y Destrozar se quedan: son prerrequisitos de Garras de fuego)
+    werebear: [...DRUID_ELEM.filter((k) => k !== 'Arctic Blast'), 'Rabies', 'Fury'], // Ráfaga ártica: 1 punto para Armadura ciclónica
     wind: DRUID_SHIFT
 };
+/** 0.8.2: se aprenden como prerrequisito pero no se equipan en ese camino (Cólera salvaje → Garras de fuego del oso). */
+export const PATH_NOEQUIP = { werebear: ['Feral Rage', 'Arctic Blast'] };
+export function pathNoEquip(pathId, key) {
+    return !!PATH_NOEQUIP[pathId]?.includes(key);
+}
 export function pathExcludes(pathId, key) {
     return !!PATH_EXCLUDE[pathId]?.includes(key);
 }
