@@ -4,10 +4,13 @@
  * manifiesto instalado con el de GitHub y descarga SOLO los archivos que
  * cambiaron. Pide permiso antes, muestra los cambios, el tamaño y el progreso.
  *
- *  - Windows (Electron): guarda los archivos nuevos en la carpeta de datos y
- *    el juego los usa en lugar de los originales.
- *  - Android (Capacitor): monta la versión nueva en el almacenamiento interno
- *    y la WebView pasa a servirla desde ahí.
+ *  - Windows (Electron): el proceso principal baja los archivos nuevos de 8 en
+ *    8, comprueba su huella y los deja en la carpeta de datos; el juego los
+ *    usa en lugar de los originales.
+ *  - Android: el descargador nativo (Capacitor Updater, modo propio sin
+ *    servidores externos) arma la versión nueva copiando de la APK todo lo
+ *    que no cambió y bajando en paralelo solo lo que cambió; luego la activa.
+ *    Mucho más rápido que copiar archivo a archivo desde JavaScript.
  *  - Si una versión cambia la parte nativa (APK/EXE), avisa y abre Releases.
  */
 
@@ -42,15 +45,6 @@ function cap(plugin, method, opts = {}) {
     return Promise.reject(new Error('Plugin no disponible: ' + plugin));
 }
 
-function toBase64(buf) {
-    return new Promise((ok, ko) => {
-        const r = new FileReader();
-        r.onload = () => ok(String(r.result).split(',')[1] || '');
-        r.onerror = ko;
-        r.readAsDataURL(new Blob([buf]));
-    });
-}
-
 async function fetchBuf(url) {
     const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) throw new Error(`${r.status} ${url}`);
@@ -74,7 +68,8 @@ export class Updater {
         const plat = this.platform;
         try {
             this.local = await (await fetch('./update/manifest.json', { cache: 'no-store' })).json();
-            this.remote = await (await fetch(`${RAW}/main/update/manifest.json?t=${Date.now()}`, { cache: 'no-store' })).json();
+            this.remoteBuf = await fetchBuf(`${RAW}/main/update/manifest.json?t=${Date.now()}`);
+            this.remote = JSON.parse(new TextDecoder().decode(this.remoteBuf));
         } catch (e) {
             if (!silent) this._show({ title: 'Sin conexión', body: ['No se pudo consultar GitHub.'], buttons: [['Cerrar']] });
             return null;
@@ -87,6 +82,7 @@ export class Updater {
         if (silent && localStorage.getItem(ASKED_KEY) === this.remote.version) return null;
         const changed = this._diff();
         const size = changed.reduce((a, p) => a + this.remote.files[p][1], 0);
+        this.changedSize = size;
         const needsNative = (this.remote.native || 1) > (this.local.native || 1) || plat === 'web';
         const body = [
             `Versión instalada: ${this.local.version}  →  nueva: ${this.remote.version}`,
@@ -143,14 +139,17 @@ export class Updater {
         this._hide();
     }
 
-    async _download(path) {
+    /** Rama con los archivos: la etiqueta de la versión si ya existe, si no main. */
+    async _ref() {
         const ref = this.remote.ref || 'main';
-        const enc = path.split('/').map(encodeURIComponent).join('/');
+        if (ref === 'main') return ['main'];
         try {
-            return await fetchBuf(`${RAW}/${ref}/${enc}`);
+            const r = await fetch(`${RAW}/${ref}/index.html`, { method: 'HEAD', cache: 'no-store' });
+            if (r.ok) return [ref, 'main'];
         } catch {
-            return fetchBuf(`${RAW}/main/${enc}`); // la etiqueta aún no existe
+            /* sin etiqueta todavía */
         }
+        return ['main'];
     }
 
     async apply(changed) {
@@ -158,56 +157,25 @@ export class Updater {
         this.busy = true;
         const plat = this.platform;
         const remote = this.remote;
-        const manifestBuf = new TextEncoder().encode(JSON.stringify(remote)).buffer;
+        const mb = (n) => (n / 1048576).toFixed(1);
         try {
+            const refs = await this._ref();
+            const bases = refs.map((r) => `${RAW}/${r}`);
             if (plat === 'electron') {
-                let done = 0;
-                for (const p of changed) {
-                    this._progress(`Descargando ${p}`, done / changed.length);
-                    await window.d2native.write(p, await this._download(p));
-                    done++;
-                }
-                await window.d2native.commit(remote.version, manifestBuf);
-            } else if (plat === 'android') {
-                const dir = `live/${remote.version}`;
-                const all = Object.keys(remote.files);
-                const set = new Set(changed);
-                let done = 0;
-                for (const p of all) {
-                    this._progress(set.has(p) ? `Descargando ${p}` : `Preparando ${p}`, done / all.length);
-                    const buf = set.has(p) ? await this._download(p) : await fetchBuf('./' + p);
-                    await cap('Filesystem', 'writeFile', {
-                        path: `${dir}/${p}`,
-                        data: await toBase64(buf),
-                        directory: 'DATA',
-                        recursive: true
-                    });
-                    done++;
-                }
-                await cap('Filesystem', 'writeFile', {
-                    path: `${dir}/update/manifest.json`,
-                    data: await toBase64(manifestBuf),
-                    directory: 'DATA',
-                    recursive: true
+                const files = changed.map((p) => ({ path: p, sha1: remote.files[p][0], size: remote.files[p][1] }));
+                this._progress(`Descargando ${files.length} archivos (${mb(this.changedSize || 0)} MB)…`, 0);
+                const off = window.d2native.onProgress?.((pr) => {
+                    const pct = pr.total ? pr.bytes / pr.total : pr.done / Math.max(1, pr.count);
+                    this._progress(`${pr.done}/${pr.count} archivos · ${mb(pr.bytes)} / ${mb(pr.total)} MB`, pct);
                 });
-                const { uri } = await cap('Filesystem', 'getUri', { path: dir, directory: 'DATA' });
-                const fsPath = decodeURIComponent(uri.replace(/^file:\/\//, ''));
-                this._progress('Instalando…', 1);
-                await cap('WebView', 'setServerBasePath', { path: fsPath });
-                await cap('WebView', 'persistServerBasePath', {});
-                // limpiar versiones viejas
                 try {
-                    const { files } = await cap('Filesystem', 'readdir', { path: 'live', directory: 'DATA' });
-                    for (const f of files || []) {
-                        const name = typeof f === 'string' ? f : f.name;
-                        if (name !== remote.version) {
-                            await cap('Filesystem', 'rmdir', { path: `live/${name}`, directory: 'DATA', recursive: true });
-                        }
-                    }
-                } catch {
-                    /* nada que limpiar */
+                    await window.d2native.update({ files, bases, version: remote.version, manifest: this.remoteBuf });
+                } finally {
+                    off?.();
                 }
-                return; // la WebView recarga sola con la versión nueva
+            } else if (plat === 'android') {
+                await this._applyAndroid(bases[0]);
+                return; // la app se recarga sola con la versión nueva
             }
             this._show({
                 title: '¡Actualizado!',
@@ -223,6 +191,60 @@ export class Updater {
             });
         } finally {
             this.busy = false;
+        }
+    }
+
+    /** Android: descarga nativa en paralelo; lo que no cambió se copia de la APK. */
+    async _applyAndroid(base) {
+        const remote = this.remote;
+        const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
+        const manifest = Object.entries(remote.files).map(([p, f]) => ({
+            file_name: p,
+            file_hash: f[2],
+            download_url: `${base}/${enc(p)}`
+        }));
+        if (manifest.some((m) => !m.file_hash)) throw new Error('Manifiesto sin sha256');
+        // el propio manifiesto también va dentro de la versión nueva
+        const digest = await crypto.subtle.digest('SHA-256', this.remoteBuf);
+        const mhash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+        manifest.push({ file_name: 'update/manifest.json', file_hash: mhash, download_url: `${RAW}/main/update/manifest.json` });
+        this._progress(`Descargando ${this._diff().length} archivos nuevos (${(this.changedSize / 1048576).toFixed(1)} MB)…`, 0);
+        let sub = null;
+        try {
+            const P = window.Capacitor?.Plugins?.CapacitorUpdater;
+            sub = await P?.addListener?.('download', (ev) => {
+                const pct = Math.max(0, Math.min(100, ev?.percent || 0)) / 100;
+                this._progress(`Descargando… ${Math.round(pct * 100)} %`, pct);
+            });
+        } catch {
+            /* sin eventos de progreso */
+        }
+        try {
+            const bundle = await cap('CapacitorUpdater', 'download', {
+                url: `${RAW}/main/update/manifest.json`,
+                version: remote.version,
+                manifest
+            });
+            this._progress('Instalando…', 1);
+            await cap('CapacitorUpdater', 'set', { id: bundle.id });
+        } finally {
+            sub?.remove?.();
+        }
+    }
+
+    /** Al arrancar en Android: confirma que la versión cargó bien (si no, vuelve a la anterior). */
+    static async ready() {
+        if (platform() !== 'android') return;
+        try {
+            await cap('CapacitorUpdater', 'notifyAppReady');
+        } catch {
+            /* APK antigua sin el plugin */
+        }
+        // restos del actualizador de la 0.2.1/0.3
+        try {
+            await cap('Filesystem', 'rmdir', { path: 'live', directory: 'DATA', recursive: true });
+        } catch {
+            /* nada que limpiar */
         }
     }
 

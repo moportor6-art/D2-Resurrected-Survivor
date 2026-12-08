@@ -32,6 +32,7 @@ import { D2Fx } from './d2combat.js';
 import { D2Hud } from './d2hud.js';
 import { D2Sfx } from './d2audio.js';
 import { Updater } from './updater.js';
+import { Act1 } from './d2act1.js';
 import { SkillMissile, loadTree, skillInfo, tickAura } from './d2skills.js';
 import { SKILL_DB } from './d2skilldb.js';
 import { D2TreeUI } from './d2tree.js';
@@ -205,6 +206,7 @@ export class Game {
         this._installHudInput();
         // Actualizador propio: consulta GitHub al abrir el juego (sin molestar si no hay nada)
         this.updater = new Updater();
+        Updater.ready();
         setTimeout(() => this.updater.check({ silent: true }), 2500);
         document.getElementById('btnUpdate')?.addEventListener('click', () => this.updater.check({ silent: false }));
         const unlockSfx = () => this.sfx.unlock();
@@ -321,6 +323,7 @@ export class Game {
         this._wirePwaPrompt();
 
         window.addEventListener('resize', () => this._resize());
+        window.addEventListener('orientationchange', () => setTimeout(() => this._resize(), 200));
         this._resize();
     }
 
@@ -465,7 +468,20 @@ export class Game {
         // Virtual joystick
         const joy = document.getElementById('joystickBase');
         const knob = document.getElementById('joystickKnob');
-        if (joy && knob) this.input.attachJoystick(joy, knob);
+        if (joy && knob) {
+            // Joystick dinámico: nace donde se toca la pantalla durante la partida.
+            this.input.attachJoystick(joy, knob, {
+                zone: document.getElementById('gameContainer'),
+                ignore: (x, y, target) => {
+                    if (this.state !== GameState.PLAYING || this._rpgOpen || this.tree?.isOpen) return true;
+                    if (target && target !== this.canvas && target.closest?.('button, .overlay, .d2tree, .hud, .icon-btn, .rpg-panel, [data-no-joystick]')) return true;
+                    const r = this.canvas.getBoundingClientRect();
+                    const lx = ((x - r.left) / r.width) * CONFIG.CANVAS_WIDTH;
+                    const ly = ((y - r.top) / r.height) * CONFIG.CANVAS_HEIGHT;
+                    return !!this.hud?.hit(lx, ly, this);
+                }
+            });
+        }
         // iter-14: mobile special-skill button. The button is a placeholder
         // for now — wires through to togglePause until per-build skills are
         // implemented, so the press at least gives the player a way out.
@@ -607,14 +623,40 @@ export class Game {
         });
     }
 
+    /**
+     * Resolución dinámica: la altura lógica es fija (800) y el ancho se adapta
+     * a la pantalla (16:9, 20:9, 4:3…), así el juego llena todo el móvil o la
+     * ventana sin franjas ni recortes. El lienzo se dibuja a la resolución real
+     * del dispositivo (hasta 2x) para que se vea nítido.
+     */
     _resize() {
         const container = document.getElementById('gameContainer');
-        if (!container) return;
-        const w = Math.min(window.innerWidth - 16, CONFIG.CANVAS_WIDTH);
-        const h = Math.min(window.innerHeight - 16, CONFIG.CANVAS_HEIGHT);
-        const scale = Math.min(w / CONFIG.CANVAS_WIDTH, h / CONFIG.CANVAS_HEIGHT);
-        container.style.width = `${CONFIG.CANVAS_WIDTH * scale}px`;
-        container.style.height = `${CONFIG.CANVAS_HEIGHT * scale}px`;
+        if (!container || !this.canvas) return;
+        const vw = Math.max(320, window.innerWidth);
+        const vh = Math.max(240, window.innerHeight);
+        const LH = CONFIG.VIEW_HEIGHT || 800;
+        const LW = Math.round(Math.min(CONFIG.VIEW_MAX_WIDTH || 2000, Math.max(CONFIG.VIEW_MIN_WIDTH || 1000, (LH * vw) / vh)));
+        CONFIG.CANVAS_WIDTH = LW;
+        CONFIG.CANVAS_HEIGHT = LH;
+        const scale = Math.min(vw / LW, vh / LH);
+        const cssW = Math.floor(LW * scale);
+        const cssH = Math.floor(LH * scale);
+        container.style.width = `${cssW}px`;
+        container.style.height = `${cssH}px`;
+        const dpr = window.devicePixelRatio || 1;
+        let k = Math.min(2, Math.max(1, scale * dpr));
+        // no más de ~4,5 megapíxeles por fotograma
+        while (LW * LH * k * k > 4.5e6 && k > 1) k -= 0.05;
+        this.pixelScale = k;
+        const bw = Math.round(LW * k);
+        const bh = Math.round(LH * k);
+        if (this.canvas.width !== bw || this.canvas.height !== bh) {
+            this.canvas.width = bw;
+            this.canvas.height = bh;
+        }
+        this.ctx.setTransform(k, 0, 0, k, 0, 0);
+        this.ctx.imageSmoothingQuality = 'high';
+        if (this.player) this._updateCamera?.();
     }
 
     start() {
@@ -699,6 +741,10 @@ export class Game {
         }
         this.d2Missiles = [];
         this.minions = [];
+        // Acto I (0.4): zonas, monstruos con comportamiento de D2, élites y jefes
+        this.act1 = this.rpg ? new Act1(this) : null;
+        Enemy.onHurt = this.act1 ? (e, d) => this.act1?.onHurt(e, d) : null;
+        Player.chillMult = this.act1 ? () => this.act1?.speedMult ?? 1 : null;
         this.fxList = [];
         this.d2Zones = [];
         this.d2Bolts = [];
@@ -1174,8 +1220,8 @@ export class Game {
         // iter-20: pass the canvas viewport so EffectLayer can recycle
         // off-screen emoji rain drops without reaching back into the DOM.
         this.effects.update(dt, {
-            w: this.canvas?.width || CONFIG.CANVAS_WIDTH,
-            h: this.canvas?.height || CONFIG.CANVAS_HEIGHT
+            w: CONFIG.CANVAS_WIDTH,
+            h: CONFIG.CANVAS_HEIGHT
         });
         this.render(dt);
         this.fpsMeter.tick(dt);
@@ -1268,7 +1314,8 @@ export class Game {
         this._maybeTriggerLevelUp();
         this._updateParticlesAndText(dt);
 
-        this._spawnLogic(dt, hpMult, dmgMult, diff.spawnMult);
+        if (this.act1) this.act1.update(dt, hpMult, dmgMult, diff.spawnMult);
+        else this._spawnLogic(dt, hpMult, dmgMult, diff.spawnMult);
 
         // Speedrun splits: push once per threshold as gameTime crosses them.
         if (this.speedrunMode) {
@@ -1375,6 +1422,7 @@ export class Game {
             if (d < e.size + this.player.size && !this.player.invincible) {
                 const hd = e.hitDamage ?? e.damage;
                 this.player.takeDamage(hd, this);
+                this.act1?.onPlayerHit(e);
                 // Doncella de Hierro y Espinas: el enemigo recibe parte del golpe
                 const refl = (e.st?.curseT > 0 ? e.st.reflect : 0) + (this.rpg?.mods.thorns || 0);
                 if (refl > 0) e.takeDamage(hd * refl, { noSplash: true });
@@ -1400,6 +1448,7 @@ export class Game {
 
     _onEnemyKilled(e, hpMult, dmgMult) {
         this.kills++;
+        this.act1?.onKilled(e);
         if (e.d2) this.sfx.play('mdeath_' + e.d2.tok, e.boss ? 0.9 : 0.35, e.boss ? 0 : 0.09);
         if (e.d2 && e.anim?.sprite) {
             this.corpses.push(new Corpse(e, e.d2));
@@ -1851,9 +1900,9 @@ export class Game {
             // off the achievement-just-unlocked event rather than polling
             // the save flag so a returning player who already has the
             // achievement doesn't get rained on every run.
-            if (ach.id === 'survive_15min') {
-                const w = this.canvas?.width || CONFIG.CANVAS_WIDTH;
-                const h = this.canvas?.height || CONFIG.CANVAS_HEIGHT;
+            if (ach.id === 'survive_15min' && !this.act1) {
+                const w = CONFIG.CANVAS_WIDTH;
+                const h = CONFIG.CANVAS_HEIGHT;
                 this.effects.celebrate(w, h);
             }
         }
@@ -1927,6 +1976,8 @@ export class Game {
     // --- Rendering --------------------------------------------------------
     render(_dt) {
         const ctx = this.ctx;
+        const k = this.pixelScale || 1;
+        ctx.setTransform(k, 0, 0, k, 0, 0);
         // 1) Background fill in screen space (no transform). This guarantees
         //    the viewport is always cleared even when the camera sits flush
         //    against an arena edge and a sliver would otherwise be unfilled.
@@ -1939,8 +1990,11 @@ export class Game {
         ctx.save();
         ctx.translate(-this.camera.worldX + this.camera.x, -this.camera.worldY + this.camera.y);
 
-        this._drawGround();
-        this._drawGrid();
+        if (this.act1) this.act1.drawGround(ctx);
+        else {
+            this._drawGround();
+            this._drawGrid();
+        }
 
         for (const c of this.corpses) c.render(ctx);
         for (const z of this.d2Zones) z.render(ctx);
@@ -1977,7 +2031,10 @@ export class Game {
         //    render relative to the viewport, not the world.
         this.effects.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
         // 4) HUD original de Diablo II
-        if (this.player && this.state !== GameState.MENU) this.hud.render(ctx, this);
+        if (this.player && this.state !== GameState.MENU) {
+            this.hud.render(ctx, this);
+            this.act1?.renderTopBar(ctx);
+        }
     }
 
     /**
@@ -2250,9 +2307,11 @@ export class Game {
         for (const e of this.enemies) list.push(e);
         for (const m of this.minions) list.push(m);
         if (this.player) list.push(this.player);
+        if (this.act1) for (const t of this.act1.actors()) list.push(t);
         list.sort((a, b) => a.y - b.y);
         for (const a of list) {
-            if (a === this.player || a.kind) a.render(ctx);
+            if (a.p && a.d !== undefined) this.act1.renderTree(ctx, a);
+            else if (a === this.player || a.kind) a.render(ctx);
             else if (!a.renderSprite?.(ctx)) this._renderEnemyFallback(ctx, a);
         }
         for (const m of this.d2Missiles) m.render(ctx);
@@ -2273,6 +2332,7 @@ export class Game {
             ctx.restore();
         }
         this._renderSlashes(ctx);
+        this.act1?.renderNames(ctx);
     }
 
     _renderEnemyFallback(ctx, e) {

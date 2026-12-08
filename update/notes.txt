@@ -1,7 +1,9 @@
-Árbol de habilidades idéntico al original de D2: 3 pestañas por clase, iconos, flechas, requisitos y nombres en español.
-Más de 150 habilidades clave funcionando como ataques automáticos, con sus efectos y sonidos originales.
-Espacios: 6 activas (la esencia fija + 5 por nivel: 6, 12, 18, 24, 30) y 4 pasivas (2 + nivel 15 y 30). El aura del Paladín va aparte.
-Auto-aprender con build típica por clase y botón llamativo (también al subir de nivel).
-Invocaciones nuevas: gólems, mago esqueleto, cuervos, lobo atroz, oso, guerrero de las sombras, valquiria, hidra y centinelas.
-Estados de D2: congelar, ralentizar, aturdir, veneno, quemadura, empuje y maldiciones.
-Sin teletransporte ni saltos: siguen en el árbol solo como prerrequisito.
+Pantalla completa a cualquier resolución: el juego llena todo el móvil o la ventana, sin franjas ni HUD recortado, y se ve nítido.
+Joystick táctil dinámico: aparece donde pongas el dedo y te sigue si te alejas.
+Actualizador rápido: descarga nativa en paralelo y solo de lo que cambió (en Android copia de la APK todo lo demás). Esta vez hay que instalar la APK/EXE nueva; las siguientes ya no.
+Acto I en serio: Páramo de Sangre, Campo Frío, Cementerio, Campos de Piedra y Tristram, Monasterio y Catacumbas, cada uno con sus monstruos.
+Suelo y árboles originales del Páramo de Sangre (losetas de D2 escaladas con IA).
+Monstruos con su comportamiento de D2: el Chamán resucita Caídos, los Caídos huyen al morir uno de los suyos, arqueras y ratas disparan, los cuervos atacan y se alejan, los espectros queman maná.
+Campeones (azules) y únicos (dorados) con afijos: Extra rápido, Extra fuerte, Encantado de fuego/frío/rayos, Piel de piedra, Maldito, Quemamaná.
+Jefes del acto: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold, El Herrero y Andariel a los 15 minutos.
+Barra del monstruo arriba con su nombre y afijos, como en D2.

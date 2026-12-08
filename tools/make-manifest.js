@@ -20,7 +20,12 @@ function walk(rel) {
         return;
     }
     const data = fs.readFileSync(full);
-    files[rel] = [crypto.createHash('sha1').update(data).digest('hex'), data.length];
+    // [sha1, tamaño, sha256] — el sha256 lo usa el descargador nativo de Android
+    files[rel] = [
+        crypto.createHash('sha1').update(data).digest('hex'),
+        data.length,
+        crypto.createHash('sha256').update(data).digest('hex')
+    ];
 }
 ITEMS.forEach(walk);
 

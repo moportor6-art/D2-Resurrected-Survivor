@@ -9,13 +9,21 @@
  * dibuja a S=1.5 centrado en el canvas de 1200×800.
  */
 
+import { CONFIG } from './config.js';
+
 const BASE = './assets/d2/ui/';
-const W = 1200;
-const H = 800;
+// El ancho del lienzo cambia con la pantalla: se recalcula en cada fotograma.
+let W = 1200;
+let H = 800;
 const S = 1.5;
 const PANEL_W = 704;
 const PANEL_H = 130; // incluye el hueco de los globos sobre la piedra
-const X0 = (W - PANEL_W * S) / 2;
+let X0 = (W - PANEL_W * S) / 2;
+function layout() {
+    W = CONFIG.CANVAS_WIDTH;
+    H = CONFIG.CANVAS_HEIGHT;
+    X0 = (W - PANEL_W * S) / 2;
+}
 const ORDER = [0, 1, 2, 3, 4, 5];
 const GLOBE_TOP = 46; // centro del cuenco en y=86 (natural), globo de 80 px
 const GLOBE_L = 35;
@@ -175,6 +183,7 @@ export class D2Hud {
     // ---------------------------------------------------------------- dibujo
     render(ctx, game) {
         if (!this.ready || !game.player) return;
+        layout();
         const p = game.player;
         const rpg = game.rpg;
         ctx.save();
@@ -341,6 +350,7 @@ export class D2Hud {
     /** ¿El punto (canvas) cae en el HUD? Devuelve la acción o null. */
     hit(x, y, game) {
         if (!this.ready) return null;
+        layout();
         const rpg = game.rpg;
         if (this.miniOpen) {
             for (let i = 0; i < MINI_BTNS.length; i++) {

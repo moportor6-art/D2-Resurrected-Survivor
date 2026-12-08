@@ -16,7 +16,10 @@
 
 export const CONFIG = {
     CANVAS_WIDTH: 1200, // viewport width (camera projection size)
-    CANVAS_HEIGHT: 800, // viewport height
+    CANVAS_HEIGHT: 800, // viewport height (lógico; el ancho se adapta a la pantalla)
+    VIEW_HEIGHT: 800,
+    VIEW_MIN_WIDTH: 1000,
+    VIEW_MAX_WIDTH: 2000,
     // World/arena bounds (iter-10): the player roams a 2400×1600 arena and the
     // camera follows them, keeping them centred unless they bump up against an
     // arena edge. The renderer translates by `-camera.worldX + viewport/2` so

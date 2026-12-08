@@ -6,6 +6,7 @@ const { app, BrowserWindow, protocol, net, Menu, ipcMain, shell } = require('ele
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const crypto = require('crypto');
 
 protocol.registerSchemesAsPrivileged([
     { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
@@ -118,6 +119,74 @@ app.whenReady().then(() => {
         const mf = safeJoin(LIVE, 'update/manifest.json');
         fs.mkdirSync(path.dirname(mf), { recursive: true });
         fs.writeFileSync(mf, Buffer.from(manifestBuf));
+        return version;
+    });
+    // Descarga rápida: el proceso principal baja varios archivos a la vez
+    // (8 en paralelo), comprueba su huella y avisa del progreso.
+    ipcMain.handle('live-update', async (e, job) => {
+        const { files, bases, version, manifest } = job;
+        fs.rmSync(STAGING, { recursive: true, force: true });
+        const total = files.reduce((a, f) => a + (f.size || 0), 0);
+        let bytes = 0;
+        let done = 0;
+        let next = 0;
+        const send = (name) => {
+            if (!e.sender.isDestroyed()) e.sender.send('live-progress', { done, count: files.length, bytes, total, name });
+        };
+        const get = async (f) => {
+            const enc = f.path.split('/').map(encodeURIComponent).join('/');
+            let lastErr = null;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                for (const base of bases) {
+                    try {
+                        const r = await net.fetch(`${base}/${enc}`, { cache: 'no-store' });
+                        if (!r.ok) throw new Error(`${r.status} ${f.path}`);
+                        const buf = Buffer.from(await r.arrayBuffer());
+                        const h = crypto.createHash('sha1').update(buf).digest('hex');
+                        if (f.sha1 && h !== f.sha1) throw new Error('huella distinta ' + f.path);
+                        return buf;
+                    } catch (err) {
+                        lastErr = err;
+                    }
+                }
+            }
+            throw lastErr;
+        };
+        const worker = async () => {
+            while (next < files.length) {
+                const f = files[next++];
+                const buf = await get(f);
+                const dst = safeJoin(STAGING, f.path);
+                fs.mkdirSync(path.dirname(dst), { recursive: true });
+                fs.writeFileSync(dst, buf);
+                bytes += buf.length;
+                done++;
+                send(f.path);
+            }
+        };
+        await Promise.all(Array.from({ length: Math.min(8, files.length || 1) }, worker));
+        // pasar a live/ (renombrar es instantáneo; si falla, copiar)
+        const walk = (dir) => {
+            if (!fs.existsSync(dir)) return;
+            for (const n of fs.readdirSync(dir)) {
+                const full = path.join(dir, n);
+                if (fs.statSync(full).isDirectory()) walk(full);
+                else {
+                    const dst = safeJoin(LIVE, path.relative(STAGING, full));
+                    fs.mkdirSync(path.dirname(dst), { recursive: true });
+                    try {
+                        fs.renameSync(full, dst);
+                    } catch {
+                        fs.copyFileSync(full, dst);
+                    }
+                }
+            }
+        };
+        walk(STAGING);
+        fs.rmSync(STAGING, { recursive: true, force: true });
+        const mf = safeJoin(LIVE, 'update/manifest.json');
+        fs.mkdirSync(path.dirname(mf), { recursive: true });
+        fs.writeFileSync(mf, Buffer.from(manifest));
         return version;
     });
     ipcMain.handle('open-external', (_e, url) => {

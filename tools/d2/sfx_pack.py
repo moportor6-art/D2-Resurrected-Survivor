@@ -61,7 +61,13 @@ for tok, d in CLASS_DIRS.items():
                              'combat/player/%s/hard*.wav' % d]
     EVENTS['death_' + tok] = ['combat/player/%s/death*.wav' % d]
 MONSTER_DIRS = {'fa': 'fallen', 'fs': 'fallenshaman', 'zm': 'zombie', 'sk': 'skeleton',
-                'si': 'spikefiend', 'cr': 'corrupt', 'bh': 'yeti', 'an': 'andariel'}
+                'si': 'spikefiend', 'cr': 'corrupt', 'bh': 'yeti', 'an': 'andariel',
+                # Acto I (0.4)
+                'bk': 'hawk', 'wr': 'wraith', 'gm': 'goatman', 'ye': 'yeti', 'gz': 'zombie',
+                '5p': 'smith', 'ca': 'corrupt', 'sa': 'skeleton'}
+EVENTS['portal'] = ['object/portalopen.wav']
+EVENTS['raiseundead'] = ['monster/bloodraven/raiseundead.wav']
+EVENTS['champion'] = ['monster/fallen/neutral*.wav', 'monster/fallen/attack*.wav']
 for tok, d in MONSTER_DIRS.items():
     EVENTS['mdeath_' + tok] = ['monster/%s/death*.wav' % d, 'monster/%s/die*.wav' % d]
     EVENTS['mhit_' + tok] = ['monster/%s/gethit*.wav' % d]

@@ -1,0 +1,731 @@
+/**
+ * Acto I "en serio" (0.4): el modo Survivor recorre las zonas del Acto I en
+ * 15 minutos con sus monstruos reales, sus comportamientos de D2, campeones y
+ * únicos con afijos, y los jefes del acto hasta Andariel.
+ *
+ *  0:00 Páramo de Sangre · 2:30 Campo Frío · 5:00 Cementerio ·
+ *  7:30 Campos de Piedra y Tristram · 10:00 Monasterio · 12:30 Catacumbas ·
+ *  15:00 Andariel.
+ *
+ * El suelo y los árboles son las losetas originales del Páramo (DT1).
+ */
+import { CONFIG } from './config.js';
+import { Enemy } from './entities.js';
+import { Animator, ENEMY_SPRITES, DRAW_SCALE } from './d2sprites.js';
+
+// ------------------------------------------------------------------ sprites
+Object.assign(ENEMY_SPRITES, {
+    a1_fallen: { tok: 'fa', scale: 1 },
+    a1_shaman: { tok: 'fs', scale: 1 },
+    a1_zombie: { tok: 'zm', scale: 1 },
+    a1_quill: { tok: 'si', scale: 1 },
+    a1_crow: { tok: 'bk', scale: 1.1 },
+    a1_hunter: { tok: 'cr', scale: 1 },
+    a1_archer: { tok: 'ca', scale: 1 },
+    a1_skeleton: { tok: 'sk', scale: 1 },
+    a1_skarcher: { tok: 'sa', scale: 1 },
+    a1_ghost: { tok: 'wr', scale: 1, alpha: 0.78 },
+    a1_goat: { tok: 'gm', scale: 1 },
+    a1_brute: { tok: 'ye', scale: 0.95 },
+    // jefes
+    b_corpsefire: { tok: 'zm', scale: 1.35, tint: 'hue-rotate(60deg) saturate(1.6) brightness(0.9)' },
+    b_bishibosh: { tok: 'fs', scale: 1.3, tint: 'hue-rotate(-30deg) saturate(1.8) brightness(1.15)' },
+    b_bloodraven: { tok: 'ca', scale: 1.25, tint: 'saturate(1.6) hue-rotate(-15deg) brightness(1.1)' },
+    b_griswold: { tok: 'gz', scale: 1.35 },
+    b_smith: { tok: '5p', scale: 1.15 },
+    b_andariel: { tok: 'an', scale: 1.3 }
+});
+
+/** Monstruos del Acto I (valores en la escala del survivor). */
+const M = {
+    fallen: { id: 'a1_fallen', name: 'Caído', hp: 14, speed: 108, damage: 9, exp: 9, color: '#c04030', size: 13, tag: 'fallen' },
+    shaman: { id: 'a1_shaman', name: 'Chamán caído', hp: 20, speed: 80, damage: 8, exp: 16, color: '#d06030', size: 13, tag: 'shaman' },
+    zombie: { id: 'a1_zombie', name: 'Zombi', hp: 34, speed: 55, damage: 15, exp: 14, color: '#5a7a40', size: 17 },
+    quill: { id: 'a1_quill', name: 'Rata espinosa', hp: 12, speed: 90, damage: 6, exp: 9, color: '#806040', size: 12, tag: 'quill' },
+    crow: { id: 'a1_crow', name: 'Cuervo inmundo', hp: 8, speed: 175, damage: 6, exp: 8, color: '#404060', size: 11, tag: 'crow' },
+    hunter: { id: 'a1_hunter', name: 'Cazadora oscura', hp: 26, speed: 112, damage: 13, exp: 16, color: '#a03050', size: 14 },
+    archer: { id: 'a1_archer', name: 'Arquera oscura', hp: 20, speed: 95, damage: 8, exp: 17, color: '#a03050', size: 14, tag: 'archer', missile: 'arrow' },
+    skeleton: { id: 'a1_skeleton', name: 'Esqueleto', hp: 26, speed: 92, damage: 12, exp: 13, color: '#d8d0b0', size: 14 },
+    skarcher: { id: 'a1_skarcher', name: 'Arquero esqueleto', hp: 20, speed: 85, damage: 8, exp: 15, color: '#d8d0b0', size: 14, tag: 'archer', missile: 'arrow' },
+    ghost: { id: 'a1_ghost', name: 'Espectro', hp: 22, speed: 100, damage: 10, exp: 18, color: '#8080ff', size: 14, tag: 'ghost' },
+    goat: { id: 'a1_goat', name: 'Clan Lunar', hp: 40, speed: 100, damage: 17, exp: 22, color: '#806040', size: 16 },
+    brute: { id: 'a1_brute', name: 'Bestia gargantúa', hp: 75, speed: 70, damage: 24, exp: 34, color: '#604020', size: 22, tag: 'brute' }
+};
+for (const k in M) M[k].archetype = 'chaser';
+
+/** Jefes del Acto I (únicos con nombre, sus súbditos y sus afijos). */
+const BOSSES = [
+    { at: 120, id: 'b_corpsefire', name: 'Cadáver Ensangrentado', base: 'zombie', hp: 420, speed: 60, damage: 22, exp: 260, size: 26, minions: ['zombie', 5], affixes: ['spectral'], quote: 'La Guarida del Mal' },
+    { at: 270, id: 'b_bishibosh', name: 'Bishibosh', base: 'shaman', hp: 360, speed: 85, damage: 16, exp: 300, size: 22, minions: ['fallen', 8], affixes: ['fire', 'magicres'], tag: 'shaman', quote: 'Campo Frío' },
+    { at: 420, id: 'b_bloodraven', name: 'Cuervo de Sangre', base: 'archer', hp: 620, speed: 110, damage: 18, exp: 420, size: 22, minions: null, affixes: ['multishot'], tag: 'bloodraven', missile: 'firearrow', quote: 'El Cementerio' },
+    { at: 570, id: 'b_griswold', name: 'Griswold', base: 'zombie', hp: 1100, speed: 62, damage: 34, exp: 520, size: 26, minions: ['zombie', 4], affixes: ['cursed', 'strong'], quote: 'Tristram' },
+    { at: 720, id: 'b_smith', name: 'El Herrero', base: 'brute', hp: 1300, speed: 78, damage: 40, exp: 600, size: 28, minions: ['hunter', 4], affixes: ['strong'], quote: 'El Cuartel' },
+    { at: 900, id: 'b_andariel', name: 'Andariel', base: 'hunter', hp: 3600, speed: 98, damage: 38, exp: 2000, size: 34, minions: null, affixes: ['poisonres'], tag: 'andariel', quote: 'Doncella de la Angustia', final: true }
+];
+
+/** Zonas del acto: monstruos, tono del suelo y árboles. */
+const ZONES = [
+    { from: 0, name: 'PÁRAMO DE SANGRE', pool: { fallen: 4, zombie: 3, quill: 3, crow: 2 }, camp: 'fallen', shade: null, trees: 1 },
+    { from: 150, name: 'CAMPO FRÍO', pool: { fallen: 3, hunter: 3, crow: 3, archer: 2, quill: 1 }, camp: 'fallen', shade: 'rgba(40,60,90,0.12)', trees: 1 },
+    { from: 300, name: 'EL CEMENTERIO', pool: { skeleton: 4, zombie: 3, skarcher: 3, ghost: 2 }, camp: null, shade: 'rgba(20,15,40,0.32)', trees: 0.5 },
+    { from: 450, name: 'CAMPOS DE PIEDRA · TRISTRAM', pool: { fallen: 2, goat: 3, brute: 2, zombie: 2, skeleton: 2, quill: 1 }, camp: 'fallen', shade: 'rgba(60,40,20,0.14)', trees: 0.8 },
+    { from: 600, name: 'EL MONASTERIO', pool: { hunter: 3, archer: 3, ghost: 2, goat: 2, brute: 2 }, camp: null, shade: 'rgba(30,20,20,0.3)', trees: 0.4 },
+    { from: 750, name: 'LAS CATACUMBAS', pool: { ghost: 3, skeleton: 2, skarcher: 2, hunter: 3, archer: 2, brute: 1 }, camp: null, shade: 'rgba(0,0,0,0.5)', trees: 0 }
+];
+
+const AFFIX_NAMES = {
+    fast: 'Extra rápido',
+    strong: 'Extra fuerte',
+    fire: 'Encantado de fuego',
+    cold: 'Encantado de frío',
+    light: 'Encantado de rayos',
+    stone: 'Piel de piedra',
+    cursed: 'Maldito',
+    manaburn: 'Quemamaná',
+    spectral: 'Golpe espectral',
+    magicres: 'Resistente a la magia',
+    multishot: 'Disparo múltiple',
+    poisonres: 'Inmune al veneno'
+};
+const RANDOM_AFFIXES = ['fast', 'strong', 'fire', 'cold', 'light', 'stone', 'cursed', 'manaburn'];
+const UNIQUE_PREFIX = ['Sangre', 'Hueso', 'Muerte', 'Sombra', 'Grieta', 'Fuego', 'Hiel', 'Plaga', 'Ruina', 'Furia'];
+const UNIQUE_SUFFIX = ['Mordisco', 'Garra', 'Hacha', 'Aullido', 'Rasgador', 'Colmillo', 'Brasa', 'Tumba', 'Espina'];
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pickW = (pool) => {
+    let tot = 0;
+    for (const k in pool) tot += pool[k];
+    let r = Math.random() * tot;
+    for (const k in pool) {
+        r -= pool[k];
+        if (r <= 0) return k;
+    }
+    return Object.keys(pool)[0];
+};
+
+// ------------------------------------------------------- proyectiles de D2
+/** Proyectil enemigo con sprite de D2 (flechas, bolas de fuego, veneno…). */
+class D2EnemyMissile {
+    constructor(x, y, ang, o) {
+        this.x = x;
+        this.y = y;
+        this.vx = Math.cos(ang) * o.speed;
+        this.vy = Math.sin(ang) * o.speed;
+        this.damage = o.damage;
+        this.el = o.el || 'phys';
+        this.life = o.life || 2.6;
+        this.size = o.size || 7;
+        this.scale = o.scale || 1;
+        this.shouldRemove = false;
+        this.anim = new Animator('missiles', o.sprite || 'arrow');
+        this.anim.play('all');
+        this.anim.face(this.vx, this.vy);
+    }
+    update(dt, game) {
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        this.life -= dt;
+        this.anim.update(dt);
+        if (this.life <= 0) {
+            this.shouldRemove = true;
+            return;
+        }
+        const p = game.player;
+        if (Math.hypot(this.x - p.x, this.y - p.y) < p.size + this.size) {
+            this.shouldRemove = true;
+            if (p.invincible) return;
+            p.takeDamage(this.damage, game);
+            game.createFloatingText(Math.round(this.damage), p.x, p.y - 30, '#ff6644');
+            game.act1?.onElementalHit(this.el, this.damage);
+        }
+    }
+    render(ctx) {
+        if (!this.anim.draw(ctx, this.x, this.y + 8, { scale: this.scale * 0.85, blend: this.el !== 'phys' ? 'lighter' : null })) {
+            ctx.fillStyle = this.el === 'fire' ? '#ff8030' : this.el === 'poison' ? '#60ff40' : '#e0d0a0';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+}
+
+function shoot(game, e, o) {
+    const p = game.player;
+    const base = Math.atan2(p.y - e.y, p.x - e.x);
+    const n = o.count || 1;
+    const spread = o.spread ?? 0.18;
+    for (let i = 0; i < n; i++) {
+        const a = base + (i - (n - 1) / 2) * spread + rnd(-0.04, 0.04);
+        game.enemyProjectiles.push(
+            new D2EnemyMissile(e.x, e.y - 4, a, {
+                speed: o.speed || 330,
+                damage: o.damage,
+                sprite: o.sprite,
+                el: o.el,
+                scale: o.scale,
+                life: o.life
+            })
+        );
+    }
+    if (e.anim) {
+        e.anim.face(p.x - e.x, p.y - e.y);
+        e.anim.play('a1', true, 1.4);
+    }
+    game.sfx?.play(o.sfx || 'bow', 0.25, 0.08);
+}
+
+// ------------------------------------------------------- comportamientos
+/** Mantener distancia y disparar (arqueras, chamanes, ratas espinosas). */
+function rangedMove(e, dt, d, tx, ty, keep) {
+    const dir = d > keep + 40 ? 1 : d < keep - 40 ? -0.8 : 0;
+    // ligero desplazamiento lateral para no quedarse quietos
+    const side = Math.sin((e._phase || 0) + performance.now() / 900) * 0.45;
+    const sm = e.slowTimer > 0 ? 1 - (e.slowPct || 0) : 1;
+    return { vx: (tx * dir - ty * side) * e.speed * sm, vy: (ty * dir + tx * side) * e.speed * sm };
+}
+
+function behave(e, dt, game, d, dx, dy) {
+    const tag = e._tag;
+    if (!tag && !e._flee) return null;
+    const tx = d > 0 ? dx / d : 0;
+    const ty = d > 0 ? dy / d : 0;
+    const sm = e.slowTimer > 0 ? 1 - (e.slowPct || 0) : 1;
+    // Los Caídos huyen un momento cuando cae uno de los suyos (como en D2)
+    if (e._flee > 0) {
+        e._flee -= dt;
+        return { vx: -tx * e.speed * 1.15 * sm, vy: -ty * e.speed * 1.15 * sm };
+    }
+    const dmg = game.enemyDmgMult || 1;
+    e._cd = (e._cd ?? rnd(0.5, 2)) - dt;
+    switch (tag) {
+        case 'archer': {
+            if (e._cd <= 0 && d < 560) {
+                const multi = e._affix?.includes('multishot');
+                shoot(game, e, { damage: e.type.damage * dmg, sprite: e.type.missile || 'arrow', count: multi ? 3 : 1, speed: 380 });
+                e._cd = rnd(1.8, 2.6);
+            }
+            return rangedMove(e, dt, d, tx, ty, 300);
+        }
+        case 'quill': {
+            if (e._cd <= 0 && d < 380) {
+                shoot(game, e, { damage: e.type.damage * dmg, sprite: 'arrow', speed: 300, scale: 0.6, life: 1.4, sfx: 'hit_arrow' });
+                e._cd = rnd(2.2, 3.2);
+            }
+            return rangedMove(e, dt, d, tx, ty, 200);
+        }
+        case 'shaman': {
+            if (e._cd <= 0 && d < 480) {
+                shoot(game, e, { damage: e.type.damage * dmg * 1.2, sprite: 'firebolt', el: 'fire', speed: 260, sfx: 'firecast' });
+                e._cd = rnd(2.4, 3.4);
+            }
+            // resucita Caídos muertos cerca
+            e._rez = (e._rez ?? rnd(2, 4)) - dt;
+            if (e._rez <= 0) {
+                e._rez = e.boss ? 3.5 : 5;
+                game.act1?.reviveNear(e, 260, e.boss ? 3 : 1);
+            }
+            return rangedMove(e, dt, d, tx, ty, 240);
+        }
+        case 'crow': {
+            // ataca y se aleja volando
+            if (e._back > 0) {
+                e._back -= dt;
+                return { vx: (-tx * 0.9 + ty * 0.5) * e.speed * sm, vy: (-ty * 0.9 - tx * 0.5) * e.speed * sm };
+            }
+            if (d < e.size + game.player.size + 10) e._back = 0.7;
+            const w = Math.sin(performance.now() / 160 + (e._phase || 0)) * 0.6;
+            return { vx: (tx - ty * w) * e.speed * sm, vy: (ty + tx * w) * e.speed * sm };
+        }
+        case 'bloodraven': {
+            if (e._cd <= 0 && d < 620) {
+                shoot(game, e, { damage: e.type.damage * dmg, sprite: 'firearrow', el: 'fire', count: 3, spread: 0.22, speed: 400 });
+                e._cd = rnd(1.4, 2);
+            }
+            e._rez = (e._rez ?? 4) - dt;
+            if (e._rez <= 0) {
+                // levanta zombis de la tierra a su alrededor
+                e._rez = 9;
+                game.sfx?.play('raiseundead', 0.6);
+                game.act1?.spawnAround(e, 'zombie', 2, 90);
+            }
+            return rangedMove(e, dt, d, tx, ty, 330);
+        }
+        case 'andariel': {
+            if (e._cd <= 0 && d < 420) {
+                // rociada de veneno en abanico
+                shoot(game, e, { damage: e.type.damage * dmg * 0.45, sprite: 'poisonjav', el: 'poison', count: 7, spread: 0.16, speed: 300, life: 1.5, sfx: 'pois_hit' });
+                e._cd = rnd(2.6, 3.6);
+            }
+            return null; // persigue cuerpo a cuerpo
+        }
+        default:
+            return null;
+    }
+}
+
+// ------------------------------------------------------- director del acto
+export class Act1 {
+    constructor(game) {
+        this.game = game;
+        this.zoneIdx = -1;
+        this.campT = 25;
+        this.champT = 45;
+        this.uniqueT = 80;
+        this.bossesDone = new Set();
+        this.bossWarned = new Set();
+        this.completed = false;
+        this.shade = null;
+        this.shadeFrom = null;
+        this.shadeK = 1;
+        this.chill = 0;
+        this.poison = 0;
+        this.poisonDps = 0;
+        this.cursed = 0;
+        this.trees = [];
+        this.tiles = null;
+        this._load();
+    }
+
+    // ------------------------------------------------------------- recursos
+    _load() {
+        if (typeof Image === 'undefined') return;
+        fetch('./assets/d2/tiles/act1.json')
+            .then((r) => r.json())
+            .then((meta) => {
+                const g = new Image();
+                g.src = './assets/d2/tiles/' + meta.ground[meta.ground.length > 1 ? 1 : 0].file;
+                const t = new Image();
+                t.src = './assets/d2/tiles/' + meta.propsFile;
+                this.tiles = { meta, ground: g, trees: t, pattern: null };
+                g.onload = () => this._makePattern();
+                t.onload = () => this._placeTrees();
+            })
+            .catch(() => {});
+    }
+
+    _makePattern() {
+        const ctx = this.game.ctx;
+        const pat = ctx.createPattern(this.tiles.ground, 'repeat');
+        if (pat && typeof DOMMatrix !== 'undefined') pat.setTransform(new DOMMatrix().scale(DRAW_SCALE));
+        this.tiles.pattern = pat;
+    }
+
+    _placeTrees() {
+        const props = this.tiles.meta.props;
+        const W = CONFIG.ARENA_WIDTH;
+        const H = CONFIG.ARENA_HEIGHT;
+        const n = Math.round((W * H) / 420000);
+        const out = [];
+        let guard = 0;
+        while (out.length < n && guard++ < 500) {
+            const x = rnd(80, W - 80);
+            const y = rnd(140, H - 40);
+            if (Math.hypot(x - W / 2, y - H / 2) < 260) continue;
+            if (out.some((t) => Math.hypot(t.x - x, t.y - y) < 420)) continue;
+            const p = props[Math.floor(Math.random() * props.length)];
+            out.push({ x, y, p, a: 1, d: Math.random() });
+        }
+        this.trees = out;
+    }
+
+    // --------------------------------------------------------------- dibujo
+    drawGround(ctx) {
+        const cam = this.game.camera;
+        const x0 = cam.worldX - cam.x - 40;
+        const y0 = cam.worldY - cam.y - 40;
+        const w = CONFIG.CANVAS_WIDTH + 80;
+        const h = CONFIG.CANVAS_HEIGHT + 80;
+        if (this.tiles?.pattern) {
+            ctx.fillStyle = this.tiles.pattern;
+            ctx.fillRect(x0, y0, w, h);
+        } else {
+            ctx.fillStyle = '#1d1a12';
+            ctx.fillRect(x0, y0, w, h);
+        }
+        // tono de la zona (fundido al cambiar de zona)
+        if (this.shadeFrom && this.shadeK < 1) {
+            ctx.globalAlpha = 1 - this.shadeK;
+            ctx.fillStyle = this.shadeFrom;
+            ctx.fillRect(x0, y0, w, h);
+            ctx.globalAlpha = 1;
+        }
+        if (this.shade) {
+            ctx.globalAlpha = this.shadeK;
+            ctx.fillStyle = this.shade;
+            ctx.fillRect(x0, y0, w, h);
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    /** Árboles como actores (se ordenan por profundidad con los monstruos). */
+    actors() {
+        if (!this.tiles?.trees?.complete) return [];
+        const z = ZONES[Math.max(0, this.zoneIdx)];
+        return this.trees.filter((t) => t.d < z.trees);
+    }
+
+    renderTree(ctx, t) {
+        const p = t.p;
+        const s = DRAW_SCALE;
+        const pl = this.game.player;
+        // transparente si el héroe queda detrás del árbol
+        const behind = pl && pl.y < t.y && pl.y > t.y - p.ay * s && Math.abs(pl.x - t.x) < p.w * s * 0.45;
+        t.a += ((behind ? 0.4 : 1) - t.a) * 0.15;
+        ctx.save();
+        ctx.globalAlpha = t.a;
+        // sombra suave en la base
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(t.x, t.y, 60 * (p.size || 2) * 0.5, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(this.tiles.trees, p.x, p.y, p.w, p.h, t.x - p.ax * s, t.y - p.ay * s, p.w * s, p.h * s);
+        ctx.restore();
+    }
+
+    /** Nombres de campeones/únicos sobre la cabeza. */
+    renderNames(ctx) {
+        const hud = this.game.hud;
+        for (const e of this.game.enemies) {
+            if (!e._elite || e._elite === 'minion') continue;
+            const y = e.y - e.size * 3.2 - 30;
+            hud.text(ctx, e._label, e.x, y, { align: 'center', color: e._elite === 'champion' ? '#7a9cff' : '#c7b377', scale: 0.95 });
+        }
+    }
+
+    /** Barra superior del monstruo más importante (como al señalar en D2). */
+    renderTopBar(ctx) {
+        let best = null;
+        for (const e of this.game.enemies) {
+            if (!e._elite || !e._label) continue;
+            const pr = e._elite === 'boss' ? 3 : e._elite === 'unique' ? 2 : 1;
+            const d = Math.hypot(e.x - this.game.player.x, e.y - this.game.player.y);
+            if (d > 700) continue;
+            const sc = pr * 10000 - d;
+            if (!best || sc > best.sc) best = { e, sc };
+        }
+        if (!best) return;
+        const e = best.e;
+        const W = CONFIG.CANVAS_WIDTH;
+        const bw = 360;
+        const x = (W - bw) / 2;
+        const y = 14;
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillRect(x - 3, y - 3, bw + 6, 28);
+        ctx.fillStyle = '#5a0000';
+        ctx.fillRect(x, y, bw, 22);
+        ctx.fillStyle = '#b01010';
+        ctx.fillRect(x, y, bw * Math.max(0, e.hp / e.maxHp), 22);
+        ctx.strokeStyle = '#8a7a50';
+        ctx.strokeRect(x - 3, y - 3, bw + 6, 28);
+        ctx.restore();
+        const hud = this.game.hud;
+        const col = e._elite === 'champion' ? '#9ab0ff' : '#e8d8a0';
+        hud.text(ctx, e._label, W / 2, y + 4, { align: 'center', color: col, scale: 1.25 });
+        if (e._affix?.length) {
+            hud.text(ctx, e._affix.map((a) => AFFIX_NAMES[a]).join(', '), W / 2, y + 30, { align: 'center', color: '#c0c0c0', scale: 1.05 });
+        }
+    }
+
+    // ------------------------------------------------------------ creación
+    _make(key, x, y, hpMult, dmgMult, extra) {
+        const def = M[key];
+        const e = new Enemy(x, y, def, hpMult, dmgMult);
+        e._tag = def.tag || null;
+        e._phase = Math.random() * 6.28;
+        e._key = key;
+        e._hpMult = hpMult;
+        e._dmgMult = dmgMult;
+        if (extra) extra(e);
+        this.game.enemies.push(e);
+        return e;
+    }
+
+    _pos(dist) {
+        const p = this.game.player;
+        const a = Math.random() * Math.PI * 2;
+        const r = dist ?? CONFIG.SPAWN_RADIUS + Math.random() * 120;
+        return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
+    }
+
+    _applyAffixes(e, list) {
+        e._affix = list;
+        for (const a of list) {
+            if (a === 'fast') e.speed *= 1.55;
+            else if (a === 'strong') e.damage *= 1.9;
+            else if (a === 'stone') e.dr = Math.max(e.dr || 0, 0.5);
+            else if (a === 'magicres') e.elemRes = 0.4;
+            else if (a === 'poisonres') e.poisonImmune = true;
+        }
+    }
+
+    spawnChampions(hpMult, dmgMult) {
+        const z = ZONES[this.zoneIdx];
+        const key = pickW(z.pool);
+        const c = this._pos();
+        const n = 3 + Math.floor(Math.random() * 2);
+        const aff = Math.random() < 0.5 ? ['fast'] : [];
+        for (let i = 0; i < n; i++) {
+            this._make(key, c.x + rnd(-50, 50), c.y + rnd(-50, 50), hpMult * 3, dmgMult * 1.4, (e) => {
+                e._elite = 'champion';
+                e._label = 'Campeón ' + M[key].name.toLowerCase();
+                e.speed *= 1.2;
+                e.expValue *= 3;
+                e.d2 = { ...e.d2, tint: 'saturate(1.6) brightness(1.15) hue-rotate(200deg)' };
+                this._applyAffixes(e, aff);
+            });
+        }
+        this.game.sfx?.play('champion', 0.5);
+    }
+
+    spawnUnique(hpMult, dmgMult) {
+        const z = ZONES[this.zoneIdx];
+        const key = pickW(z.pool);
+        const c = this._pos();
+        const a1 = RANDOM_AFFIXES[Math.floor(Math.random() * RANDOM_AFFIXES.length)];
+        let a2 = RANDOM_AFFIXES[Math.floor(Math.random() * RANDOM_AFFIXES.length)];
+        if (a2 === a1 || Math.random() < 0.4) a2 = null;
+        const name =
+            UNIQUE_PREFIX[Math.floor(Math.random() * UNIQUE_PREFIX.length)] +
+            UNIQUE_SUFFIX[Math.floor(Math.random() * UNIQUE_SUFFIX.length)].toLowerCase() +
+            ' el ' +
+            ['Cruel', 'Profano', 'Maldito', 'Hambriento', 'Oscuro', 'Salvaje'][Math.floor(Math.random() * 6)];
+        this._make(key, c.x, c.y, hpMult * 6, dmgMult * 1.6, (e) => {
+            e._elite = 'unique';
+            e._label = name;
+            e.size *= 1.15;
+            e.expValue *= 8;
+            e.d2 = { ...e.d2, scale: (e.d2.scale || 1) * 1.15, tint: 'saturate(1.5) brightness(1.1) sepia(0.25)' };
+            this._applyAffixes(e, [a1, a2].filter(Boolean));
+        });
+        for (let i = 0; i < 4; i++) {
+            this._make(key, c.x + rnd(-60, 60), c.y + rnd(-60, 60), hpMult * 2, dmgMult * 1.2, (e) => {
+                e._elite = 'minion';
+                e.expValue *= 2;
+            });
+        }
+        this.game.sfx?.play('champion', 0.6);
+    }
+
+    spawnBoss(b, hpMult, dmgMult) {
+        const g = this.game;
+        const c = this._pos(CONFIG.SPAWN_RADIUS * 0.85);
+        const def = {
+            ...M[b.base],
+            id: b.id,
+            name: b.name,
+            hp: b.hp,
+            speed: b.speed,
+            damage: b.damage,
+            exp: b.exp,
+            size: b.size,
+            tag: b.tag || M[b.base].tag,
+            missile: b.missile || M[b.base].missile,
+            boss: true,
+            color: '#c7b377'
+        };
+        // escala con la dificultad pero sin el multiplicador de tiempo completo
+        const e = new Enemy(c.x, c.y, def, Math.max(1, hpMult * 0.55), Math.max(1, dmgMult * 0.6));
+        e._tag = def.tag || null;
+        e._elite = 'boss';
+        e._label = b.name;
+        e._boss = b;
+        e.ability = null; // las habilidades las llevan los comportamientos
+        this._applyAffixes(e, b.affixes || []);
+        g.enemies.push(e);
+        if (b.minions) {
+            const [k, n] = b.minions;
+            for (let i = 0; i < n; i++) {
+                this._make(k, c.x + rnd(-80, 80), c.y + rnd(-80, 80), hpMult * 2, dmgMult * 1.2, (m) => {
+                    m._elite = 'minion';
+                    m.expValue *= 2;
+                });
+            }
+        }
+        g.hud.showBanner(b.name.toUpperCase(), '#c7b377', 2.4);
+        g.audio?.bossSpawn?.();
+        g.shake?.(1.2);
+        g.haptics?.bossSpawn?.();
+    }
+
+    spawnAround(e, key, n, r) {
+        for (let i = 0; i < n; i++) {
+            const a = Math.random() * Math.PI * 2;
+            this._make(key, e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, e._hpMult || 1, e._dmgMult || 1);
+        }
+        this.game.createParticles(e.x, e.y, '#802020', 14);
+    }
+
+    /** El Chamán caído devuelve a la vida a los Caídos muertos cerca. */
+    reviveNear(e, r, max) {
+        let n = 0;
+        for (const c of this.game.corpses) {
+            if (n >= max) break;
+            if (c.raised || c.revived || c.typeId !== 'a1_fallen') continue;
+            if (Math.hypot(c.x - e.x, c.y - e.y) > r) continue;
+            c.revived = true;
+            c.shouldRemove = true;
+            this._make('fallen', c.x, c.y, c.hpMult || 1, c.dmgMult || 1);
+            this.game.ringFx?.(c.x, c.y, 40, '#ff6020');
+            n++;
+        }
+        if (n && e.anim) e.anim.play('a1', true, 1.2);
+    }
+
+    // ------------------------------------------------------- eventos
+    onKilled(e) {
+        const g = this.game;
+        if (e._key === 'fallen' || e._tag === 'shaman') {
+            for (const o of g.enemies) {
+                if (o._key === 'fallen' && o !== e && !o._elite && Math.hypot(o.x - e.x, o.y - e.y) < 220) o._flee = 1.1;
+            }
+        }
+        if (e._affix?.includes('fire')) {
+            // explosión de fuego al morir
+            g.ringFx?.(e.x, e.y, 90, '#ff7020');
+            g.sfx?.play('explode', 0.5);
+            const p = g.player;
+            if (Math.hypot(p.x - e.x, p.y - e.y) < 95 && !p.invincible) p.takeDamage(e.damage * 0.9, g);
+        }
+        if (e._affix?.includes('cold')) {
+            g.ringFx?.(e.x, e.y, 110, '#80c0ff');
+            const p = g.player;
+            if (Math.hypot(p.x - e.x, p.y - e.y) < 115) {
+                if (!p.invincible) p.takeDamage(e.damage * 0.5, g);
+                this.chill = Math.max(this.chill, 3);
+            }
+        }
+        if (e._boss) {
+            const b = e._boss;
+            g.hud.showBanner(`${b.name.toUpperCase()} HA CAÍDO`, '#c7b377', 2.6);
+            if (b.final && !this.completed) {
+                this.completed = true;
+                setTimeout(() => g.hud.showBanner('ACTO I COMPLETADO', '#ffd060', 3.5), 2700);
+                g.sfx?.play('levelup', 0.8);
+                g.ringFx?.(e.x, e.y, 220, '#ffd060');
+            }
+        }
+    }
+
+    onHurt(e, dmg) {
+        // Encantado de rayos: suelta chispas al recibir golpes
+        if (e._affix?.includes('light') && Math.random() < 0.25) {
+            const g = this.game;
+            for (let i = 0; i < 4; i++) {
+                const a = Math.random() * Math.PI * 2;
+                g.enemyProjectiles.push(new D2EnemyMissile(e.x, e.y, a, { speed: 240, damage: e.damage * 0.35, sprite: 'chargedbolt', el: 'light', life: 1.3 }));
+            }
+        }
+    }
+
+    /** Golpe cuerpo a cuerpo al héroe: afijos que maldicen o queman maná. */
+    onPlayerHit(e) {
+        const p = this.game.player;
+        if (e._affix?.includes('cursed') || e._affix?.includes('spectral')) this.cursed = 4;
+        if (e._affix?.includes('cold')) this.chill = Math.max(this.chill, 2);
+        if ((e._affix?.includes('manaburn') || e._tag === 'ghost') && p.maxMana > 0) {
+            p.mana = Math.max(0, p.mana - (e._tag === 'ghost' ? 3 : 8));
+        }
+        if (e._tag === 'andariel') this.onElementalHit('poison', e.damage);
+    }
+
+    onElementalHit(el, dmg) {
+        if (el === 'cold') this.chill = Math.max(this.chill, 2);
+        if (el === 'poison') {
+            this.poison = 3;
+            this.poisonDps = Math.max(this.poisonDps, dmg * 0.25);
+        }
+    }
+
+    /** Multiplicador de daño recibido (Amplificar daño de los malditos). */
+    get damageTakenMult() {
+        return this.cursed > 0 ? 1.5 : 1;
+    }
+
+    get speedMult() {
+        return this.chill > 0 ? 0.6 : 1;
+    }
+
+    // --------------------------------------------------------- bucle
+    update(dt, hpMult, dmgMult, spawnMult) {
+        const g = this.game;
+        const t = g.gameTime;
+        // zona actual
+        let zi = 0;
+        for (let i = 0; i < ZONES.length; i++) if (t >= ZONES[i].from) zi = i;
+        if (zi !== this.zoneIdx) {
+            this.shadeFrom = this.shade;
+            this.shade = ZONES[zi].shade;
+            this.shadeK = 0;
+            this.zoneIdx = zi;
+            g.hud.showBanner(ZONES[zi].name, '#c8b890', 2.6);
+            g.sfx?.play('portal', 0.4);
+        }
+        if (this.shadeK < 1) this.shadeK = Math.min(1, this.shadeK + dt / 3);
+        const z = ZONES[zi];
+
+        // oleada continua
+        const maxEnemies = Math.min(CONFIG.MAX_ENEMIES, 22 + Math.floor(t / 9));
+        const interval = Math.max(0.22, 1.15 - t / 220) / (spawnMult || 1);
+        this._acc = (this._acc || 0) + dt;
+        while (this._acc >= interval && g.enemies.length < maxEnemies) {
+            this._acc -= interval;
+            const p = this._pos();
+            this._make(pickW(z.pool), p.x, p.y, hpMult, dmgMult);
+        }
+        if (g.enemies.length >= maxEnemies) this._acc = Math.min(this._acc, interval);
+
+        // campamentos de Caídos con su chamán
+        this.campT -= dt;
+        if (this.campT <= 0) {
+            this.campT = rnd(28, 40);
+            if (z.camp) {
+                const c = this._pos();
+                this._make('shaman', c.x, c.y, hpMult, dmgMult);
+                if (t > 200) this._make('shaman', c.x + 30, c.y + 20, hpMult, dmgMult);
+                for (let i = 0; i < 5; i++) this._make('fallen', c.x + rnd(-70, 70), c.y + rnd(-70, 70), hpMult, dmgMult);
+            }
+        }
+        // campeones y únicos
+        this.champT -= dt;
+        if (this.champT <= 0) {
+            this.champT = rnd(40, 55);
+            this.spawnChampions(hpMult, dmgMult);
+        }
+        this.uniqueT -= dt;
+        if (this.uniqueT <= 0) {
+            this.uniqueT = rnd(70, 95);
+            this.spawnUnique(hpMult, dmgMult);
+        }
+        // jefes del acto
+        for (const b of BOSSES) {
+            if (t >= b.at - 5 && !this.bossWarned.has(b.id)) {
+                this.bossWarned.add(b.id);
+                g.audio?.bossWarn?.();
+                g.hud.showBanner(b.quote.toUpperCase(), '#a08060', 2);
+            }
+            if (t >= b.at && !this.bossesDone.has(b.id)) {
+                this.bossesDone.add(b.id);
+                this.spawnBoss(b, hpMult, dmgMult);
+            }
+        }
+        // estados del héroe
+        if (this.chill > 0) this.chill -= dt;
+        if (this.cursed > 0) this.cursed -= dt;
+        if (this.poison > 0) {
+            this.poison -= dt;
+            this._pt = (this._pt || 0) + dt;
+            if (this._pt >= 0.5) {
+                this._pt = 0;
+                const p = g.player;
+                const d = this.poisonDps * 0.5;
+                p.hp = Math.max(1, p.hp - d);
+                g.createFloatingText(Math.round(d), p.x, p.y - 30, '#60ff40');
+            }
+            if (this.poison <= 0) this.poisonDps = 0;
+        }
+    }
+}
+
+/** Gancho de comportamiento que llama Enemy.update. */
+Enemy.behave = behave;

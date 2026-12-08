@@ -279,6 +279,9 @@ export class Corpse {
         this.anim.dirVec = { ...(enemy.anim?.dirVec || { x: 0, y: 1 }) };
         this.anim.play('dt', true);
         this.maxHp = enemy.maxHp || 40; // para Explosión de cadáveres
+        this.typeId = enemy.type?.id || null; // el Chamán caído resucita Caídos
+        this.hpMult = enemy._hpMult || 1;
+        this.dmgMult = enemy._dmgMult || 1;
         this.life = 6;
         this.shouldRemove = false;
     }

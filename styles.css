@@ -591,6 +591,16 @@ canvas {
         display: block;
     }
 }
+/* Joystick dinámico: tenue en reposo, visible donde se toca */
+.joystick {
+    opacity: 0.35;
+    transition: opacity 0.15s;
+    z-index: 5;
+}
+.joystick.active {
+    opacity: 1;
+    transition: none;
+}
 
 /* iter-14: PWA install prompt slot. */
 .pwa-install-prompt {
@@ -1580,8 +1590,14 @@ body {
     background: #000;
 }
 #gameContainer {
-    box-shadow: 0 0 40px rgba(140, 30, 10, 0.35);
+    box-shadow: none;
     border-radius: 0;
+    max-width: none;
+    max-height: none;
+}
+#gameContainer canvas {
+    border: 0;
+    background: #000;
 }
 #startTitle,
 #gameOverTitle {
@@ -1867,4 +1883,24 @@ body {
     color: #fff;
     font-size: clamp(9px, 1.6vh, 14px);
     text-align: center;
+}
+
+/* 0.4: logros discretos a la derecha, sin tapar la barra del monstruo */
+.ach-toast-host {
+    top: 70px;
+    left: auto;
+    right: 14px;
+    transform: none;
+    width: min(270px, 40vw);
+    gap: 6px;
+}
+.ach-toast {
+    background: rgba(10, 8, 6, 0.88);
+    border: 1px solid #6b5a3a;
+    border-radius: 2px;
+    padding: 6px 8px;
+    font-size: 12px;
+}
+.ach-toast .ach-desc {
+    display: none;
 }

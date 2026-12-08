@@ -1,7 +1,7 @@
 {
     "name": "d2-resurrected-survivor",
     "productName": "D2 Resurrected Survivor",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Fangame sin ánimo de lucro: Diablo II + Vampire Survivors. Android y Windows.",
     "main": "electron/main.js",
     "private": true,
@@ -23,7 +23,8 @@
         "electron": "^33.0.0",
         "electron-builder": "^25.1.8",
         "@capacitor/filesystem": "^7.0.0",
-        "@capacitor/browser": "^7.0.0"
+        "@capacitor/browser": "^7.0.0",
+        "@capgo/capacitor-updater": "^7.53.0"
     },
     "build": {
         "appId": "com.moportor6.d2survivor",
@@ -42,5 +43,5 @@
             "icon": "resources/icon.ico"
         }
     },
-    "nativeVersion": 2
+    "nativeVersion": 3
 }

@@ -98,8 +98,23 @@ Leyenda: ✅ hecho · ❌ pendiente
 - ❌ Transformaciones de la Druida (Hombre lobo/Oso) con sprite propio → 0.5/0.7
 - ❌ Descripciones largas de algunas habilidades aparecen recortadas → 0.6 (menús)
 
+### 0.4 · Acto I en serio ✅
+- ✅ Pantalla completa a cualquier resolución (20:9, 16:9, 4:3…): sin franjas, HUD entero y nítido (dibuja a la resolución real del móvil)
+- ✅ Joystick táctil dinámico: nace donde tocas, sigue al dedo y no interfiere con el HUD ni los botones
+- ✅ Actualizador rápido: Android con descarga nativa en paralelo (copia de la APK lo que no cambia y baja solo lo nuevo); Windows baja 8 archivos a la vez desde el proceso principal. Solo pide APK/EXE cuando cambia la parte nativa
+- ✅ Suelo y árboles originales del Páramo de Sangre (losetas DT1 de D2, escaladas con IA y sin costuras)
+- ✅ Zonas del Acto I por tiempo: Páramo de Sangre → Campo Frío → Cementerio → Campos de Piedra/Tristram → Monasterio → Catacumbas, cada una con sus monstruos y su tono
+- ✅ Monstruos nuevos: cuervo inmundo, espectro, Clan Lunar, bestia gargantúa, arquera oscura, arquero esqueleto (sprites escalados con IA y sus sonidos)
+- ✅ Comportamientos de D2: el Chamán resucita Caídos y lanza fuego, los Caídos huyen al morir uno de los suyos, arqueras y ratas espinosas disparan, cuervos atacan y se alejan, espectros queman maná
+- ✅ Campeones (azules) y únicos (dorados, con nombre y súbditos) con afijos: Extra rápido, Extra fuerte, Encantado de fuego/frío/rayos, Piel de piedra, Maldito, Quemamaná
+- ✅ Jefes: Cadáver Ensangrentado (2:00), Bishibosh (4:30), Cuervo de Sangre (7:00, flechas de fuego y levanta zombis), Griswold (9:30), El Herrero (12:00) y Andariel (15:00, rociada de veneno) → "Acto I completado"
+- ✅ Barra superior del monstruo con nombre y afijos, nombres sobre élites, en la fuente de D2
+- ❌ Los mapas no son las zonas reales de D2 (es un campo abierto que cambia de zona por tiempo) → mapas con planos DS1 en la Fase 2 (historia)
+- ❌ Los jefes no tienen todavía sus voces ni su cinemática → Fase 2/3
+- ❌ Andariel no tiene aún su aura de fuego ni los súbditos de las Catacumbas
+
 ### Pendiente
-- ❌ 0.4 Acto I · ❌ 0.5 Botín · ❌ 0.6 Menús · ❌ 0.7 Survivor completo
+- ❌ 0.5 Botín · ❌ 0.6 Menús · ❌ 0.7 Survivor completo
 - ❌ 0.8–0.95 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.7)
@@ -108,7 +123,7 @@ Leyenda: ✅ hecho · ❌ pendiente
 | --- | --- | --- |
 | **0.2 · Núcleo D2** | HUD real de D2 (panel inferior, globos de vida/maná, cinturón, fuente D2). Stats, maná, regeneración y pociones como en D2. Ataque inicial por clase (tabla), Golpe Devastador y auto-asignación de puntos por clase. Sonidos básicos (golpes, pociones, muerte). | d2data, d2sfx |
 | **0.3 · Habilidades** | Árbol de habilidades **idéntico al original** (panel, 3 pestañas por clase, iconos, requisitos de nivel y prerrequisitos, sinergias). Entran las habilidades clave de cada pestaña como armas automáticas, con los espacios 6 activas + 4 pasivas (+ aura del Paladín); las de teletransporte o salto se quedan en el árbol bloqueadas o sustituidas. **Auto-aprender** con build típica por clase, con un botón llamativo: al activarlo, brillo dorado, partículas de fuego, sonido de subida de nivel y aviso en pantalla; al desactivarlo, se apaga con humo y sonido grave. Efectos de hechizo originales (missiles) y sus sonidos. | d2data, d2sfx |
-| **0.4 · Acto I en serio** | Suelo y decorado reales del Páramo de Sangre. Oleadas con comportamiento de D2 (el Chamán revive Caídos, Pícaras arqueras…). Campeones y únicos con afijos (Extra Rápido, Encantado de Fuego…). Jefes: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold y Andariel como final de 15 min. | d2data |
+| **0.4 · Acto I en serio** | Pantalla completa a cualquier resolución (sin franjas ni HUD recortado), joystick táctil dinámico y actualizador rápido (descarga nativa en paralelo, solo lo cambiado). Suelo y decorado reales del Páramo de Sangre. Oleadas con comportamiento de D2 (el Chamán revive Caídos, Pícaras arqueras…). Campeones y únicos con afijos (Extra Rápido, Encantado de Fuego…). Jefes: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold y Andariel como final de 15 min. | d2data |
 | **0.5 · Botín e inventario** | Inventario de D2 con rejilla e iconos reales, colores de rareza, oro, runas y palabras rúnicas, alijo entre partidas. El equipo cambia el aspecto del héroe (armadura ligera/media/pesada, cascos, armas). | d2data, d2char |
 | **0.6 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. **Menú gráfico**: FPS (30/60/120/sin límite), escala de resolución, calidad de sprites (IA/original), efectos, sombras, radio de luz, temblor, números de daño, idioma, audio y controles. Música original. | d2data, d2music |
 | **0.7 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
@@ -120,6 +135,24 @@ Leyenda: ✅ hecho · ❌ pendiente
 Estructura: zonas como mapas con objetivo (no mundo abierto con rutas complejas), con el ritmo de combate
 del survivor y la narrativa de D2. Así los dos modos comparten sistemas y no se pisan.
 
+**Muchos mundos, solo los esenciales**: cada zona clave de la historia es su propio mapa, con su suelo,
+decorado y monstruos reales sacados de los MPQ (losetas DT1 y planos DS1 originales). No se hace todo el
+mapa de D2 pieza a pieza: entran las zonas donde pasa la historia y sus misiones. Cada misión se cierra
+con su **cinemática o escena oficial** de D2 y los diálogos con voz original.
+
+Zonas previstas por acto (cada una con su misión y su jefe o evento):
+- **Acto I**: Campamento de las Pícaras · Páramo de Sangre + Guarida del Mal · Campo Frío + Cementerio
+  (Cuervo de Sangre) · Campos de Piedra + Tristram (rescate de Deckard Cain) · Torre Olvidada (Condesa) ·
+  Cuartel/Herrero (Malus) · Catacumbas (Andariel) → cinemática del final del Acto I.
+- **Acto II**: Lut Gholein · Alcantarillas (Radament) · Palacio y Santuario Arcano · Tumbas de Tal Rasha
+  (Duriel) → cinemática del Acto II.
+- **Acto III**: Kurast · Selva (Khalim y sus partes) · Templos · Travincal (Consejo) · Durance del Odio
+  (Mefisto) → cinemática del Acto III.
+- **Acto IV**: Fortaleza del Pandemonio · Llanuras de la Desesperación (Izual) · Río de Llamas (Forja
+  Infernal) · Santuario del Caos (Diablo) → cinemática del Acto IV.
+- **Acto V**: Harrogath · Asedio y Barricada (Shenk) · Monte Arreat (Anya, Nihlathak) · Cumbre (Ancianos) ·
+  Fortaleza de la Piedra del Mundo (Baal) → cinemática final.
+
 | Ver. | Qué se hace | MPQ |
 | --- | --- | --- |
 | **0.8 · Acto I historia** | Campamento de las Pícaras como base (Akara, Charsi, Kashya, Gheed, Warriv, Deckard Cain con sus paneles). Misiones: Guarida del Mal, Cementerio, Piedras de Cairn/Tristram, Torre Olvidada, Herrero, Andariel. Diálogos con voces originales. Mercenaria pícara opcional. | d2data, d2speech |
@@ -130,7 +163,8 @@ del survivor y la narrativa de D2. Así los dos modos comparten sistemas y no se
 
 Las cinemáticas originales están en `d2video.mpq` y `d2xvideo.mpq` (formato Bink); ffmpeg las convierte a WebM.
 
-- **Historia**: intro y las cinemáticas entre actos, cada una en su sitio.
+- **Historia**: intro y las cinemáticas oficiales entre actos, cada una al cerrar la misión que la dispara
+  (Andariel → fin del Acto I, Duriel → Acto II, Mefisto → Acto III, Diablo → Acto IV, Baal → final).
 - **Survivor**: la cinemática de cada acto se ve al desbloquear su zona, y la final al vencer a Baal.
 - Siempre se pueden saltar y volver a ver desde el menú.
 

@@ -233,7 +233,7 @@ export class Player {
         return Math.max(0.2, mult);
     }
     getSpeedMult() {
-        return this._passiveMult('speedMult') * (1 + (this.rpg?.mods.speedPct ?? 0));
+        return this._passiveMult('speedMult') * (1 + (this.rpg?.mods.speedPct ?? 0)) * (Player.chillMult?.() ?? 1);
     }
     getExpMult() {
         return this._passiveMult('expMult') * (1 + (this.rpg?.mods.expPct ?? 0));
@@ -303,6 +303,7 @@ export class Player {
             game?.createFloatingText?.('Miss!', this.x, this.y - 30, '#88ffcc');
             return;
         }
+        damage *= game?.act1?.damageTakenMult ?? 1; // Amplificar daño (monstruos malditos)
         const afterArmor = Math.max(1, damage - this.getArmor());
         const taken = Math.max(1, afterArmor * (1 - this.getDamageReduction()));
         this.hp -= taken;
@@ -645,6 +646,14 @@ export class Enemy {
             vx = tx * this.speed * slowMult;
             vy = ty * this.speed * slowMult;
         }
+        // Comportamientos de D2 (Acto I): arqueras, chamanes, cuervos, huida de los Caídos…
+        if (Enemy.behave && (this._tag || this._flee)) {
+            const o = Enemy.behave(this, dt, game, d, dx, dy);
+            if (o) {
+                vx = o.vx;
+                vy = o.vy;
+            }
+        }
 
         this.x += vx * dt;
         this.y += vy * dt;
@@ -691,6 +700,11 @@ export class Enemy {
             if (st.tap) Enemy.onLifeTap?.(dmg * st.tap);
         }
         if (Enemy.elemTakenAll && opts?.el && opts.el !== 'phys') dmg *= 1 + Enemy.elemTakenAll;
+        // Afijos: Piel de piedra, Resistente a la magia, Inmune al veneno
+        if (this.dr) dmg *= 1 - this.dr;
+        if (this.elemRes && opts?.el && opts.el !== 'phys') dmg *= 1 - this.elemRes;
+        if (this.poisonImmune && opts?.el === 'poison') dmg = 0;
+        Enemy.onHurt?.(this, dmg);
         if (this.shielded && this.shieldHp > 0) {
             const reduction = this.type.damageReduction ?? 0.5;
             dmg = damage * (1 - reduction);

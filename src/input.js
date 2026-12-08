@@ -179,11 +179,11 @@ export class InputManager {
         if (this.joystick) this.joystick.destroy();
     }
 
-    attachJoystick(joystickEl, knobEl) {
+    attachJoystick(joystickEl, knobEl, opts = {}) {
         this.joystick = new VirtualJoystick(joystickEl, knobEl, (vx, vy) => {
             this.touchVec.x = vx;
             this.touchVec.y = vy;
-        });
+        }, opts);
     }
 
     /**
@@ -317,50 +317,128 @@ function _defaultGetGamepads() {
 }
 
 class VirtualJoystick {
-    constructor(base, knob, cb) {
+    /**
+     * Joystick táctil dinámico: aparece donde el dedo toca la pantalla (no en
+     * un sitio fijo) y sigue a ese mismo dedo aunque haya otros toques. Si el
+     * dedo se aleja más del radio, la base lo sigue para no perder el control.
+     * `opts.zone` es el área táctil (el contenedor del juego) y
+     * `opts.ignore(x, y, target)` deja pasar toques al HUD, botones y menús.
+     */
+    constructor(base, knob, cb, opts = {}) {
         this.base = base;
         this.knob = knob;
         this.cb = cb;
         this.active = false;
+        this.touchId = null;
         this.cx = 0;
         this.cy = 0;
         this.maxR = 60;
+        const zone = opts.zone || base;
+        const ignore = opts.ignore || (() => false);
+        const floating = !!opts.zone;
 
-        const start = (e) => {
-            this.active = true;
-            const t = e.touches ? e.touches[0] : e;
-            const rect = base.getBoundingClientRect();
-            this.cx = rect.left + rect.width / 2;
-            this.cy = rect.top + rect.height / 2;
-            this._update(t.clientX, t.clientY);
-            e.preventDefault();
+        const place = (x, y) => {
+            if (!floating) return;
+            const zr = (base.offsetParent || zone).getBoundingClientRect();
+            base.style.left = `${x - zr.left - base.offsetWidth / 2}px`;
+            base.style.top = `${y - zr.top - base.offsetHeight / 2}px`;
+            base.style.bottom = 'auto';
         };
-        const move = (e) => {
-            if (!this.active) return;
-            const t = e.touches ? e.touches[0] : e;
+        const begin = (x, y) => {
+            this.active = true;
+            base.classList.add('active');
+            if (floating) {
+                place(x, y);
+                this.cx = x;
+                this.cy = y;
+            } else {
+                const rect = base.getBoundingClientRect();
+                this.cx = rect.left + rect.width / 2;
+                this.cy = rect.top + rect.height / 2;
+            }
+            this.maxR = Math.max(40, (base.getBoundingClientRect().width || 120) * 0.42);
+            this._update(x, y);
+        };
+        const findTouch = (list) => {
+            for (let i = 0; i < list.length; i++) if (list[i].identifier === this.touchId) return list[i];
+            return null;
+        };
+        const tStart = (e) => {
+            if (this.active) return;
+            const t = e.changedTouches[0];
+            if (!t) return;
+            if (floating && ignore(t.clientX, t.clientY, e.target)) return;
+            this.touchId = t.identifier;
+            begin(t.clientX, t.clientY);
+            if (e.cancelable) e.preventDefault();
+        };
+        const tMove = (e) => {
+            if (!this.active || this.touchId === null) return;
+            const t = findTouch(e.changedTouches);
+            if (!t) return;
+            this._follow(t.clientX, t.clientY, floating ? place : null);
             this._update(t.clientX, t.clientY);
-            e.preventDefault();
+            if (e.cancelable) e.preventDefault();
+        };
+        const tEnd = (e) => {
+            if (this.touchId === null || !findTouch(e.changedTouches)) return;
+            end();
         };
         const end = () => {
             this.active = false;
+            this.touchId = null;
+            base.classList.remove('active');
             knob.style.transform = 'translate(-50%, -50%)';
+            if (floating) {
+                // vuelve a su sitio de reposo
+                base.style.left = '';
+                base.style.top = '';
+                base.style.bottom = '';
+            }
             cb(0, 0);
         };
-
-        base.addEventListener('touchstart', start, { passive: false });
-        window.addEventListener('touchmove', move, { passive: false });
-        window.addEventListener('touchend', end);
-        base.addEventListener('mousedown', start);
-        window.addEventListener('mousemove', move);
-        window.addEventListener('mouseup', end);
-        this._cleanup = () => {
-            base.removeEventListener('touchstart', start);
-            window.removeEventListener('touchmove', move);
-            window.removeEventListener('touchend', end);
-            base.removeEventListener('mousedown', start);
-            window.removeEventListener('mousemove', move);
-            window.removeEventListener('mouseup', end);
+        const mStart = (e) => {
+            this.touchId = 'mouse';
+            begin(e.clientX, e.clientY);
+            e.preventDefault();
         };
+        const mMove = (e) => {
+            if (!this.active || this.touchId !== 'mouse') return;
+            this._update(e.clientX, e.clientY);
+        };
+        const mEnd = () => {
+            if (this.touchId === 'mouse') end();
+        };
+
+        zone.addEventListener('touchstart', tStart, { passive: false });
+        window.addEventListener('touchmove', tMove, { passive: false });
+        window.addEventListener('touchend', tEnd);
+        window.addEventListener('touchcancel', tEnd);
+        base.addEventListener('mousedown', mStart);
+        window.addEventListener('mousemove', mMove);
+        window.addEventListener('mouseup', mEnd);
+        this._cleanup = () => {
+            zone.removeEventListener('touchstart', tStart);
+            window.removeEventListener('touchmove', tMove);
+            window.removeEventListener('touchend', tEnd);
+            window.removeEventListener('touchcancel', tEnd);
+            base.removeEventListener('mousedown', mStart);
+            window.removeEventListener('mousemove', mMove);
+            window.removeEventListener('mouseup', mEnd);
+        };
+    }
+
+    /** Si el dedo sale del radio, la base se desplaza tras él. */
+    _follow(x, y, place) {
+        if (!place) return;
+        const dx = x - this.cx;
+        const dy = y - this.cy;
+        const d = Math.hypot(dx, dy);
+        const lim = this.maxR * 1.25;
+        if (d <= lim) return;
+        this.cx += (dx / d) * (d - lim);
+        this.cy += (dy / d) * (d - lim);
+        place(this.cx, this.cy);
     }
 
     _update(x, y) {
