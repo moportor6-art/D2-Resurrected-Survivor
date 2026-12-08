@@ -15,6 +15,7 @@ import { loadBitmap } from './d2sprites.js';
 import { CLASSES } from './rpg-data.js';
 import { NAME_MAX, createChar, currentCharId, deleteChar, loadChars, nameError, runLabel, setCurrentChar } from './d2chars.js';
 import { confirmD2, safeTap } from './d2confirm.js';
+import { CINEMATICS, playCinematics } from './d2cine.js';
 
 const DIR = './assets/d2/front/';
 const W = 800;
@@ -242,9 +243,21 @@ export class D2Front {
         return c;
     }
 
+    /** Reproduce cinemáticas sobre el menú (la música se pausa mientras). */
+    playCine(ids) {
+        const m = this.game.music;
+        this.cine = true;
+        m?.pause();
+        return playCinematics(ids).then(() => {
+            this.cine = false;
+            m?.resume();
+        });
+    }
+
     show() {
         if (this.visible) return;
         this.visible = true;
+        if (!this.cine) this.game.music?.play('introedit');
         this.root.style.display = 'block';
         this._fit();
         this.go('main');
@@ -288,7 +301,7 @@ export class D2Front {
     _want() {
         if (!ASSETS) return;
         const s = this.screen;
-        if (s === 'main' || s === 'opts' || s === 'modes' || s === 'help') want(['logo_black_l', 'logo_black_r', 'logo_fire_l', 'logo_fire_r']);
+        if (s === 'main' || s === 'opts' || s === 'modes' || s === 'help' || s === 'cine') want(['logo_black_l', 'logo_black_r', 'logo_fire_l', 'logo_fire_r']);
         else if (s === 'select') want([...new Set(loadChars().map((c) => c.classId + '_nu1'))]);
         else if (s === 'create') {
             want(['fire', ...Object.keys(POS).flatMap((c) => [c + '_nu1', c + '_nu2'])]);
@@ -326,7 +339,12 @@ export class D2Front {
             b.disabled = !enabled;
             const rec = { kind, x, y, w, h, label, enabled, el: b };
             b.addEventListener('pointerdown', () => (this.pressed = rec));
-            b.addEventListener('pointerleave', () => this.pressed === rec && (this.pressed = null));
+            b.addEventListener('pointerleave', () => {
+                if (this.pressed === rec) this.pressed = null;
+                if (this.hoverBtn === rec) this.hoverBtn = null;
+            });
+            // 0.82: en PC, el botón bajo el ratón cambia de tinte
+            b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && rec.enabled && (this.hoverBtn = rec));
             safeTap(b, () => {
                 this.pressed = null;
                 if (!rec.enabled) return;
@@ -351,8 +369,11 @@ export class D2Front {
                 ['UN JUGADOR', () => this.go('select')],
                 ['OPCIONES', () => this.go('opts')],
                 ['MODOS DE JUEGO', () => this.go('modes')],
-                ['LOGROS Y AYUDA', () => this.go('help')]
+                ['LOGROS Y AYUDA', () => this.go('help')],
+                ['CINEMÁTICAS', () => this.go('cine')]
             ]);
+        } else if (s === 'cine') {
+            menu(CINEMATICS.map((c) => [c.title.toUpperCase(), () => this.playCine([c.id])]), 'main');
         } else if (s === 'opts') {
             menu([
                 ['SONIDO', () => g.soundPanel?.open()],
@@ -526,7 +547,7 @@ export class D2Front {
     _onKey(e) {
         if (!this.visible || (document.activeElement === this.name && e.key !== 'Escape')) return;
         if (e.key === 'Escape') {
-            const back = { opts: 'main', modes: 'main', help: 'main', select: 'main', create: loadChars().length ? 'select' : 'main' };
+            const back = { cine: 'main', opts: 'main', modes: 'main', help: 'main', select: 'main', create: loadChars().length ? 'select' : 'main' };
             if (back[this.screen]) {
                 e.preventDefault();
                 this.go(back[this.screen]);
@@ -590,11 +611,11 @@ export class D2Front {
             return;
         }
         const s = this.screen;
-        const bg = { main: 'menu', opts: 'menu', modes: 'menu', help: 'menu', select: 'select', create: 'create' }[s];
+        const bg = { cine: 'menu', main: 'menu', opts: 'menu', modes: 'menu', help: 'menu', select: 'select', create: 'create' }[s];
         const ext = this._extBg(bg);
         if (ext) ctx.drawImage(ext, -this.ox, 0, this.VW, H);
         const f = Math.floor(this.t * FPS);
-        if (s === 'main' || s === 'opts' || s === 'modes' || s === 'help') {
+        if (s === 'main' || s === 'opts' || s === 'modes' || s === 'help' || s === 'cine') {
             for (const n of ['logo_black_l', 'logo_black_r', 'logo_fire_l', 'logo_fire_r']) drawAnim(ctx, n, f, LOGO[0], LOGO[1]);
             this._txt('Fangame sin ánimo de lucro', W / 2, 578, { align: 'center', font: 'font16', scale: 0.55, color: '#8a8070' });
             if (this.version) this._txt('v' + this.version, 10 - this.ox, 578, { font: 'font16', scale: 0.55, color: '#8a8070' });
@@ -607,14 +628,17 @@ export class D2Front {
         const states = ASSETS.meta.buttons[b.kind] || [];
         const down = this.pressed === b && states.length > 1;
         const im = ASSETS.img[states[down ? 1 : 0]];
+        const hov = this.hoverBtn === b && b.el?.isConnected;
+        if (hov) ctx.filter = 'brightness(1.35) sepia(0.55) saturate(1.6)';
         if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h);
+        ctx.filter = 'none';
         const lines = b.kind === 'tall' ? this._wrap(b.label, 16) : [b.label];
         const sc = b.kind === 'cancel' ? 0.34 : 0.5;
         const lh = 17;
         const y0 = b.y + b.h / 2 - (lines.length * lh) / 2 + (down ? 2 : 0) - 1;
         ctx.globalAlpha = b.enabled ? 1 : 0.45;
         lines.forEach((ln, i) =>
-            this._txt(ln, b.x + b.w / 2 + (down ? -1 : 0), y0 + i * lh, { align: 'center', font: 'font30', scale: sc, color: '#161616', shadow: false })
+            this._txt(ln, b.x + b.w / 2 + (down ? -1 : 0), y0 + i * lh, { align: 'center', font: 'font30', scale: sc, color: hov ? '#4a1200' : '#050505', shadow: false })
         );
         ctx.globalAlpha = 1;
     }
@@ -699,7 +723,10 @@ export function installFront(game) {
         hide();
         front.hide();
     };
-    if (ui.els.startScreen?.style.display !== 'none') front.show();
+    if (ui.els.startScreen?.style.display !== 'none') {
+        front.show();
+        front.playCine(CINEMATICS.map((c) => c.id)); // 0.82: intros al abrir, se saltan con un toque o tecla
+    }
     loadAssets();
     return front;
 }

@@ -173,6 +173,8 @@ export class D2EscMenu {
             row.type = 'button';
             row.appendChild(d2Label(it.label, size));
             row.addEventListener('pointerdown', () => this._select(i));
+            // 0.82: en PC el pentagrama sigue al ratón
+            row.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && this._select(i));
             safeTap(row, () => {
                 this._select(i);
                 this.sfx?.play?.('button', 0.5);

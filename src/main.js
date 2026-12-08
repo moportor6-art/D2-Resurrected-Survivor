@@ -46,6 +46,7 @@ import { castableSupport, effLevel, transformOf } from './d2skills.js';
 import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { D2EscMenu, loadMenuAssets } from './d2menu.js';
 import { installFront } from './d2front.js';
+import { D2Music } from './d2music.js';
 import { drawAutomap, loadAutomap, saveAutomap } from './d2automap.js';
 import { applyRun, currentCharId, getChar, snapshotRun, updateChar } from './d2chars.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
@@ -190,6 +191,11 @@ export class Game {
 
         // Audio + input + UI
         this.audio = new AudioEngine(this.save.settings);
+        this.music = new D2Music(this.save.settings); // 0.82: música original de D2
+        {
+            const av = this.audio.applyVolumes.bind(this.audio);
+            this.audio.applyVolumes = () => (av(), this.music.refresh());
+        }
         // Sonidos originales de D2. Los efectos sintetizados de la plantilla se
         // redirigen a ellos; la música sintetizada se apaga hasta la de D2 (0.6).
         this.sfx = new D2Sfx(() => {
@@ -988,6 +994,7 @@ export class Game {
         this.minions = [];
         // Acto I (0.4): zonas, monstruos con comportamiento de D2, élites y jefes
         this.act1 = this.rpg ? new Act1(this) : null;
+        if (!this.act1) this.music.stop();
         Enemy.onHurt = this.act1 ? (e, d) => this.act1?.onHurt(e, d) : null;
         Player.chillMult = this.act1 ? () => this.act1?.speedMult ?? 1 : null;
         Player.chillCd = this.act1 ? () => (this.act1?.chill > 0 ? 1.5 : 1) : null;

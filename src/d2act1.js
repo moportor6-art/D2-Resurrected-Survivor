@@ -14,6 +14,7 @@ import { Enemy } from './entities.js';
 import { Animator, ENEMY_SPRITES, D2_PX, spriteSet, loadBitmap } from './d2sprites.js';
 import { GFX } from './gfx.js';
 import { monsterHits, playerRes } from './d2rules.js';
+import { ZONE_MUSIC, BOSS_MUSIC } from './d2music.js';
 
 // ------------------------------------------------------------------ sprites
 Object.assign(ENEMY_SPRITES, {
@@ -295,6 +296,7 @@ export class Act1 {
     constructor(game) {
         this.game = game;
         this.zoneIdx = -1;
+        this._bossMusic = null;
         this.campT = 25;
         this.champT = 45;
         this.uniqueT = 80;
@@ -612,6 +614,7 @@ export class Act1 {
         // escala con la dificultad pero sin el multiplicador de tiempo completo
         const e = new Enemy(c.x, c.y, def, Math.max(1, hpMult * 0.55), Math.max(1, dmgMult * 0.6));
         e._tag = def.tag || null;
+        if (BOSS_MUSIC[e._tag]) g.music?.play((this._bossMusic = BOSS_MUSIC[e._tag]));
         e._elite = 'boss';
         e._label = b.name;
         e._boss = b;
@@ -762,6 +765,7 @@ export class Act1 {
             this.zoneIdx = zi;
             g.hud.showBanner(ZONES[zi].name, '#c8b890', 2.6);
             g.sfx?.play('portal', 0.4);
+            if (!this._bossMusic) g.music?.play(ZONE_MUSIC[zi]);
         }
         if (this.shadeK < 1) this.shadeK = Math.min(1, this.shadeK + dt / 3);
         const z = ZONES[zi];

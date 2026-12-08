@@ -483,13 +483,14 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ✅ *(decidido)* **Rayo sagrado y Santuario** siguen dañando a todo (excepción a la regla de D2: el Paladín no tiene
   más ataques a distancia)
 
-### 0.82 · Cinemáticas y música ❌ (siguiente)
-- ❌ Intro de Diablo II y de Lord of Destruction al abrir el juego (se pueden saltar y volver a ver)
-- ❌ Música original por zona y del menú
+### 0.82 · Cinemáticas y música ✅
+- ✅ Intro de Diablo II y de Lord of Destruction al abrir el juego (se saltan con un toque o tecla; menú CINEMÁTICAS para volver a verlas)
+- ✅ Música original por zona del Acto I, del menú y de Andariel, con fundido
+- ✅ Letra de los menús de D2 más viva y tinte al pasar el ratón en PC
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

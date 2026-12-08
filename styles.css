@@ -2415,6 +2415,7 @@ body {
     gap: min(4.5vh, 26px);
 }
 .d2esc-item {
+    transition: filter 0.12s;
     background: none;
     border: 0;
     padding: 4px 10px;
@@ -2784,4 +2785,58 @@ canvas.d2pent {
     line-height: 1;
     pointer-events: none;
     filter: drop-shadow(0 0 1px #000);
+}
+
+/* 0.82: letra de los menús de D2 más viva, y tinte al pasar el ratón (solo PC) */
+.d2txt canvas {
+    filter: brightness(1.3) saturate(1.45) contrast(1.1) drop-shadow(0 0 3px rgba(0, 0, 0, 0.9));
+}
+@media (hover: hover) and (pointer: fine) {
+    .d2esc-item:hover .d2txt canvas,
+    .d2opts .d2opts-row:hover .d2txt canvas,
+    .d2opts-buttons button:hover .d2txt canvas {
+        filter: brightness(1.6) sepia(0.6) saturate(2.4) hue-rotate(-12deg) drop-shadow(0 0 6px rgba(255, 140, 40, 0.65));
+    }
+    .rpg-window .rpg-act:hover:not(:disabled),
+    .rpg-window .rpg-close:hover,
+    .rpg-window .rpg-plus:hover:not(:disabled),
+    .d2opts .d2opts-arrow:hover {
+        filter: brightness(1.3) sepia(0.5) saturate(1.6);
+    }
+}
+
+/* 0.82: cinemáticas */
+.d2cine {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+}
+.d2cine video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+.d2cine-hint {
+    position: absolute;
+    bottom: 4%;
+    width: 100%;
+    text-align: center;
+    color: #c7b377;
+    font: 15px Georgia, 'Times New Roman', serif;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+.d2cine-hint.fade {
+    animation: d2cineFade 4s forwards;
+}
+@keyframes d2cineFade {
+    0%, 70% { opacity: 1; }
+    100% { opacity: 0; }
 }
