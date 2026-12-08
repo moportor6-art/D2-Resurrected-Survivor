@@ -190,8 +190,37 @@ escalado en cada fotograma, lienzo a 2x).
 - ❌ El equipo cambia el aspecto del héroe (capas de armadura del sprite) → 0.65
 - ❌ Preguntar antes de cambiar un único por algo mejor (ahora simplemente no se toca) → 0.65
 
+### 0.6.1 · Botín en el suelo como D2 y menú siempre a la vista ❌ (siguiente)
+**Menú del HUD**
+- ❌ Los botones de Personaje, Inventario, Habilidades y Menú (minipanel de D2) visibles desde el inicio; el botón de la
+  flecha del panel los oculta y los vuelve a mostrar (se recuerda la elección)
+
+**Botín en el suelo como el original**
+- ❌ Los objetos caen con su animación original de "voltereta" (flp\*.dc6 de d2data, 256 objetos) y su sonido de caída
+  (sfx/item: anillo, amuleto, runa, gema, talismán, armadura, arma…)
+- ❌ Etiqueta con el nombre sobre cada objeto, con los colores de D2: blanco normal, gris con ranuras, azul mágico,
+  amarillo raro, dorado único, verde conjunto, naranja runas; las etiquetas no se solapan (se apilan como en D2)
+- ❌ Botón "Mostrar objetos" (la tecla Alt de D2): siempre / solo únicos-conjuntos-runas / nunca
+- ❌ El equipo **ya no se recoge solo**: tocas la etiqueta (o pasas encima con la opción activada) y va a la mochila;
+  si no cabe, aviso "No hay espacio" y el objeto se queda en el suelo, como en D2
+- ✅ (se mantiene) Oro, pociones y runas se siguen recogiendo solas con el imán
+- ❌ Los objetos del suelo duran más (p. ej. 2 min, los únicos/conjuntos 5 min) con un máximo en pantalla para no bajar FPS
+
+**Para que el inventario no se llene**
+- ❌ **Filtro de recogida** (menú de pausa, como el de pociones): qué se recoge automáticamente — únicos, conjuntos,
+  raros, runas, talismanes, joyas, objetos con ranuras, mágicos, normales — por rareza
+- ❌ **Auto-vender basura**: lo que el filtro no quiere se convierte en oro al tocarlo (con su precio de venta), así
+  no ocupa ni un hueco
+- ❌ **"Solo mejoras"**: recoge un objeto mágico/raro solo si supera lo que llevas en esa casilla (misma puntuación que
+  Equipar lo mejor)
+- ❌ Botón **"Recoger todo"** cerca para recoger lo que hay alrededor del héroe en un toque
+- ❌ Botón **Ordenar** en el inventario y el alijo (coloca los objetos para dejar el mayor hueco posible, como el autoorden
+  de D2R)
+- ❌ Las pociones que no caben en el cinturón van a una sola pila en la mochila (ya ocurre) y las que sobran de 999 se
+  convierten en oro
+
 ### Pendiente
-- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ❌ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
+- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ❌ 0.6.1 Botín en el suelo como D2 + menú fijo · ❌ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
@@ -204,6 +233,7 @@ escalado en cada fotograma, lienzo a 2x).
 | **0.4.1 · Rendimiento y opciones gráficas** | 60 FPS estables en móvil: hojas de sprites más pequeñas, tintes sin copiar hojas, suelo pre-escalado. Menú gráfico adelantado de la 0.6 (FPS 30/60/90/120/sin límite, resolución de render, calidad, contador de FPS, ajuste automático). Maná real en todas las habilidades. | — |
 | **0.5 · Caminos de clase** | Del nivel 1 al 9 universal (ataque básico, Golpe Devastador y habilidades básicas de las 3 pestañas). Al **nivel 12** aparece "Elige tu camino" con las builds del documento (2 por clase, 5 activas + 5 pasivas): Amazona Jabalinas/Arquera, Bárbaro Torbellino/Frenesí, Nigromante Invocador/Nova de veneno, Paladín Martillos/Castigador, Hechicera Ventisca/Rayos, Asesina Trampas de rayos/Artes marciales, Druida Viento/Hombre lobo; y "Libre". Si no eliges se recuerda cada nivel; al 15 con auto-aprender se elige la típica. El camino guía el auto-aprender, el auto-reparto de stats (p. ej. Arquera a Destreza, siempre 10–15 % Energía) y las armas permitidas. Un cambio de camino por partida. Casillas: ataque básico fijo + **5 activas** del camino; **6 pasivas** (5 del camino + 1 libre; se abren 2 al empezar y en los niveles 12, 18, 24 y 30); Golpe Devastador fijo aparte. Las **sinergias** (Telequinesis, Muro de Hueso, Daga de Veneno…) funcionan siempre sin ocupar casilla. **Paladín**: aura principal + 1 aura secundaria al 50 %. **Druida**: +1 casilla de espíritu. **Bárbaro**: gritos como buffs automáticos sin casilla. Ajustes sin movimiento: Carga → Celo, Torbellino gira en el sitio. Transformación de Hombre lobo con su sprite. | d2data, d2char |
 | **0.6 · Inventario de D2 y Equipar lo mejor** | **Inventario como el original**: rejilla de D2 (10×4) donde cada objeto ocupa su tamaño real (armaduras 2×3, anillos 1×1…), todo a la vista **sin scroll**, pensado para móvil; alijo con pestañas. El **Mercader vende el Cubo Horádrico** (3×4 de espacio extra, como en D2) y cofres de alijo adicionales. Botón **Equipar lo mejor** (y opción automática) que **solo toca objetos que tu personaje puede usar**: respeta clase y camino (Arquera solo arcos y sin escudo; Jabalinas con jabalina+escudo o lanza a dos manos; Torbellino a dos manos; Frenesí dos armas; Castigador siempre escudo; objetos de clase solo para su dueño) y nunca cambia un único o de conjunto por algo peor sin preguntar. Mercader con **Vender todo** y **Vender todo excepto únicos, de conjunto, joyas, talismanes y runas**. **Solo cae botín que tu clase puede usar** (opción A: nada de basura de otras clases). **Memoria permanente del equipo**: cada clase guarda lo que lleva puesto entre partidas (el alijo es común); como cada partida empieza en nivel 1, un objeto con requisito de nivel queda guardado en gris y **se activa solo al alcanzar su nivel** en la partida. El equipo cambia el aspecto del héroe. | d2data, d2char |
+| **0.6.1 · Botín en el suelo y menú fijo** | Botones de Personaje/Inventario/Habilidades/Menú visibles desde el inicio (se ocultan con su botón). Los objetos caen al suelo con la voltereta y el sonido originales y una **etiqueta con su nombre y color de D2**; el equipo se recoge tocándolo (oro, pociones y runas siguen yendo solos). **Filtro de recogida** por rareza, **auto-vender basura** (se convierte en oro), **solo mejoras**, **Recoger todo** y **Ordenar** inventario/alijo, para que la mochila no se llene. | d2data, d2sfx |
 | **0.65 · Objetos originales de D2** | **Todos los objetos de D2** extraídos de los MPQ con sus nombres en español e iconos originales: bases normales/excepcionales/élite, prefijos y sufijos reales, **raros**, **únicos** (~380), **de conjunto** (~125), **talismanes** pequeños, grandes y grandes talismanes, **joyas**, **gemas**, **runas y palabras rúnicas**. **Propiedades clave que funcionan** (~40–50): vida, maná, regeneración de vida y maná, robo de vida y maná, resistencias, +habilidades (de clase, de pestaña y sueltas), velocidad de ataque y de carrera, daño y daño %, crítico/golpe mortal, golpe aplastante, herida abierta, reducción de daño, índice de ataque, defensa, bloqueo, hallazgo mágico y oro, probabilidad de lanzar habilidades al golpear o al ser golpeado, auras de palabras rúnicas. Las propiedades sin sentido en un survivor (durabilidad, aguante, patada, cantidad de arrojadizas, reparación) se muestran pero no hacen nada, y las cargas de Teletransporte se cambian por otra propiedad (sin teletransportes). **Botín solo de tu clase (opción A)**: todo lo que cae lo puede usar tu personaje (objetos de clase solo los suyos, armas y armaduras que puede llevar). | d2data, d2exp |
 | **0.7 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. Resto de opciones: idioma, audio y controles (el menú gráfico se adelanta a la 0.4.1). Música original. | d2data, d2music |
 | **0.8 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
