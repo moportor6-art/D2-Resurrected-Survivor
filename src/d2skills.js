@@ -861,6 +861,8 @@ function fireZone(game, key, L, db, o, target) {
     game.d2Zones.push(new SkillZone(game, key, L, db, target.x, target.y, db.zoneDur, dmg, db.radius || 60, db.every));
 }
 
+const POIS_TINT = 'hue-rotate(-55deg) saturate(1.5)';
+
 export class SkillZone {
     constructor(game, key, L, db, x, y, dur, dmg, radius, every = 0.5) {
         Object.assign(this, { key, L, db, x, y, dur, dmg, radius, every, t: 0, tick: 0, shouldRemove: false });
@@ -883,8 +885,12 @@ export class SkillZone {
         if (this.t > this.dur) this.shouldRemove = true;
     }
     render(ctx) {
-        const a = Math.min(1, (this.dur - this.t) / 0.4);
-        this.anim?.draw(ctx, this.x, this.y, { alpha: a, scale: this.radius > 50 ? this.radius / 45 : 1 });
+        // 0.78: las nubes (Jabalina venenosa / de plaga) se disipan poco a poco en vez de quedarse como una
+        // «llama» quieta hasta desaparecer de golpe; más pequeñas y del verde del veneno de D2
+        const left = 1 - this.t / this.dur;
+        const a = this.db.el === 'pois' ? Math.max(0, Math.min(1, this.t / 0.25)) * (0.25 + 0.6 * left) : Math.min(1, (this.dur - this.t) / 0.4);
+        const sc = (this.radius > 50 ? Math.min(1.6, this.radius / 45) : 1) * (this.db.el === 'pois' ? 0.7 + 0.5 * (1 - left) : 1);
+        this.anim?.draw(ctx, this.x, this.y, { alpha: a, scale: sc, filter: this.db.el === 'pois' ? POIS_TINT : undefined });
     }
 }
 

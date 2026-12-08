@@ -32,7 +32,9 @@ let SKILL_ES = {};
 export function setSkillNames(map) {
     SKILL_ES = map || {};
 }
-const skillEs = (k) => SKILL_ES[k] || k;
+// habilidades de monstruos que aparecen en objetos únicos
+const EXTRA_ES = { DiabWall: 'Tormenta de fuego', Hydra: 'Hidra' };
+const skillEs = (k) => SKILL_ES[k] || EXTRA_ES[k] || k;
 const skillClass = (k) => {
     for (const v of Object.values(D2DB.skills)) if (v[0] === k) return v[1] || null;
     return null;
@@ -178,6 +180,7 @@ export function applyProp(m, p, base) {
         case 'gold%': return add(m, 'goldFind', v / 100);
         case 'gold%/lvl': return add(m, 'goldFind', perLvl(param) / 100);
         case 'addxp': return add(m, 'expPct', v / 100);
+        case 'cheap': return add(m, 'cheapPct', v / 100);
         // ---- habilidades
         case 'allskills': return add(m, 'allSkills', v);
         case 'ama': case 'sor': case 'nec': case 'pal': case 'bar': case 'dru': case 'ass':
@@ -196,7 +199,9 @@ export function procOf(p) {
     const [code, param, v = 0, v2 = v] = p;
     const when = { 'hit-skill': 'hit', 'gethit-skill': 'gethit', 'att-skill': 'att', 'kill-skill': 'kill', 'death-skill': 'death', 'levelup-skill': 'levelup' }[code];
     if (!when) return null;
-    return { when, skill: param, chance: v / 100, L: Math.max(1, Math.round(v2 * D2_SCALE)) };
+    // habilidades de monstruo en objetos: se lanza la del jugador equivalente
+    const skill = { DiabWall: 'Firestorm' }[param] || param;
+    return { when, skill, chance: v / 100, L: Math.max(1, Math.round(v2 * D2_SCALE)) };
 }
 
 const fmt = (v) => (v > 0 ? `+${v}` : `${v}`);
@@ -301,6 +306,7 @@ export function propText(p) {
         case 'mag%/lvl': return `+${Math.floor(perLvl(param))}% de objetos mágicos (según el nivel)`;
         case 'gold%': return `${v}% más de oro de los monstruos`;
         case 'addxp': return `+${v}% de experiencia ganada`;
+        case 'cheap': return `Los mercaderes te rebajan un ${v}%`;
         case 'allskills': return `+${v} a todas las habilidades`;
         case 'ama': case 'sor': case 'nec': case 'pal': case 'bar': case 'dru': case 'ass':
             return `+${v} a las habilidades de ${CLS_NAME[CLS3[code]]}`;

@@ -121,9 +121,12 @@ export function makeAffixed(item, base, rarity, ilvl, rng, classId) {
 }
 
 /** Únicos y piezas de conjunto que pueden caer con este nivel y para este personaje. */
+/** 0.78: los hechizos únicos (Aniquilus, Antorcha, Fortuna de Gheed) tienen su propia tirada muy rara. */
+export const UNIQUE_CHARMS = ['Annihilus', 'Hellfire Torch', "Gheed's Fortune"];
 export function uniquePool(ilvl, allowBase, slot) {
     return D2DB.uniques.filter((u) => {
         const b = baseByCode(u.c);
+        if (UNIQUE_CHARMS.includes(u.id)) return false;
         return b && u.q * S <= ilvl + 3 && (!slot || b.slot === slot) && (!allowBase || allowBase(b, b.slot));
     });
 }

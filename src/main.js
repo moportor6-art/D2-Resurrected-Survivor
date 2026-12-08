@@ -1822,6 +1822,8 @@ export class Game {
             mf: this.rpg.mods.magicFind || 0,
             gf: this.rpg.mods.goldFind || 0,
             boss: !!e.boss,
+            elite: !!e._elite && e._elite !== 'minion',
+            classId: this.rpg.classId,
             allow: lootFilter(this.rpg) // solo cae lo que tu personaje puede usar
         });
         // Bound the world list so a huge horde can never bloat the frame.

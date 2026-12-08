@@ -76,6 +76,7 @@ export class D2Hud {
     constructor() {
         this.ready = false;
         this.img = {};
+        this._txt = new Map(); // 0.78: textos ya compuestos
         this.fonts = {};
         this.miniOpen = false;
         this.banner = null; // {text, color, t, dur}
@@ -146,20 +147,51 @@ export class D2Hud {
         const f = this.fonts[font];
         if (!f) return;
         const w = this.textWidth(str, font, scale);
-        let px = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+        const px = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+        // 0.78: cada texto se compone una vez en un lienzo y se dibuja de un golpe (antes, una llamada por letra
+        // y otra por su sombra: ~300 dibujos por fotograma solo en textos del HUD)
+        const key = `${font}|${color}|${shadow ? 1 : 0}|${str}`;
+        let c = this._txt.get(key);
+        if (c) {
+            this._txt.delete(key);
+            this._txt.set(key, c);
+        } else {
+            c = this._renderText(f, font, str, color, shadow);
+            if (!c) return;
+            this._txt.set(key, c);
+            if (this._txt.size > 400) this._txt.delete(this._txt.keys().next().value);
+        }
+        ctx.drawImage(c, px, y, c.width * scale, c.height * scale);
+    }
+
+    _renderText(f, font, str, color, shadow) {
         const atlas = this._tinted(font, color);
         const sh = shadow ? this._tinted(font, '#000000') : null;
+        if (!atlas || (shadow && !sh)) return null;
+        let w = 0;
+        let h = 1;
+        for (const ch of str) {
+            const g = f.glyphs[ch.charCodeAt(0)];
+            w += g ? g[4] : 6;
+            if (g) h = Math.max(h, g[3]);
+        }
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.ceil(w) + 2);
+        c.height = h + 1;
+        const g2 = c.getContext('2d');
+        let px = 0;
         for (const ch of str) {
             const g = f.glyphs[ch.charCodeAt(0)];
             if (!g) {
-                px += 6 * scale;
+                px += 6;
                 continue;
             }
             const [gx, gy, gw, gh, adv] = g;
-            if (sh) ctx.drawImage(sh, gx, gy, gw, gh, px + scale, y + scale, gw * scale, gh * scale);
-            ctx.drawImage(atlas, gx, gy, gw, gh, px, y, gw * scale, gh * scale);
-            px += adv * scale;
+            if (sh) g2.drawImage(sh, gx, gy, gw, gh, px + 1, 1, gw, gh);
+            g2.drawImage(atlas, gx, gy, gw, gh, px, 0, gw, gh);
+            px += adv;
         }
+        return c;
     }
 
     _panel(ctx, game) {

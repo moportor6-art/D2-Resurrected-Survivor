@@ -16,6 +16,7 @@ export const D2 = {
     MANA_REGEN_SECONDS: { sorceress: 45, necromancer: 50, druid: 55, assassin: 60, amazon: 65, paladin: 65, barbarian: 70 },
     // 0.77: cada punto de Energía por encima del inicial da además +1 % de regeneración de maná
     ENE_REGEN_PER_POINT: 0.01,
+    ENE_REGEN_MAX: 1.5, // hasta +150 % (150 puntos de Energía)
     POTION_DURATION: 2.5, // la vida/maná de una poción entra poco a poco
     AUTO_PREFS_KEY: 'd2rs_auto_v1'
 };
@@ -157,6 +158,6 @@ export function saveAutoPrefs(p) {
 export function manaRegenRate(classId, maxMana, ene, regenPct = 0) {
     const secs = D2.MANA_REGEN_SECONDS[classId] || D2.MANA_REGEN_FULL_SECONDS;
     const base = D2CLASS[classId]?.base.ene ?? ene;
-    const fromEne = Math.max(0, ene - base) * D2.ENE_REGEN_PER_POINT;
+    const fromEne = Math.min(D2.ENE_REGEN_MAX, Math.max(0, ene - base) * D2.ENE_REGEN_PER_POINT);
     return (maxMana / secs) * (1 + regenPct + fromEne);
 }

@@ -47,15 +47,15 @@ export const D2_WEAPONS = {
     },
     D2_ARROW: {
         id: 'd2_arrow', name: 'Flecha', icon: '🏹', type: 'd2proj', starter: true, phys: true,
-        description: 'Flecha física al enemigo más cercano. Evoluciona: Flecha Múltiple.',
+        description: 'Ataque normal: una flecha física al enemigo más cercano (sin maná, como en D2).',
         baseDamage: 12, baseCooldown: 0.7, baseRange: 460, projectileCount: 1, speed: 700,
-        sprite: 'arrow', sfx: 'bow', hitSfx: 'hit_arrow', evolveLevel: 5, evolveName: 'Flecha Múltiple'
+        sprite: 'arrow', sfx: 'bow', hitSfx: 'hit_arrow'
     },
     D2_JAVELIN: {
         id: 'd2_javelin', name: 'Jabalina', icon: '🗡️', type: 'd2proj', starter: true, phys: true, hidden: true,
-        description: 'Jabalina física al enemigo más cercano (camino de Jabalinas). Evoluciona: varias jabalinas.',
+        description: 'Ataque normal de la Lancera: una jabalina física al enemigo más cercano (sin maná, como en D2).',
         baseDamage: 14, baseCooldown: 0.75, baseRange: 430, projectileCount: 1, speed: 640, spread: 8,
-        sprite: 'javelin', sfx: 'bow', hitSfx: 'hit_arrow', evolveLevel: 5, evolveName: 'Lluvia de Jabalinas'
+        sprite: 'javelin', sfx: 'bow', hitSfx: 'hit_arrow'
     },
     D2_FIREBOLT: {
         id: 'd2_firebolt', name: 'Proyectil de Fuego', icon: '🔥', type: 'd2proj', starter: true, mana: 1,
@@ -182,17 +182,11 @@ function fireProjectile(weapon, player, game) {
     const target = nearest(game, player.x, player.y, def.baseRange * player.getAreaMult());
     if (!target) return false;
     if (!player.spendMana(def.mana)) return false;
-    let count = def.projectileCount + Math.floor((weapon.level - 1) / 2);
-    let spread = def.spread || 9;
-    if (weapon.isEvolved()) {
-        if (def.id === 'd2_arrow') {
-            count += 4;
-            spread = 10;
-        } else if (def.id === 'd2_javelin') {
-            count += 2;
-            spread = 9;
-        } else if (def.id === 'd2_teeth') count += 3;
-    }
+    // 0.78: como en D2 el ataque normal lanza UNA flecha, jabalina o proyectil de fuego (antes subían a 10+ en
+    // abanico con el nivel). Solo Dientes lanza varios, como el original; el resto sube con el daño.
+    let count = 1;
+    const spread = def.spread || 9;
+    if (def.id === 'd2_teeth') count = def.projectileCount + Math.floor((weapon.level - 1) / 2) + (weapon.isEvolved() ? 3 : 0);
     const baseAng = Math.atan2(target.y - (player.y - 30), target.x - player.x);
     const dmg = d2Damage(weapon, player);
     for (let i = 0; i < count; i++) {

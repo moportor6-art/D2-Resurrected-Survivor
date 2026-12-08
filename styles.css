@@ -2511,3 +2511,67 @@ canvas.d2pent {
     color: #e6d39a;
     font-weight: normal;
 }
+
+/* 0.78: hoja de personaje de D2 */
+.d2charwrap {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    height: 100%;
+}
+.d2char {
+    position: relative;
+    flex: 0 0 auto;
+    height: min(432px, calc(100vh - 118px));
+    aspect-ratio: 320 / 432;
+}
+#gameContainer .d2char-cv,
+.d2char-cv {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border: 0;
+    background: #000;
+}
+.d2char-plus {
+    position: absolute;
+    width: calc(30 / 320 * 100%);
+    aspect-ratio: 1;
+    background: url(assets/d2/menu/plusbtn.png) 0 0 / 300% 100% no-repeat;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.d2char-plus:active {
+    background-position: 50% 0;
+}
+.d2char-plus.off {
+    display: none;
+}
+.d2char-sel {
+    position: absolute;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+.d2char-sel.on {
+    outline: 1px solid rgba(255, 230, 150, 0.55);
+}
+.d2char-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-height: min(432px, calc(100vh - 118px));
+    overflow-y: auto;
+}
+.d2char-info h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.d2char-btns {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+}

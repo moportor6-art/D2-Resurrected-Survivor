@@ -25,7 +25,7 @@ import {
     UNIQUES
 } from './rpg-data.js';
 import { D2DB } from './d2itemdb-data.js';
-import { GEM_BY_CODE, gemOf, gemSocketProps, baseByCode, d2ItemMods, makeAffixed, matchD2Runeword, rollProps, runeSocketProps, setPool, uniquePool } from './d2gen.js';
+import { GEM_BY_CODE, UNIQUE_CHARMS, gemOf, gemSocketProps, baseByCode, d2ItemMods, makeAffixed, matchD2Runeword, rollProps, runeSocketProps, setPool, uniquePool } from './d2gen.js';
 import { applyProp, propText } from './d2props.js';
 
 let _uidCounter = 0;
@@ -434,8 +434,21 @@ export function generateStarterWeapon(baseId) {
  * What an enemy drops when it dies.
  * @returns {Array<{kind:'gold',amount:number}|object>} payloads (gold or items)
  */
-export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, rng = Math.random, allow = null }) {
+/** 0.78: hechizo único (Aniquilus, Antorcha del fuego del infierno, Fortuna de Gheed). */
+const CLS_CODE = { amazon: 'ama', sorceress: 'sor', necromancer: 'nec', paladin: 'pal', barbarian: 'bar', druid: 'dru', assassin: 'ass' };
+export function generateUniqueCharm(ilvl, rng = Math.random, classId = null, id = null) {
+    const pick = id || pickWeighted(UNIQUE_CHARMS, (x) => ({ "Gheed's Fortune": 5, 'Hellfire Torch': 3, Annihilus: 2 })[x] || 1, rng);
+    const it = generateItem({ ilvl, rng, d2unique: pick });
+    // la Antorcha da +3 a las habilidades de una clase: aquí, de la tuya
+    it.props = (it.props || []).map((p) => (p[0] === 'randclassskill' ? [CLS_CODE[classId] || 'ama', '', 3] : p));
+    return it;
+}
+
+export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, elite = false, classId = null, rng = Math.random, allow = null }) {
     const out = [];
+    // 0.78: hechizos únicos «chetados»: muy raros, solo de jefes (2 %) y élites (0,4 %), algo más con hallazgo mágico
+    const uc = (boss ? 0.02 : elite ? 0.004 : 0) * (1 + Math.min(2, mf) * 0.25);
+    if (uc && rng() < uc) out.push(generateUniqueCharm(ilvl, rng, classId));
     if (boss || rng() < 0.18) {
         const amount = Math.round((3 + ilvl * 1.6) * (0.6 + rng() * 0.8) * (1 + gf) * (boss ? 12 : 1));
         out.push({ kind: 'gold', amount: Math.max(1, amount) });

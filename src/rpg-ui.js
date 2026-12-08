@@ -13,6 +13,15 @@ import { hitChance, playerAR, playerBlock, playerDefense, playerRes } from './d2
 import { D2, D2CLASS, d2Pools, manaRegenRate } from './d2data.js';
 
 const MAX_LVL = 99;
+
+// 0.78: hoja de personaje original de D2 (320×432) y posición (y) de las filas de atributos
+const CHAR_BG = typeof Image !== 'undefined' ? new Image() : {};
+if (typeof Image !== 'undefined') CHAR_BG.src = './assets/d2/menu/charscreen.png';
+const D2CHAR = {
+    name: [10, 9, 182, 26],
+    cls: [192, 9, 310, 26],
+    attr: { str: [82], dex: [145], vit: [231], ene: [293] }
+};
 import {
     ATTRS,
     ATTR_KEYS,
@@ -29,6 +38,7 @@ import { canSocket, describeItem, gamblePrice, itemColor, sellPrice } from './rp
 import { loadClassPref, loadEquipPrefs, saveClassPref, saveEquipPrefs } from './rpg.js';
 import { canUseItem, hasAtlas, iconStyle, itemSize, loadItemAtlas } from './d2items.js';
 import { RECIPES, recipeCategory, recipeText } from './d2cube.js';
+import { currentPath } from './d2skills.js';
 
 /** Tamaño de la caja de cada ranura del muñeco (en casillas, como en D2). */
 const PAPER = {
@@ -239,7 +249,11 @@ export class RpgUI {
                 return this.setTab(el.dataset.tab);
             case 'stat':
                 rpg.addStat(el.dataset.key, Number(el.dataset.n || 1));
+                this.statSel = el.dataset.key;
                 return this._afterChange();
+            case 'statsel':
+                this.statSel = el.dataset.key;
+                return this.render();
             case 'skill':
                 rpg.addSkill(el.dataset.id);
                 return this._afterChange();
@@ -520,6 +534,7 @@ export class RpgUI {
             <button type="button" class="rpg-close" data-act="close" aria-label="${TXT.close}">✕</button></div>
             <div class="rpg-body">${body}</div>
             <div class="rpg-msg" aria-live="polite">${esc(this.msg)}</div></div>`;
+        if (this.tab === 'stats') this._paintChar();
         this._renderDetail();
     }
 
@@ -587,9 +602,106 @@ export class RpgUI {
         ]
             .map(([a, b]) => `<div class="rpg-stat-line"><span>${a}</span><b>${esc(b)}</b></div>`)
             .join('');
-        return `<div class="rpg-cols two"><section><h3>${TXT.statPoints}: <b class="${rpg.statPoints ? 'rpg-hot' : ''}">${rpg.statPoints}</b></h3>${rows}
-            <p class="rpg-hint">Cada nivel: ${RPG.STAT_POINTS_PER_LEVEL} puntos de atributo y ${RPG.SKILL_POINTS_PER_LEVEL} de habilidad.</p></section>
-            <section><h3>Estadísticas</h3>${lines}</section></div>`;
+        void rows;
+        // 0.78: hoja de personaje de D2 (invchar6) con los valores dibujados en sus casillas; al tocar un atributo
+        // se explica a la derecha qué da, cuánto por punto, ahora / con tus puntos / máximo
+        const sel = this.statSel || 'str';
+        const d = detail[sel];
+        const a = ATTRS[sel];
+        const plus = ATTR_KEYS.map((k) => {
+            const [y] = D2CHAR.attr[k];
+            const on = rpg.statPoints > 0;
+            return `<button type="button" class="d2char-plus${on ? '' : ' off'}" data-act="stat" data-key="${k}" data-n="1" ${on ? '' : 'disabled'}
+                style="left:${(124 / 320) * 100}%;top:${((y - 6) / 432) * 100}%" aria-label="+1 ${ATTRS[k].name}"></button>
+                <button type="button" class="d2char-sel${k === sel ? ' on' : ''}" data-act="statsel" data-key="${k}"
+                style="left:${(10 / 320) * 100}%;top:${(y / 432) * 100}%;width:${(106 / 320) * 100}%;height:${(19 / 432) * 100}%" aria-label="${ATTRS[k].name}"></button>`;
+        }).join('');
+        return `<div class="d2charwrap"><div class="d2char"><canvas class="d2char-cv" width="640" height="864"></canvas>${plus}</div>
+            <section class="d2char-info"><h3>${a.icon} ${a.name} <b>${rpg.attrs[sel]}</b>
+                <span class="d2char-btns"><button type="button" class="rpg-plus" data-act="stat" data-key="${sel}" data-n="1" ${rpg.statPoints > 0 ? '' : 'disabled'}>+1</button>
+                <button type="button" class="rpg-plus" data-act="stat" data-key="${sel}" data-n="5" ${rpg.statPoints > 0 ? '' : 'disabled'}>+5</button></span></h3>
+                <div class="rpg-attr-gives">${d.gives.map((g) => `<div>${esc(g)}</div>`).join('')}</div>
+                <div class="rpg-attr-range"><span>Ahora <b>${esc(d.now)}</b></span>${
+                    rpg.statPoints > 0 ? `<span>Con tus ${rpg.statPoints} puntos libres <b>${esc(d.free)}</b></span>` : ''
+                }<span>Máximo (nivel ${MAX_LVL}, todo aquí) <b>${esc(d.max)}</b></span></div>
+                <p class="rpg-hint">Toca Fuerza, Destreza, Vitalidad o Energía en la hoja para ver qué da cada una. Cada nivel: ${RPG.STAT_POINTS_PER_LEVEL} puntos de atributo y ${RPG.SKILL_POINTS_PER_LEVEL} de habilidad.</p>
+                <h3>Estadísticas</h3>${lines}</section></div>`;
+    }
+
+    /** 0.78: pinta la hoja de personaje de D2 con los valores en sus casillas (fuente font16 del HUD). */
+    _paintChar() {
+        const cv = this.root.querySelector('.d2char-cv');
+        const hud = this.game?.hud;
+        if (!cv || !hud?.fonts?.font16) return;
+        const ctx = cv.getContext('2d');
+        const draw = () => {
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            ctx.setTransform(2, 0, 0, 2, 0, 0);
+            ctx.drawImage(CHAR_BG, 0, 0, 320, 432);
+            const rpg = this.rpg;
+            const p = rpg.player;
+            const m = rpg.mods;
+            const lvl = rpg.level;
+            const GOLD = '#c7b377';
+            const WHITE = '#e8e8e8';
+            // texto centrado en una caja [x0, y0, x1, y1] (se encoge si no cabe)
+            const box = (txt, b, color = WHITE, font = 'font16') => {
+                const [x0, y0, x1, y1] = b;
+                const w = x1 - x0 - 4;
+                let sc = 0.78;
+                const tw = hud.textWidth(String(txt), font, sc);
+                if (tw > w) sc *= w / tw;
+                const h = 16 * sc;
+                hud.text(ctx, String(txt), (x0 + x1) / 2, y0 + (y1 - y0 - h) / 2 + 1, { font, color, scale: sc, align: 'center', shadow: false });
+            };
+            const C = D2CHAR;
+            const cls = CLASSES[rpg.classId];
+            box(cls.name, C.name, GOLD);
+            box(`Camino: ${currentPath(rpg)?.name || (rpg.path === 'libre' ? 'Libre' : 'Ninguno')}`, C.cls, GOLD);
+            box('Nivel', [10, 33, 54, 48], GOLD);
+            box(lvl, [10, 49, 54, 65]);
+            box('Experiencia', [64, 33, 182, 48], GOLD);
+            box(Math.round(p.exp), [64, 49, 182, 65]);
+            box('Siguiente nivel', [192, 33, 310, 48], GOLD);
+            box(Math.round(p.expToNext), [192, 49, 310, 65]);
+            const names = { str: 'Fuerza', dex: 'Destreza', vit: 'Vitalidad', ene: 'Energía' };
+            for (const k of ATTR_KEYS) {
+                const [y] = C.attr[k];
+                const sel = (this.statSel || 'str') === k;
+                box(names[k], [10, y, 75, y + 19], sel ? '#ffffff' : GOLD);
+                box(rpg.attrs[k], [76, y, 116, y + 19], rpg.attrs[k] > CLASSES[rpg.classId].base[k] ? '#8080ff' : WHITE);
+            }
+            const ar = Math.round(playerAR(rpg, lvl));
+            const def = Math.round(playerDefense(rpg, lvl));
+            const ml = Math.min(14, 1 + Math.floor((rpg.game?.gameTime || 0) / 65));
+            const row = (y, label, val, split = null) => {
+                box(label, [160, y, split ? 230 : 260, y + 19], GOLD);
+                if (split) {
+                    box(val, [230, y, 271, y + 19]);
+                    box(split, [271, y, 311, y + 19]);
+                } else box(val, [260, y, 311, y + 19]);
+            };
+            const pc = (v) => `${Math.round((v || 0) * 100)}%`;
+            row(82, 'Daño cuerpo a cuerpo', `+${pc(m.physPct)}`);
+            row(106, 'Daño a distancia', `+${pc(m.dexPct)}`);
+            row(145, 'Índice de ataque', ar);
+            row(169, 'Prob. de acertar', pc(hitChance(ar, 6 + ml * 6, lvl, ml)));
+            row(193, 'Defensa', def);
+            row(231, 'Vida', Math.round(p.hp), Math.round(p.maxHp));
+            row(255, 'Robo vida / maná', `${Math.round((m.lifesteal || 0) * 100)}%`, `${Math.round((m.manasteal || 0) * 100)}%`);
+            row(293, 'Maná', Math.round(p.mana), Math.round(p.maxMana));
+            const res = (el) => Math.round(playerRes(rpg, el) * 100);
+            const rc = (v) => (v >= 75 ? '#d4c060' : v < 0 ? '#ff5050' : WHITE);
+            [['Res. al fuego', 'fire', 331], ['Res. al frío', 'cold', 355], ['Res. al rayo', 'ltng', 379], ['Res. al veneno', 'pois', 403]].forEach(([l, el, y]) => {
+                box(l, [174, y, 271, y + 19], GOLD);
+                box(`${res(el)}%`, [271, y, 311, y + 19], rc(res(el)));
+            });
+            box('Puntos', [12, 388, 125, 403], rpg.statPoints ? '#ffffff' : GOLD);
+            box('restantes', [12, 403, 125, 418], rpg.statPoints ? '#ffffff' : GOLD);
+            box(rpg.statPoints, [128, 388, 161, 421], rpg.statPoints ? '#ffff60' : WHITE);
+        };
+        if (CHAR_BG.complete && CHAR_BG.naturalWidth) draw();
+        else CHAR_BG.onload = () => this.open_ && this.tab === 'stats' && draw();
     }
 
     /**
@@ -780,12 +892,12 @@ export class RpgUI {
         const potions = Object.values(POTIONS)
             .map(
                 (d) =>
-                    `<button type="button" class="rpg-shop-btn" data-act="buy" data-pid="${d.id}" ${rpg.gold >= d.price ? '' : 'disabled'}>${d.icon} ${esc(d.name)} <b>${d.price}💰</b></button>`
+                    `<button type="button" class="rpg-shop-btn" data-act="buy" data-pid="${d.id}" ${rpg.gold >= rpg.priceOf(d.price) ? '' : 'disabled'}>${d.icon} ${esc(d.name)} <b>${rpg.priceOf(d.price)}💰</b></button>`
             )
             .join('');
         const slots = ['weapon', 'armor', 'helm', 'shield', 'gloves', 'boots', 'belt', 'amulet', 'ring']
             .map((s) => {
-                const price = gamblePrice(s, ilvl);
+                const price = rpg.priceOf(gamblePrice(s, ilvl));
                 return `<button type="button" class="rpg-shop-btn" data-act="gamble" data-slot="${s}" ${rpg.gold >= price ? '' : 'disabled'}>${SLOT_INFO[s].icon} ${SLOT_INFO[s].name} <b>${price}💰</b></button>`;
             })
             .join('');

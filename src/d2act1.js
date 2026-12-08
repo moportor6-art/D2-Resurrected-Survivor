@@ -26,7 +26,7 @@ Object.assign(ENEMY_SPRITES, {
     a1_archer: { tok: 'ca', scale: 1 },
     a1_skeleton: { tok: 'sk', scale: 1 },
     a1_skarcher: { tok: 'sa', scale: 1 },
-    a1_ghost: { tok: 'wr', scale: 1, alpha: 0.78 },
+    a1_ghost: { tok: 'wr', scale: 1, alpha: 0.78, noCorpse: true }, // como en D2, el espectro se desvanece sin dejar cadáver
     a1_goat: { tok: 'gm', scale: 1 },
     a1_brute: { tok: 'ye', scale: 0.95 },
     // jefes

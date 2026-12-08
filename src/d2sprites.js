@@ -45,7 +45,7 @@ export const ENEMY_SPRITES = {
     skeleton: { tok: 'sk', scale: 1 },
     wolf: { tok: 'fa', scale: 1.05, tint: 'saturate(1.3)' },
     golem: { tok: 'bh', scale: 0.8 },
-    ghost: { tok: 'cr', scale: 1, alpha: 0.75, tint: 'hue-rotate(180deg) brightness(1.2)' },
+    ghost: { tok: 'cr', scale: 1, alpha: 0.75, tint: 'hue-rotate(180deg) brightness(1.2)', noCorpse: true },
     mage: { tok: 'fs', scale: 1 },
     slime: { tok: 'zm', scale: 1.15, tint: 'hue-rotate(70deg) saturate(1.6)' },
     slimeling: { tok: 'fa', scale: 0.8, tint: 'hue-rotate(90deg)' },
@@ -383,11 +383,15 @@ export class Corpse {
     update(dt) {
         this.anim.update(dt);
         this.life -= dt;
+        // 0.78: los espectros no dejan cadáver (como en D2): antes su último fotograma, una columna de humo
+        // azulada, se quedaba congelado unos segundos y parecía una «llama» fija en el suelo
+        if (this.map.noCorpse && this.anim.done && this.life > 0.4) this.life = 0.4;
         if (this.life <= 0 || !this.anim.sprite) this.shouldRemove = true;
     }
 
     render(ctx) {
-        const alpha = Math.min(1, this.life / 1.5) * (this.map.alpha ?? 1);
+        const fade = this.map.noCorpse ? 0.4 : 1.5;
+        const alpha = Math.min(1, this.life / fade) * (this.map.alpha ?? 1);
         this.anim.draw(ctx, this.x, this.y, { scale: this.map.scale, alpha, filter: this.map.tint });
     }
 }

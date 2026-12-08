@@ -494,12 +494,18 @@ export class RpgState {
                 this.charged.push({ it, skill: p[1], max: p[2], L: Math.max(1, Math.round((p[3] || 1) * 0.5)) });
             }
         }
-        let charms = 0;
+        // 0.78: los hechizos funcionan desde la mochila sin tope (como en D2); de cada hechizo único
+        // (Aniquilus, Antorcha, Gheed) solo cuenta uno
+        const uniqCharms = new Set();
         for (const it of this.bag) {
-            if (it && it.kind === 'gear' && it.slot === 'charm' && charms < RPG.CHARM_LIMIT) {
-                itemMods(it, mods);
-                charms++;
+            if (!it || it.kind !== 'gear' || it.slot !== 'charm') continue;
+            if (this.level < (it.req || 1)) continue; // como en D2, no funcionan hasta su nivel
+            if (it.d2u) {
+                if (uniqCharms.has(it.d2u)) continue;
+                uniqCharms.add(it.d2u);
             }
+            itemMods(it, mods);
+            d2ItemProcs(it, procs); // la Antorcha lanza Tormenta de fuego desde la mochila
         }
         for (const setId in counts) {
             const set = SETS[setId];
@@ -1192,18 +1198,24 @@ export class RpgState {
         return { ok: true, runeword: res.runeword || null };
     }
 
+    /** 0.78: precio con la rebaja de los mercaderes (Fortuna de Gheed). */
+    priceOf(price) {
+        return Math.max(1, Math.round(price * (1 - Math.min(0.5, this.mods?.cheapPct || 0))));
+    }
+
     buyPotion(pid) {
         const def = POTIONS[pid];
         if (!def) return { ok: false, reason: 'Poción inválida' };
-        if (this.gold < def.price) return { ok: false, reason: 'Oro insuficiente' };
+        const price = this.priceOf(def.price);
+        if (this.gold < price) return { ok: false, reason: 'Oro insuficiente' };
         if (!this.addPotion(generatePotion(1, this.rng, pid))) return { ok: false, reason: 'Sin espacio' };
-        this.gold -= def.price;
+        this.gold -= price;
         this.version++;
         return { ok: true };
     }
 
     gamble(slot, ilvl) {
-        const price = gamblePrice(slot, ilvl);
+        const price = this.priceOf(gamblePrice(slot, ilvl));
         if (this.gold < price) return { ok: false, reason: 'Oro insuficiente' };
         const item = generateItem({
             ilvl,

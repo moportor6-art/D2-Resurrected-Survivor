@@ -105,10 +105,19 @@ class Composer:
                     mask = fr > 0
                     rgb = self.pal[fr].astype(np.float32)
                     a = mask.astype(np.float32)
+                    if L['trans'] and mode == 'dt' and fi >= fpd - 2:
+                        continue  # el cadáver se queda sin el espíritu/brillo (en D2 ya se ha ido)
                     if L['trans']:
                         eff = L['effect']
-                        # 0..2 = 25/50/75% opacidad, 3/4/5 luz/aditivo
-                        a = a * {0: 0.25, 1: 0.5, 2: 0.75}.get(eff, 0.6)
+                        # 0..2 = 25/50/75% opacidad; 3/4/5 luz/aditivo: en D2 se SUMAN al fondo, así que el
+                        # negro no se ve y lo claro brilla. Aproximación sin mezcla aditiva: opacidad = brillo
+                        # (antes 60 % fijo: el espíritu de las pícaras y los espectros salían como manchas oscuras)
+                        if eff in (0, 1, 2):
+                            a = a * {0: 0.25, 1: 0.5, 2: 0.75}[eff]
+                        else:
+                            lum = rgb.max(axis=2) / 255.0
+                            a = a * np.clip(lum * 1.6, 0, 0.85)
+                            rgb = np.clip(rgb / np.maximum(lum[..., None], 0.2) * 0.9, 0, 255)
                     sub = img[oy:oy + h, ox:ox + w]
                     aa = a[..., None]
                     sub[..., :3] = rgb * aa + sub[..., :3] * (1 - aa)

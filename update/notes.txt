@@ -1,7 +1,7 @@
-Sin maná ya no se lanzan habilidades: antes cada habilidad sin maná disparaba un ataque extra (la Amazona parecía seguir lanzando Disparo múltiple). Ahora solo queda el ataque normal, que en D2 no gasta maná; la Hechicera y el Nigromante golpean con su arma.
-Cambiar entre sprites originales y mejorados ya no te saca de la partida: se cambian al momento, sin recargar.
-Menú de Esc como el de Diablo II: fuente original y pentagramas giratorios. Opciones, Salir de la partida (con confirmación) y Volver a la partida. «Menú anterior» está abajo, nunca encima de «Salir».
-Las ventanas de opciones y la confirmación usan la misma fuente de D2.
-Hoja de personaje: debajo de cada atributo se ve qué da, cuánto por punto, cuánto tienes ahora, cuánto tendrías con tus puntos libres y el máximo a nivel 99.
-Más estadísticas: vida y maná actuales, regeneración de maná por segundo, daño por elemento, robo de maná, golpe aplastante, +habilidades.
-Los magos regeneran más maná: la barra se llena en 45 s (Hechicera), 50 s (Nigromante), 55 s (Druida), 60 s (Asesina), 65 s (Amazona y Paladín) y 70 s (Bárbaro), y cada punto de Energía da además +1 % de regeneración.
+Hoja de personaje original de Diablo II, con sus casillas y el botón + de D2. Toca un atributo para ver qué da, cuánto por punto, lo que tienes ahora, con tus puntos libres y el máximo.
+Hechizos como en D2: pequeño, grande y gigante con sus afijos originales (el gigante puede dar +1 a una rama de habilidades). Funcionan desde la mochila, sin tope, desde su nivel.
+Hechizos únicos muy raros de jefes y élites: Aniquilus, Antorcha del fuego del infierno (+3 a las habilidades de tu clase) y Fortuna de Gheed (más oro y hallazgo mágico, y el Mercader te rebaja los precios). De cada uno solo cuenta uno.
+La Lancera ya no lanza abanicos de jabalinas: como en D2, el ataque normal lanza una sola jabalina o flecha.
+Adiós a las «llamas» congeladas al matar: el espíritu de las Pícaras corruptas, los Espectros, Andariel y el Lobo espiritual ahora brillan y se desvanecen como en D2.
+Las nubes de veneno de las jabalinas son verdes y se disipan.
+Más FPS en las hordas grandes: los textos del HUD ya no se dibujan letra a letra.
