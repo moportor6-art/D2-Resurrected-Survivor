@@ -8,6 +8,7 @@
 
 import { SKILL_DB, isActive, isAura, isPassive, lv } from './d2skilldb.js';
 import { canLearn, learn, skillInfo, slotInfo, treeFor } from './d2skills.js';
+import { manaCost } from './d2mana.js';
 
 const BASE = './assets/d2/skills/';
 const EL_NAME = { fire: 'fuego', cold: 'frío', ltng: 'rayo', pois: 'veneno', mag: 'mágico', phys: 'físico' };
@@ -186,7 +187,8 @@ export class D2TreeUI {
             const n = Math.max(1, L);
             if (db.dmg) lines.push(`Daño (${EL_NAME[db.el] || ''}): ${Math.round(lv(db.dmg, n))}${L ? `  →  ${Math.round(lv(db.dmg, n + 1))}` : ''}`);
             if (db.mult) lines.push(`Daño del golpe: ${Math.round(lv(db.mult, n) * 100)}%${L ? `  →  ${Math.round(lv(db.mult, n + 1) * 100)}%` : ''}`);
-            if (db.mana) lines.push(`Maná: ${(db.mana * (1 + (n - 1) * 0.05)).toFixed(1)}`);
+            const mc = isActive(sk.key) ? manaCost(sk.key, n) ?? 0 : 0;
+            if (mc > 0) lines.push(`Coste de maná: ${+mc.toFixed(1)}`);
             if (db.k === 'summon') lines.push(`Máximo: ${Math.max(1, Math.floor(lv(db.max, n)))} · Vida ${Math.round(lv(db.hp, n))}`);
             if (db.mods) {
                 for (const [m, v] of Object.entries(db.mods)) lines.push(modText(m, lv(v, n)) + (L ? `  →  ${modText(m, lv(v, n + 1)).split(' ').pop()}` : ''));

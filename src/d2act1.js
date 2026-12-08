@@ -11,7 +11,8 @@
  */
 import { CONFIG } from './config.js';
 import { Enemy } from './entities.js';
-import { Animator, ENEMY_SPRITES, DRAW_SCALE } from './d2sprites.js';
+import { Animator, ENEMY_SPRITES, D2_PX, spriteSet } from './d2sprites.js';
+import { GFX } from './gfx.js';
 
 // ------------------------------------------------------------------ sprites
 Object.assign(ENEMY_SPRITES, {
@@ -289,25 +290,43 @@ export class Act1 {
     // ------------------------------------------------------------- recursos
     _load() {
         if (typeof Image === 'undefined') return;
-        fetch('./assets/d2/tiles/act1.json')
+        const base = spriteSet() === 'hd' ? './assets/d2/tiles/' : './assets/d2sd/tiles/';
+        fetch(base + 'act1.json')
             .then((r) => r.json())
             .then((meta) => {
                 const g = new Image();
-                g.src = './assets/d2/tiles/' + meta.ground[meta.ground.length > 1 ? 1 : 0].file;
+                g.src = base + meta.ground[meta.ground.length > 1 ? 1 : 0].file;
                 const t = new Image();
-                t.src = './assets/d2/tiles/' + meta.propsFile;
-                this.tiles = { meta, ground: g, trees: t, pattern: null };
-                g.onload = () => this._makePattern();
+                t.src = base + meta.propsFile;
+                this.tiles = { meta, ground: g, trees: t, groundCanvas: null, ds: D2_PX / (meta.scale || 2) };
+                g.onload = () => this._prescaleGround();
                 t.onload = () => this._placeTrees();
             })
             .catch(() => {});
     }
 
-    _makePattern() {
-        const ctx = this.game.ctx;
-        const pat = ctx.createPattern(this.tiles.ground, 'repeat');
-        if (pat && typeof DOMMatrix !== 'undefined') pat.setTransform(new DOMMatrix().scale(DRAW_SCALE));
-        this.tiles.pattern = pat;
+    /**
+     * Escala el suelo UNA vez a los píxeles reales de la pantalla (y con el tono
+     * de la zona ya aplicado): cada fotograma solo se copia 1:1, sin re-escalar.
+     */
+    _prescaleGround() {
+        const img = this.tiles?.ground;
+        if (!img?.complete || !img.naturalWidth) return;
+        const K = this.game.pixelScale || 1;
+        const f = this.tiles.ds * K;
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * f));
+        c.height = Math.max(1, Math.round(img.naturalHeight * f));
+        const g = c.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(img, 0, 0, c.width, c.height);
+        if (this.shade) {
+            g.fillStyle = this.shade;
+            g.fillRect(0, 0, c.width, c.height);
+        }
+        this.tiles.groundCanvas = c;
+        this.tiles.groundK = K;
+        this.tiles.groundShade = this.shade;
     }
 
     _placeTrees() {
@@ -331,42 +350,40 @@ export class Act1 {
     // --------------------------------------------------------------- dibujo
     drawGround(ctx) {
         const cam = this.game.camera;
-        const x0 = cam.worldX - cam.x - 40;
-        const y0 = cam.worldY - cam.y - 40;
-        const w = CONFIG.CANVAS_WIDTH + 80;
-        const h = CONFIG.CANVAS_HEIGHT + 80;
-        if (this.tiles?.pattern) {
-            ctx.fillStyle = this.tiles.pattern;
-            ctx.fillRect(x0, y0, w, h);
+        const K = this.game.pixelScale || 1;
+        const t = this.tiles;
+        if (t && t.ground?.complete && (t.groundK !== K || t.groundShade !== this.shade)) this._prescaleGround();
+        const gc = t?.groundCanvas;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const SW = ctx.canvas.width;
+        const SH = ctx.canvas.height;
+        if (gc) {
+            // esquina del mundo visible en píxeles de pantalla; mosaico 1:1
+            const wx = (cam.worldX - cam.x) * K;
+            const wy = (cam.worldY - cam.y) * K;
+            const W = gc.width;
+            const H = gc.height;
+            const ox = -Math.round(((wx % W) + W) % W);
+            const oy = -Math.round(((wy % H) + H) % H);
+            for (let y = oy; y < SH; y += H) for (let x = ox; x < SW; x += W) ctx.drawImage(gc, x, y);
         } else {
             ctx.fillStyle = '#1d1a12';
-            ctx.fillRect(x0, y0, w, h);
+            ctx.fillRect(0, 0, SW, SH);
         }
-        // tono de la zona (fundido al cambiar de zona)
-        if (this.shadeFrom && this.shadeK < 1) {
-            ctx.globalAlpha = 1 - this.shadeK;
-            ctx.fillStyle = this.shadeFrom;
-            ctx.fillRect(x0, y0, w, h);
-            ctx.globalAlpha = 1;
-        }
-        if (this.shade) {
-            ctx.globalAlpha = this.shadeK;
-            ctx.fillStyle = this.shade;
-            ctx.fillRect(x0, y0, w, h);
-            ctx.globalAlpha = 1;
-        }
+        ctx.restore();
     }
 
     /** Árboles como actores (se ordenan por profundidad con los monstruos). */
     actors() {
-        if (!this.tiles?.trees?.complete) return [];
+        if (!this.tiles?.trees?.complete || !GFX.get().trees) return [];
         const z = ZONES[Math.max(0, this.zoneIdx)];
         return this.trees.filter((t) => t.d < z.trees);
     }
 
     renderTree(ctx, t) {
         const p = t.p;
-        const s = DRAW_SCALE;
+        const s = this.tiles.ds;
         const pl = this.game.player;
         // transparente si el héroe queda detrás del árbol
         const behind = pl && pl.y < t.y && pl.y > t.y - p.ay * s && Math.abs(pl.x - t.x) < p.w * s * 0.45;

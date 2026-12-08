@@ -135,10 +135,12 @@ def trim(img, ax, ay):
 
 def main():
     mpqdir, model_path, out = sys.argv[1:4]
+    sd = model_path == 'sd'  # originales sin escalar (calidad Alta)
     G = mpqdir.rstrip('/') + '/'
     s = MPQSet([G + 'Patch_D2.mpq', G + 'd2exp.mpq', G + 'd2data.mpq'])
     pal = load_palette(s)
-    model = load_model(model_path)
+    model = None if sd else load_model(model_path)
+    F = 1 if sd else 2
     dst = os.path.join(out, 'tiles')
     os.makedirs(dst, exist_ok=True)
     meta = {'ground': [], 'props': []}
@@ -148,7 +150,7 @@ def main():
             up = np.array(Image.open(os.path.join(dst, fn)))
         else:
             tex = ground(s, pal, seed, grassy)
-            up = brighten(wrap_upscale(model, tex))
+            up = brighten(tex if sd else wrap_upscale(model, tex))
             Image.fromarray(up).convert('RGB').save(os.path.join(dst, fn), quality=88, method=6)
         meta['ground'].append({'file': fn, 'w': int(up.shape[1]), 'h': int(up.shape[0])})
         print('suelo', fn, up.shape, flush=True)
@@ -158,9 +160,9 @@ def main():
         img, ax, ay = trim(t['img'], t['ax'], t['ay'])
         pad = 4
         img = np.pad(img, ((pad, pad), (pad, pad), (0, 0)))
-        up = np.array(upscale_rgba(model, Image.fromarray(img), 2))
+        up = img if sd else np.array(upscale_rgba(model, Image.fromarray(img), 2))
         up = brighten(up, 1.2, 0.92)
-        cells.append((t['name'], up, (ax + pad) * 2, (ay + pad) * 2, t['group']))
+        cells.append((t['name'], up, (ax + pad) * F, (ay + pad) * F, t['group']))
         print('árbol', t['name'], up.shape, flush=True)
     # empaquetado simple por filas
     maxw = 2048
@@ -180,7 +182,7 @@ def main():
         meta['props'].append({'name': name, 'x': int(px), 'y': int(py), 'w': int(w), 'h': int(h), 'ax': int(ax), 'ay': int(ay), 'size': int(g)})
     Image.fromarray(atlas).save(os.path.join(dst, 'act1_trees.webp'), quality=90, method=6)
     meta['propsFile'] = 'act1_trees.webp'
-    meta['scale'] = 2
+    meta['scale'] = F
     with open(os.path.join(dst, 'act1.json'), 'w') as f:
         json.dump(meta, f, indent=1)
     print('listo', len(cells), atlas.shape)

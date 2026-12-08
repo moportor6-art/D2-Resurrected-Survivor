@@ -8,6 +8,7 @@
 
 import { Animator, drawShadow } from './d2sprites.js';
 import { Minion } from './d2combat.js';
+import { manaCost } from './d2mana.js';
 import {
     AUTO_BUILD,
     ESSENCE,
@@ -246,7 +247,8 @@ export function castSkill(game, key, L, origin = null) {
     const p = game.player;
     const o = origin || { x: p.x, y: p.y };
     const fromHero = !origin;
-    const mana = db.mana ? db.mana * (1 + (L - 1) * 0.05) : 0;
+    // coste real de D2 (skills.txt); las auras y pasivas no pasan por aquí
+    const mana = manaCost(key, L) ?? (db.mana ? db.mana * (1 + (L - 1) * 0.05) : 0);
     const range = db.range || 480;
     const needsTarget = ['proj', 'chain', 'strike', 'rain', 'zone', 'curse', 'sentry'].includes(db.k);
     const target = nearestEnemy(game, o.x, o.y, db.k === 'strike' ? (db.range || 100) + 30 : range * p.getAreaMult());

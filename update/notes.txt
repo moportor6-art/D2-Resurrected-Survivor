@@ -1,9 +1,6 @@
-Pantalla completa a cualquier resolución: el juego llena todo el móvil o la ventana, sin franjas ni HUD recortado, y se ve nítido.
-Joystick táctil dinámico: aparece donde pongas el dedo y te sigue si te alejas.
-Actualizador rápido: descarga nativa en paralelo y solo de lo que cambió (en Android copia de la APK todo lo demás). Esta vez hay que instalar la APK/EXE nueva; las siguientes ya no.
-Acto I en serio: Páramo de Sangre, Campo Frío, Cementerio, Campos de Piedra y Tristram, Monasterio y Catacumbas, cada uno con sus monstruos.
-Suelo y árboles originales del Páramo de Sangre (losetas de D2 escaladas con IA).
-Monstruos con su comportamiento de D2: el Chamán resucita Caídos, los Caídos huyen al morir uno de los suyos, arqueras y ratas disparan, los cuervos atacan y se alejan, los espectros queman maná.
-Campeones (azules) y únicos (dorados) con afijos: Extra rápido, Extra fuerte, Encantado de fuego/frío/rayos, Piel de piedra, Maldito, Quemamaná.
-Jefes del acto: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold, El Herrero y Andariel a los 15 minutos.
-Barra del monstruo arriba con su nombre y afijos, como en D2.
+Rendimiento: los mapas ya no se arrastran. Sprites en hojas pequeñas que se cargan según se usan, colores de élites sin copiar hojas y suelo, luz, sombras y panel pre-dibujados.
+Calidad Alta = sprites ORIGINALES de D2 (fieles y ligeros). Calidad Ultra = sprites mejorados con IA, ahora estables.
+Nuevo menú de Opciones gráficas (en pausa y en el menú): calidad, sprites, resolución, límite de FPS (30/60/90/120/sin límite), contador de FPS, escalado suave o nítido, sombras, luz, árboles, partículas, cadáveres, números de daño, temblor y ajuste automático.
+Ajuste automático: si los FPS caen, baja la calidad un escalón y te avisa.
+Maná como en D2: todas las habilidades gastan su maná real y con el globo vacío solo queda el ataque básico. El árbol muestra el coste real.
+Esta actualización llega por el actualizador rápido: no hace falta instalar APK ni EXE.

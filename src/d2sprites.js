@@ -8,7 +8,18 @@
  * horario (Sur → Oeste → Norte → Este).
  */
 
-const BASE = './assets/d2/';
+import { GFX } from './gfx.js';
+
+// Juego de sprites: 'sd' = originales de D2 (calidad Alta), 'hd' = mejorados con IA (Ultra).
+let BASE = './assets/d2sd/';
+let SPRITE_SET = 'sd';
+export function setSpriteSet(set) {
+    SPRITE_SET = set === 'hd' ? 'hd' : 'sd';
+    BASE = SPRITE_SET === 'hd' ? './assets/d2/' : './assets/d2sd/';
+}
+export function spriteSet() {
+    return SPRITE_SET;
+}
 
 /** Clase RPG → token del personaje en los MPQ. */
 export const CLASS_TOKENS = {
@@ -48,27 +59,34 @@ export const ENEMY_SPRITES = {
     chrono_lich: { tok: 'an', scale: 1.45, tint: 'hue-rotate(220deg) brightness(1.1)' }
 };
 
-const tintCache = new Map(); // img -> Map(filter -> canvas)
-
-/** Copia de una hoja con un filtro CSS aplicado (se calcula una sola vez). */
-function tinted(img, filter) {
-    let m = tintCache.get(img);
-    if (!m) tintCache.set(img, (m = new Map()));
-    let c = m.get(filter);
-    if (c) return c;
-    if (typeof document === 'undefined') return img;
+// Tintes por fotograma (no por hoja): una hoja de 2048 px copiada por cada
+// color de campeón/estado llenaba la memoria del móvil. Aquí solo se guardan
+// los fotogramas usados, con un límite (se descartan los más antiguos).
+const tintCache = new Map(); // clave -> canvas
+const TINT_MAX = 700;
+function tintedFrame(img, sx, sy, sw, sh, filter, key) {
+    let c = tintCache.get(key);
+    if (c) {
+        tintCache.delete(key);
+        tintCache.set(key, c); // más reciente
+        return c;
+    }
+    if (typeof document === 'undefined') return null;
     c = document.createElement('canvas');
-    c.width = img.naturalWidth || img.width;
-    c.height = img.naturalHeight || img.height;
+    c.width = sw;
+    c.height = sh;
     const g = c.getContext('2d');
     g.filter = filter;
-    g.drawImage(img, 0, 0);
-    m.set(filter, c);
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    tintCache.set(key, c);
+    if (tintCache.size > TINT_MAX) tintCache.delete(tintCache.keys().next().value);
     return c;
 }
 
 /** Escala de dibujo: píxeles del atlas (x2) → píxeles del mundo. */
 export const DRAW_SCALE = 0.74;
+/** Píxeles de D2 → píxeles del mundo (1,48), sea cual sea el juego de sprites. */
+export const D2_PX = DRAW_SCALE * 2;
 
 const sprites = new Map(); // key 'chars/ba' -> { data, images:{mode:[img]} }
 const loading = new Map();
@@ -82,22 +100,37 @@ function loadImage(src) {
     });
 }
 
+const SETS = new Set(['chars', 'monsters', 'missiles']);
+const EAGER = ['nu', 'wl', 'a1', 'dt', 'all'];
+
+/** Carga las hojas de una animación (solo cuando hace falta). */
+function loadMode(sp, mode) {
+    if (sp.images[mode] || sp.pending[mode] || !sp.data.anims[mode]) return sp.pending[mode] || Promise.resolve();
+    const a = sp.data.anims[mode];
+    const p = Promise.all(a.sheets.map((s) => loadImage(`${sp.base}${sp.key}/${s}`)))
+        .then((imgs) => {
+            sp.images[mode] = imgs;
+        })
+        .catch((e) => console.warn('[d2sprites]', e.message));
+    sp.pending[mode] = p;
+    return p;
+}
+
 /** Carga (una vez) el sprite `kind/tok`. Devuelve una promesa. */
 export function loadSprite(kind, tok) {
     const key = `${kind}/${tok}`;
     if (sprites.has(key)) return Promise.resolve(sprites.get(key));
     if (loading.has(key)) return loading.get(key);
+    const base = SETS.has(kind) ? BASE : './assets/d2/';
     const p = (async () => {
-        const res = await fetch(`${BASE}${key}/sprite.json`);
+        const res = await fetch(`${base}${key}/sprite.json`);
         if (!res.ok) throw new Error('sin sprite ' + key);
         const data = await res.json();
-        const images = {};
-        await Promise.all(
-            Object.entries(data.anims).map(async ([mode, a]) => {
-                images[mode] = await Promise.all(a.sheets.map((s) => loadImage(`${BASE}${key}/${s}`)));
-            })
-        );
-        const sp = { key, data, images };
+        const sp = { key, base, data, images: {}, pending: {} };
+        // las animaciones habituales primero; el resto, al usarse
+        const modes = Object.keys(data.anims);
+        const eager = modes.filter((m) => EAGER.includes(m));
+        await Promise.all((eager.length ? eager : modes.slice(0, 1)).map((m) => loadMode(sp, m)));
         sprites.set(key, sp);
         return sp;
     })();
@@ -220,31 +253,44 @@ export class Animator {
     draw(ctx, x, y, opts = {}) {
         const sp = this.sprite;
         if (!sp) return false;
-        const a = sp.data.anims[this.mode] || sp.data.anims.nu || Object.values(sp.data.anims)[0];
-        const imgs = sp.images[this.mode] || sp.images.nu || Object.values(sp.images)[0];
+        let mode = this.mode;
+        if (!sp.images[mode]) {
+            loadMode(sp, mode);
+            mode = sp.images.nu ? 'nu' : Object.keys(sp.images)[0];
+            if (!mode) return false;
+        }
+        const a = sp.data.anims[mode];
+        const imgs = sp.images[mode];
         const di = dirIndex(this.dirVec.x, this.dirVec.y, a.dirs);
         let fi = Math.floor(this.t * a.fps);
         fi = this.once ? Math.min(fi, a.n - 1) : fi % a.n;
         const f = a.frames[di]?.[fi];
         if (!f) return true;
         const [si, sx, sy, sw, sh, ox, oy] = f;
-        const k = DRAW_SCALE * (opts.scale ?? 1);
+        const k = ((DRAW_SCALE * 2) / (sp.data.scale || 2)) * (opts.scale ?? 1);
         const prevA = ctx.globalAlpha;
         if (opts.alpha !== undefined) ctx.globalAlpha = prevA * opts.alpha;
-        // Los tintes se pre-renderizan una vez por hoja: ctx.filter por dibujo es
-        // muy lento en móviles con cientos de enemigos.
-        const src = opts.filter ? tinted(imgs[si], opts.filter) : imgs[si];
+        let src = imgs[si];
+        let fx = sx,
+            fy = sy;
+        if (opts.filter) {
+            const tf = tintedFrame(src, sx, sy, sw, sh, opts.filter, `${sp.key}|${mode}|${si}|${sx}|${sy}|${opts.filter}`);
+            if (tf) {
+                src = tf;
+                fx = fy = 0;
+            }
+        }
         const dx = x + ox * k, dy = y + oy * k, dw = sw * k, dh = sh * k;
         const op0 = ctx.globalCompositeOperation;
-        if (opts.blend === 'add' || sp.data.blend === 'add') ctx.globalCompositeOperation = 'lighter';
-        ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+        if (opts.blend === 'add' || opts.blend === 'lighter' || sp.data.blend === 'add') ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(src, fx, fy, sw, sh, dx, dy, dw, dh);
         ctx.globalCompositeOperation = op0;
         if (opts.flash) {
             // destello de golpe: segunda pasada aditiva
             const op = ctx.globalCompositeOperation;
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = prevA * 0.55;
-            ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+            ctx.drawImage(src, fx, fy, sw, sh, dx, dy, dw, dh);
             ctx.globalCompositeOperation = op;
         }
         ctx.globalAlpha = prevA;
@@ -257,13 +303,21 @@ export function isCaster(tok) {
 }
 
 /** Sombra elíptica bajo los pies. */
+let shadowImg = null;
 export function drawShadow(ctx, x, y, r) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.38)';
-    ctx.beginPath();
-    ctx.ellipse(x, y, r, r * 0.42, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    if (!GFX.get().shadows) return;
+    // sombra pre-dibujada (una imagen): mucho más barata que un trazado por actor
+    if (!shadowImg && typeof document !== 'undefined') {
+        shadowImg = document.createElement('canvas');
+        shadowImg.width = 64;
+        shadowImg.height = 28;
+        const g = shadowImg.getContext('2d');
+        g.fillStyle = 'rgba(0,0,0,0.38)';
+        g.beginPath();
+        g.ellipse(32, 14, 31, 13, 0, 0, Math.PI * 2);
+        g.fill();
+    }
+    if (shadowImg) ctx.drawImage(shadowImg, x - r, y - r * 0.42, r * 2, r * 0.84);
 }
 
 /**

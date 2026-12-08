@@ -26,7 +26,11 @@ import {
     registerWeaponClass
 } from './entities.js';
 import { Weapon } from './weapons.js';
-import { CLASS_TOKENS, Corpse, preloadAll } from './d2sprites.js';
+import { CLASS_TOKENS, Corpse, preloadAll, setSpriteSet } from './d2sprites.js';
+import { GFX, GfxPanel, AutoTuner, renderScale } from './gfx.js';
+
+// Juego de sprites según la calidad elegida (originales de D2 o mejorados con IA)
+setSpriteSet(GFX.get().sprites);
 import { D2CLASS, devastateStats } from './d2data.js';
 import { D2Fx } from './d2combat.js';
 import { D2Hud } from './d2hud.js';
@@ -205,6 +209,8 @@ export class Game {
         }
         this._installHudInput();
         // Actualizador propio: consulta GitHub al abrir el juego (sin molestar si no hay nada)
+        this.gfxPanel = new GfxPanel(this);
+        this.autoTuner = new AutoTuner(this);
         this.updater = new Updater();
         Updater.ready();
         setTimeout(() => this.updater.check({ silent: true }), 2500);
@@ -324,7 +330,7 @@ export class Game {
 
         window.addEventListener('resize', () => this._resize());
         window.addEventListener('orientationchange', () => setTimeout(() => this._resize(), 200));
-        this._resize();
+        this.applyGfx();
     }
 
     /**
@@ -613,6 +619,8 @@ export class Game {
             this.speedrunMode = false;
         });
         q('btnResume')?.addEventListener('click', () => this.togglePause());
+        q('btnGfxPause')?.addEventListener('click', () => this.gfxPanel.open());
+        q('btnGfxMenu')?.addEventListener('click', () => this.gfxPanel.open());
         q('btnQuit')?.addEventListener('click', () => {
             this.state = GameState.MENU;
             this.rpgUI?.setHudVisible(false);
@@ -621,6 +629,18 @@ export class Game {
             cancelAnimationFrame(this.raf);
             this.audio.stopMusic();
         });
+    }
+
+    /** Aplica las opciones gráficas guardadas (se llama al cambiar cualquiera). */
+    applyGfx() {
+        const g = GFX.get();
+        if (this.save?.settings) {
+            this.save.settings.showFps = g.showFps;
+            this.save.settings.screenShake = g.shake;
+            this.save.settings.damageNumbers = g.damageNumbers;
+        }
+        this._frameInterval = g.fpsCap ? 1000 / g.fpsCap : 0;
+        this._resize();
     }
 
     /**
@@ -644,7 +664,7 @@ export class Game {
         container.style.width = `${cssW}px`;
         container.style.height = `${cssH}px`;
         const dpr = window.devicePixelRatio || 1;
-        let k = Math.min(2, Math.max(1, scale * dpr));
+        let k = renderScale(scale, dpr);
         // no más de ~4,5 megapíxeles por fotograma
         while (LW * LH * k * k > 4.5e6 && k > 1) k -= 0.05;
         this.pixelScale = k;
@@ -656,6 +676,7 @@ export class Game {
         }
         this.ctx.setTransform(k, 0, 0, k, 0, 0);
         this.ctx.imageSmoothingQuality = 'high';
+        this.canvas.style.imageRendering = GFX.get().smooth === 'nitido' ? 'pixelated' : 'auto';
         if (this.player) this._updateCamera?.();
     }
 
@@ -1206,6 +1227,12 @@ export class Game {
 
     _frame(now) {
         if (this.state !== GameState.PLAYING && this.state !== GameState.LEVEL_UP) return;
+        // Límite de FPS (opciones gráficas): se salta el fotograma si llega antes de tiempo
+        if (this._frameInterval && now - (this._lastDrawAt || 0) < this._frameInterval - 1.5) {
+            this._scheduleFrame();
+            return;
+        }
+        this._lastDrawAt = now;
         // Clamp dt so that (a) a paused+resumed tab does not nuke the sim in
         // one step, and (b) frame-rate spikes don't create tunneling bugs.
         const dt = Math.min((now - this.lastTime) / 1000, CONFIG.DT_CLAMP);
@@ -1225,6 +1252,7 @@ export class Game {
         });
         this.render(dt);
         this.fpsMeter.tick(dt);
+        if (this.state === GameState.PLAYING) this.autoTuner.tick(dt);
         this.ui.setFps(this.fpsMeter.fps, this.save.settings.showFps);
         this._scheduleFrame();
     }
@@ -1452,7 +1480,7 @@ export class Game {
         if (e.d2) this.sfx.play('mdeath_' + e.d2.tok, e.boss ? 0.9 : 0.35, e.boss ? 0 : 0.09);
         if (e.d2 && e.anim?.sprite) {
             this.corpses.push(new Corpse(e, e.d2));
-            if (this.corpses.length > 160) this.corpses.shift();
+            while (this.corpses.length > (GFX.get().corpses || 80)) this.corpses.shift();
         }
         this.createParticles(e.x, e.y, e.color, e.boss ? 40 : 8);
         this.effects.hit(e.x, e.y, this._rgbFromHex(e.color));
@@ -1920,6 +1948,8 @@ export class Game {
         this.expOrbs.push(new ExpOrb(x, y, amount));
     }
     createParticles(x, y, color, n) {
+        const pm = GFX.get().particles ?? 1;
+        if (pm < 1) n = Math.floor(n * pm + Math.random());
         if (this.save.settings.reducedMotion) n = Math.min(n, 2);
         for (let i = 0; i < n; i++) {
             this.particles.push(this.pools.particle.acquire(x, y, color));
@@ -1978,6 +2008,7 @@ export class Game {
         const ctx = this.ctx;
         const k = this.pixelScale || 1;
         ctx.setTransform(k, 0, 0, k, 0, 0);
+        ctx.imageSmoothingEnabled = GFX.get().smooth !== 'nitido';
         // 1) Background fill in screen space (no transform). This guarantees
         //    the viewport is always cleared even when the camera sits flush
         //    against an arena edge and a sliver would otherwise be unfilled.
@@ -2016,15 +2047,29 @@ export class Game {
         ctx.restore();
 
         // Radio de luz del héroe (como en D2): oscurece lo lejano, enemigos incluidos.
-        if (this.player) {
-            const px = this.player.x - this.camera.worldX;
-            const py = this.player.y - this.camera.worldY - 30;
-            const rg = ctx.createRadialGradient(px, py, 160, px, py, 700);
-            rg.addColorStop(0, 'rgba(0,0,0,0)');
-            rg.addColorStop(0.6, 'rgba(0,0,0,0.25)');
-            rg.addColorStop(1, 'rgba(0,0,0,0.7)');
-            ctx.fillStyle = rg;
-            ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        if (this.player && GFX.get().light) {
+            // máscara de luz pre-dibujada a la resolución real (se rehace al cambiar el tamaño)
+            const K = this.pixelScale || 1;
+            const cw = this.canvas.width, ch = this.canvas.height;
+            if (!this._lightMask || this._lightMask.k !== K || this._lightMask.w !== cw) {
+                const c = document.createElement('canvas');
+                c.width = cw * 2;
+                c.height = ch * 2;
+                const g = c.getContext('2d');
+                const rg = g.createRadialGradient(cw, ch, 160 * K, cw, ch, 700 * K);
+                rg.addColorStop(0, 'rgba(0,0,0,0)');
+                rg.addColorStop(0.6, 'rgba(0,0,0,0.25)');
+                rg.addColorStop(1, 'rgba(0,0,0,0.7)');
+                g.fillStyle = rg;
+                g.fillRect(0, 0, c.width, c.height);
+                this._lightMask = { c, k: K, w: cw };
+            }
+            const px = (this.player.x - this.camera.worldX) * K;
+            const py = (this.player.y - this.camera.worldY - 30) * K;
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(this._lightMask.c, Math.round(px - cw), Math.round(py - ch));
+            ctx.restore();
         }
 
         // 3) Screen-space effects (flash, pulses, vignette) on top — these

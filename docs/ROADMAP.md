@@ -113,47 +113,41 @@ Leyenda: ✅ hecho · ❌ pendiente
 - ❌ Los jefes no tienen todavía sus voces ni su cinemática → Fase 2/3
 - ❌ Andariel no tiene aún su aura de fuego ni los súbditos de las Catacumbas
 
-### 0.4.1 · URGENTE — Rendimiento y opciones gráficas ❌
-Problema: en los mapas el juego va a 1–2 FPS. Causas encontradas al medir:
-- Las hojas de sprites de monstruos son enormes (hasta 4096 px) y cada color de campeón/único/congelado/envenenado
-  crea **una copia entera** de cada hoja → se llena la memoria gráfica del móvil.
-- El suelo nuevo se dibuja como un patrón escalado en cada fotograma (muy costoso).
-- El lienzo se dibuja hasta a 2x la resolución lógica, con muchos monstruos a la vez.
-
-Qué se hace:
-- ❌ Hojas de sprites más pequeñas (trozos de 1024–2048 px) y carga por animación solo cuando hace falta
-- ❌ Tintes de élites y estados sin copiar hojas (capa de color por sprite, con caché pequeña)
-- ❌ Suelo pre-escalado en trozos, sin patrón transformado; árboles cacheados
-- ❌ Límite de partículas, números de daño y cadáveres según la calidad
-- ❌ **Menú de opciones gráficas** (en pausa y en el menú principal):
-  - FPS: 30 / 60 / 90 / 120 / sin límite, y contador de FPS en pantalla
-  - Resolución de render: 50 % / 75 % / 100 % / nativa
-  - Calidad: Baja / Media / Alta / Personalizada (sprites IA o reducidos, sombras, radio de luz, árboles,
-    partículas, números de daño, temblor de cámara, máximo de enemigos visibles)
-  - Ajuste automático: si los FPS bajan de forma sostenida, baja la calidad solo
-- ❌ Maná real de D2 en todas las habilidades (golpes, gritos, armaduras y artes marciales eran gratis y se
-  lanzaban con el globo vacío); sin maná solo queda el ataque básico
-- ❌ Objetivo: 60 FPS estables en el Poco F8 Ultra en Calidad Alta con el Acto I lleno
+### 0.4.1 · Rendimiento y opciones gráficas ✅
+Problema de la 0.4: los mapas iban a 1–2 FPS (hojas de sprites gigantes copiadas por cada color, suelo con patrón
+escalado en cada fotograma, lienzo a 2x).
+- ✅ **Calidad Alta = sprites originales de D2** (4 veces menos memoria); **Ultra = sprites mejorados con IA**, ahora estables
+- ✅ Hojas de sprites de máximo 2048 px y carga por animación (solo se carga lo que se usa)
+- ✅ Tintes de campeones/únicos/estados por fotograma con caché limitada (ya no copian hojas enteras)
+- ✅ Suelo pre-escalado a la resolución real con el tono de zona ya aplicado; luz, sombras y panel del HUD pre-dibujados
+- ✅ **Menú de opciones gráficas** (pausa y menú principal): Calidad Baja/Media/Alta/Ultra/Personalizada, Sprites,
+  Resolución 50/75/100 %/Nativa, Límite de FPS 30/60/90/120/sin límite, Mostrar FPS, Escalado suave/nítido, Sombras,
+  Radio de luz, Árboles, Partículas, Cadáveres, Números de daño, Temblor y Ajuste automático
+- ✅ Ajuste automático: si los FPS caen varios segundos, baja la calidad un escalón y lo avisa
+- ✅ Maná real de D2 (skills.txt) en todas las habilidades; con el globo vacío solo queda el ataque básico; el árbol
+  muestra el coste real
+- ❌ Comprobar 60 FPS estables en el Poco F8 Ultra (pendiente de tu prueba)
 
 ### Pendiente
-- ❌ 0.4.1 Rendimiento + opciones gráficas + maná (URGENTE) · ❌ 0.5 Botín · ❌ 0.6 Menús · ❌ 0.7 Survivor completo
-- ❌ 0.8–0.95 Historia · ❌ Cinemáticas · ❌ 1.0
+- ❌ 0.5 Caminos de clase · ❌ 0.6 Botín + Equipar lo mejor · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
+- ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
 
-## Fase 1 — Modo Survivor sólido (0.2 → 0.7)
+## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
 | Ver. | Qué se hace | MPQ |
 | --- | --- | --- |
 | **0.2 · Núcleo D2** | HUD real de D2 (panel inferior, globos de vida/maná, cinturón, fuente D2). Stats, maná, regeneración y pociones como en D2. Ataque inicial por clase (tabla), Golpe Devastador y auto-asignación de puntos por clase. Sonidos básicos (golpes, pociones, muerte). | d2data, d2sfx |
 | **0.3 · Habilidades** | Árbol de habilidades **idéntico al original** (panel, 3 pestañas por clase, iconos, requisitos de nivel y prerrequisitos, sinergias). Entran las habilidades clave de cada pestaña como armas automáticas, con los espacios 6 activas + 4 pasivas (+ aura del Paladín); las de teletransporte o salto se quedan en el árbol bloqueadas o sustituidas. **Auto-aprender** con build típica por clase, con un botón llamativo: al activarlo, brillo dorado, partículas de fuego, sonido de subida de nivel y aviso en pantalla; al desactivarlo, se apaga con humo y sonido grave. Efectos de hechizo originales (missiles) y sus sonidos. | d2data, d2sfx |
 | **0.4 · Acto I en serio** | Pantalla completa a cualquier resolución (sin franjas ni HUD recortado), joystick táctil dinámico y actualizador rápido (descarga nativa en paralelo, solo lo cambiado). Suelo y decorado reales del Páramo de Sangre. Oleadas con comportamiento de D2 (el Chamán revive Caídos, Pícaras arqueras…). Campeones y únicos con afijos (Extra Rápido, Encantado de Fuego…). Jefes: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold y Andariel como final de 15 min. | d2data |
-| **0.4.1 · URGENTE: rendimiento y opciones gráficas** | 60 FPS estables en móvil: hojas de sprites más pequeñas, tintes sin copiar hojas, suelo pre-escalado. Menú gráfico adelantado de la 0.6 (FPS 30/60/90/120/sin límite, resolución de render, calidad, contador de FPS, ajuste automático). Maná real en todas las habilidades. | — |
-| **0.5 · Botín e inventario** | Inventario de D2 con rejilla e iconos reales, colores de rareza, oro, runas y palabras rúnicas, alijo entre partidas. El equipo cambia el aspecto del héroe (armadura ligera/media/pesada, cascos, armas). | d2data, d2char |
-| **0.6 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. Resto de opciones: idioma, audio y controles (el menú gráfico se adelanta a la 0.4.1). Música original. | d2data, d2music |
-| **0.7 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
+| **0.4.1 · Rendimiento y opciones gráficas** | 60 FPS estables en móvil: hojas de sprites más pequeñas, tintes sin copiar hojas, suelo pre-escalado. Menú gráfico adelantado de la 0.6 (FPS 30/60/90/120/sin límite, resolución de render, calidad, contador de FPS, ajuste automático). Maná real en todas las habilidades. | — |
+| **0.5 · Caminos de clase** | Del nivel 1 al 9 universal (ataque básico, Golpe Devastador y habilidades básicas de las 3 pestañas). Al **nivel 12** aparece "Elige tu camino" con las builds del documento (2 por clase, 5 activas + 5 pasivas): Amazona Jabalinas/Arquera, Bárbaro Torbellino/Frenesí, Nigromante Invocador/Nova de veneno, Paladín Martillos/Castigador, Hechicera Ventisca/Rayos, Asesina Trampas de rayos/Artes marciales, Druida Viento/Hombre lobo; y "Libre". Si no eliges se recuerda cada nivel; al 15 con auto-aprender se elige la típica. El camino guía el auto-aprender, el auto-reparto de stats (p. ej. Arquera a Destreza, siempre 10–15 % Energía) y las armas permitidas. Un cambio de camino por partida. Casillas: ataque básico fijo + 5 activas y 5 pasivas (2 al empezar, nivel 15, 24 y 30); Golpe Devastador y aura del Paladín aparte. Ajustes sin movimiento: Carga → Celo, Torbellino gira en el sitio. Transformación de Hombre lobo con su sprite. | d2data, d2char |
+| **0.6 · Botín e inventario + Equipar lo mejor** | Inventario de D2 con rejilla e iconos reales, colores de rareza, oro, runas y palabras rúnicas, alijo entre partidas. El equipo cambia el aspecto del héroe. Botón **Equipar lo mejor** (y opción automática) con prioridad daño/defensa/según camino, que respeta el camino: Arquera solo arcos/ballestas y sin escudo; Jabalinas con jabalina+escudo o lanza a dos manos; Torbellino a dos manos; Frenesí dos armas; Castigador siempre escudo. Objetos de clase solo para su clase. Nunca cambia un único o de conjunto por algo peor sin preguntar. | d2data, d2char |
+| **0.7 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. Resto de opciones: idioma, audio y controles (el menú gráfico se adelanta a la 0.4.1). Música original. | d2data, d2music |
+| **0.8 · Survivor completo** | Actos II–V como zonas survivor con sus monstruos y jefes (Duriel, Mefisto, Diablo, Baal). Dificultades Normal/Pesadilla/Infierno. Pasada de balance y rendimiento en móvil. | d2exp, d2data |
 
-**Hito 0.7**: Survivor completo y disfrutable, con toda la interfaz de D2.
+**Hito 0.8**: Survivor completo y disfrutable, con toda la interfaz de D2.
 
-## Fase 2 — Modo Historia (0.8 → 0.95)
+## Fase 2 — Modo Historia (0.85 → 0.97)
 
 Estructura: zonas como mapas con objetivo (no mundo abierto con rutas complejas), con el ritmo de combate
 del survivor y la narrativa de D2. Así los dos modos comparten sistemas y no se pisan.
@@ -178,9 +172,9 @@ Zonas previstas por acto (cada una con su misión y su jefe o evento):
 
 | Ver. | Qué se hace | MPQ |
 | --- | --- | --- |
-| **0.8 · Acto I historia** | Campamento de las Pícaras como base (Akara, Charsi, Kashya, Gheed, Warriv, Deckard Cain con sus paneles). Misiones: Guarida del Mal, Cementerio, Piedras de Cairn/Tristram, Torre Olvidada, Herrero, Andariel. Diálogos con voces originales. Mercenaria pícara opcional. | d2data, d2speech |
+| **0.85 · Acto I historia** | Campamento de las Pícaras como base (Akara, Charsi, Kashya, Gheed, Warriv, Deckard Cain con sus paneles). Misiones: Guarida del Mal, Cementerio, Piedras de Cairn/Tristram, Torre Olvidada, Herrero, Andariel. Diálogos con voces originales. Mercenaria pícara opcional. | d2data, d2speech |
 | **0.9 · Actos II y III** | Lut Gholein y Kurast con sus misiones, NPC y jefes. | d2speech |
-| **0.95 · Actos IV y V** | Fortaleza del Pandemonio y Harrogath, Diablo y Baal. | d2exp, d2xtalk |
+| **0.97 · Actos IV y V** | Fortaleza del Pandemonio y Harrogath, Diablo y Baal. | d2exp, d2xtalk |
 
 ## Fase 3 — Cinemáticas (paralela a la Fase 2)
 

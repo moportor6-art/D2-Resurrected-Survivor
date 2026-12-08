@@ -153,6 +153,29 @@ export class D2Hud {
         }
     }
 
+    _panel(ctx, game) {
+        const K = game.pixelScale || 1;
+        const pw = Math.ceil(PANEL_W * S * K) + 2;
+        const ph = Math.ceil(PANEL_H * S * K) + 2;
+        if (!this._pc || this._pcK !== K) {
+            const c = document.createElement('canvas');
+            c.width = pw;
+            c.height = ph;
+            const g = c.getContext('2d');
+            g.imageSmoothingQuality = 'high';
+            // dibuja con el panel en (0,0) del lienzo auxiliar
+            g.setTransform(K, 0, 0, K, -X0 * K, -(H - PANEL_H * S) * K);
+            ORDER.forEach((f, i) => this._draw(g, `ctrlpnl_${f}`, XS[i], PANEL_H));
+            if (!ORDER.every((f) => this.img[`ctrlpnl_${f}`])) return ORDER.forEach((f, i) => this._draw(ctx, `ctrlpnl_${f}`, XS[i], PANEL_H));
+            this._pc = c;
+            this._pcK = K;
+        }
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(this._pc, Math.round(X0 * K), Math.round((H - PANEL_H * S) * K));
+        ctx.restore();
+    }
+
     _draw(ctx, key, nx, nyBottom, alpha = 1) {
         const im = this.img[key];
         if (!im) return;
@@ -188,8 +211,8 @@ export class D2Hud {
         const rpg = game.rpg;
         ctx.save();
         ctx.imageSmoothingEnabled = true;
-        // panel
-        ORDER.forEach((f, i) => this._draw(ctx, `ctrlpnl_${f}`, XS[i], PANEL_H));
+        // panel (cacheado a la resolución real: se copia 1:1 cada fotograma)
+        this._panel(ctx, game);
         // globos encima del cuenco + brillo del cristal
         this._globe(ctx, p.poisoned ? 2 : 0, GLOBE_L, p.hp / p.maxHp);
         this._globe(ctx, 1, GLOBE_R, p.maxMana ? p.mana / p.maxMana : 0);
