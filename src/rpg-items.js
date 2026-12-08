@@ -345,6 +345,7 @@ export function generatePotion(ilvl, rng = Math.random, pid) {
         const tier = Math.min(5, 1 + Math.floor(ilvl / 9));
         pid = rng() < 0.45 ? `mp${tier}` : `hp${tier}`;
         if (rng() < 0.08) pid = tier >= 5 ? 'rv2' : 'rv1';
+        else if (rng() < 0.06) pid = rng() < 0.5 ? 'an1' : 'th1';
     }
     return { uid: newUid(), kind: 'potion', pid, name: POTIONS[pid].name, rarity: 'potion' };
 }

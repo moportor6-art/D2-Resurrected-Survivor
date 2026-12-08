@@ -16,7 +16,8 @@ export const RPG = {
     BAG_SIZE: 30,
     STASH_SIZE: 24,
     BELT_SLOTS: 4,
-    BELT_STACK: 10,
+    BELT_STACK: 999, // pociones apiladas hasta 999 por casilla (cinturón y mochila)
+    BAG_STACK: 999,
     POTION_COOLDOWN: 0.5, // seconds between potions
     LOOT_LIFETIME: 90, // seconds a drop stays on the ground
     LOOT_PICKUP_RADIUS: 30,
@@ -99,11 +100,11 @@ export const DEFAULT_CLASS = 'barbarian';
 // Attributes (the 5 points per level go here)
 // ---------------------------------------------------------------------------
 export const ATTRS = {
-    str: { name: 'Fuerza', icon: '💪', desc: '+1% daño físico y +0.1 armadura por punto' },
+    str: { name: 'Fuerza', icon: '💪', desc: '+1 % de daño cuerpo a cuerpo por punto (como en D2)' },
     dex: {
         name: 'Destreza',
         icon: '🎯',
-        desc: '+0.4% daño físico, +0.15% esquiva y +0.15% crítico por punto'
+        desc: '+1 % de daño con arcos y jabalinas, +5 de índice de ataque, defensa y bloqueo con escudo (como en D2)'
     },
     vit: { name: 'Vitalidad', icon: '❤️', desc: 'Vida máxima según la clase (como en D2)' },
     ene: {
@@ -115,11 +116,12 @@ export const ATTRS = {
 export const ATTR_KEYS = ['str', 'dex', 'vit', 'ene'];
 // Per-point effect, applied to (total attribute - ATTR_BASELINE).
 export const ATTR_EFFECT = {
-    // Como D2: la Fuerza sube el daño físico (+1% por punto) y la Destreza
-    // la precisión/esquiva. Vitalidad y Energía dan vida y maná según la clase
-    // (ver d2data.js), no aparecen aquí.
-    str: { physPct: 0.01, armor: 0.1 },
-    dex: { physPct: 0.004, dodge: 0.0015, critChance: 0.0015 },
+    // Como D2: la Fuerza sube el daño cuerpo a cuerpo (+1 % por punto); la
+    // Destreza sube el daño de arcos y jabalinas (+1 %) y además el índice de
+    // ataque, la defensa y el bloqueo (ver d2rules.js). Vitalidad y Energía
+    // dan vida y maná según la clase (ver d2data.js).
+    str: { physPct: 0.01 },
+    dex: { dexPct: 0.01 },
     vit: {},
     ene: {}
 };
@@ -515,7 +517,10 @@ export const POTIONS = {
     mp4: { id: 'mp4', name: 'Poción de Maná Mayor', icon: '🧴', color: '#2a4aff', tier: 4, mana: 150, price: 130 },
     mp5: { id: 'mp5', name: 'Poción de Maná Suprema', icon: '🧴', color: '#1030ff', tier: 5, mana: 250, price: 200 },
     rv1: { id: 'rv1', name: 'Poción Rejuvenecedora', icon: '⚗️', color: '#c77dff', tier: 3, healPct: 0.35, manaPct: 0.35, price: 160 },
-    rv2: { id: 'rv2', name: 'Rejuvenecedora Completa', icon: '⚗️', color: '#e0a8ff', tier: 5, healPct: 1, manaPct: 1, price: 380 }
+    rv2: { id: 'rv2', name: 'Rejuvenecedora Completa', icon: '⚗️', color: '#e0a8ff', tier: 5, healPct: 1, manaPct: 1, price: 380 },
+    // D2: Antídoto (cura veneno, +50 % res. veneno 30 s) y Poción de deshielo (cura el frío, +50 % res. frío 30 s)
+    an1: { id: 'an1', name: 'Poción Antídoto', icon: '🟢', color: '#7dff6a', tier: 1, cure: 'pois', buff: { res_pois: 0.5 }, buffT: 30, price: 50 },
+    th1: { id: 'th1', name: 'Poción de Deshielo', icon: '🔵', color: '#8fd0ff', tier: 1, cure: 'cold', buff: { res_cold: 0.5 }, buffT: 30, price: 50 }
 };
 
 // Words shown to the player ------------------------------------------------

@@ -58,8 +58,32 @@ const CAPS = {
     areaPct: 1.0,
     lifesteal: 0.12,
     dodge: 0.5,
-    dmgReduction: 0.5
+    dmgReduction: 0.5,
+    manaShield: 0.85,
+    elemReduction: 0.5
 };
+
+// Pociones automáticas (se guardan aparte; las edita el menú de pausa)
+export const POTION_PREFS_KEY = 'd2rs_potions_v1';
+export const POTION_DEFAULTS = { on: true, life: true, lifeAt: 0.45, mana: true, manaAt: 0.2, rejuv: true, rejuvAt: 0.2, antidote: true, thawing: true, order: 'small' };
+let _ppCache = null;
+export function loadPotionPrefs() {
+    if (_ppCache) return _ppCache;
+    try {
+        _ppCache = { ...POTION_DEFAULTS, ...(JSON.parse(localStorage.getItem(POTION_PREFS_KEY) || 'null') || {}) };
+    } catch {
+        _ppCache = { ...POTION_DEFAULTS };
+    }
+    return _ppCache;
+}
+export function savePotionPrefs(p) {
+    _ppCache = { ...POTION_DEFAULTS, ...p };
+    try {
+        localStorage.setItem(POTION_PREFS_KEY, JSON.stringify(_ppCache));
+    } catch {
+        /* sin almacenamiento */
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Persistence helpers (stash + class preference). Always wrapped in try/catch:
@@ -305,6 +329,7 @@ export class RpgState {
         }
         // pasivas equipadas y aura activa del árbol de D2
         skillMods(this, mods);
+        for (const k in this.buffs || {}) addMods(mods, this.buffs[k].mods);
         const base = CLASSES[this.classId].base;
         for (const k of ATTR_KEYS) {
             const total = base[k] + this.alloc[k] + (mods[k] || 0);
@@ -425,15 +450,23 @@ export class RpgState {
     addPotion(item) {
         const pid = item.pid;
         let slot = this.belt.findIndex((b) => b && b.pid === pid && b.count < RPG.BELT_STACK);
-        if (slot < 0) slot = this.belt.findIndex((b) => !b);
+        if (slot < 0 && !POTIONS[pid]?.cure) slot = this.belt.findIndex((b) => !b);
         if (slot >= 0) {
             if (this.belt[slot]) this.belt[slot].count++;
             else this.belt[slot] = { pid, count: 1 };
             this.version++;
             return true;
         }
+        // mochila: se apilan en una sola casilla por tipo (hasta 999)
+        const st = this.bag.findIndex((b) => b && b.kind === 'potion' && b.pid === pid && (b.count || 1) < RPG.BAG_STACK);
+        if (st >= 0) {
+            this.bag[st].count = (this.bag[st].count || 1) + 1;
+            this.version++;
+            return true;
+        }
         const free = this._free(this.bag);
         if (free < 0) return false;
+        item.count = 1;
         this.bag[free] = item;
         this.version++;
         return true;
@@ -479,7 +512,8 @@ export class RpgState {
         if (!it || it.kind !== 'potion' || this.potionCooldown > 0) return false;
         if (!this._potionUseful(it.pid)) return false;
         this._drink(it.pid);
-        this.bag[i] = null;
+        it.count = (it.count || 1) - 1;
+        if (it.count <= 0) this.bag[i] = null;
         this.recompute();
         return true;
     }
@@ -488,6 +522,8 @@ export class RpgState {
         const def = POTIONS[pid];
         const p = this.player;
         if (!def || !p) return false;
+        if (def.cure === 'pois') return (this.game?.act1?.poison || 0) > 0;
+        if (def.cure === 'cold') return (this.game?.act1?.chill || 0) > 0;
         if (def.mana) return p.mana < p.maxMana;
         if (def.healPct) return p.hp < p.maxHp || p.mana < p.maxMana;
         return p.hp < p.maxHp;
@@ -497,7 +533,16 @@ export class RpgState {
         const def = POTIONS[pid];
         const p = this.player;
         const eff = 1 + (this.mods.potionPct || 0);
-        if (def.healPct) {
+        if (def.cure) {
+            // Antídoto / Deshielo: cura el estado y da resistencia temporal
+            const a1 = this.game?.act1;
+            if (a1 && def.cure === 'pois') a1.poison = 0;
+            if (a1 && def.cure === 'cold') a1.chill = 0;
+            this.buffs = this.buffs || {};
+            this.buffs[def.id] = { mods: def.buff, t: def.buffT };
+            this.recompute();
+            this.game?.createFloatingText?.(def.name, p.x, p.y - 44, def.color);
+        } else if (def.healPct) {
             // Rejuvenecedora: instantánea, vida y maná
             const hp = Math.round(p.maxHp * def.healPct);
             p.heal(hp);
@@ -517,8 +562,67 @@ export class RpgState {
 
     tick(dt) {
         if (this.potionCooldown > 0) this.potionCooldown = Math.max(0, this.potionCooldown - dt);
+        // efectos temporales (Antídoto, Deshielo)
+        if (this.buffs) {
+            let changed = false;
+            for (const k in this.buffs) {
+                if ((this.buffs[k].t -= dt) <= 0) {
+                    delete this.buffs[k];
+                    changed = true;
+                }
+            }
+            if (changed) this.recompute();
+        }
+        this._autoPotions(dt);
         const cap = (this.player?.maxHp || 100) * RPG.LIFESTEAL_CAP_PER_SEC;
         this._lsBudget = Math.min(cap, this._lsBudget + cap * dt);
+    }
+
+    /** Busca una poción del tipo pedido: cinturón primero, luego mochila. */
+    _findPotion(test, order) {
+        const cands = [];
+        this.belt.forEach((b, i) => b && test(POTIONS[b.pid]) && cands.push({ loc: 'belt', i, def: POTIONS[b.pid] }));
+        this.bag.forEach((b, i) => b && b.kind === 'potion' && test(POTIONS[b.pid]) && cands.push({ loc: 'bag', i, def: POTIONS[b.pid] }));
+        if (!cands.length) return null;
+        const big = order === 'large';
+        cands.sort((a, b) => (a.loc === b.loc ? 0 : a.loc === 'belt' ? -1 : 1) || (big ? b.def.tier - a.def.tier : a.def.tier - b.def.tier));
+        return cands[0];
+    }
+
+    _usePotionRef(ref) {
+        return ref.loc === 'belt' ? this.usePotion(ref.i) : this.useBagPotion(ref.i);
+    }
+
+    /** Pociones automáticas (opciones en el menú de pausa). */
+    _autoPotions(dt) {
+        const p = this.player;
+        if (!p || p.dead || this.potionCooldown > 0) return;
+        this._apT = (this._apT || 0) - dt;
+        if (this._apLife > 0) this._apLife -= dt;
+        if (this._apMana > 0) this._apMana -= dt;
+        if (this._apT > 0) return;
+        this._apT = 0.2;
+        const o = loadPotionPrefs();
+        if (!o.on) return;
+        const hp = p.hp / p.maxHp;
+        const a1 = this.game?.act1;
+        let ref = null;
+        if (o.rejuv && hp < o.rejuvAt) ref = this._findPotion((d) => d.healPct, 'large');
+        if (!ref && o.antidote && a1?.poison > 0) ref = this._findPotion((d) => d.cure === 'pois', o.order);
+        if (!ref && o.thawing && a1?.chill > 0) ref = this._findPotion((d) => d.cure === 'cold', o.order);
+        // vida: no encadena otra mientras la anterior sigue curando (2,5 s), como en D2
+        if (!ref && o.life && hp < o.lifeAt && !(this._apLife > 0)) {
+            ref = this._findPotion((d) => d.heal, o.order) || (o.rejuv ? this._findPotion((d) => d.healPct, o.order) : null);
+            if (ref) this._apLife = D2.POTION_DURATION;
+        }
+        if (!ref && o.mana && p.maxMana > 0 && p.mana / p.maxMana < o.manaAt && !(this._apMana > 0)) {
+            ref = this._findPotion((d) => d.mana, o.order);
+            if (ref) this._apMana = D2.POTION_DURATION;
+        }
+        if (ref && this._usePotionRef(ref)) {
+            this.version++;
+            this.game?.rpgUI?.refreshHud?.(true);
+        }
     }
 
     onDamageDealt(dmg) {

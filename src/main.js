@@ -26,8 +26,10 @@ import {
     registerWeaponClass
 } from './entities.js';
 import { Weapon } from './weapons.js';
-import { CLASS_TOKENS, Corpse, preloadAll, setSpriteSet } from './d2sprites.js';
-import { GFX, GfxPanel, AutoTuner, renderScale } from './gfx.js';
+import { CLASS_TOKENS, Corpse, preloadAll, resetTintBudget, setSpriteSet } from './d2sprites.js';
+import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
+import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
+import { monsterHits } from './d2rules.js';
 
 // Juego de sprites según la calidad elegida (originales de D2 o mejorados con IA)
 setSpriteSet(GFX.get().sprites);
@@ -214,6 +216,26 @@ export class Game {
         // Actualizador propio: consulta GitHub al abrir el juego (sin molestar si no hay nada)
         this.gfxPanel = new GfxPanel(this);
         this.pathUI = new PathUI(this);
+        const pct = (a) => a.map((v) => [v, `${Math.round(v * 100)} %`]);
+        const yn = [[true, 'Sí'], [false, 'No']];
+        this.potionPanel = new OptionsPanel(this, {
+            title: 'POCIONES AUTOMÁTICAS',
+            rows: [
+                ['on', 'Pociones automáticas', yn],
+                ['life', 'Vida', yn],
+                ['lifeAt', 'Beber vida por debajo de', pct([0.3, 0.4, 0.45, 0.5, 0.6, 0.7])],
+                ['mana', 'Maná', yn],
+                ['manaAt', 'Beber maná por debajo de', pct([0.1, 0.2, 0.3, 0.4, 0.5])],
+                ['rejuv', 'Rejuvenecedora (emergencia)', yn],
+                ['rejuvAt', 'Rejuvenecedora por debajo de', pct([0.1, 0.15, 0.2, 0.25, 0.3])],
+                ['antidote', 'Antídoto al estar envenenado', yn],
+                ['thawing', 'Deshielo al estar enfriado', yn],
+                ['order', 'Orden', [['small', 'Primero las pequeñas'], ['large', 'Primero las grandes']]]
+            ],
+            get: () => loadPotionPrefs(),
+            change: (key, v) => savePotionPrefs({ ...loadPotionPrefs(), [key]: v }),
+            note: () => 'Usa primero el cinturón y luego la mochila. Las pociones se apilan hasta 999.'
+        });
         this.autoTuner = new AutoTuner(this);
         this.updater = new Updater();
         Updater.ready();
@@ -625,6 +647,8 @@ export class Game {
         q('btnResume')?.addEventListener('click', () => this.togglePause());
         q('btnGfxPause')?.addEventListener('click', () => this.gfxPanel.open());
         q('btnGfxMenu')?.addEventListener('click', () => this.gfxPanel.open());
+        q('btnPotPause')?.addEventListener('click', () => this.potionPanel.open());
+        q('btnPotMenu')?.addEventListener('click', () => this.potionPanel.open());
         q('btnQuit')?.addEventListener('click', () => {
             this.state = GameState.MENU;
             this.rpgUI?.setHudVisible(false);
@@ -770,6 +794,8 @@ export class Game {
         this.act1 = this.rpg ? new Act1(this) : null;
         Enemy.onHurt = this.act1 ? (e, d) => this.act1?.onHurt(e, d) : null;
         Player.chillMult = this.act1 ? () => this.act1?.speedMult ?? 1 : null;
+        Player.chillCd = this.act1 ? () => (this.act1?.chill > 0 ? 1.5 : 1) : null;
+        Player.statusTint = this.act1 ? () => this.act1?.playerTint ?? undefined : null;
         this.fxList = [];
         this.d2Zones = [];
         this.d2Bolts = [];
@@ -1452,8 +1478,18 @@ export class Game {
             const dx = e.x - this.player.x;
             const dy = e.y - this.player.y;
             const d = Math.hypot(dx, dy);
-            if (d < e.size + this.player.size && !this.player.invincible) {
+            if (e._atkCd > 0) e._atkCd -= dt;
+            if (d < e.size + this.player.size && !this.player.invincible && !(e._atkCd > 0)) {
                 const hd = e.hitDamage ?? e.damage;
+                // D2: índice de ataque del monstruo contra tu defensa, y bloqueo con escudo
+                const res = this.rpg ? monsterHits(this, e) : 'hit';
+                e._atkCd = 0.7;
+                if (res === 'block') {
+                    this.createFloatingText('Bloqueo', this.player.x, this.player.y - 40, '#c7b377');
+                    this.sfx.play('hit_blunt', 0.35, 0.1);
+                    continue;
+                }
+                if (res === 'miss') continue;
                 this.player.takeDamage(hd, this);
                 this.act1?.onPlayerHit(e);
                 // Doncella de Hierro y Espinas: el enemigo recibe parte del golpe
@@ -2090,7 +2126,14 @@ export class Game {
             this._drawGrid();
         }
 
-        for (const c of this.corpses) c.render(ctx);
+        {
+            const cam = this.camera;
+            const x0 = cam.worldX - cam.x - 140;
+            const y0 = cam.worldY - cam.y - 120;
+            const x1 = x0 + CONFIG.CANVAS_WIDTH + 280;
+            const y1 = y0 + CONFIG.CANVAS_HEIGHT + 240;
+            for (const c of this.corpses) if (c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1) c.render(ctx);
+        }
         for (const z of this.d2Zones) z.render(ctx);
         for (const t of this.sentries) t.render(ctx);
         for (const o of this.expOrbs) o.render(ctx);
@@ -2418,8 +2461,16 @@ export class Game {
     _renderActors(ctx) {
         const list = this._actorBuf || (this._actorBuf = []);
         list.length = 0;
-        for (const e of this.enemies) list.push(e);
-        for (const m of this.minions) list.push(m);
+        resetTintBudget(GFX.get().sprites === 'hd' ? 5 : 8);
+        // solo lo que se ve (con margen para sprites altos)
+        const cam = this.camera;
+        const vx0 = cam.worldX - cam.x - 140;
+        const vy0 = cam.worldY - cam.y - 80;
+        const vx1 = vx0 + CONFIG.CANVAS_WIDTH + 280;
+        const vy1 = vy0 + CONFIG.CANVAS_HEIGHT + 260;
+        const vis = (a) => a.x > vx0 && a.x < vx1 && a.y > vy0 && a.y < vy1;
+        for (const e of this.enemies) if (vis(e)) list.push(e);
+        for (const m of this.minions) if (vis(m)) list.push(m);
         if (this.player) list.push(this.player);
         if (this.act1) for (const t of this.act1.actors()) list.push(t);
         list.sort((a, b) => a.y - b.y);

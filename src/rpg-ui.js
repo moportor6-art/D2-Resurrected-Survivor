@@ -9,6 +9,8 @@
  * Dependencies: ./rpg-data.js, ./rpg-items.js, ./rpg.js
  */
 
+import { hitChance, playerAR, playerBlock, playerDefense, playerRes } from './d2rules.js';
+import { D2 } from './d2data.js';
 import {
     ATTRS,
     ATTR_KEYS,
@@ -384,7 +386,27 @@ export class RpgUI {
                 <button type="button" class="rpg-plus" data-act="stat" data-key="${k}" data-n="5" ${rpg.statPoints > 0 ? '' : 'disabled'} aria-label="+5 ${a.name}">+5</button>
                 <div class="rpg-attr-desc">${esc(a.desc)}</div></div>`;
         }).join('');
+        const lvl = p.level;
+        const g = rpg.game;
+        const t = g?.gameTime || 0;
+        const ml = Math.min(14, 1 + Math.floor(t / 65));
+        const ar = playerAR(rpg, lvl);
+        const def = playerDefense(rpg, lvl);
+        const hitPct = hitChance(ar, 6 + ml * 6, lvl, ml);
+        const beHit = hitChance(15 + ml * 12, def, ml, lvl);
+        const regen = (p.maxMana / D2.MANA_REGEN_FULL_SECONDS) * (1 + (m.manaRegenPct || 0));
+        const res = (el) => `${Math.round(playerRes(rpg, el) * 100)}%`;
         const lines = [
+            ['Daño cuerpo a cuerpo (Fuerza)', `+${pct(m.physPct)}`],
+            ['Daño con arco/jabalina (Destreza)', `+${pct(m.dexPct)}`],
+            ['Índice de ataque', `${Math.round(ar)}`],
+            ['Prob. de acertar (monstruos de ahora)', pct(hitPct)],
+            ['Defensa', `${Math.round(def)}`],
+            ['Prob. de que te acierten', pct(beHit)],
+            ['Bloqueo', pct(playerBlock(rpg, lvl))],
+            ['Maná', `${Math.round(p.maxMana)} · ${regen.toFixed(2)}/s`],
+            ['Resistencias', `Fuego ${res('fire')} · Frío ${res('cold')} · Rayo ${res('ltng')} · Veneno ${res('pois')}`],
+            ...(m.manaShield ? [['Escudo de energía', `${pct(m.manaShield)} del daño al maná`]] : []),
             ['Daño', `+${pct(m.damagePct)}`],
             ['Crítico', `${pct(p.getCritChance())} (x${(2 + (m.critDamage || 0)).toFixed(2)})`],
             ['Enfriamiento', `-${pct(m.cooldownPct)}`],
@@ -436,7 +458,7 @@ export class RpgUI {
         const rc = it ? itemColor(it) : '#3a3f58';
         const ph = loc === 'equip' ? `<span class="rpg-ph">${SLOT_INFO[key].icon}</span>` : '';
         return `<button type="button" class="rpg-cell${it ? ' full' : ''}${sel}${tgt}${extra}" style="--rc:${rc}" data-act="cell" data-loc="${loc}" data-key="${key}" aria-label="${it ? esc(it.name) : TXT.empty}">${
-            it ? `<span>${cellIcon(it)}</span>${it.kind === 'gear' && it.sockets ? `<i class="rpg-sock">${it.socketed.length}/${it.sockets}</i>` : ''}` : ph
+            it ? `<span>${cellIcon(it)}</span>${it.kind === 'gear' && it.sockets ? `<i class="rpg-sock">${it.socketed.length}/${it.sockets}</i>` : ''}${it.kind === 'potion' && (it.count || 1) > 1 ? `<i class="rpg-sock">${it.count}</i>` : ''}` : ph
         }</button>`;
     }
 

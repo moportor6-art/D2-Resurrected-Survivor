@@ -66,8 +66,10 @@ export class Player {
     }
 
     /** Multiplicador extra del daño físico (Fuerza/Destreza de D2). */
-    getPhysMult() {
-        return 1 + (this.rpg?.mods.physPct ?? 0);
+    /** Daño físico: Fuerza para cuerpo a cuerpo, Destreza para arcos y jabalinas (D2). */
+    getPhysMult(ranged = false) {
+        const m = this.rpg?.mods;
+        return 1 + (ranged ? m?.dexPct ?? 0 : m?.physPct ?? 0);
     }
 
     /** Asigna el personaje de D2 (token: 'ba', 'am', 'so', ...). */
@@ -248,6 +250,7 @@ export class Player {
             if (v !== undefined) mult *= Math.pow(1 + v, p.count);
         }
         mult *= 1 - (this.rpg?.mods.cooldownPct ?? 0);
+        mult *= Player.chillCd?.() ?? 1; // enfriado: ataques más lentos (D2)
         return Math.max(0.2, mult);
     }
     getSpeedMult() {
@@ -310,8 +313,9 @@ export class Player {
         return levelUps;
     }
 
-    takeDamage(damage, game) {
+    takeDamage(damage, game, opts = {}) {
         if (this.invincible || this.dead) return;
+        const el = opts.el && opts.el !== 'phys' ? (opts.el === 'light' ? 'ltng' : opts.el) : null;
         // iter-14: dodge fires *before* armor / damageReduction so a dodged
         // hit also doesn't burn an invincibility window — feels like the hit
         // missed entirely. We still emit a "Miss!" floater so the player
@@ -322,8 +326,23 @@ export class Player {
             return;
         }
         damage *= game?.act1?.damageTakenMult ?? 1; // Amplificar daño (monstruos malditos)
-        const afterArmor = Math.max(1, damage - this.getArmor());
-        const taken = Math.max(1, afterArmor * (1 - this.getDamageReduction()));
+        let taken;
+        if (el) {
+            // daño elemental: lo reducen las resistencias (máx. 75 %), no la armadura
+            const m = this.rpg?.mods || {};
+            const res = Math.max(-1, Math.min(0.75, (m['res_' + el] || 0) + (m.resAll || 0)));
+            taken = Math.max(1, damage * (1 - res) * (1 - (m.elemReduction || 0)));
+        } else {
+            const afterArmor = Math.max(1, damage - this.getArmor());
+            taken = Math.max(1, afterArmor * (1 - this.getDamageReduction()));
+        }
+        // Escudo de energía: parte del daño lo paga el maná
+        const ms = this.rpg?.mods?.manaShield || 0;
+        if (ms > 0 && this.mana > 0) {
+            const abs = Math.min(this.mana, taken * ms);
+            this.mana -= abs;
+            taken -= abs;
+        }
         this.hp -= taken;
         this.hurtFlash = 0.15;
         this.invincible = true;
@@ -372,7 +391,7 @@ export class Player {
                 this.auraAnim.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85, filter: this.auraTint });
             }
             this.anim.draw(ctx, this.x, this.y + 6, {
-                filter: this.hurtFlash > 0 ? 'sepia(1) saturate(6) hue-rotate(-30deg)' : undefined
+                filter: this.hurtFlash > 0 ? 'sepia(1) saturate(6) hue-rotate(-30deg)' : (Player.statusTint?.() ?? undefined)
             });
             if (this.auraFront) this.auraFront.draw(ctx, this.x, this.y + 6, { blend: 'add', alpha: 0.85, filter: this.auraTint });
             this._renderGarlic(ctx);

@@ -1,9 +1,9 @@
-Caminos de clase: del nivel 1 al 11 tu héroe es universal; al nivel 12 aparece "Elige tu camino" con 2 builds por clase (o Libre).
-Amazona Jabalinas/Arquera, Bárbaro Torbellino/Frenesí, Nigromante Invocador/Nova de veneno, Paladín Martillos/Castigador, Hechicera Ventisca/Rayos, Asesina Trampas/Artes marciales, Druida Viento/Hombre lobo.
-Al elegir se devuelven tus puntos y se reparten en el camino; puedes cambiar de camino una vez por partida desde el árbol.
-Casillas: ataque básico + 5 activas y 6 pasivas. Sinergias y gritos sin casilla, aura secundaria del Paladín al 50 % y casilla de espíritu de la Druida.
-Nuevas habilidades: Golpe de poder, Golpe de rayo, Revivir, Hombre lobo (con su sprite), Furia, Rabia salvaje y Rabia contagiosa.
-HUD: a la izquierda lo que está siempre activo, a la derecha tus activas con su recarga; la casilla derecha brilla cuando toca elegir camino.
-Árbol: equipar y quitar habilidades de las casillas, y lo equipado se marca en dorado.
-Fuera lo viejo: sin iconos genéricos arriba, joystick invisible hasta que tocas y pausa con estilo D2.
-Arreglado: el juego podía quedarse congelado al cerrar el árbol de habilidades.
+Ultra más estable con muchos monstruos: los colores de campeones y estados ya no se generan sin parar y no se dibuja lo que está fuera de la pantalla.
+Proyectiles como en D2: Saeta cargada, Disparo múltiple, Ráfaga, Dientes y Furia de rayos aumentan 1 por nivel; Cuervos hasta 5.
+Atributos como en D2: la Fuerza sube el daño cuerpo a cuerpo y la Destreza el daño con arco y jabalina, la precisión, la defensa y el bloqueo. El maná se recarga más lento: ahora la Energía se nota.
+Acierto y fallo como en D2 ("Fallo" en gris). Los hechizos nunca fallan; Flecha guiada y Golpear con escudo siempre aciertan. Los monstruos también te pueden fallar y puedes bloquear con escudo.
+Resistencias de fuego, frío, rayo y veneno (máximo 75 %): ahora sí sirven las auras de resistencia del Paladín, Salvación y la Resistencia natural del Bárbaro.
+El frío te enfría (azul, más lento al moverte y atacar) y el veneno pone el globo verde y puede matarte. Icono de maldición sobre el héroe.
+Pociones automáticas (menú de pausa): vida, maná, rejuvenecedora, antídoto y deshielo, con el porcentaje y el orden que elijas.
+Las pociones se apilan hasta 999 por casilla. Nuevas Poción Antídoto y Poción de Deshielo.
+Hoja de personaje con índice de ataque, defensa, probabilidad de acertar, bloqueo, maná por segundo y resistencias.

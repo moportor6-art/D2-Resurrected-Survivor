@@ -11,7 +11,7 @@ export const D2 = {
     LIFE_SCALE: 2,
     // D2 regenera el maná completo en 120 s; en un survivor se lanza mucho
     // más a menudo, así que se acelera manteniendo la dependencia de Energía.
-    MANA_REGEN_FULL_SECONDS: 28,
+    MANA_REGEN_FULL_SECONDS: 70, // D2 ~120 s; más lento que antes para que la Energía importe
     POTION_DURATION: 2.5, // la vida/maná de una poción entra poco a poco
     AUTO_PREFS_KEY: 'd2rs_auto_v1'
 };

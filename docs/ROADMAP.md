@@ -151,6 +151,27 @@ escalado en cada fotograma, lienzo a 2x).
 - ❌ Torbellino, Furia, Fanatismo y otras de nivel 30 aún no se ven en una prueba larga (requieren nivel 30)
 - ❌ El tipo de arma del camino (arco, jabalina, escudo…) se aplicará en la 0.6 con el equipo
 
+### 0.5.1 · Combate como D2 y calidad de vida ✅
+- ✅ Ultra más estable con hordas: tintes con presupuesto por fotograma y a media resolución, y no se dibuja lo que está
+  fuera de la pantalla (de ~26 imágenes nuevas por segundo a ~4)
+- ✅ Proyectiles con las fórmulas de D2: Saeta cargada (3 + 1/nivel), Disparo múltiple (3 + 1/nivel), Ráfaga (5 + 1/nivel,
+  hasta 10), Dientes (3 + 1/nivel), Furia de rayos (3 + 1/nivel), Cuervos (hasta 5), Campo de choque
+- ✅ Atributos como D2: Fuerza = daño cuerpo a cuerpo; Destreza = daño con arco/jabalina, índice de ataque, defensa y
+  bloqueo; el maná se recarga más lento (70 s) para que la Energía importe
+- ✅ Acierto y fallo con la fórmula de D2 ("Fallo" en gris): 2·AR/(AR+DEF)·nivel/(nivel+nivel), 5–95 %; los hechizos no
+  fallan; Flecha guiada y Golpear con escudo siempre aciertan; los monstruos también pueden fallarte
+- ✅ Bloqueo (Escudo sagrado, Bloqueo con arma) con la fórmula de D2
+- ✅ Resistencias de fuego, frío, rayo y veneno (máx. 75 %): auras Resistir, Salvación, Resistencia natural, Desvanecer;
+  Armadura ciclónica reduce el daño elemental; Escudo de energía pasa daño al maná
+- ✅ Estados en el héroe: enfriado (azul, más lento al moverse y atacar), envenenado (globo verde, puede matar),
+  icono de maldición
+- ✅ Pociones automáticas configurables (vida, maná, rejuvenecedora, antídoto, deshielo, umbrales y orden), cinturón
+  primero y luego mochila
+- ✅ Pociones apiladas hasta 999 por casilla; nuevas Poción Antídoto y Poción de Deshielo (curan y dan +50 % de resistencia 30 s)
+- ✅ Hoja de personaje con índice de ataque, defensa, probabilidades de acertar y de que te acierten, bloqueo, maná/s y resistencias
+- ❌ Hoja de personaje con el estilo D2 completo → 0.7 (menús)
+- ❌ Pesadilla e Infierno con su penalización de resistencias (-40 % / -100 %) → 0.8
+
 ### Pendiente
 - ❌ 0.6 Botín + Equipar lo mejor · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0

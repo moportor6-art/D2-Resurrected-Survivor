@@ -9,6 +9,7 @@
 import { Animator, drawShadow } from './d2sprites.js';
 import { Minion } from './d2combat.js';
 import { manaCost } from './d2mana.js';
+import { playerHits } from './d2rules.js';
 import { PATH_LEVEL, UNIVERSAL, pathBuild, pathById } from './d2paths.js';
 import {
     AUTO_BUILD,
@@ -329,7 +330,7 @@ function skillDamage(game, key, L, base) {
     let d = base * p.getDamageMult() * synergy(rpg, key);
     const em = rpg?.mods?.[EL_MOD[db.el]] || 0;
     d *= 1 + em;
-    if (db.el === 'phys') d *= p.getPhysMult();
+    if (db.el === 'phys') d *= p.getPhysMult(db.k === 'proj'); // arcos/jabalinas: Destreza; cuerpo a cuerpo: Fuerza
     return d;
 }
 
@@ -340,6 +341,8 @@ function nearestEnemy(game, x, y, r) {
 function hitEnemy(game, e, dmg, db, opts = {}) {
     if (!e || e.hp <= 0) return;
     const p = game.player;
+    // ataques físicos del héroe: índice de ataque contra defensa (los hechizos no fallan)
+    if (db.el === 'phys' && !db.alwaysHit && !opts.noRoll && !opts.quiet && !playerHits(game, e)) return;
     let d = dmg;
     let color = EL_COLOR[db.el] || '#fff';
     if (!opts.noCrit && Math.random() < p.getCritChance()) {
@@ -439,7 +442,8 @@ function runSkill(game, key, L, db, o, target, fromHero) {
 // ---- proyectiles
 function fireProj(game, key, L, db, o, target, fromHero) {
     const p = game.player;
-    const count = Math.floor(lv(db.count || [1, 0], L));
+    // cantidad de proyectiles como en D2 (skills.txt), con tope para no saturar
+    const count = Math.min(db.countCap || 99, Math.floor(lv(db.count || [1, 0], L)));
     const dmg = skillDamage(game, key, L, lv(db.dmg, L));
     const oy = fromHero ? o.y - 30 : o.y - 20;
     let base = target ? Math.atan2(target.y - oy, target.x - o.x) : Math.random() * Math.PI * 2;
@@ -567,7 +571,7 @@ export class SkillMissile {
             game.sfx?.play('explode', 0.35, 0.1);
         }
         if (db.zone) game.d2Zones.push(new SkillZone(game, this.key, this.L, db, e.x, e.y, db.zoneDur || 2, this.dmg * 0.25, 45));
-        if (db.chainOnHit) chainFrom(game, this.key, this.L, db, e, Math.floor(lv(db.chainOnHit, this.L)), this.dmg * 0.6);
+        if (db.chainOnHit) chainFrom(game, this.key, this.L, db, e, Math.min(db.chainCap || 99, Math.floor(lv(db.chainOnHit, this.L))), this.dmg * 0.6);
         game.sfx?.play(EL_HIT[db.el], 0.3, 0.08);
     }
 
@@ -906,7 +910,7 @@ function fireStrikeSkill(game, key, L, db, target) {
 // ---- invocaciones
 function fireSummonSkill(game, key, L, db) {
     const p = game.player;
-    const max = Math.max(1, Math.floor(lv(db.max, L)));
+    const max = Math.min(db.maxCap || 99, Math.max(1, Math.floor(lv(db.max, L))));
     const mine = game.minions.filter((m) => m.skill === key);
     if (mine.length >= max) {
         // ya están todos: curar a los heridos

@@ -63,7 +63,14 @@ export const ENEMY_SPRITES = {
 // color de campeón/estado llenaba la memoria del móvil. Aquí solo se guardan
 // los fotogramas usados, con un límite (se descartan los más antiguos).
 const tintCache = new Map(); // clave -> canvas
-const TINT_MAX = 700;
+const TINT_MAX = 3000;
+// Presupuesto de tintes nuevos por fotograma: crear un lienzo con filtro es lo
+// caro; si se acaba, ese monstruo se dibuja sin tinte en este fotograma y lo
+// recibe en el siguiente (no se nota y evita los tirones con hordas).
+let tintBudget = 6;
+export function resetTintBudget(n = 6) {
+    tintBudget = n;
+}
 function tintedFrame(img, sx, sy, sw, sh, filter, key) {
     let c = tintCache.get(key);
     if (c) {
@@ -71,13 +78,16 @@ function tintedFrame(img, sx, sy, sw, sh, filter, key) {
         tintCache.set(key, c); // más reciente
         return c;
     }
-    if (typeof document === 'undefined') return null;
+    if (typeof document === 'undefined' || tintBudget <= 0) return null;
+    tintBudget--;
+    // en Ultra (hojas x2) la copia teñida se guarda a media resolución: 4 veces menos memoria y trabajo
+    const f = SPRITE_SET === 'hd' ? 0.5 : 1;
     c = document.createElement('canvas');
-    c.width = sw;
-    c.height = sh;
+    c.width = Math.max(1, Math.round(sw * f));
+    c.height = Math.max(1, Math.round(sh * f));
     const g = c.getContext('2d');
     g.filter = filter;
-    g.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
     tintCache.set(key, c);
     if (tintCache.size > TINT_MAX) tintCache.delete(tintCache.keys().next().value);
     return c;
@@ -274,24 +284,28 @@ export class Animator {
         let src = imgs[si];
         let fx = sx,
             fy = sy;
+        let srcW = sw,
+            srcH = sh;
         if (opts.filter) {
             const tf = tintedFrame(src, sx, sy, sw, sh, opts.filter, `${sp.key}|${mode}|${si}|${sx}|${sy}|${opts.filter}`);
             if (tf) {
                 src = tf;
                 fx = fy = 0;
+                srcW = tf.width;
+                srcH = tf.height;
             }
         }
         const dx = x + ox * k, dy = y + oy * k, dw = sw * k, dh = sh * k;
         const op0 = ctx.globalCompositeOperation;
         if (opts.blend === 'add' || opts.blend === 'lighter' || sp.data.blend === 'add') ctx.globalCompositeOperation = 'lighter';
-        ctx.drawImage(src, fx, fy, sw, sh, dx, dy, dw, dh);
+        ctx.drawImage(src, fx, fy, srcW, srcH, dx, dy, dw, dh);
         ctx.globalCompositeOperation = op0;
         if (opts.flash) {
             // destello de golpe: segunda pasada aditiva
             const op = ctx.globalCompositeOperation;
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = prevA * 0.55;
-            ctx.drawImage(src, fx, fy, sw, sh, dx, dy, dw, dh);
+            ctx.drawImage(src, fx, fy, srcW, srcH, dx, dy, dw, dh);
             ctx.globalCompositeOperation = op;
         }
         ctx.globalAlpha = prevA;

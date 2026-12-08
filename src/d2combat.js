@@ -14,6 +14,7 @@
  * Nada de teletransporte ni saltos.
  */
 
+import { playerHits } from './d2rules.js';
 import { Animator, Corpse, drawShadow } from './d2sprites.js';
 import { castSkill } from './d2skills.js';
 
@@ -98,7 +99,7 @@ function nearest(game, x, y, range) {
 /** Daño de un arma de D2 (las físicas suman Fuerza/Destreza). */
 function d2Damage(weapon, player) {
     let d = weapon.getDamage(player);
-    if (weapon.def.phys) d *= player.getPhysMult?.() ?? 1;
+    if (weapon.def.phys) d *= player.getPhysMult?.(weapon.def.type === 'd2proj') ?? 1;
     return d;
 }
 
@@ -147,6 +148,7 @@ function fireStrike(weapon, player, game, def) {
         while (da > Math.PI) da -= Math.PI * 2;
         while (da < -Math.PI) da += Math.PI * 2;
         if (Math.abs(da) > half) continue;
+        if (!playerHits(game, e)) continue;
         const dmg = weapon._rollCrit(player, game, base, e.x, e.y - 22, '#ffffff');
         e.takeDamage(dmg);
         hits++;
@@ -288,6 +290,7 @@ export class D2Missile {
     }
 
     _hit(e, game) {
+        if (this.def.phys && !playerHits(game, e)) return;
         const dmg = this.weapon._rollCrit(game.player, game, this.damage, e.x, e.y - 22, '#ffffff');
         e.takeDamage(dmg);
         game.sfx?.play(this.def.hitSfx, 0.4);

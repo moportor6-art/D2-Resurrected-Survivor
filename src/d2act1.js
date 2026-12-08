@@ -13,6 +13,7 @@ import { CONFIG } from './config.js';
 import { Enemy } from './entities.js';
 import { Animator, ENEMY_SPRITES, D2_PX, spriteSet } from './d2sprites.js';
 import { GFX } from './gfx.js';
+import { monsterHits, playerRes } from './d2rules.js';
 
 // ------------------------------------------------------------------ sprites
 Object.assign(ENEMY_SPRITES, {
@@ -105,6 +106,7 @@ const pickW = (pool) => {
 };
 
 // ------------------------------------------------------- proyectiles de D2
+const EL_HIT_COLOR = { fire: '#ff8a3a', cold: '#8fd0ff', ltng: '#fff3a0', pois: '#7dff6a', phys: '#ff6644' };
 /** Proyectil enemigo con sprite de D2 (flechas, bolas de fuego, veneno…). */
 class D2EnemyMissile {
     constructor(x, y, ang, o) {
@@ -113,7 +115,8 @@ class D2EnemyMissile {
         this.vx = Math.cos(ang) * o.speed;
         this.vy = Math.sin(ang) * o.speed;
         this.damage = o.damage;
-        this.el = o.el || 'phys';
+        this.el = o.el === 'light' ? 'ltng' : o.el === 'poison' ? 'pois' : o.el || 'phys';
+        this.owner = o.owner || null;
         this.life = o.life || 2.6;
         this.size = o.size || 7;
         this.scale = o.scale || 1;
@@ -135,14 +138,25 @@ class D2EnemyMissile {
         if (Math.hypot(this.x - p.x, this.y - p.y) < p.size + this.size) {
             this.shouldRemove = true;
             if (p.invincible) return;
-            p.takeDamage(this.damage, game);
-            game.createFloatingText(Math.round(this.damage), p.x, p.y - 30, '#ff6644');
+            if (this.el === 'phys') {
+                // flechas: índice de ataque contra defensa y bloqueo con escudo (D2)
+                const r = monsterHits(game, this.owner || null);
+                if (r === 'block') {
+                    game.createFloatingText('Bloqueo', p.x, p.y - 40, '#c7b377');
+                    return;
+                }
+                if (r === 'miss') return;
+            }
+            const hp0 = p.hp;
+            p.takeDamage(this.damage, game, { el: this.el });
+            const dealt = Math.max(0, hp0 - p.hp);
+            game.createFloatingText(Math.round(dealt), p.x, p.y - 30, EL_HIT_COLOR[this.el] || '#ff6644');
             game.act1?.onElementalHit(this.el, this.damage);
         }
     }
     render(ctx) {
         if (!this.anim.draw(ctx, this.x, this.y + 8, { scale: this.scale * 0.85, blend: this.el !== 'phys' ? 'lighter' : null })) {
-            ctx.fillStyle = this.el === 'fire' ? '#ff8030' : this.el === 'poison' ? '#60ff40' : '#e0d0a0';
+            ctx.fillStyle = this.el === 'fire' ? '#ff8030' : this.el === 'pois' ? '#60ff40' : '#e0d0a0';
             ctx.beginPath();
             ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
             ctx.fill();
@@ -164,7 +178,8 @@ function shoot(game, e, o) {
                 sprite: o.sprite,
                 el: o.el,
                 scale: o.scale,
-                life: o.life
+                life: o.life,
+                owner: e
             })
         );
     }
@@ -401,12 +416,25 @@ export class Act1 {
 
     /** Nombres de campeones/únicos sobre la cabeza. */
     renderNames(ctx) {
+        this.renderPlayerStatus(ctx);
         const hud = this.game.hud;
         for (const e of this.game.enemies) {
             if (!e._elite || e._elite === 'minion') continue;
             const y = e.y - e.size * 3.2 - 30;
             hud.text(ctx, e._label, e.x, y, { align: 'center', color: e._elite === 'champion' ? '#7a9cff' : '#c7b377', scale: 0.95 });
         }
+    }
+
+    /** Icono de maldición sobre el héroe (Amplificar daño). */
+    renderPlayerStatus(ctx) {
+        const p = this.game.player;
+        if (!p || !(this.cursed > 0)) return;
+        if (!this._curseAnim) {
+            this._curseAnim = new Animator('missiles', 'curseamplifydamage');
+            this._curseAnim.play('all');
+        }
+        this._curseAnim.update(1 / 60);
+        this._curseAnim.draw(ctx, p.x, p.y - 95, { scale: 0.9, alpha: 0.9 });
     }
 
     /** Barra superior del monstruo más importante (como al señalar en D2). */
@@ -602,14 +630,14 @@ export class Act1 {
             g.ringFx?.(e.x, e.y, 90, '#ff7020');
             g.sfx?.play('explode', 0.5);
             const p = g.player;
-            if (Math.hypot(p.x - e.x, p.y - e.y) < 95 && !p.invincible) p.takeDamage(e.damage * 0.9, g);
+            if (Math.hypot(p.x - e.x, p.y - e.y) < 95 && !p.invincible) p.takeDamage(e.damage * 0.9, g, { el: 'fire' });
         }
         if (e._affix?.includes('cold')) {
             g.ringFx?.(e.x, e.y, 110, '#80c0ff');
             const p = g.player;
             if (Math.hypot(p.x - e.x, p.y - e.y) < 115) {
-                if (!p.invincible) p.takeDamage(e.damage * 0.5, g);
-                this.chill = Math.max(this.chill, 3);
+                if (!p.invincible) p.takeDamage(e.damage * 0.5, g, { el: 'cold' });
+                this.onElementalHit('cold', e.damage * 0.5, 3);
             }
         }
         if (e._boss) {
@@ -630,7 +658,7 @@ export class Act1 {
             const g = this.game;
             for (let i = 0; i < 4; i++) {
                 const a = Math.random() * Math.PI * 2;
-                g.enemyProjectiles.push(new D2EnemyMissile(e.x, e.y, a, { speed: 240, damage: e.damage * 0.35, sprite: 'chargedbolt', el: 'light', life: 1.3 }));
+                g.enemyProjectiles.push(new D2EnemyMissile(e.x, e.y, a, { speed: 240, damage: e.damage * 0.35, sprite: 'chargedbolt', el: 'ltng', life: 1.3 }));
             }
         }
     }
@@ -639,19 +667,33 @@ export class Act1 {
     onPlayerHit(e) {
         const p = this.game.player;
         if (e._affix?.includes('cursed') || e._affix?.includes('spectral')) this.cursed = 4;
-        if (e._affix?.includes('cold')) this.chill = Math.max(this.chill, 2);
+        if (e._affix?.includes('cold')) this.onElementalHit('cold', e.damage * 0.5);
         if ((e._affix?.includes('manaburn') || e._tag === 'ghost') && p.maxMana > 0) {
             p.mana = Math.max(0, p.mana - (e._tag === 'ghost' ? 3 : 8));
         }
-        if (e._tag === 'andariel') this.onElementalHit('poison', e.damage);
+        if (e._tag === 'andariel') this.onElementalHit('pois', e.damage);
     }
 
-    onElementalHit(el, dmg) {
-        if (el === 'cold') this.chill = Math.max(this.chill, 2);
-        if (el === 'poison') {
-            this.poison = 3;
-            this.poisonDps = Math.max(this.poisonDps, dmg * 0.25);
+    /** Estados de D2 en el héroe: el frío enfría (azul, lento), el veneno quema la vida poco a poco. */
+    onElementalHit(el, dmg, dur) {
+        const rpg = this.game.rpg;
+        if (el === 'cold') {
+            // la resistencia al frío acorta el enfriamiento
+            const r = Math.max(0, playerRes(rpg, 'cold'));
+            this.chill = Math.max(this.chill, (dur || 2) * (1 - r * 0.6));
         }
+        if (el === 'pois' || el === 'poison') {
+            const r = playerRes(rpg, 'pois');
+            this.poison = Math.max(this.poison, 3 * (1 - Math.max(0, r) * 0.5));
+            this.poisonDps = Math.max(this.poisonDps, dmg * 0.3 * (1 - r));
+        }
+    }
+
+    /** Tinte del héroe según su estado (enfriado azul, envenenado verde). */
+    get playerTint() {
+        if (this.chill > 0) return 'hue-rotate(185deg) saturate(1.8) brightness(1.15)';
+        if (this.poison > 0) return 'hue-rotate(75deg) saturate(1.5)';
+        return undefined;
     }
 
     /** Multiplicador de daño recibido (Amplificar daño de los malditos). */
@@ -736,11 +778,16 @@ export class Act1 {
                 this._pt = 0;
                 const p = g.player;
                 const d = this.poisonDps * 0.5;
-                p.hp = Math.max(1, p.hp - d);
+                p.hp -= d; // como en D2, el veneno puede matar
+                if (p.hp <= 0) {
+                    p.hp = 0;
+                    p.dead = true;
+                }
                 g.createFloatingText(Math.round(d), p.x, p.y - 30, '#60ff40');
             }
             if (this.poison <= 0) this.poisonDps = 0;
         }
+        if (g.player) g.player.poisoned = this.poison > 0; // globo de vida verde
     }
 }
 

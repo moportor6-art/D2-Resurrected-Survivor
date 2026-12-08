@@ -77,9 +77,14 @@ const ROWS = [
     ['auto', 'Ajuste automático', [[true, 'Sí'], [false, 'No']]]
 ];
 
-export class GfxPanel {
-    constructor(game) {
+/**
+ * Panel de opciones con estilo D2 (flechas ◀ ▶ por fila). Lo usan las
+ * opciones gráficas y las pociones automáticas.
+ */
+export class OptionsPanel {
+    constructor(game, cfg) {
         this.game = game;
+        this.cfg = cfg;
         this.el = null;
         this.isOpen = false;
     }
@@ -87,6 +92,7 @@ export class GfxPanel {
     open(onClose) {
         this.onClose = onClose;
         if (!this.el) this._build();
+        this.cfg.onOpen?.(this);
         this._fill();
         this.el.style.display = 'flex';
         this.isOpen = true;
@@ -97,19 +103,15 @@ export class GfxPanel {
         if (!this.el) return;
         this.el.style.display = 'none';
         this.isOpen = false;
-        const reload = cur.sprites !== this._spritesAtOpen;
         this.onClose?.();
-        if (reload) {
-            // cambiar de juego de sprites recarga los recursos
-            location.reload();
-        }
+        this.cfg.onClose?.(this);
     }
 
     _build() {
         const el = document.createElement('div');
         el.className = 'd2opts';
         el.innerHTML = `<div class="d2opts-card">
-            <div class="d2opts-title">OPCIONES GRÁFICAS</div>
+            <div class="d2opts-title">${this.cfg.title}</div>
             <div class="d2opts-rows"></div>
             <div class="d2opts-note"></div>
             <div class="d2opts-buttons"><button class="btn primary d2opts-close">Aceptar</button></div>
@@ -121,10 +123,10 @@ export class GfxPanel {
     }
 
     _fill() {
-        this._spritesAtOpen = this._spritesAtOpen ?? cur.sprites;
+        const cur = this.cfg.get();
         const rows = this.el.querySelector('.d2opts-rows');
         rows.innerHTML = '';
-        for (const [key, label, opts] of ROWS) {
+        for (const [key, label, opts] of this.cfg.rows) {
             const row = document.createElement('div');
             row.className = 'd2opts-row';
             const val = opts.find(([v]) => v === cur[key]) || opts[0];
@@ -134,28 +136,42 @@ export class GfxPanel {
                 <button class="d2opts-arrow" data-d="1">▶</button>`;
             row.querySelectorAll('.d2opts-arrow').forEach((b) =>
                 b.addEventListener('click', () => {
-                    const i = Math.max(0, opts.findIndex(([v]) => v === cur[key]));
+                    const now = this.cfg.get();
+                    const i = Math.max(0, opts.findIndex(([v]) => v === now[key]));
                     const n = opts[(i + Number(b.dataset.d) + opts.length) % opts.length][0];
-                    this._change(key, n);
+                    this.cfg.change(key, n, this);
+                    this.game.sfx?.play('button', 0.4);
+                    this._fill();
                 })
             );
             rows.appendChild(row);
         }
-        const note = this.el.querySelector('.d2opts-note');
-        note.textContent =
-            cur.sprites !== this._spritesAtOpen ? 'Cambiar los sprites recarga el juego al aceptar.' : cur.preset === 'ultra' ? 'Ultra usa los sprites mejorados con IA.' : '';
+        this.el.querySelector('.d2opts-note').textContent = this.cfg.note?.(this) || '';
     }
+}
 
-    _change(key, v) {
-        if (key === 'preset') {
-            if (v !== 'custom') GFX.set({ preset: v, ...PRESETS[v] });
-            else GFX.set({ preset: 'custom' });
-        } else {
-            GFX.set({ [key]: v, preset: 'custom' });
-        }
-        this.game.sfx?.play('button', 0.4);
-        this.game.applyGfx?.();
-        this._fill();
+export class GfxPanel extends OptionsPanel {
+    constructor(game) {
+        super(game, {
+            title: 'OPCIONES GRÁFICAS',
+            rows: ROWS,
+            get: () => cur,
+            onOpen: (pn) => {
+                pn._spritesAtOpen = pn._spritesAtOpen ?? cur.sprites;
+            },
+            onClose: (pn) => {
+                if (cur.sprites !== pn._spritesAtOpen) location.reload(); // cambiar sprites recarga los recursos
+            },
+            note: (pn) =>
+                cur.sprites !== pn._spritesAtOpen ? 'Cambiar los sprites recarga el juego al aceptar.' : cur.preset === 'ultra' ? 'Ultra usa los sprites mejorados con IA.' : '',
+            change: (key, v) => {
+                if (key === 'preset') {
+                    if (v !== 'custom') GFX.set({ preset: v, ...PRESETS[v] });
+                    else GFX.set({ preset: 'custom' });
+                } else GFX.set({ [key]: v, preset: 'custom' });
+                game.applyGfx?.();
+            }
+        });
     }
 }
 
