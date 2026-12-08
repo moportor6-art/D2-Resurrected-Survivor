@@ -2328,3 +2328,32 @@ body {
     width: 100%;
     margin: 6px 0 4px;
 }
+
+/* 0.75: recetario del cubo */
+.d2rec {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(110, 96, 64, 0.25);
+    color: #9a927e;
+    font-size: 12px;
+}
+.d2rec.ok {
+    color: #e8dcc0;
+}
+.d2rec small {
+    color: #8fa8ff;
+}
+.d2rec i {
+    font-style: normal;
+    font-size: 11px;
+    color: #6b5a3a;
+    white-space: nowrap;
+}
+.d2rec .rpg-act {
+    padding: 3px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+}

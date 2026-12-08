@@ -26,7 +26,7 @@ import {
 import { canSocket, describeItem, gamblePrice, itemColor, sellPrice } from './rpg-items.js';
 import { loadClassPref, loadEquipPrefs, saveClassPref, saveEquipPrefs } from './rpg.js';
 import { canUseItem, hasAtlas, iconStyle, itemSize, loadItemAtlas } from './d2items.js';
-import { recipeList } from './d2cube.js';
+import { RECIPES, recipeCategory, recipeText } from './d2cube.js';
 
 /** Tamaño de la caja de cada ranura del muñeco (en casillas, como en D2). */
 const PAPER = {
@@ -54,6 +54,8 @@ export class RpgUI {
         this.invView = 'bag'; // bag | stash | cube
         this.stashPage = 0;
         this.confirmAct = null;
+        this.showRecipes = true;
+        this.recipesOnlyCan = true;
         loadItemAtlas().then(() => this.root && this.tab === 'inv' && this.render());
         this.hover = null;
         this.socketFrom = null; // rune ref while choosing a target
@@ -296,6 +298,24 @@ export class RpgUI {
                 if (r.ok) this.game?.sfx?.play('levelup', 0.4);
                 return this._afterChange(r.ok ? `Transmutado: ${r.msg}` : r.msg);
             }
+            case 'craft': {
+                const prefer = this.sel ? rpg.getAt(this.sel.loc, this.sel.key) : null;
+                const r = rpg.craftRecipe(Number(el.dataset.i), prefer);
+                if (r.ok) {
+                    this.sel = null;
+                    this.game?.sfx?.play('levelup', 0.4);
+                }
+                return this._afterChange(r.ok ? `Cubo: ${r.msg}` : r.msg);
+            }
+            case 'cookbook':
+                if (!rpg.cubeOwned) return this._afterChange('Compra el Cubo Horádrico al Mercader para usar las recetas');
+                this.invView = 'cube';
+                this.showRecipes = true;
+                this.sel = null;
+                return this._afterChange('');
+            case 'recipefilter':
+                this.recipesOnlyCan = !this.recipesOnlyCan;
+                return this._afterChange('');
             case 'recipes':
                 this.showRecipes = !this.showRecipes;
                 this.sel = null;
@@ -646,6 +666,7 @@ export class RpgUI {
             .map(([v, l]) => `<button type="button" class="rpg-tab${view === v ? ' on' : ''}" data-act="view" data-v="${v}">${l}</button>`)
             .join('')}
             <span class="d2sep"></span>
+            <button type="button" class="rpg-act" data-act="cookbook">Recetario del Cubo</button>
             <button type="button" class="rpg-act" data-act="sort" title="Junta las pociones y ordena los objetos">Ordenar</button>
             <button type="button" class="rpg-act primary" data-act="best" title="Solo objetos que tu personaje puede usar">Equipar lo mejor</button>
             <button type="button" class="rpg-act${eq.auto ? ' primary' : ''}" data-act="bestauto">Auto: ${eq.auto ? 'Sí' : 'No'}</button>
@@ -714,15 +735,43 @@ export class RpgUI {
             <button type="button" class="rpg-shop-btn" data-act="respec" ${rpg.gold >= rpg.respecCost() ? '' : 'disabled'}>🔄 Reiniciar atributos y habilidades <b>${rpg.respecCost()}💰</b></button></section></div>`;
     }
 
+    /** Recetario del Cubo: todas las recetas de D2, cuáles puedes hacer y botón Combinar. */
+    _recipesHtml() {
+        const rpg = this.rpg;
+        const prefer = this.sel ? rpg.getAt(this.sel.loc, this.sel.key) : null;
+        const groups = new Map();
+        let can = 0;
+        RECIPES.forEach((rec) => {
+            const pick = rpg.recipeIngredients(rec.i, prefer);
+            if (pick) can++;
+            if (this.recipesOnlyCan && !pick) return;
+            const cat = recipeCategory(rec);
+            if (!groups.has(cat)) groups.set(cat, []);
+            const main = pick?.find((p) => p.it.kind === 'gear');
+            groups.get(cat).push(
+                `<div class="d2rec${pick ? ' ok' : ''}"><span>${esc(recipeText(rec))}${main ? `<br/><small>Usará: ${esc(main.it.name)}</small>` : ''}</span>${
+                    pick ? `<button type="button" class="rpg-act primary" data-act="craft" data-i="${rec.i}">Combinar</button>` : '<i>Faltan ingredientes</i>'
+                }</div>`
+            );
+        });
+        const list = [...groups].map(([cat, rows]) => `<div class="rpg-l set">${esc(cat)}</div>${rows.join('')}`).join('');
+        return `<h3>Recetario del Cubo Horádrico</h3>
+            <p class="rpg-hint">Puedes hacer ${can} de ${RECIPES.length} recetas. «Combinar» toma los ingredientes de la mochila, el cubo y el alijo (las armas y armaduras solo de la mochila o el cubo; si tienes un objeto seleccionado, usa ese).</p>
+            <button type="button" class="rpg-act" data-act="recipefilter">${this.recipesOnlyCan ? 'Ver todas' : 'Ver solo las que puedo hacer'}</button>
+            ${list || '<p class="rpg-hint">Ninguna por ahora.</p>'}`;
+    }
+
     _renderDetail() {
         const box = this.root?.querySelector('#rpgDetail');
         if (!box || !this.rpg) return;
-        if (this.showRecipes && this.invView === 'cube' && !this.sel) {
-            box.innerHTML = `<h3>Recetas del Cubo Horádrico</h3>${recipeList()
-                .map(([t, l]) => `<div class="rpg-l set">${esc(t)}</div>${l.map((x) => `<div class="rpg-l hint">${esc(x)}</div>`).join('')}`)
-                .join('')}<p class="rpg-hint">Pon los objetos en el cubo (toca un objeto y luego una casilla del cubo) y pulsa Transmutar.</p>`;
-            return;
+        this._renderItemDetail(box);
+        // en el cubo: el recetario va debajo (con el objeto seleccionado arriba, si hay)
+        if (this.showRecipes && this.invView === 'cube' && this.rpg.cubeOwned) {
+            box.innerHTML = (this.sel ? box.innerHTML + '<hr/>' : '') + this._recipesHtml();
         }
+    }
+
+    _renderItemDetail(box) {
         const rpg = this.rpg;
         const ref = this.hover || this.sel;
         const it = ref ? rpg.getAt(ref.loc, ref.key) : null;

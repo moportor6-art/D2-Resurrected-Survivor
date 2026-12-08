@@ -1,178 +1,301 @@
 /**
- * Cubo Horádrico (0.7): recetas originales de D2 (1.10+).
- *   - 3 gemas iguales → 1 de la calidad siguiente
- *   - runas: 3 iguales (2 desde Pul) + la gema que pide D2 → la runa siguiente
- *   - 3 pociones de vida + 3 de maná → rejuvenecedora; 3 rejuvenecedoras → rejuvenecedora completa
- *   - ranuras a un objeto normal (Ral+Amn+amatista perfecta en armas, Tal+Thul+topacio perfecto en armaduras,
- *     Ral+Thul+zafiro perfecto en cascos, Tal+Amn+rubí perfecto en escudos)
- *   - único/conjunto a excepcional (Ral+Sol+esmeralda perfecta arma; Tal+Shael+diamante perfecto armadura)
- *     y a élite (Lum+Pul+esmeralda perfecta arma; Ko+Lem+diamante perfecto armadura)
- *   - 3 gemas perfectas + objeto mágico → nuevo mágico de la misma base
- *   - 6 cráneos perfectos + objeto raro → nuevo raro de la misma base
- *   - Hel + objeto con ranuras → vacía las ranuras (se pierde lo engastado)
+ * Cubo Horádrico (0.75): TODAS las recetas originales de D2 que tienen sentido
+ * en el survivor, leídas de cubemain.txt e interpretadas tal cual:
+ * gemas, runas, pociones, ranuras, mejorar únicos y raros a excepcional/élite,
+ * artesanía (Golpe, Sangre, Hechicero y Seguridad), rehacer mágicos y raros,
+ * anillos/amuletos con prefijo, cargas… Se quitan solo las de misiones,
+ * portales, flechas/virotes, reparar y objetos que no existen en el juego.
+ *
+ * `transmute(items)` usa exactamente lo que hay en el cubo;
+ * `findIngredients(recipe, pools)` busca los ingredientes en mochila/alijo/cubo
+ * para el botón «Combinar» del recetario.
  */
 import { D2DB } from './d2itemdb-data.js';
-import { baseByCode, gemOf, makeAffixed } from './d2gen.js';
-import { BASES, RARE_NAMES_A, RARE_NAMES_B, RUNES } from './rpg-data.js';
-import { generatePotion, newUid } from './rpg-items.js';
+import { GEM_BY_CODE, baseByCode, gemOf, makeAffixed, rollProps } from './d2gen.js';
+import { POTIONS, RARE_NAMES_A, RARE_NAMES_B, RUNES } from './rpg-data.js';
+import { generateItem, generatePotion, newUid } from './rpg-items.js';
 
-const G = { chipped: 0, flawed: 1, normal: 2, flawless: 3, perfect: 4 };
-const GRADE_ES = ['fragmentada', 'estropeada', 'normal', 'sin defectos', 'perfecta'];
-const KIND_ES = { amethyst: 'amatista', topaz: 'topacio', sapphire: 'zafiro', emerald: 'esmeralda', ruby: 'rubí', diamond: 'diamante', skull: 'cráneo' };
+const GEM_TYPE = { gema: 'amethyst', gemt: 'topaz', gems: 'sapphire', geme: 'emerald', gemr: 'ruby', gemd: 'diamond', gemz: 'skull' };
+const POT = { hpot: (p) => p.startsWith('hp'), mpot: (p) => p.startsWith('mp'), rvs: (p) => p === 'rv1', rvl: (p) => p === 'rv2', yps: (p) => p === 'an1', wms: (p) => p === 'th1' };
+const POT_OUT = { rvs: 'rv1', rvl: 'rv2', yps: 'an1', wms: 'th1' };
+const QUAL = { nor: 'normal', mag: 'magic', rar: 'rare', uni: 'unique', set: 'set', crf: 'crafted' };
 
-/** Runa → [cuántas, gema que pide (tipo, calidad)] para subir a la siguiente (como en D2 1.11). */
-const RUNE_UP = [];
-for (let i = 0; i < 9; i++) RUNE_UP[i] = [3, null];
-const GEM_SEQ = ['topaz', 'amethyst', 'sapphire', 'ruby', 'emerald', 'diamond'];
-for (let i = 9; i < 32; i++) {
-    const k = i - 9; // Thul = 0
-    const grade = k < 6 ? G.chipped : k < 12 ? G.flawed : k < 18 ? G.normal : G.flawless;
-    RUNE_UP[i] = [i >= 20 ? 2 : 3, [GEM_SEQ[k % 6], grade]];
-}
+/** Recetas: las de cubemain.txt + «Hel + objeto con ranuras = vaciarlas» (en D2 también pide un pergamino). */
+export const RECIPES = [...D2DB.cube, { d: 'Hel + socketed item -> unsocket', in: ['any,sock', 'r15'], out: 'useitem,uns', mods: [] }].map((r, i) => ({ ...r, i, spec: r.in.map(parseSpec) }));
 
-const isGem = (it, kind, grade) => it.kind === 'gem' && (!kind || it.gem === kind) && (grade === undefined || it.grade === grade);
-const isRune = (it, idx) => it.kind === 'rune' && (idx === undefined || it.idx === idx);
-const runeIdx = (name) => RUNES.findIndex((r) => r.name === name);
-
-function sameMulti(list, want) {
-    // want: [[pred, n], ...] — todos los objetos deben usarse exactamente
-    const left = list.slice();
-    for (const [pred, n] of want) {
-        for (let i = 0; i < n; i++) {
-            const j = left.findIndex(pred);
-            if (j < 0) return false;
-            left.splice(j, 1);
-        }
+function parseSpec(s) {
+    const parts = s.split(',');
+    const o = { tok: parts[0], qty: 1, f: new Set() };
+    for (const p of parts.slice(1)) {
+        if (p.startsWith('qty=')) o.qty = Number(p.slice(4)) || 1;
+        else o.f.add(p);
     }
-    return left.length === 0;
+    return o;
 }
 
-function newBaseItem(old, base) {
-    old.code = base.code;
-    old.baseId = base.id;
-    old.base = base.name;
-    old.mods = { ...base.mods };
-    old.reqStr = base.reqStr || 0;
-    old.reqDex = base.reqDex || 0;
-    old.req = Math.max(old.req || 1, base.req || 1);
-    old.uid = newUid();
-    return old;
+/** ¿Este objeto encaja en esta entrada de la receta? */
+export function matches(it, sp) {
+    if (!it) return false;
+    const t = sp.tok;
+    if (it.kind === 'gem') {
+        if (t === 'gem') return true;
+        if (/^gem[0-4]$/.test(t)) return it.grade === Number(t[3]);
+        if (GEM_TYPE[t]) return it.gem === GEM_TYPE[t];
+        return it.code === t;
+    }
+    if (it.kind === 'rune') return t === 'rune' || t === 'r' + String(it.idx + 1).padStart(2, '0');
+    if (it.kind === 'potion') {
+        if (POT[t]) return POT[t](it.pid);
+        return it.pid === t;
+    }
+    if (it.kind !== 'gear') return false;
+    if (t === 'jew') return it.slot === 'jewel';
+    if (it.slot === 'jewel' && t !== 'any') return false;
+    // único por nombre (La Piedra de Jordan…)
+    if (t.includes(' ')) return it.d2u === t;
+    const base = it.code ? baseByCode(it.code) : null;
+    if (!base) return false;
+    const ty = base.d2.ty || [];
+    const fam = base.d2.up?.[0];
+    const typeOk = t === 'any' || it.code === t || ty.includes(t) || (sp.f.has('upg') && (fam === t || base.d2.up?.includes(t)));
+    if (!typeOk) return false;
+    for (const f of sp.f) {
+        if (QUAL[f] && it.rarity !== QUAL[f]) return false;
+        if (f === 'nos' && it.sockets) return false;
+        if (f === 'sock' && !it.sockets) return false;
+        if (f === 'bas' && base.tier !== 1) return false;
+        if (f === 'exc' && base.tier !== 2) return false;
+        if (f === 'eli' && base.tier !== 3) return false;
+    }
+    return true;
 }
+
+const qtyOf = (it) => (it.kind === 'potion' ? it.count || 1 : 1);
 
 /**
- * Transmuta lo que hay en el cubo. Devuelve { ok, msg, out: [objetos resultantes] }.
- * `ctx` = { classId, ilvl } para rehacer objetos mágicos/raros.
+ * Elige ingredientes. `pools` = [{ loc, arr }]; devuelve [{ loc, idx, take }] o null.
+ * `prefer` = objeto que el jugador tiene seleccionado (se usa si encaja).
  */
-export function transmute(items, ctx = {}) {
-    if (!items.length) return { ok: false, msg: 'El cubo está vacío' };
-    const potions = items.filter((x) => x.kind === 'potion');
-    // ---- pociones (las pilas cuentan por su cantidad)
-    if (potions.length === items.length) {
-        const n = (pred) => potions.filter(pred).reduce((a, p) => a + (p.count || 1), 0);
-        const hp = n((p) => p.pid.startsWith('hp'));
-        const mp = n((p) => p.pid.startsWith('mp'));
-        const rv1 = n((p) => p.pid === 'rv1');
-        if (hp === 3 && mp === 3 && potions.every((p) => p.pid.startsWith('hp') || p.pid.startsWith('mp'))) {
-            return { ok: true, msg: 'Poción rejuvenecedora', out: [stack(generatePotion(1, Math.random, 'rv1'))] };
+export function findIngredients(rec, pools, prefer = null) {
+    const used = new Map(); // item -> cantidad usada
+    const pick = [];
+    for (const sp of rec.spec) {
+        let need = sp.qty;
+        const cands = [];
+        // el equipo (armas, armaduras…) solo se toma de la mochila o del cubo, nunca del alijo
+        const gearSpec = !(GEM_BY_CODE.has(sp.tok) || /^(gem[0-4]?|gem[a-z]|rune|r\d\d|jew)$/.test(sp.tok) || POT[sp.tok] || POTIONS[sp.tok]);
+        for (const { loc, arr } of pools) {
+            if (gearSpec && loc === 'stash') continue;
+            arr.forEach((it, idx) => it && matches(it, sp) && cands.push({ loc, idx, it }));
         }
-        if (rv1 === 3 && potions.every((p) => p.pid === 'rv1')) {
-            return { ok: true, msg: 'Poción rejuvenecedora completa', out: [stack(generatePotion(1, Math.random, 'rv2'))] };
+        // el seleccionado primero; luego lo de menos valor (normales antes que mágicos…)
+        cands.sort((a, b) => (b.it === prefer) - (a.it === prefer) || (a.it.ilvl || 0) - (b.it.ilvl || 0));
+        for (const c of cands) {
+            if (need <= 0) break;
+            const left = qtyOf(c.it) - (used.get(c.it) || 0);
+            if (left <= 0) continue;
+            const take = Math.min(left, need);
+            used.set(c.it, (used.get(c.it) || 0) + take);
+            pick.push({ ...c, take });
+            need -= take;
         }
+        if (need > 0) return null;
     }
-    // ---- 3 gemas iguales
-    if (items.length === 3 && items.every((x) => x.kind === 'gem' && x.code === items[0].code)) {
-        const g = items[0];
-        if (g.grade >= 4) return { ok: false, msg: 'Ya es perfecta' };
-        const def = gemOf(g.gem, g.grade + 1);
-        return { ok: true, msg: def.n, out: [{ uid: newUid(), kind: 'gem', code: def.c, name: def.n, gem: g.gem, grade: g.grade + 1, rarity: 'gem' }] };
+    return pick;
+}
+
+/** Busca una receta que use EXACTAMENTE lo que hay en el cubo. */
+export function matchRecipe(items) {
+    const total = items.reduce((a, it) => a + qtyOf(it), 0);
+    for (const rec of RECIPES) {
+        const need = rec.spec.reduce((a, s) => a + s.qty, 0);
+        if (need !== total) continue;
+        const pick = findIngredients(rec, [{ loc: 'cube', arr: items }]);
+        if (pick && pick.length === items.length) return { rec, pick };
     }
-    // ---- runas
-    const runes = items.filter((x) => x.kind === 'rune');
-    if (runes.length && runes.every((r) => r.idx === runes[0].idx)) {
-        const idx = runes[0].idx;
-        const rule = RUNE_UP[idx];
-        if (rule) {
-            const [n, gem] = rule;
-            const want = [[(x) => isRune(x, idx), n]];
-            if (gem) want.push([(x) => isGem(x, gem[0], gem[1]), 1]);
-            if (sameMulti(items, want)) {
-                const r = RUNES[idx + 1];
-                return { ok: true, msg: `Runa ${r.name}`, out: [{ uid: newUid(), kind: 'rune', idx: idx + 1, name: r.name, rarity: 'rune' }] };
-            }
-        }
-    }
-    const gear = items.filter((x) => x.kind === 'gear' && x.slot !== 'jewel');
-    if (gear.length === 1) {
-        const it = gear[0];
-        const base = it.code ? baseByCode(it.code) : null;
-        const R = (name) => (x) => isRune(x, runeIdx(name));
-        const P = (kind) => (x) => isGem(x, kind, G.perfect);
-        const isArmor = ['armor', 'helm', 'shield', 'gloves', 'boots', 'belt'].includes(it.slot);
-        // ---- ranuras a un objeto normal
-        if (it.rarity === 'normal' && !it.sockets && base?.maxSock) {
-            const rec = { weapon: [R('Ral'), R('Amn'), P('amethyst')], armor: [R('Tal'), R('Thul'), P('topaz')], helm: [R('Ral'), R('Thul'), P('sapphire')], shield: [R('Tal'), R('Amn'), P('ruby')] }[it.slot];
-            if (rec && sameMulti(items, [[(x) => x === it, 1], ...rec.map((f) => [f, 1])])) {
-                it.sockets = 1 + Math.floor(Math.random() * Math.min(base.maxSock, it.slot === 'helm' || it.slot === 'shield' ? 3 : 6));
-                return { ok: true, msg: `${it.name}: ${it.sockets} ranuras`, out: [it] };
-            }
-        }
-        // ---- único / conjunto a excepcional o élite
-        if ((it.rarity === 'unique' || it.rarity === 'set') && base?.d2?.up) {
-            const tier = base.tier;
-            const exc = it.slot === 'weapon' ? [R('Ral'), R('Sol'), P('emerald')] : isArmor ? [R('Tal'), R('Shael'), P('diamond')] : null;
-            const eli = it.slot === 'weapon' ? [R('Lum'), R('Pul'), P('emerald')] : isArmor ? [R('Ko'), R('Lem'), P('diamond')] : null;
-            const to = tier === 1 && exc && sameMulti(items, [[(x) => x === it, 1], ...exc.map((f) => [f, 1])]) ? base.d2.up[1] : tier === 2 && eli && sameMulti(items, [[(x) => x === it, 1], ...eli.map((f) => [f, 1])]) ? base.d2.up[2] : null;
-            if (to) {
-                const nb = baseByCode(to);
-                if (nb) {
-                    newBaseItem(it, nb);
-                    return { ok: true, msg: `${it.name} mejorado a ${nb.name}`, out: [it] };
-                }
-            }
-        }
-        // ---- rehacer mágico (3 gemas perfectas) / raro (6 cráneos perfectos)
-        if (it.rarity === 'magic' && base && sameMulti(items, [[(x) => x === it, 1], [(x) => isGem(x, null, G.perfect), 3]])) {
-            const fresh = { ...it, uid: newUid(), props: [], affixes: [] };
-            makeAffixed(fresh, base, 'magic', Math.max(it.ilvl || 1, ctx.ilvl || 1), Math.random, ctx.classId);
-            return { ok: true, msg: `Nuevo: ${fresh.name}`, out: [fresh] };
-        }
-        if (it.rarity === 'rare' && base && sameMulti(items, [[(x) => x === it, 1], [(x) => isGem(x, 'skull', G.perfect), 6]])) {
-            const fresh = { ...it, uid: newUid(), props: [], affixes: [] };
-            makeAffixed(fresh, base, 'rare', Math.max(it.ilvl || 1, ctx.ilvl || 1), Math.random, ctx.classId);
-            fresh.name = `${RARE_NAMES_A[Math.floor(Math.random() * RARE_NAMES_A.length)]} ${RARE_NAMES_B[Math.floor(Math.random() * RARE_NAMES_B.length)]}`;
-            return { ok: true, msg: `Nuevo: ${fresh.name}`, out: [fresh] };
-        }
-        // ---- vaciar ranuras con Hel
-        if (it.socketed?.length && sameMulti(items, [[(x) => x === it, 1], [R('Hel'), 1]])) {
+    return null;
+}
+
+const D2S = 0.5;
+
+/** Ejecuta la receta sobre los ingredientes ya elegidos. Devuelve { ok, msg, out, keep } (keep = el objeto principal se reutiliza). */
+export function craft(rec, pick, ctx = {}) {
+    const outSpec = rec.out.split(',');
+    const tok = outSpec[0];
+    const flags = new Set(outSpec.slice(1));
+    const primary = pick[0]?.it;
+    const rng = Math.random;
+    // nivel del objeto nuevo como en D2: mezcla del nivel del personaje y del objeto usado
+    const ilvlFor = (it) => Math.max(1, Math.round(((ctx.clvl || ctx.ilvl || 1) + (it?.ilvl || ctx.ilvl || 1)) / 2));
+
+    // ---- modificar el objeto principal
+    if (tok === 'useitem') {
+        const it = primary;
+        const base = baseByCode(it.code || '');
+        if (flags.has('uns') || rec.out.includes('uns')) {
             if (it.rarity === 'runeword') return { ok: false, msg: 'Una palabra rúnica no se puede vaciar' };
             it.socketed = [];
             it.jewels = {};
-            return { ok: true, msg: `${it.name}: ranuras vaciadas`, out: [it] };
+            return { ok: true, msg: `${it.name}: ranuras vaciadas`, out: [it], keep: it };
         }
+        if (flags.has('exc') || flags.has('eli')) {
+            const to = base?.d2?.up?.[flags.has('exc') ? 1 : 2];
+            const nb = to && baseByCode(to);
+            if (!nb) return { ok: false, msg: 'Ese objeto no tiene versión mejor' };
+            it.code = nb.code;
+            it.baseId = nb.id;
+            it.base = nb.name;
+            it.mods = { ...nb.mods };
+            it.reqStr = nb.reqStr || 0;
+            it.reqDex = nb.reqDex || 0;
+            const lr = rec.mods.find((m) => m[0] === 'levelreq');
+            it.req = Math.max(nb.req, (it.req || 1) + (lr ? Math.round(lr[2] * D2S) : 0));
+            if (it.rarity === 'rare' || it.rarity === 'normal') it.name = it.rarity === 'normal' ? nb.name : it.name;
+            return { ok: true, msg: `${it.name}: ahora es ${nb.name}`, out: [it], keep: it };
+        }
+        if (flags.has('rch') || rec.out.includes('rch')) {
+            if (it.charges) for (const k in it.charges) delete it.charges[k];
+            delete it.charges;
+            return { ok: true, msg: `${it.name}: cargas recargadas`, out: [it], keep: it };
+        }
+        if (rec.out.includes('sock')) {
+            const max = Math.min(base?.maxSock || 0, it.slot === 'helm' || it.slot === 'shield' ? 3 : 6);
+            const sm = rec.mods.find((m) => m[0] === 'sock');
+            if (rec.out.includes('sock=1')) it.sockets = Math.min(6, (it.sockets || 0) + 1);
+            else it.sockets = Math.max(1, Math.min(max || 1, sm ? sm[2] + Math.floor(rng() * (sm[3] - sm[2] + 1)) : 1 + Math.floor(rng() * Math.max(1, max))));
+            it.socketed = it.socketed || [];
+            return { ok: true, msg: `${it.name}: ${it.sockets} ranuras`, out: [it], keep: it };
+        }
+        return { ok: false, msg: 'Receta no disponible' };
     }
-    return { ok: false, msg: 'Nada que transmutar con esa combinación (mira las recetas)' };
+
+    // ---- gemas, runas y pociones
+    if (GEM_BY_CODE.has(tok)) {
+        const g = GEM_BY_CODE.get(tok);
+        return { ok: true, msg: g.n, out: [{ uid: newUid(), kind: 'gem', code: g.c, name: g.n, gem: g.k, grade: g.g, rarity: 'gem' }] };
+    }
+    if (/^r\d\d$/.test(tok)) {
+        const idx = Number(tok.slice(1)) - 1;
+        const r = RUNES[idx];
+        return { ok: true, msg: `Runa ${r.name}`, out: [{ uid: newUid(), kind: 'rune', idx, name: r.name, rarity: 'rune' }] };
+    }
+    if (POT_OUT[tok] || POTIONS[tok]) {
+        const p = generatePotion(1, rng, POT_OUT[tok] || tok);
+        p.count = 1;
+        return { ok: true, msg: p.name, out: [p] };
+    }
+
+    // ---- objeto nuevo (mismo tipo de base o una base concreta)
+    let base;
+    if (tok === 'usetype') base = baseByCode(primary?.code || '');
+    else base = baseByCode(tok) || pickBaseOfType(tok);
+    if (!base) return { ok: false, msg: 'Receta no disponible para este objeto' };
+    const q = [...flags].find((f) => QUAL[f]) ? QUAL[[...flags].find((f) => QUAL[f])] : 'magic';
+    const ilvl = ilvlFor(primary);
+    let it;
+    if (q === 'normal') {
+        it = generateItem({ ilvl, rarity: 'normal', slot: base.slot, allow: (b) => b.code === base.code, rng });
+        it.sockets = 0;
+    } else {
+        it = generateItem({ ilvl, rarity: 'normal', slot: base.slot, allow: (b) => b.code === base.code, rng });
+        it.rarity = q === 'crafted' ? 'crafted' : q;
+        it.uid = newUid();
+        it.sockets = 0;
+        it.socketed = [];
+        if (rec.pre || rec.suf) {
+            const g = base.d2?.g || 'm';
+            const an = (a) => (typeof a.n === 'string' ? a.n : a.n?.[g] || a.n?.m || '');
+            it.props = [...(rec.pre ? rollProps(rec.pre.p, rng) : []), ...(rec.suf ? rollProps(rec.suf.p, rng) : [])];
+            it.name = [base.name, rec.pre ? an(rec.pre) : '', rec.suf ? an(rec.suf) : ''].filter(Boolean).join(' ');
+        } else {
+            makeAffixed(it, base, q === 'magic' ? 'magic' : 'rare', ilvl, rng, ctx.classId);
+            if (q === 'crafted') {
+                // artesanía: sus propiedades fijas + 1-4 afijos de raro
+                const fixed = rec.mods.filter((m) => m[0] !== 'sock' && rng() * 100 < (m[4] || 100)).map((m) => [m[0], m[1], m[2], m[3]]);
+                it.props = rollProps(fixed, rng).concat(it.props.slice(0, 1 + Math.floor(rng() * 4)));
+            }
+            if (q !== 'magic') it.name = `${RARE_NAMES_A[Math.floor(rng() * RARE_NAMES_A.length)]} ${RARE_NAMES_B[Math.floor(rng() * RARE_NAMES_B.length)]}`;
+        }
+        const sm = rec.mods.find((m) => m[0] === 'sock');
+        if (sm) it.sockets = Math.max(1, Math.min(base.maxSock || 1, sm[2] + Math.floor(rng() * (sm[3] - sm[2] + 1))));
+        it.req = Math.max(base.req, Math.min(Math.round(ilvl * 0.6), base.req + 12));
+    }
+    return { ok: true, msg: it.name, out: [it] };
 }
 
-function stack(p) {
-    p.count = 1;
-    return p;
+function pickBaseOfType(tok) {
+    const list = Object.values(D2DB.bases).filter((b) => (b.ty || []).includes(tok) && b.q);
+    if (!list.length) return null;
+    return baseByCode(list[Math.floor(Math.random() * list.length)].c);
 }
 
-/** Lista de recetas para el panel del cubo. */
-export function recipeList() {
-    const runeLine = (i) => {
-        const [n, gem] = RUNE_UP[i];
-        return `${n} ${RUNES[i].name}${gem ? ` + ${KIND_ES[gem[0]]} ${GRADE_ES[gem[1]]}` : ''} → ${RUNES[i + 1].name}`;
-    };
-    return [
-        ['Gemas', ['3 gemas iguales → 1 de la calidad siguiente (fragmentada → estropeada → normal → sin defectos → perfecta)']],
-        ['Runas', RUNE_UP.map((_, i) => runeLine(i))],
-        ['Pociones', ['3 de vida + 3 de maná → rejuvenecedora', '3 rejuvenecedoras → rejuvenecedora completa']],
-        ['Ranuras (objeto normal sin ranuras)', ['Arma + Ral + Amn + amatista perfecta', 'Armadura + Tal + Thul + topacio perfecto', 'Casco + Ral + Thul + zafiro perfecto', 'Escudo + Tal + Amn + rubí perfecto']],
-        ['Mejorar únicos y de conjunto', ['Arma + Ral + Sol + esmeralda perfecta → excepcional', 'Armadura + Tal + Shael + diamante perfecto → excepcional', 'Arma excepcional + Lum + Pul + esmeralda perfecta → élite', 'Armadura excepcional + Ko + Lem + diamante perfecto → élite']],
-        ['Rehacer', ['Objeto mágico + 3 gemas perfectas → nuevo mágico de la misma base', 'Objeto raro + 6 cráneos perfectos → nuevo raro de la misma base']],
-        ['Vaciar ranuras', ['Objeto con ranuras + Hel → se vacían (se pierde lo engastado)']]
-    ];
+/** Transmutar con lo que hay en el cubo. */
+export function transmute(items, ctx = {}) {
+    if (!items.length) return { ok: false, msg: 'El cubo está vacío' };
+    const m = matchRecipe(items);
+    if (!m) return { ok: false, msg: 'Nada que transmutar con esa combinación (mira el recetario)' };
+    const r = craft(m.rec, m.pick, ctx);
+    return r;
 }
-void D2DB;
-void BASES;
+
+// ------------------------------------------------------------- textos en español
+const TYPE_ES = {
+    any: 'objeto', weap: 'arma', armo: 'armadura, casco, escudo, guantes, botas o cinturón', tors: 'armadura', helm: 'casco', shld: 'escudo',
+    ring: 'anillo', amul: 'amuleto', axe: 'hacha', swor: 'espada', blun: 'arma contundente', rod: 'cetro, varita o bastón', spea: 'lanza',
+    knif: 'daga', staf: 'bastón', belt: 'cinturón', pole: 'arma de asta', jew: 'joya', rune: 'runa', gem: 'gema',
+    gem0: 'gema fragmentada', gem1: 'gema estropeada', gem2: 'gema normal', gem3: 'gema sin defectos', gem4: 'gema perfecta',
+    gemz: 'cráneo', gemr: 'rubí', gemd: 'diamante', gema: 'amatista', gemt: 'topacio', gems: 'zafiro', geme: 'esmeralda',
+    hpot: 'poción de vida', mpot: 'poción de maná', rvs: 'poción rejuvenecedora', rvl: 'poción rejuvenecedora completa', yps: 'poción de antídoto', wms: 'poción de deshielo'
+};
+const FLAG_ES = { nor: 'normal', mag: 'mágico', rar: 'raro', uni: 'único', set: 'de conjunto', nos: 'sin ranuras', sock: 'con ranuras', bas: 'normal (no excepcional)', exc: 'excepcional', eli: 'de élite', upg: '(o su versión superior)' };
+
+function nameOf(tok) {
+    if (GEM_BY_CODE.has(tok)) return GEM_BY_CODE.get(tok).n;
+    if (/^r\d\d$/.test(tok)) return `Runa ${RUNES[Number(tok.slice(1)) - 1]?.name}`;
+    if (TYPE_ES[tok]) return TYPE_ES[tok];
+    if (tok.includes(' ')) return D2DB.uniques.find((u) => u.id === tok)?.n || tok;
+    return D2DB.bases[tok]?.n?.toLowerCase() || tok;
+}
+
+const FEM = { mágico: 'mágica', raro: 'rara', único: 'única', excepcional: 'excepcional', 'normal (no excepcional)': 'normal (no excepcional)' };
+export function specText(sp) {
+    const n = nameOf(sp.tok);
+    const fem = /a$|ón$/.test(n.split(',')[0].split(' ')[0]) || n.startsWith('arma');
+    const f = [...sp.f].map((x) => FLAG_ES[x]).filter(Boolean).map((x) => (fem && FEM[x]) || x).join(' ');
+    return `${sp.qty > 1 ? sp.qty + ' × ' : ''}${nameOf(sp.tok)}${f ? ' ' + f : ''}`;
+}
+
+const CRAFT = { gpb: 'Golpe', gpr: 'Sangre', gpv: 'Hechicero', gpg: 'Seguridad' };
+export function recipeCategory(rec) {
+    const o = rec.out;
+    if (o.includes('crf')) return 'Artesanía: ' + (CRAFT[rec.in.find((x) => CRAFT[x])] || 'objetos');
+    if (/^r\d\d/.test(o)) return 'Runas';
+    if (GEM_BY_CODE.has(o)) return 'Gemas';
+    if (POT_OUT[o]) return 'Pociones';
+    if (o.includes('exc') || o.includes('eli')) return 'Mejorar a excepcional y élite';
+    if (o.includes('sock') || o.includes('uns')) return 'Ranuras';
+    return 'Otras';
+}
+
+export function recipeText(rec) {
+    const ins = rec.spec.map(specText).join(' + ');
+    const o = rec.out;
+    const tok = o.split(',')[0];
+    let out;
+    if (o.includes('uns')) out = 'vacía las ranuras';
+    else if (o.includes('exc')) out = 'pasa a excepcional';
+    else if (o.includes('eli')) out = 'pasa a élite';
+    else if (o.includes('rch')) out = 'recarga sus cargas';
+    else if (tok === 'useitem') out = o.includes('sock=1') ? '+1 ranura' : 'le añade ranuras';
+    else if (o.includes('crf')) out = `objeto artesanal ${CRAFT[rec.in.find((x) => CRAFT[x])] ? 'de ' + CRAFT[rec.in.find((x) => CRAFT[x])] : ''} (mismo tipo)`;
+    else if (tok === 'usetype') out = `nuevo objeto ${o.includes('rar') ? 'raro' : 'mágico'} del mismo tipo${rec.mods.some((m) => m[0] === 'sock') ? ' con ranuras' : ''}`;
+    else {
+        const n = nameOf(tok);
+        out = n + (o.includes(',mag') ? (/a$/.test(n.split(' ')[0]) || n.startsWith('arma') ? ' mágica' : ' mágico') : '');
+    }
+    const g = (a) => (typeof a?.n === 'string' ? a.n : a?.n?.m || '');
+    if (rec.pre) out += ` «${g(rec.pre)}»`;
+    if (rec.suf) out += ` «${g(rec.suf)}»`;
+    return `${ins} → ${out}`;
+}
+void gemOf;

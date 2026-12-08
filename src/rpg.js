@@ -46,13 +46,14 @@ import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
 import { D2DB } from './d2itemdb-data.js';
 import { d2ItemProcs } from './d2gen.js';
 import { applyProp, setPropCtx } from './d2props.js';
-import { transmute } from './d2cube.js';
+import { RECIPES, craft, findIngredients, transmute } from './d2cube.js';
+import { gearLook } from './d2hero.js';
 import { SKILL_DB } from './d2skilldb.js';
 import { drawFlippy, isImportant, labelColor, labelText, loadLootPrefs, lootDecision, lootPrefsVersion, makeFlippy } from './d2loot.js';
 
 const STARTER_WEAPON = {
     barbarian: 'hand_axe',
-    amazon: 'dagger',
+    amazon: 'short_bow',
     sorceress: 'wand',
     necromancer: 'wand',
     paladin: 'short_sword',
@@ -426,6 +427,8 @@ export class RpgState {
 
     recompute() {
         this._rememberEquip();
+        // 0.75: el equipo se ve en el héroe
+        this.player?.setLook?.(gearLook(this.equip, this.classId));
         setPropCtx(this.level, this.classId);
         const mods = {};
         const counts = {};
@@ -824,14 +827,48 @@ export class RpgState {
         return { ok: true };
     }
 
-    /** Cubo Horádrico: transmutar (recetas de D2). */
+    /** Cubo Horádrico: transmutar lo que hay en el cubo (recetas de D2). */
     transmute() {
         if (!this.cubeOwned) return { ok: false, msg: 'No tienes el Cubo Horádrico' };
         const items = this.cube.filter(Boolean);
-        const r = transmute(items, { classId: this.classId, ilvl: this.game?.rpgIlvl?.() || this.level });
+        const r = transmute(items, { classId: this.classId, ilvl: this.level, clvl: this.level });
         if (!r.ok) return r;
         this.cube.fill(null);
         for (const it of r.out) this._put('cube', it);
+        this.saveCube();
+        this.recompute();
+        return r;
+    }
+
+    /** Recetario: ¿qué ingredientes usaría esta receta? (mochila, cubo y alijo; nunca lo equipado) */
+    recipeIngredients(i, prefer = null) {
+        const rec = RECIPES[i];
+        if (!rec) return null;
+        const pools = [{ loc: 'bag', arr: this.bag }, { loc: 'cube', arr: this.cube }, { loc: 'stash', arr: this.stash }];
+        return findIngredients(rec, pools, prefer);
+    }
+
+    /** Recetario: «Combinar» toma los ingredientes solos y deja el resultado en la mochila (o en el cubo). */
+    craftRecipe(i, prefer = null) {
+        if (!this.cubeOwned) return { ok: false, msg: 'Necesitas el Cubo Horádrico (lo vende el Mercader)' };
+        const rec = RECIPES[i];
+        const pick = this.recipeIngredients(i, prefer);
+        if (!pick) return { ok: false, msg: 'Te faltan ingredientes' };
+        const r = craft(rec, pick, { classId: this.classId, ilvl: this.level, clvl: this.level });
+        if (!r.ok) return r;
+        // consumir ingredientes (las pilas de pociones restan su cantidad); el objeto que se modifica se queda donde está
+        for (const p of pick) {
+            if (r.keep && p.it === r.keep) continue;
+            if (p.it.kind === 'potion' && (p.it.count || 1) > p.take) p.it.count -= p.take;
+            else this._arr(p.loc)[p.idx] = null;
+        }
+        for (const it of r.out) {
+            if (r.keep && it === r.keep) continue;
+            if (this._put('bag', it) < 0 && this._put('cube', it) < 0 && this._put('stash', it) < 0) {
+                return { ok: false, msg: 'No hay espacio para el resultado' };
+            }
+        }
+        saveStash(this.stash);
         this.saveCube();
         this.recompute();
         return r;

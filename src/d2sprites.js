@@ -71,7 +71,7 @@ let tintBudget = 6;
 export function resetTintBudget(n = 6) {
     tintBudget = n;
 }
-function tintedFrame(img, sx, sy, sw, sh, filter, key) {
+export function tintedFrame(img, sx, sy, sw, sh, filter, key) {
     let c = tintCache.get(key);
     if (c) {
         tintCache.delete(key);

@@ -269,7 +269,7 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ Los objetos de antes siguen funcionando
 - ✅ Gemas y joyas (el cubo y las recetas) → hechas en la 0.7
 - ✅ Usar las cargas de habilidad → hecho en la 0.7
-- ✅ Frenesí con dos armas → 0.7 · ❌ que el equipo cambie el aspecto del héroe → 0.75
+- ✅ Frenesí con dos armas → 0.7 · ✅ que el equipo cambie el aspecto del héroe → 0.75
 - ✅ Preguntar antes de cambiar un único → 0.7
 
 **Arreglos**
@@ -294,17 +294,36 @@ escalado en cada fotograma, lienzo a 2x).
   izquierda aporta la mitad de su daño base y se ataca más rápido); Frenesí y Doble golpe ya van con dos armas
 - ✅ **Equipar lo mejor pregunta** antes de cambiar un único o de conjunto (segundo toque = cambiarlo)
 - ✅ Filtro de recogida con gemas y joyas
-- ❌ Que se vea en el héroe el equipo (y las dos armas) → 0.75
+- ✅ Que se vea en el héroe el equipo (y las dos armas) → hecho en la 0.75
 
-### 0.75 · El equipo se ve en el héroe ❌ (siguiente)
-- ❌ Componer el héroe por capas en tiempo real como D2 (cabeza, torso, piernas, brazos, mano derecha, mano izquierda,
-  escudo, hombreras) desde los DCC originales de d2char: el casco, la armadura (ligera/media/pesada), el arma, el escudo
-  y la segunda arma del Bárbaro cambian el aspecto al equiparlos
-- ❌ Animaciones según el tipo de arma (a una mano, a dos manos, arco, ballesta, bastón, jabalina, garras, dos armas)
-- ❌ Solo para el héroe (los monstruos siguen pre-compuestos para no perder FPS)
+### 0.75 · El equipo se ve en el héroe + recetario del Cubo ✅
+**El equipo se ve en el héroe**
+- ✅ El héroe se compone **por capas en tiempo real como D2** (cabeza, torso, piernas, brazos, hombreras, mano derecha,
+  mano izquierda y escudo) con el orden de dibujo original de cada fotograma (COF), sacado de d2char/d2exp: 7 clases,
+  sus casco/armaduras (ligera, media y pesada)/armas/escudos originales
+- ✅ Casco, armadura, arma, escudo y **segunda arma del Bárbaro** (y las dos garras de la Asesina) cambian el aspecto
+  al equiparlos; los objetos excepcionales y de élite usan el gráfico que les da D2
+- ✅ Animaciones según el tipo de arma: sin arma, una mano, estocada, dos manos, asta, bastón, arco, ballesta, garras,
+  dos armas (quieto, correr, atacar, lanzar y golpe recibido)
+- ✅ La Amazona empieza con arco (antes una daga que no se veía)
+- ✅ Solo el héroe usa capas (los monstruos siguen pre-compuestos, sin perder FPS); la muerte usa el sprite de siempre
+- ❌ En calidad Ultra el héroe usa los gráficos originales (las capas no están reescaladas con IA) → más adelante
+
+**Recetario del Cubo Horádrico (todas las recetas)**
+- ✅ **131 recetas originales** de cubemain.txt interpretadas tal cual: gemas (28), runas (32), pociones, ranuras,
+  mejorar únicos y raros a excepcional/élite, **artesanía de Golpe, Sangre, Hechicero y Seguridad** (36), rehacer
+  mágicos y raros, anillos/amuletos con prefijo (prismático, cobalto, coral, jade), 3 anillos → amuleto y al revés,
+  hachas arrojadizas, escudo de puntas, espada de la sanguijuela, arma de asta cruel, objetos mágicos con ranuras,
+  la Piedra de Jordan para raros, recargar cargas y vaciar ranuras con Hel
+- ✅ **Recetario** (botón «Recetario del Cubo»): todas las recetas por categoría, cuáles puedes hacer y botón
+  **Combinar** que toma solo los ingredientes de la mochila, el cubo y el alijo (las armas y armaduras solo de la
+  mochila o el cubo; si tienes un objeto seleccionado, usa ese) y deja el resultado en la mochila
+- ✅ «Transmutar» sigue funcionando con lo que pongas a mano en el cubo
+- ✅ Objetos **artesanales** (color naranja como en D2) con sus propiedades fijas + 1-4 afijos
+- ❌ Recetas de misiones, portales (vacas, Pandemonio), flechas/virotes y reparar: no existen en el survivor
 
 ### Pendiente
-- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ❌ 0.75 El equipo se ve en el héroe · ❌ 0.8 Menús, cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo · ❌ 0.8 Menús, cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

@@ -113,7 +113,16 @@ def main():
             b = {'c': code, 'n': name[:1].upper() + name[1:] if name else code, 'g': gender, 's': slot, 't': t,
                  'ty': closure(t), 'q': num(r.get('level')), 'r': num(r.get('levelreq')), 'str': num(r.get('reqstr')),
                  'dex': num(r.get('reqdex')), 'tier': tier, 'so': num(r.get('gemsockets')),
-                 'up': [r.get('normcode') or code, r.get('ubercode') or '', r.get('ultracode') or '']}
+                 'up': [r.get('normcode') or code, r.get('ubercode') or '', r.get('ultracode') or ''],
+                 # aspecto en el héroe (0.75): gráfico, clase de arma y nivel de armadura por parte del cuerpo
+                 'gfx': (r.get('alternategfx') or r.get('alternateGfx') or code).lower()}
+            if tab == 'weapons':
+                b['wc'] = r.get('wclass') or '1hs'
+                b['wc2'] = r.get('2handedwclass') or b['wc']
+                if r.get('1or2handed') == '1':
+                    b['h12'] = 1
+            if tab == 'armor' and r.get('Torso'):
+                b['av'] = [num(r.get(k)) for k in ('Torso', 'Legs', 'rArm', 'lArm', 'rSPad', 'lSPad')]
             if slot == 'weapon':
                 b['w'] = WTYPE.get(t, 'mace')
                 if r.get('2handed') == '1':
@@ -231,7 +240,47 @@ def main():
                           'et': [r['etype%d' % i] for i in range(1, 4) if r.get('etype%d' % i)],
                           'p': prop_list(r, [('T1Code%d' % i, 'T1Param%d' % i, 'T1Min%d' % i, 'T1Max%d' % i) for i in range(1, 8)])})
 
-    db = {'bases': bases, 'prefixes': prefixes, 'suffixes': suffixes, 'uniques': uniques, 'sets': sets,
+    # ---- recetas del Cubo Horádrico (cubemain.txt) que tienen sentido en el survivor
+    SKIP = {'msf', 'vip', 'qf1', 'qhr', 'qey', 'qbr', 'leg', 'tbk', 'pk1', 'pk2', 'pk3', 'dhn', 'bey', 'mbr', 'tes', 'ceh',
+            'bet', 'fed', 'aqv', 'cqv', 'opm', 'gpl', 'tsc', 'spea'}
+    Praw = T('magicprefix')
+    Sraw = T('magicsuffix')
+
+    def aff(raw, i, kind):
+        r = raw[i]
+        return {'n': gendered(st.get(r['Name'], r['Name'])), 'k': kind,
+                'p': prop_list(r, [('mod%dcode' % j, 'mod%dparam' % j, 'mod%dmin' % j, 'mod%dmax' % j) for j in (1, 2, 3)])}
+    cube = []
+    for r in T('cubemain'):
+        if r.get('enabled') != '1':
+            continue
+        ins = [r['input %d' % i].strip('"') for i in range(1, 8) if r.get('input %d' % i)]
+        out = (r.get('output') or '').strip('"')
+        toks = [t.split(',')[0] for t in ins + [out]]
+        if any(t in SKIP for t in toks) or 'Portal' in out or 'low' in ' '.join(ins):
+            continue
+        if 'rep' in out.split(',') and 'rch' not in out.split(','):
+            continue  # reparar: sin durabilidad en el survivor
+        rec = {'d': r.get('description', '').strip('"'), 'in': ins, 'out': out, 'lvl': num(r.get('lvl')),
+               'ilvl': num(r.get('ilvl')), 'plvl': num(r.get('plvl')),
+               'mods': [[r['mod %d' % i], r.get('mod %d param' % i) or '', num(r.get('mod %d min' % i)), num(r.get('mod %d max' % i)),
+                         num(r.get('mod %d chance' % i), 100)] for i in range(1, 6) if r.get('mod %d' % i)]}
+        for part in out.split(','):
+            if part.startswith('pre='):
+                rec['pre'] = aff(Praw, int(part[4:]), 'p')
+            if part.startswith('suf='):
+                rec['suf'] = aff(Sraw, int(part[4:]), 's')
+        cube.append(rec)
+    # el atributo «spea» (lanza+carcaj) se saltó arriba; la receta de lanza de seguridad es «spea,mag» — se recupera
+    for r in T('cubemain'):
+        ins = [r['input %d' % i].strip('"') for i in range(1, 8) if r.get('input %d' % i)]
+        if r.get('enabled') == '1' and ins and ins[0] == 'spea,mag':
+            cube.append({'d': r.get('description', ''), 'in': ins, 'out': (r.get('output') or '').strip('"'), 'lvl': num(r.get('lvl')),
+                         'ilvl': num(r.get('ilvl')), 'plvl': num(r.get('plvl')),
+                         'mods': [[r['mod %d' % i], r.get('mod %d param' % i) or '', num(r.get('mod %d min' % i)), num(r.get('mod %d max' % i)),
+                                   num(r.get('mod %d chance' % i), 100)] for i in range(1, 6) if r.get('mod %d' % i)]})
+
+    db = {'cube': cube, 'bases': bases, 'prefixes': prefixes, 'suffixes': suffixes, 'uniques': uniques, 'sets': sets,
           'setitems': setitems, 'runes': runes, 'runewords': runewords, 'skills': skills, 'gems': gems}
     out = os.path.join(repo, 'src', 'd2itemdb-data.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:

@@ -15,6 +15,7 @@
  *   - registerWeaponClass(cls) — DI for Weapon to avoid circular imports
  */
 
+import { LayeredAnimator } from './d2hero.js';
 import { CONFIG } from './config.js';
 import { ENEMIES } from './data.js';
 import { Animator, ENEMY_SPRITES, drawShadow, isCaster } from './d2sprites.js';
@@ -75,10 +76,18 @@ export class Player {
     /** Asigna el personaje de D2 (token: 'ba', 'am', 'so', ...). */
     setD2Class(tok) {
         this.d2tok = tok;
-        this.anim = new Animator('chars', tok);
+        // 0.75: el héroe se compone por capas (se ve el equipo)
+        this.anim = tok ? new LayeredAnimator(tok) : new Animator('chars', 'ba');
+        if (this.look) this.anim.setLook?.(this.look);
         this.anim.play('nu');
         this.caster = isCaster(tok);
         this.transformed = null;
+    }
+
+    /** Aspecto del equipo (lo llama el RPG al cambiar el equipo). */
+    setLook(look) {
+        this.look = look;
+        this.anim?.setLook?.(look);
     }
 
     /** Transformación de la Druida (Hombre lobo): cambia el sprite; null = forma normal. */
@@ -89,7 +98,8 @@ export class Player {
             this.anim = new Animator('monsters', tok);
             this.caster = false;
         } else {
-            this.anim = new Animator('chars', this.d2tok);
+            this.anim = this.d2tok ? new LayeredAnimator(this.d2tok) : new Animator('chars', 'ba');
+            if (this.look) this.anim.setLook?.(this.look);
             this.caster = isCaster(this.d2tok);
         }
         if (dir) this.anim.dirVec = dir;

@@ -1,6 +1,5 @@
-Gemas de Diablo II: amatista, topacio, zafiro, esmeralda, rubí, diamante y cráneo en sus 5 calidades, con sus propiedades originales. También caen joyas mágicas, raras y únicas.
-Engasta runas, gemas y joyas en cualquier objeto con ranuras (las palabras rúnicas siguen siendo solo con runas).
-Cubo Horádrico: botón Transmutar con las recetas de D2 y su lista (botón Recetas): mejorar gemas y runas, rejuvenecedoras, añadir ranuras, subir únicos a excepcional y élite, rehacer mágicos y raros, vaciar ranuras con Hel.
-Cargas de habilidad: se lanzan solas mientras queden; se llenan al empezar la partida y el Mercader las recarga.
-Doble arma: el Bárbaro (y la Asesina con garras) puede llevar un arma de una mano en la mano izquierda.
-Equipar lo mejor ahora pregunta antes de cambiar un objeto único o de conjunto.
+El equipo se ve en el héroe: el personaje se compone por capas como en Diablo II, así que el casco, la armadura (ligera, media o pesada), el arma, el escudo y las dos armas del Bárbaro aparecen al equiparlos, con la animación de cada tipo de arma.
+Recetario del Cubo Horádrico: las 131 recetas originales de D2 (gemas, runas, pociones, ranuras, mejorar a excepcional y élite, artesanía de Golpe, Sangre, Hechicero y Seguridad, rehacer objetos y más), con las que ya puedes hacer marcadas.
+Botón Combinar: toma solo los ingredientes de la mochila, el cubo y el alijo y deja el resultado en la mochila.
+Nuevos objetos artesanales (naranjas) como en D2.
+La Amazona empieza con un arco.

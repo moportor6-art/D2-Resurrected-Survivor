@@ -323,6 +323,7 @@ export const RARITY = {
     runeword: { name: 'Palabra rúnica', color: '#ffb866', sell: 120 },
     rune: { name: 'Runa', color: '#ff9a3c', sell: 40 },
     gem: { name: 'Gema', color: '#e8e8e8', sell: 12 },
+    crafted: { name: 'Artesanal', color: '#ff8a1e', sell: 90 },
     potion: { name: 'Poción', color: '#ff6b6b', sell: 6 }
 };
 
