@@ -50,6 +50,12 @@ export const D2_WEAPONS = {
         baseDamage: 12, baseCooldown: 0.7, baseRange: 460, projectileCount: 1, speed: 700,
         sprite: 'arrow', sfx: 'bow', hitSfx: 'hit_arrow', evolveLevel: 5, evolveName: 'Flecha Múltiple'
     },
+    D2_JAVELIN: {
+        id: 'd2_javelin', name: 'Jabalina', icon: '🗡️', type: 'd2proj', starter: true, phys: true, hidden: true,
+        description: 'Jabalina física al enemigo más cercano (camino de Jabalinas). Evoluciona: varias jabalinas.',
+        baseDamage: 14, baseCooldown: 0.75, baseRange: 430, projectileCount: 1, speed: 640, spread: 8,
+        sprite: 'javelin', sfx: 'bow', hitSfx: 'hit_arrow', evolveLevel: 5, evolveName: 'Lluvia de Jabalinas'
+    },
     D2_FIREBOLT: {
         id: 'd2_firebolt', name: 'Proyectil de Fuego', icon: '🔥', type: 'd2proj', starter: true, mana: 1,
         description: 'Proyectil de fuego (1 de maná). Sin maná golpea con el bastón. Evoluciona: Bola de Fuego.',
@@ -170,6 +176,9 @@ function fireProjectile(weapon, player, game) {
         if (def.id === 'd2_arrow') {
             count += 4;
             spread = 10;
+        } else if (def.id === 'd2_javelin') {
+            count += 2;
+            spread = 9;
         } else if (def.id === 'd2_teeth') count += 3;
     }
     const baseAng = Math.atan2(target.y - (player.y - 30), target.x - player.x);

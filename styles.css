@@ -2255,3 +2255,76 @@ body {
         grid-template-columns: auto auto minmax(120px, 1fr);
     }
 }
+
+/* 0.6.1: mochila de 10×12 con desplazamiento y cinturón en el inventario */
+.d2scroll {
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    width: max-content;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #8a7444 #0b0a08;
+}
+.d2scroll::-webkit-scrollbar {
+    width: 6px;
+}
+.d2scroll::-webkit-scrollbar-thumb {
+    background: #8a7444;
+}
+.d2belth {
+    margin-top: 6px !important;
+}
+.d2belt {
+    display: flex;
+    gap: 3px;
+    background: #0b0a08;
+    border: 2px solid #3d3626;
+    padding: 3px;
+    width: max-content;
+}
+.d2beltslot {
+    position: relative;
+    width: var(--cell);
+    height: var(--cell);
+}
+.d2beltslot > i {
+    position: absolute;
+    left: 2px;
+    top: 0;
+    font-size: 9px;
+    color: #8a7444;
+    font-style: normal;
+    pointer-events: none;
+    z-index: 1;
+}
+.d2beltslot .rpg-cell {
+    width: 100%;
+    height: 100%;
+}
+.rpg-cell.d2beltcell {
+    border-color: #5a4a2c !important;
+    background: #0b0a08 !important;
+}
+
+/* 0.6.1: botón Recoger todo (aparece si hay objetos sin recoger a la vista) */
+.d2pickall {
+    display: block;
+    margin-top: 8px;
+    margin-left: auto;
+    padding: 6px 10px;
+    border-radius: 2px;
+    background: linear-gradient(#2a2216, #120e08);
+    border: 2px solid #6b5631;
+    box-shadow: inset 0 0 0 1px #000, 0 2px 6px rgba(0, 0, 0, 0.7);
+    color: #d8c38a;
+    font: 600 13px Georgia, serif;
+    pointer-events: auto;
+}
+.d2pickall[hidden] {
+    display: none;
+}
+.d2pickall:active {
+    background: #3a2c14;
+}

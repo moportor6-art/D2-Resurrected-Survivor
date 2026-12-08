@@ -202,6 +202,22 @@ export function pathBuild(p) {
  * Universal (niveles 1–11): habilidades básicas de las tres pestañas de cada
  * clase, para probar un poco de todo antes de elegir camino.
  */
+/** Habilidades que no tienen sentido en un camino (otra arma): no se aprenden ni se equipan. */
+const BOW = ['Magic Arrow', 'Fire Arrow', 'Cold Arrow', 'Multiple Shot', 'Exploding Arrow', 'Ice Arrow', 'Guided Arrow', 'Strafe', 'Immolation Arrow', 'Freezing Arrow'];
+const SPEAR = ['Jab', 'Power Strike', 'Poison Javelin', 'Impale', 'Lightning Bolt', 'Charged Strike', 'Plague Javelin', 'Fend', 'Lightning Strike', 'Lightning Fury'];
+// Druida: transformado no lanza hechizos elementales (como en D2), y el elemental no ataca en forma de bestia
+const DRUID_ELEM = ['Firestorm', 'Molten Boulder', 'Arctic Blast', 'Fissure', 'Twister', 'Tornado', 'Hurricane', 'Volcano', 'Armageddon'];
+const DRUID_SHIFT = ['Feral Rage', 'Rabies', 'Fury', 'Maul', 'Shock Wave', 'Fire Claws', 'Hunger'];
+export const PATH_EXCLUDE = {
+    javazon: BOW,
+    bowazon: SPEAR,
+    werewolf: DRUID_ELEM,
+    wind: DRUID_SHIFT
+};
+export function pathExcludes(pathId, key) {
+    return !!PATH_EXCLUDE[pathId]?.includes(key);
+}
+
 export const UNIVERSAL = {
     amazon: ['Magic Arrow', 'Jab', 'Critical Strike', 'Multiple Shot', 'Dodge', 'Poison Javelin'],
     sorceress: ['Charged Bolt', 'Warmth', 'Ice Bolt', 'Frost Nova', 'Static Field', 'Frozen Armor'],

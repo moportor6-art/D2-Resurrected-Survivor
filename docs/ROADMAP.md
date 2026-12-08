@@ -190,40 +190,61 @@ escalado en cada fotograma, lienzo a 2x).
 - ❌ El equipo cambia el aspecto del héroe (capas de armadura del sprite) → 0.65
 - ❌ Preguntar antes de cambiar un único por algo mejor (ahora simplemente no se toca) → 0.65
 
-### 0.6.1 · Botín en el suelo como D2 y menú siempre a la vista ❌ (siguiente)
+### 0.6.1 · Botín en el suelo como D2, mochila al triple, cinturón, elementos y arreglos ✅
 **Menú del HUD**
-- ❌ Los botones de Personaje, Inventario, Habilidades y Menú (minipanel de D2) visibles desde el inicio; el botón de la
-  flecha del panel los oculta y los vuelve a mostrar (se recuerda la elección)
+- ✅ Los botones de Personaje, Inventario, Habilidades y Menú (minipanel de D2) se ven desde el inicio; el botón de la
+  flecha del panel los oculta y los vuelve a mostrar (se recuerda)
 
 **Botín en el suelo como el original**
-- ❌ Los objetos caen con su animación original de "voltereta" (flp\*.dc6 de d2data, 256 objetos) y su sonido de caída
-  (sfx/item: anillo, amuleto, runa, gema, talismán, armadura, arma…)
-- ❌ Etiqueta con el nombre sobre cada objeto, con los colores de D2: blanco normal, gris con ranuras, azul mágico,
-  amarillo raro, dorado único, verde conjunto, naranja runas; las etiquetas no se solapan (se apilan como en D2)
-- ❌ Botón "Mostrar objetos" (la tecla Alt de D2): siempre / solo únicos-conjuntos-runas / nunca
-- ❌ El equipo **ya no se recoge solo**: tocas la etiqueta (o pasas encima con la opción activada) y va a la mochila;
-  si no cabe, aviso "No hay espacio" y el objeto se queda en el suelo, como en D2
-- ✅ (se mantiene) Oro, pociones y runas se siguen recogiendo solas con el imán
-- ❌ Los objetos del suelo duran más (p. ej. 2 min, los únicos/conjuntos 5 min) con un máximo en pantalla para no bajar FPS
+- ✅ Los objetos caen con su animación original de "voltereta" (213 animaciones flp\*.dc6 de d2data, 658 objetos) y su
+  sonido de caída (espada, hacha, arco, armadura ligera/de malla/de placas, casco, escudo, anillo, amuleto, poción,
+  runa, talismán, joya, oro… 32 sonidos de d2sfx/d2exp)
+- ✅ Etiqueta con el nombre sobre cada objeto con los colores de D2 (blanco normal, gris con ranuras, azul mágico,
+  amarillo raro, dorado único, verde conjunto, naranja runas), apiladas para no taparse y encima de la oscuridad
+- ✅ "Mostrar nombres en el suelo": siempre / solo importantes / nunca
+- ✅ **Tocar la etiqueta recoge el objeto**; si no cabe, "No hay espacio" y se queda en el suelo
+- ✅ Botón **Recoger todo** (aparece cuando hay objetos a la vista)
+- ✅ Oro, pociones y runas se siguen recogiendo solos con el imán
+- ✅ Duran más en el suelo: 2 min (únicos, conjuntos, palabras rúnicas y runas 5 min); lo que tiras tú se queda en el
+  suelo hasta que lo toques
 
 **Para que el inventario no se llene**
-- ❌ **Mochila al triple**: de 10×4 a **10×12** (120 casillas). Solo la rejilla de la mochila se desplaza (scroll vertical
-  con el dedo, se ven 4 filas a la vez con una barra al lado); el muñeco, el detalle y el alijo siguen fijos. Un
-  objeto grande puede quedar en cualquier fila (no hay cortes); las partidas guardadas se reacomodan solas
-- ❌ **Filtro de recogida** (menú de pausa, como el de pociones): qué se recoge automáticamente — únicos, conjuntos,
-  raros, runas, talismanes, joyas, objetos con ranuras, mágicos, normales — por rareza
-- ❌ **Auto-vender basura**: lo que el filtro no quiere se convierte en oro al tocarlo (con su precio de venta), así
-  no ocupa ni un hueco
-- ❌ **"Solo mejoras"**: recoge un objeto mágico/raro solo si supera lo que llevas en esa casilla (misma puntuación que
-  Equipar lo mejor)
-- ❌ Botón **"Recoger todo"** cerca para recoger lo que hay alrededor del héroe en un toque
-- ❌ Botón **Ordenar** en el inventario y el alijo (coloca los objetos para dejar el mayor hueco posible, como el autoorden
-  de D2R)
-- ❌ Las pociones que no caben en el cinturón van a una sola pila en la mochila (ya ocurre) y las que sobran de 999 se
-  convierten en oro
+- ✅ **Mochila al triple: 10×12** (120 casillas). Solo la mochila se desplaza (se ven 4 filas, barra al lado); se llena
+  por bloques de 4 filas, lo visible primero
+- ✅ **Filtro de recogida** (menú de pausa y menú principal → "Botín y filtro de recogida") por rareza: únicos, conjunto,
+  palabras rúnicas, raros, mágicos, normales con ranuras, normales, hechizos, runas y pociones
+- ✅ **Auto-vender**: lo que el filtro no quiere se convierte en oro al pasar por encima
+- ✅ **Solo mejoras**: normales/mágicos/raros solo si superan lo que llevas (misma puntuación que Equipar lo mejor)
+- ✅ **Recoger equipo al pasar** (sí/no: con "no", todo el equipo se recoge tocándolo)
+- ✅ Botón **Ordenar** en inventario, alijo (pestaña actual) y cubo: junta las pociones del mismo tipo en una pila
+  (hasta 999) y coloca los objetos grandes primero para dejar el mayor hueco
+- ✅ **Cinturón en el inventario**: sus 4 casillas aparecen debajo de la mochila; toca una poción de la mochila y luego
+  una casilla del cinturón (o "Al cinturón"); desde el cinturón: Beber o "A la mochila"; doble toque bebe
+
+**Arreglos**
+- ✅ **Amazona Jabalinas lanzaba flechas**: su ataque básico ahora lanza **jabalinas** (sprite original) y las
+  habilidades de arco quedan fuera del camino de Jabalinas (y las de lanza fuera del de Arquera): al elegir camino se
+  devuelven y se reparten en las de lanza a los mismos niveles
+- ✅ Revisados los 14 caminos: la **Druida Hombre lobo** ya no lanza hechizos elementales (Ráfaga ártica…) y la
+  **Druida de viento** no usa ataques de bestia, como en D2
+- ✅ **El Bárbaro lanzaba flechas** con Doble lanzamiento: ahora lanza **hachas arrojadizas** giratorias (sprite original)
+- ✅ **Llamas "congeladas" al matar**: las flechas mágicas/de fuego/de frío dejaban su propio sprite como impacto y los
+  efectos que aún cargaban se repetían en bucle; ahora usan su impacto real y terminan solos
+  (arregla también cadáveres y efectos que se repetían)
+
+**Elementos como en D2**
+- ✅ Resistencias por elemento sacadas de monstats.txt (Normal): Zombis/Esqueletos 50 % veneno, Espectros 20 % físico y
+  50 % veneno, Chamanes 25 % fuego, Cuervo de Sangre 50 % a todo, Andariel débil al fuego (−50 %) y 80 % veneno…
+- ✅ Afijos de D2: Encantado de fuego/frío/rayos +75 % a su elemento, Resistente a la magia +40 % a fuego/frío/rayo; al
+  llegar al 100 % es **inmune** (p. ej. Bishibosh: inmune al fuego). La barra del nombre muestra "Inmune al fuego", etc.
+- ✅ Los golpes contra un inmune muestran "Inmune"; los números de daño ya muestran el daño real tras resistencias
+- ✅ Inmunes al frío no se enfrían ni se congelan; inmunes al veneno no se envenenan (antes la inmunidad al veneno no
+  funcionaba por un error de nombre)
+- ✅ **Enfriado: el monstruo ataca y dispara a la mitad de velocidad**; congelado no ataca
+- ❌ Dificultades Pesadilla/Infierno con sus resistencias más altas → 0.8
 
 ### Pendiente
-- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ❌ 0.6.1 Botín en el suelo como D2 + menú fijo · ❌ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
+- ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ❌ 0.65 Objetos originales de D2 · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

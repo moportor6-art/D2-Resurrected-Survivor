@@ -540,5 +540,101 @@
 "mhit_sa_1.ogg",
 "mhit_sa_2.ogg",
 "mhit_sa_3.ogg"
+],
+"flippy": [
+"flippy_0.ogg"
+],
+"drop_sword": [
+"drop_sword_0.ogg"
+],
+"drop_bigmetal": [
+"drop_bigmetal_0.ogg"
+],
+"drop_smallmetal": [
+"drop_smallmetal_0.ogg"
+],
+"drop_bow": [
+"drop_bow_0.ogg"
+],
+"drop_xbow": [
+"drop_xbow_0.ogg"
+],
+"drop_staff": [
+"drop_staff_0.ogg"
+],
+"drop_wand": [
+"drop_wand_0.ogg"
+],
+"drop_javelin": [
+"drop_javelin_0.ogg"
+],
+"drop_lightarmor": [
+"drop_lightarmor_0.ogg"
+],
+"drop_chainarmor": [
+"drop_chainarmor_0.ogg"
+],
+"drop_platearmor": [
+"drop_platearmor_0.ogg"
+],
+"drop_helm": [
+"drop_helm_0.ogg"
+],
+"drop_cap": [
+"drop_cap_0.ogg"
+],
+"drop_woodshield": [
+"drop_woodshield_0.ogg"
+],
+"drop_metalshield": [
+"drop_metalshield_0.ogg"
+],
+"drop_gloves": [
+"drop_gloves_0.ogg"
+],
+"drop_glovesmetal": [
+"drop_glovesmetal_0.ogg"
+],
+"drop_boots": [
+"drop_boots_0.ogg"
+],
+"drop_bootsmetal": [
+"drop_bootsmetal_0.ogg"
+],
+"drop_belt": [
+"drop_belt_0.ogg"
+],
+"drop_ring": [
+"drop_ring_0.ogg"
+],
+"drop_amulet": [
+"drop_amulet_0.ogg"
+],
+"drop_potion": [
+"drop_potion_0.ogg"
+],
+"drop_gem": [
+"drop_gem_0.ogg"
+],
+"drop_skull": [
+"drop_skull_0.ogg"
+],
+"drop_rare": [
+"drop_rare_0.ogg"
+],
+"drop_gold": [
+"drop_gold_0.ogg"
+],
+"drop_rune": [
+"drop_rune_0.ogg"
+],
+"drop_charm": [
+"drop_charm_0.ogg"
+],
+"drop_jewel": [
+"drop_jewel_0.ogg"
+],
+"drop_head": [
+"drop_head_0.ogg"
 ]
 }

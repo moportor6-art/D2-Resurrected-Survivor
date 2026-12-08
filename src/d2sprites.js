@@ -217,7 +217,13 @@ export class Animator {
             const alt = { rn: 'wl', wl: 'rn', sc: 'a1', gh: null, dt: null }[mode];
             if (alt && this.has(alt)) mode = alt;
             else if (!this.sprite) {
+                // aún cargando: recordar también si es de una sola vez (si no, un efecto o
+                // una caída se repetiría en bucle al terminar de cargar)
                 this.mode = mode;
+                this.t = 0;
+                this.once = once;
+                this.done = false;
+                this.speedMul = speedMul;
                 return;
             } else return;
         }

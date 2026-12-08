@@ -48,7 +48,8 @@ import { SKILL_DB } from './d2skilldb.js';
 import { D2TreeUI } from './d2tree.js';
 import { CLASSES, RPG } from './rpg-data.js';
 import { rollDrops } from './rpg-items.js';
-import { LootDrop, RpgState, loadClassPref } from './rpg.js';
+import { LootDrop, RpgState, loadClassPref, renderLootLabels } from './rpg.js';
+import { loadFlippy, loadLootPrefs, saveLootPrefs } from './d2loot.js';
 import { RpgUI } from './rpg-ui.js';
 import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
@@ -238,6 +239,30 @@ export class Game {
             change: (key, v) => savePotionPrefs({ ...loadPotionPrefs(), [key]: v }),
             note: () => 'Usa primero el cinturón y luego la mochila. Las pociones se apilan hasta 999.'
         });
+        const lootOpts = [['all', 'Siempre'], ['important', 'Solo importantes'], ['none', 'Nunca']];
+        this.lootPanel = new OptionsPanel(this, {
+            title: 'BOTÍN Y FILTRO DE RECOGIDA',
+            rows: [
+                ['labels', 'Mostrar nombres en el suelo', lootOpts],
+                ['walkPick', 'Recoger equipo al pasar por encima', yn],
+                ['autoSell', 'Auto-vender lo que no quieres (al pasar)', yn],
+                ['upgradesOnly', 'Normales, mágicos y raros: solo si mejoran lo tuyo', yn],
+                ['unique', 'Recoger únicos', yn],
+                ['set', 'Recoger de conjunto', yn],
+                ['runeword', 'Recoger palabras rúnicas', yn],
+                ['rare', 'Recoger raros', yn],
+                ['magic', 'Recoger mágicos', yn],
+                ['socketed', 'Recoger normales con ranuras', yn],
+                ['normal', 'Recoger normales', yn],
+                ['charm', 'Recoger hechizos (talismanes)', yn],
+                ['rune', 'Recoger runas', yn],
+                ['potion', 'Recoger pociones', yn]
+            ],
+            get: () => loadLootPrefs(),
+            change: (key, v) => saveLootPrefs({ ...loadLootPrefs(), [key]: v }),
+            note: () => 'Lo que no se recoge se queda en el suelo con su nombre: tócalo para recogerlo. Con auto-vender se convierte en oro al pasar por encima.'
+        });
+        loadFlippy();
         this.autoTuner = new AutoTuner(this);
         this.updater = new Updater();
         Updater.ready();
@@ -512,7 +537,7 @@ export class Game {
                     const r = this.canvas.getBoundingClientRect();
                     const lx = ((x - r.left) / r.width) * CONFIG.CANVAS_WIDTH;
                     const ly = ((y - r.top) / r.height) * CONFIG.CANVAS_HEIGHT;
-                    return !!this.hud?.hit(lx, ly, this);
+                    return !!this.hud?.hit(lx, ly, this) || !!this._lootAt(lx, ly);
                 }
             });
         }
@@ -651,6 +676,12 @@ export class Game {
         q('btnGfxMenu')?.addEventListener('click', () => this.gfxPanel.open());
         q('btnPotPause')?.addEventListener('click', () => this.potionPanel.open());
         q('btnPotMenu')?.addEventListener('click', () => this.potionPanel.open());
+        q('btnLootPause')?.addEventListener('click', () => this.lootPanel.open());
+        q('btnLootMenu')?.addEventListener('click', () => this.lootPanel.open());
+        q('btnPickAll')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            this.pickAllLoot();
+        });
         q('btnQuit')?.addEventListener('click', () => {
             this.state = GameState.MENU;
             this.rpgUI?.setHudVisible(false);
@@ -802,7 +833,14 @@ export class Game {
         this.d2Zones = [];
         this.d2Bolts = [];
         this.sentries = [];
-        this.hud.miniOpen = false;
+        // 0.6.1: los botones del minipanel se ven desde el inicio (se recuerda si los ocultas)
+        this.hud.miniOpen = (() => {
+            try {
+                return localStorage.getItem('d2rs_minipanel') !== '0';
+            } catch {
+                return true;
+            }
+        })();
         this.syncSkillWeapons();
         this.rpgUI?.setRpg(this.rpg);
         // Personaje de Diablo II según la clase elegida.
@@ -1480,8 +1518,10 @@ export class Game {
             const dx = e.x - this.player.x;
             const dy = e.y - this.player.y;
             const d = Math.hypot(dx, dy);
-            if (e._atkCd > 0) e._atkCd -= dt;
-            if (d < e.size + this.player.size && !this.player.invincible && !(e._atkCd > 0)) {
+            // D2: enfriado ataca a la mitad de velocidad; congelado no ataca
+            const chilled = e.slowTimer > 0 ? 0.5 : 1;
+            if (e._atkCd > 0) e._atkCd -= dt * chilled;
+            if (d < e.size + this.player.size && !this.player.invincible && !(e._atkCd > 0) && !(e.st?.freeze > 0)) {
                 const hd = e.hitDamage ?? e.damage;
                 // D2: índice de ataque del monstruo contra tu defensa, y bloqueo con escudo
                 const res = this.rpg ? monsterHits(this, e) : 'hit';
@@ -1673,6 +1713,7 @@ export class Game {
             d.update(dt, this);
             if (d.shouldRemove) this.lootDrops.splice(i, 1);
         }
+        this._updatePickAllBtn();
         this.rpgUI?.refreshHud();
     }
 
@@ -1692,10 +1733,49 @@ export class Game {
         }
     }
 
+    /** Objeto cuya etiqueta está bajo el punto (coordenadas del lienzo). */
+    _lootAt(x, y) {
+        if (!this.lootDrops?.length || !this.camera) return null;
+        const wx = x + this.camera.worldX - this.camera.x;
+        const wy = y + this.camera.worldY - this.camera.y;
+        for (let i = this.lootDrops.length - 1; i >= 0; i--) {
+            const r = this.lootDrops[i].lbl;
+            if (r && wx >= r.x - 4 && wx <= r.x + r.w + 4 && wy >= r.y - 4 && wy <= r.y + r.h + 4) return this.lootDrops[i];
+        }
+        return null;
+    }
+
+    /** Tocar la etiqueta de un objeto lo recoge (como el clic de D2). */
+    _tapLoot(x, y) {
+        const d = this._lootAt(x, y);
+        if (!d || !this.rpg) return false;
+        d.pickNow(this);
+        return true;
+    }
+
+    /** Botón «Recoger todo»: lo que se ve en pantalla y quepa. */
+    pickAllLoot() {
+        if (!this.rpg) return;
+        let n = 0;
+        for (const d of this.lootDrops) if (d.lbl && !d.shouldRemove && d.pickNow(this)) n++;
+        if (!n) this.createFloatingText('Nada que recoger', this.player.x, this.player.y - 56, '#d8c38a');
+        this._updatePickAllBtn(true);
+    }
+
+    _updatePickAllBtn(force) {
+        this._pickBtnT = (this._pickBtnT || 0) - (force ? 99 : 1);
+        if (this._pickBtnT > 0) return;
+        this._pickBtnT = 15;
+        const b = this._pickBtn || (this._pickBtn = document.getElementById('btnPickAll'));
+        if (!b) return;
+        const any = this.state === GameState.PLAYING && this.lootDrops.some((d) => d.lbl && !d.shouldRemove && d.payload.kind !== 'gold');
+        if (b.hidden === any) b.hidden = !any;
+    }
+
     /** Put an item back on the ground next to the hero (Drop button). */
     dropLoot(item) {
         if (!this.player) return;
-        this.lootDrops.push(new LootDrop(this.player.x, this.player.y + 30, item, { delay: 3, scatter: 40 }));
+        this.lootDrops.push(new LootDrop(this.player.x, this.player.y + 30, item, { delay: 0.2, scatter: 40, manual: true }));
     }
 
     /** Árbol de habilidades de D2 (pausa el juego mientras está abierto). */
@@ -2181,6 +2261,17 @@ export class Game {
             ctx.restore();
         }
 
+        // Etiquetas del botín (encima de la oscuridad, como en D2)
+        if (this.lootDrops.length) {
+            const cam = this.camera;
+            ctx.save();
+            ctx.translate(-cam.worldX + cam.x, -cam.worldY + cam.y);
+            const x0 = cam.worldX - cam.x;
+            const y0 = cam.worldY - cam.y;
+            renderLootLabels(ctx, this.lootDrops, { x0: x0 - 40, y0: y0 - 20, x1: x0 + CONFIG.CANVAS_WIDTH + 40, y1: y0 + CONFIG.CANVAS_HEIGHT + 60 });
+            ctx.restore();
+        }
+
         // 3) Screen-space effects (flash, pulses, vignette) on top — these
         //    render relative to the viewport, not the world.
         this.effects.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
@@ -2210,7 +2301,10 @@ export class Game {
             const y = ((pt.clientY - r.top) / r.height) * CONFIG.CANVAS_HEIGHT;
             const hit = this.hud.hit(x, y, this);
             if (!hit) {
-                this.hud.miniOpen = false;
+                if (this._tapLoot(x, y)) {
+                    ev.preventDefault?.();
+                    ev.stopPropagation?.();
+                }
                 return;
             }
             ev.preventDefault?.();
@@ -2231,17 +2325,20 @@ export class Game {
                 break;
             case 'pillar':
                 this.hud.miniOpen = !this.hud.miniOpen;
+                try {
+                    localStorage.setItem('d2rs_minipanel', this.hud.miniOpen ? '1' : '0');
+                } catch {
+                    /* sin almacenamiento */
+                }
                 this.sfx.play('button', 0.5);
                 break;
             case 'stats':
             case 'skills':
             case 'inv':
-                this.hud.miniOpen = false;
                 this.sfx.play('window', 0.5);
                 this.openRpg(hit.act);
                 break;
             case 'menu':
-                this.hud.miniOpen = false;
                 this.sfx.play('button', 0.5);
                 this.togglePause();
                 break;
@@ -2348,6 +2445,18 @@ export class Game {
         const rpg = this.rpg;
         if (!p || !rpg) return;
         if (p.transformed !== (transformOf(rpg) || null)) this.applyTransform();
+        // ataque básico según el camino (Jabalinas lanza jabalinas, no flechas)
+        const wantBasic = rpg.classId === 'amazon' ? (rpg.path === 'javazon' ? 'd2_javelin' : 'd2_arrow') : null;
+        if (wantBasic) {
+            const other = wantBasic === 'd2_javelin' ? 'd2_arrow' : 'd2_javelin';
+            const i = p.weapons.findIndex((w) => w.def.id === other);
+            if (i >= 0) {
+                const wdef = Object.values(WEAPONS).find((w) => w.id === wantBasic);
+                const nw = new Weapon(wdef);
+                nw.level = p.weapons[i].level;
+                p.weapons[i] = nw;
+            }
+        }
         const keep = p.weapons.filter((w) => !w.def.skill);
         // ataque básico: sube con el nivel del héroe
         for (const w of keep) if (w.def.type?.startsWith('d2')) w.level = Math.min(20, 1 + Math.floor((p.level - 1) / 2));

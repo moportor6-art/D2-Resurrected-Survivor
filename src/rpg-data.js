@@ -13,9 +13,10 @@
 export const RPG = {
     STAT_POINTS_PER_LEVEL: 5,
     SKILL_POINTS_PER_LEVEL: 1,
-    BAG_SIZE: 40, // 0.6: rejilla de D2 de 10×4 (cada objeto ocupa su tamaño)
+    BAG_SIZE: 120, // 0.6.1: rejilla de D2 de 10×12 (el triple; se desplaza) — cada objeto ocupa su tamaño
     BAG_COLS: 10,
-    BAG_ROWS: 4,
+    BAG_ROWS: 12,
+    BAG_VISIBLE_ROWS: 4,
     STASH_COLS: 10,
     STASH_ROWS: 10, // por pestaña
     STASH_TABS_MAX: 4,
@@ -28,7 +29,8 @@ export const RPG = {
     BELT_STACK: 999, // pociones apiladas hasta 999 por casilla (cinturón y mochila)
     BAG_STACK: 999,
     POTION_COOLDOWN: 0.5, // seconds between potions
-    LOOT_LIFETIME: 90, // seconds a drop stays on the ground
+    LOOT_LIFETIME: 120, // segundos en el suelo (0.6.1: más, como pediste)
+    LOOT_LIFETIME_BIG: 300, // únicos, conjuntos, palabras rúnicas y runas
     LOOT_PICKUP_RADIUS: 30,
     LOOT_MAGNET_RADIUS: 110, // gold / potions / runes slide toward the hero
     CHARM_LIMIT: 6, // charms only work while in the bag (D2 rule), up to this many

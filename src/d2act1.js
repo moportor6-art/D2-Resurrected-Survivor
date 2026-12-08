@@ -41,15 +41,15 @@ Object.assign(ENEMY_SPRITES, {
 /** Monstruos del Acto I (valores en la escala del survivor). */
 const M = {
     fallen: { id: 'a1_fallen', name: 'Caído', hp: 14, speed: 108, damage: 9, exp: 9, color: '#c04030', size: 13, tag: 'fallen' },
-    shaman: { id: 'a1_shaman', name: 'Chamán caído', hp: 20, speed: 80, damage: 8, exp: 16, color: '#d06030', size: 13, tag: 'shaman' },
-    zombie: { id: 'a1_zombie', name: 'Zombi', hp: 34, speed: 55, damage: 15, exp: 14, color: '#5a7a40', size: 17 },
+    shaman: { id: 'a1_shaman', name: 'Chamán caído', hp: 20, speed: 80, damage: 8, exp: 16, color: '#d06030', size: 13, tag: 'shaman', res: { fire: 25 } },
+    zombie: { id: 'a1_zombie', name: 'Zombi', hp: 34, speed: 55, damage: 15, exp: 14, color: '#5a7a40', size: 17, res: { pois: 50 } },
     quill: { id: 'a1_quill', name: 'Rata espinosa', hp: 12, speed: 90, damage: 6, exp: 9, color: '#806040', size: 12, tag: 'quill' },
     crow: { id: 'a1_crow', name: 'Cuervo inmundo', hp: 8, speed: 175, damage: 6, exp: 8, color: '#404060', size: 11, tag: 'crow' },
     hunter: { id: 'a1_hunter', name: 'Cazadora oscura', hp: 26, speed: 112, damage: 13, exp: 16, color: '#a03050', size: 14 },
     archer: { id: 'a1_archer', name: 'Arquera oscura', hp: 20, speed: 95, damage: 8, exp: 17, color: '#a03050', size: 14, tag: 'archer', missile: 'arrow' },
-    skeleton: { id: 'a1_skeleton', name: 'Esqueleto', hp: 26, speed: 92, damage: 12, exp: 13, color: '#d8d0b0', size: 14 },
-    skarcher: { id: 'a1_skarcher', name: 'Arquero esqueleto', hp: 20, speed: 85, damage: 8, exp: 15, color: '#d8d0b0', size: 14, tag: 'archer', missile: 'arrow' },
-    ghost: { id: 'a1_ghost', name: 'Espectro', hp: 22, speed: 100, damage: 10, exp: 18, color: '#8080ff', size: 14, tag: 'ghost' },
+    skeleton: { id: 'a1_skeleton', name: 'Esqueleto', hp: 26, speed: 92, damage: 12, exp: 13, color: '#d8d0b0', size: 14, res: { pois: 50 } },
+    skarcher: { id: 'a1_skarcher', name: 'Arquero esqueleto', hp: 20, speed: 85, damage: 8, exp: 15, color: '#d8d0b0', size: 14, tag: 'archer', missile: 'arrow', res: { pois: 50 } },
+    ghost: { id: 'a1_ghost', name: 'Espectro', hp: 22, speed: 100, damage: 10, exp: 18, color: '#8080ff', size: 14, tag: 'ghost', res: { phys: 20, pois: 50 } },
     goat: { id: 'a1_goat', name: 'Clan Lunar', hp: 40, speed: 100, damage: 17, exp: 22, color: '#806040', size: 16 },
     brute: { id: 'a1_brute', name: 'Bestia gargantúa', hp: 75, speed: 70, damage: 24, exp: 34, color: '#604020', size: 22, tag: 'brute' }
 };
@@ -57,12 +57,12 @@ for (const k in M) M[k].archetype = 'chaser';
 
 /** Jefes del Acto I (únicos con nombre, sus súbditos y sus afijos). */
 const BOSSES = [
-    { at: 120, id: 'b_corpsefire', name: 'Cadáver Ensangrentado', base: 'zombie', hp: 420, speed: 60, damage: 22, exp: 260, size: 26, minions: ['zombie', 5], affixes: ['spectral'], quote: 'La Guarida del Mal' },
-    { at: 270, id: 'b_bishibosh', name: 'Bishibosh', base: 'shaman', hp: 360, speed: 85, damage: 16, exp: 300, size: 22, minions: ['fallen', 8], affixes: ['fire', 'magicres'], tag: 'shaman', quote: 'Campo Frío' },
-    { at: 420, id: 'b_bloodraven', name: 'Cuervo de Sangre', base: 'archer', hp: 620, speed: 110, damage: 18, exp: 420, size: 22, minions: null, affixes: ['multishot'], tag: 'bloodraven', missile: 'firearrow', quote: 'El Cementerio' },
-    { at: 570, id: 'b_griswold', name: 'Griswold', base: 'zombie', hp: 1100, speed: 62, damage: 34, exp: 520, size: 26, minions: ['zombie', 4], affixes: ['cursed', 'strong'], quote: 'Tristram' },
-    { at: 720, id: 'b_smith', name: 'El Herrero', base: 'brute', hp: 1300, speed: 78, damage: 40, exp: 600, size: 28, minions: ['hunter', 4], affixes: ['strong'], quote: 'El Cuartel' },
-    { at: 900, id: 'b_andariel', name: 'Andariel', base: 'hunter', hp: 3600, speed: 98, damage: 38, exp: 2000, size: 34, minions: null, affixes: ['poisonres'], tag: 'andariel', quote: 'Doncella de la Angustia', final: true }
+    { at: 120, id: 'b_corpsefire', name: 'Cadáver Ensangrentado', base: 'zombie', hp: 420, speed: 60, damage: 22, exp: 260, size: 26, minions: ['zombie', 5], affixes: ['spectral'], quote: 'La Guarida del Mal', res: { pois: 50 } },
+    { at: 270, id: 'b_bishibosh', name: 'Bishibosh', base: 'shaman', hp: 360, speed: 85, damage: 16, exp: 300, size: 22, minions: ['fallen', 8], affixes: ['fire', 'magicres'], tag: 'shaman', quote: 'Campo Frío', res: { fire: 25 } },
+    { at: 420, id: 'b_bloodraven', name: 'Cuervo de Sangre', base: 'archer', hp: 620, speed: 110, damage: 18, exp: 420, size: 22, minions: null, affixes: ['multishot'], tag: 'bloodraven', missile: 'firearrow', quote: 'El Cementerio', res: { fire: 50, cold: 50, ltng: 50, pois: 50 } },
+    { at: 570, id: 'b_griswold', name: 'Griswold', base: 'zombie', hp: 1100, speed: 62, damage: 34, exp: 520, size: 26, minions: ['zombie', 4], affixes: ['cursed', 'strong'], quote: 'Tristram', res: { pois: 50 } },
+    { at: 720, id: 'b_smith', name: 'El Herrero', base: 'brute', hp: 1300, speed: 78, damage: 40, exp: 600, size: 28, minions: ['hunter', 4], affixes: ['strong'], quote: 'El Cuartel', res: { pois: -50 } },
+    { at: 900, id: 'b_andariel', name: 'Andariel', base: 'hunter', hp: 3600, speed: 98, damage: 38, exp: 2000, size: 34, minions: null, affixes: [], tag: 'andariel', quote: 'Doncella de la Angustia', final: true, res: { fire: -50, cold: 50, ltng: 50, pois: 80 } }
 ];
 
 /** Zonas del acto: monstruos, tono del suelo y árboles. */
@@ -89,6 +89,16 @@ const AFFIX_NAMES = {
     multishot: 'Disparo múltiple',
     poisonres: 'Inmune al veneno'
 };
+const IMMUNE_NAMES = { phys: 'Inmune a lo físico', fire: 'Inmune al fuego', cold: 'Inmune al frío', ltng: 'Inmune a los rayos', pois: 'Inmune al veneno', mag: 'Inmune a la magia' };
+function addRes(e, el, v) {
+    e.res = e.res || {};
+    e.res[el] = (e.res[el] || 0) + v;
+}
+export function immunities(e) {
+    return Object.entries(e.res || {})
+        .filter(([, v]) => v >= 100)
+        .map(([k]) => IMMUNE_NAMES[k]);
+}
 const RANDOM_AFFIXES = ['fast', 'strong', 'fire', 'cold', 'light', 'stone', 'cursed', 'manaburn'];
 const UNIQUE_PREFIX = ['Sangre', 'Hueso', 'Muerte', 'Sombra', 'Grieta', 'Fuego', 'Hiel', 'Plaga', 'Ruina', 'Furia'];
 const UNIQUE_SUFFIX = ['Mordisco', 'Garra', 'Hacha', 'Aullido', 'Rasgador', 'Colmillo', 'Brasa', 'Tumba', 'Espina'];
@@ -212,7 +222,8 @@ function behave(e, dt, game, d, dx, dy) {
         return { vx: -tx * e.speed * 1.15 * sm, vy: -ty * e.speed * 1.15 * sm };
     }
     const dmg = game.enemyDmgMult || 1;
-    e._cd = (e._cd ?? rnd(0.5, 2)) - dt;
+    // D2: enfriado dispara/lanza a la mitad de velocidad
+    e._cd = (e._cd ?? rnd(0.5, 2)) - dt * (e.slowTimer > 0 ? 0.5 : 1);
     switch (tag) {
         case 'archer': {
             if (e._cd <= 0 && d < 560) {
@@ -467,9 +478,10 @@ export class Act1 {
         const hud = this.game.hud;
         const col = e._elite === 'champion' ? '#9ab0ff' : '#e8d8a0';
         hud.text(ctx, e._label, W / 2, y + 4, { align: 'center', color: col, scale: 1.25 });
-        if (e._affix?.length) {
-            hud.text(ctx, e._affix.map((a) => AFFIX_NAMES[a]).join(', '), W / 2, y + 30, { align: 'center', color: '#c0c0c0', scale: 1.05 });
-        }
+        const aff = (e._affix || []).filter((a) => a !== 'poisonres').map((a) => AFFIX_NAMES[a]);
+        const imm = immunities(e);
+        if (aff.length) hud.text(ctx, aff.join(', '), W / 2, y + 30, { align: 'center', color: '#c0c0c0', scale: 1.05 });
+        if (imm.length) hud.text(ctx, imm.join(', '), W / 2, y + (aff.length ? 48 : 30), { align: 'center', color: '#c7b377', scale: 1.05 });
     }
 
     // ------------------------------------------------------------ creación
@@ -479,6 +491,7 @@ export class Act1 {
         e._tag = def.tag || null;
         e._phase = Math.random() * 6.28;
         e._key = key;
+        e.res = { ...(def.res || {}) }; // resistencias de monstats.txt (Normal)
         e._hpMult = hpMult;
         e._dmgMult = dmgMult;
         if (extra) extra(e);
@@ -499,8 +512,13 @@ export class Act1 {
             if (a === 'fast') e.speed *= 1.55;
             else if (a === 'strong') e.damage *= 1.9;
             else if (a === 'stone') e.dr = Math.max(e.dr || 0, 0.5);
-            else if (a === 'magicres') e.elemRes = 0.4;
-            else if (a === 'poisonres') e.poisonImmune = true;
+            // como en D2: los encantados suman +75 % a su elemento y Resistente a la magia +40 % a fuego, frío y rayo;
+            // al llegar a 100 % son inmunes (p. ej. Bishibosh: 25 + 75 + 40 → inmune al fuego)
+            else if (a === 'fire') addRes(e, 'fire', 75);
+            else if (a === 'cold') addRes(e, 'cold', 75);
+            else if (a === 'light') addRes(e, 'ltng', 75);
+            else if (a === 'magicres') for (const el of ['fire', 'cold', 'ltng']) addRes(e, el, 40);
+            else if (a === 'poisonres') addRes(e, 'pois', 100);
         }
     }
 
@@ -575,6 +593,7 @@ export class Act1 {
         e._elite = 'boss';
         e._label = b.name;
         e._boss = b;
+        e.res = { ...(b.res || M[b.base].res || {}) };
         e.ability = null; // las habilidades las llevan los comportamientos
         this._applyAffixes(e, b.affixes || []);
         g.enemies.push(e);

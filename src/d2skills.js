@@ -10,7 +10,7 @@ import { Animator, drawShadow } from './d2sprites.js';
 import { Minion } from './d2combat.js';
 import { manaCost } from './d2mana.js';
 import { playerHits } from './d2rules.js';
-import { PATH_LEVEL, UNIVERSAL, pathBuild, pathById } from './d2paths.js';
+import { PATH_LEVEL, UNIVERSAL, pathBuild, pathById, pathExcludes } from './d2paths.js';
 import {
     AUTO_BUILD,
     ESSENCE,
@@ -101,6 +101,7 @@ export function canLearn(rpg, key) {
     if (rpg.skillPoints <= 0) return { ok: false, reason: 'Sin puntos de habilidad' };
     if (cur >= 20) return { ok: false, reason: 'Nivel máximo' };
     if (rpg.level < info.reqlevel) return { ok: false, reason: `Requiere nivel ${info.reqlevel}` };
+    if (pathExcludes(rpg.path, key)) return { ok: false, reason: 'No es de tu camino (otra arma)' };
     for (const r of info.reqs) {
         if (!rpg.skills[r]) {
             const ri = skillInfo(rpg.classId, r);
@@ -117,6 +118,7 @@ export function isEquipped(rpg, key) {
 /** Equipa una habilidad aprendida si hay casilla. Devuelve true si quedó equipada. */
 export function equip(rpg, key) {
     if (!rpg.skills[key] || isEquipped(rpg, key)) return false;
+    if (pathExcludes(rpg.path, key)) return false;
     const p = currentPath(rpg);
     const s = slotInfo(rpg);
     if (p?.spirit === key) {
@@ -349,9 +351,17 @@ function hitEnemy(game, e, dmg, db, opts = {}) {
         d *= 2;
         color = '#ffee44';
     }
+    const hp0 = e.hp;
     e.takeDamage(d, { el: db.el, noSplash: opts.noSplash });
     if (game.save?.settings?.damageNumbers !== false && !opts.quiet) {
-        game.createFloatingText(Math.round(d), e.x, e.y - 26, color);
+        // número real tras resistencias; «Inmune» si no le hace nada (como en D2)
+        const real = Math.max(0, hp0 - e.hp);
+        if (e._immuneT > 0 && real <= 0) {
+            if (!e._immTxt || game.gameTime - e._immTxt > 1.2) {
+                e._immTxt = game.gameTime;
+                game.createFloatingText('Inmune', e.x, e.y - 26, '#c7b377');
+            }
+        } else game.createFloatingText(Math.round(real || d), e.x, e.y - 26, color);
     }
     const L = opts.L || 1;
     if (db.slow) e.applyStatus?.({ slow: db.slow, dur: 2 });

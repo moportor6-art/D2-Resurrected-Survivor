@@ -1,8 +1,9 @@
-Inventario como el de D2: rejilla de 10×4 donde cada objeto ocupa su tamaño real (armaduras 2×3, anillos 1×1…), con los iconos originales y todo a la vista sin desplazarse.
-Toca un objeto y luego una casilla vacía para moverlo; doble toque para equipar o usar. Los objetos que no puedes usar se ven en rojo.
-Alijo de D2 de 10×10 con pestañas: el Mercader vende cofres extra (hasta 4) y el Cubo Horádrico (3×4 de espacio extra). Todo se conserva entre partidas.
-Botón Equipar lo mejor, modo automático al recoger y prioridad (Camino, Daño o Defensa). Solo toca objetos que tu personaje puede usar y nunca cambia un único o de conjunto.
-Botín solo de tu personaje: la Arquera solo ve arcos y ballestas, la Hechicera orbes, bastones, varitas y dagas, la Asesina garras… Objetos de clase (orbes, cabezas, escudos de Paladín, cascos de Bárbaro, pieles de Druida) solo para su dueño.
-Nuevas armas de D2: jabalinas, lanzas, arcos, ballestas, cetros, mazas, mandobles, orbes, garras y los objetos de clase.
-Mercader: Vender todo, o Vender todo excepto únicos, conjuntos, hechizos, joyas y runas (toca dos veces para confirmar). Las pociones nunca se venden.
-Cada clase recuerda el equipo que llevaba puesto: lo que pide más nivel se guarda en gris y se activa solo al alcanzar ese nivel.
+Botín como en D2: los objetos caen con su voltereta y su sonido originales y muestran su nombre con el color de su rareza. Toca el nombre para recogerlo, o usa el botón Recoger todo.
+Filtro de recogida (menú de pausa → Botín y filtro de recogida): elige qué se recoge solo por rareza. Lo que no quieres se convierte en oro al pasar (auto-vender) y puedes pedir "solo mejoras".
+Mochila al triple: 10×12 casillas con desplazamiento solo en la mochila.
+El cinturón aparece en el inventario: toca una poción y luego una casilla del cinturón. Nuevo botón Ordenar que junta las pociones repetidas y acomoda todo.
+Los botones de Personaje, Inventario, Habilidades y Menú se ven desde el inicio (se ocultan con su botón).
+Amazona de Jabalinas: ahora lanza jabalinas, no flechas, y ya no recibe habilidades de arco. La Druida Hombre lobo ya no lanza hechizos elementales.
+El Bárbaro lanza hachas arrojadizas en Doble lanzamiento (antes flechas).
+Arreglado: las "llamas" que se quedaban congeladas al matar monstruos.
+Elementos como en D2: resistencias reales de cada monstruo, inmunes (por ejemplo, Bishibosh al fuego), "Inmune" al golpearlos, y el frío hace que ataquen a la mitad de velocidad.

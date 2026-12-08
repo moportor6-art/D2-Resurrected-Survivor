@@ -72,6 +72,17 @@ for tok, d in MONSTER_DIRS.items():
     EVENTS['mdeath_' + tok] = ['monster/%s/death*.wav' % d, 'monster/%s/die*.wav' % d]
     EVENTS['mhit_' + tok] = ['monster/%s/gethit*.wav' % d]
     EVENTS['mattack_' + tok] = ['monster/%s/attack*.wav' % d, 'monster/%s/roar*.wav' % d]
+
+# 0.6.1: sonidos de caída de objetos (como en D2)
+for ev, f in {'flippy': 'flippy', 'drop_sword': 'sword', 'drop_bigmetal': 'largemetalweapon', 'drop_smallmetal': 'smallmetalweapon',
+              'drop_bow': 'bow', 'drop_xbow': 'xbow', 'drop_staff': 'staff', 'drop_wand': 'wand', 'drop_javelin': 'javelins',
+              'drop_lightarmor': 'lightarmor', 'drop_chainarmor': 'chainarmor', 'drop_platearmor': 'platearmor',
+              'drop_helm': 'helm', 'drop_cap': 'cap', 'drop_woodshield': 'woodshield', 'drop_metalshield': 'metalshield',
+              'drop_gloves': 'gloves', 'drop_glovesmetal': 'glovesmetal', 'drop_boots': 'boots', 'drop_bootsmetal': 'bootsmetal',
+              'drop_belt': 'belt', 'drop_ring': 'ring', 'drop_amulet': 'amulet', 'drop_potion': 'potionui', 'drop_gem': 'gem',
+              'drop_skull': 'skull', 'drop_rare': 'rare', 'drop_gold': 'gold', 'drop_rune': 'rune', 'drop_charm': 'charm',
+              'drop_jewel': 'jewel', 'drop_head': 'head'}.items():
+    EVENTS[ev] = ['item/%s.wav' % f]
 MAX_VARIANTS = 4
 
 

@@ -41,6 +41,7 @@ import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2dat
 import { autoLearn, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
 import { PATH_LEVEL } from './d2paths.js';
 import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
+import { drawFlippy, isImportant, labelColor, labelText, loadLootPrefs, lootDecision, lootPrefsVersion, makeFlippy } from './d2loot.js';
 
 const STARTER_WEAPON = {
     barbarian: 'hand_axe',
@@ -464,12 +465,18 @@ export class RpgState {
         return loc === 'bag' ? this.bag : loc === 'stash' ? this.stash : loc === 'cube' ? this.cube : null;
     }
     _dims(loc) {
-        if (loc === 'bag') return { cols: RPG.BAG_COLS, rows: RPG.BAG_ROWS, page: RPG.BAG_ROWS };
+        if (loc === 'bag') return { cols: RPG.BAG_COLS, rows: RPG.BAG_ROWS, page: RPG.BAG_ROWS }; // sin cortes
         if (loc === 'cube') return { cols: RPG.CUBE_COLS, rows: RPG.CUBE_ROWS, page: RPG.CUBE_ROWS };
         return { cols: RPG.STASH_COLS, rows: RPG.STASH_ROWS * this.stashTabs, page: RPG.STASH_ROWS };
     }
     getAt(loc, key) {
         if (loc === 'equip') return this.equip[key] || null;
+        if (loc === 'belt') {
+            const b = this.belt[key];
+            if (!b) return null;
+            // vista de la casilla del cinturón como objeto (para el detalle del inventario)
+            return { uid: 'belt' + key, kind: 'potion', pid: b.pid, name: POTIONS[b.pid]?.name || b.pid, rarity: 'potion', count: b.count };
+        }
         return this._arr(loc)?.[key] || null;
     }
     _setAt(loc, key, item) {
@@ -507,7 +514,12 @@ export class RpgState {
         const occ = this.occupancy(loc);
         const y0 = page !== null ? page * ph : 0;
         const y1 = page !== null ? y0 + ph : rows;
-        for (let x = 0; x < cols; x++) for (let y = y0; y < y1; y++) if (this._fits(loc, y * cols + x, it, -1, occ)) return y * cols + x;
+        // la mochila se llena por bloques de 4 filas (lo visible primero), por columnas dentro de cada bloque
+        const band = loc === 'bag' ? RPG.BAG_VISIBLE_ROWS || rows : y1 - y0;
+        for (let b0 = y0; b0 < y1; b0 += band) {
+            const b1 = Math.min(y1, b0 + band);
+            for (let x = 0; x < cols; x++) for (let y = b0; y < b1; y++) if (this._fits(loc, y * cols + x, it, -1, occ)) return y * cols + x;
+        }
         return -1;
     }
     /** Mete un objeto en el contenedor. Devuelve el índice o -1 si no cabe. */
@@ -636,6 +648,120 @@ export class RpgState {
             return { ok: false, reason: 'El cubo está lleno' };
         }
         this.saveCube();
+        this.recompute();
+        return { ok: true };
+    }
+
+    // --- cinturón ----------------------------------------------------------------
+    /** Pociones de la mochila al cinturón (a una casilla concreta o a la primera que sirva). */
+    bagToBelt(i, slot = -1) {
+        const it = this.bag[i];
+        if (!it || it.kind !== 'potion') return { ok: false, reason: 'Solo pociones' };
+        if (slot < 0) slot = this.belt.findIndex((b) => b && b.pid === it.pid && b.count < RPG.BELT_STACK);
+        if (slot < 0) slot = this.belt.findIndex((b) => !b);
+        if (slot < 0) return { ok: false, reason: 'Cinturón lleno' };
+        const b = this.belt[slot];
+        if (b && b.pid !== it.pid) {
+            // otra poción en esa casilla: se intercambian
+            const back = generatePotion(1, Math.random, b.pid);
+            back.count = b.count;
+            this.belt[slot] = { pid: it.pid, count: it.count || 1 };
+            this.bag[i] = back;
+        } else {
+            const cur = b ? b.count : 0;
+            const add = Math.min(RPG.BELT_STACK - cur, it.count || 1);
+            if (add <= 0) return { ok: false, reason: 'Esa casilla está llena' };
+            this.belt[slot] = { pid: it.pid, count: cur + add };
+            it.count = (it.count || 1) - add;
+            if (it.count <= 0) this.bag[i] = null;
+        }
+        this.recompute();
+        return { ok: true };
+    }
+
+    /** Del cinturón a la mochila (se junta con la pila del mismo tipo). */
+    beltToBag(slot) {
+        const b = this.belt[slot];
+        if (!b) return { ok: false, reason: 'Vacío' };
+        let left = b.count;
+        for (const it of this.bag) {
+            if (!left) break;
+            if (it && it.kind === 'potion' && it.pid === b.pid) {
+                const add = Math.min(RPG.BAG_STACK - (it.count || 1), left);
+                it.count = (it.count || 1) + add;
+                left -= add;
+            }
+        }
+        if (left > 0) {
+            const it = generatePotion(1, Math.random, b.pid);
+            it.count = left;
+            if (this._put('bag', it) < 0) {
+                b.count = left;
+                this.recompute();
+                return { ok: false, reason: 'Mochila llena' };
+            }
+        }
+        this.belt[slot] = null;
+        this.recompute();
+        return { ok: true };
+    }
+
+    /** Ordenar: junta las pilas de pociones y coloca los objetos para dejar el mayor hueco libre. */
+    sortContainer(loc, page = null) {
+        const arr = this._arr(loc);
+        if (!arr) return { ok: false };
+        const { cols, page: ph } = this._dims(loc);
+        const y0 = page !== null ? page * ph : 0;
+        const y1 = page !== null ? y0 + ph : arr.length / cols;
+        const before = arr.slice();
+        const items = [];
+        for (let idx = y0 * cols; idx < y1 * cols; idx++) {
+            if (arr[idx]) {
+                items.push(arr[idx]);
+                arr[idx] = null;
+            }
+        }
+        // juntar pociones del mismo tipo (hasta 999 por pila)
+        const pots = {};
+        const rest = [];
+        for (const it of items) {
+            if (it.kind === 'potion') pots[it.pid] = (pots[it.pid] || 0) + (it.count || 1);
+            else rest.push(it);
+        }
+        for (const [pid, n0] of Object.entries(pots)) {
+            let n = n0;
+            let first = items.find((x) => x.kind === 'potion' && x.pid === pid);
+            while (n > 0) {
+                const st = first || generatePotion(1, Math.random, pid);
+                first = null;
+                st.count = Math.min(RPG.BAG_STACK, n);
+                n -= st.count;
+                rest.push(st);
+            }
+        }
+        // grandes primero (armas, armaduras…), luego por tipo; pociones y runas al final
+        const kindRank = { gear: 0, jewel: 1, rune: 2, potion: 3 };
+        const slotRank = ['weapon', 'shield', 'armor', 'helm', 'gloves', 'boots', 'belt', 'amulet', 'ring', 'charm'];
+        rest.sort((a, b) => {
+            const ka = kindRank[a.kind] ?? 1;
+            const kb = kindRank[b.kind] ?? 1;
+            if (ka !== kb) return ka - kb;
+            const sa = itemSize(a);
+            const sb = itemSize(b);
+            if (sb.w * sb.h !== sa.w * sa.h) return sb.w * sb.h - sa.w * sa.h;
+            if (a.kind === 'gear') return slotRank.indexOf(a.slot) - slotRank.indexOf(b.slot) || (b.req || 0) - (a.req || 0);
+            if (a.kind === 'potion') return a.pid < b.pid ? -1 : 1;
+            return (a.idx || 0) - (b.idx || 0);
+        });
+        for (const it of rest) {
+            if (this._findFit(loc, it, page) < 0) {
+                // no debería pasar (solo junta), pero por si acaso se deja como estaba
+                for (let i = 0; i < arr.length; i++) arr[i] = before[i];
+                return { ok: false, reason: 'No se pudo ordenar' };
+            }
+            this._put(loc, it, page);
+        }
+        this._persist(loc);
         this.recompute();
         return { ok: true };
     }
@@ -1007,26 +1133,37 @@ export class RpgState {
 // gold / potions / runes also slide toward the hero inside the magnet radius.
 // ---------------------------------------------------------------------------
 export class LootDrop {
-    constructor(x, y, payload, { delay = 0, scatter = 26 } = {}) {
+    constructor(x, y, payload, { delay = 0, scatter = 26, manual = false } = {}) {
         const a = Math.random() * Math.PI * 2;
         const r = Math.random() * scatter;
         this.x = x + Math.cos(a) * r;
         this.y = y + Math.sin(a) * r;
         this.payload = payload;
-        this.life = RPG.LOOT_LIFETIME;
+        this.manual = manual; // lo tiraste tú: se queda en el suelo hasta que lo toques
+        const big = payload.rarity === 'unique' || payload.rarity === 'set' || payload.rarity === 'runeword' || payload.kind === 'rune';
+        this.life = big ? RPG.LOOT_LIFETIME_BIG : RPG.LOOT_LIFETIME;
         this.delay = delay;
-        this.phase = Math.random() * 6.28;
         this.shouldRemove = false;
         this._fullWarnAt = 0;
+        this._decVer = -1;
+        this.decision = 'pick';
+        this.flippy = makeFlippy(payload); // animación de caída original de D2
+        this._sndDone = false;
+        this.lbl = null; // rectángulo de la etiqueta (mundo), lo pone el pase de etiquetas
     }
 
     get magnetic() {
-        return this.payload.kind !== 'gear';
+        return this.payload.kind !== 'gear' && this.decision === 'pick';
+    }
+
+    _decide(game) {
+        if (this._decVer === lootPrefsVersion) return;
+        this._decVer = lootPrefsVersion;
+        this.decision = this.manual ? 'leave' : game.rpg ? lootDecision(game.rpg, this.payload) : 'pick';
     }
 
     update(dt, game) {
         this.life -= dt;
-        this.phase += dt * 3;
         if (this.life <= 0) {
             this.shouldRemove = true;
             return;
@@ -1035,29 +1172,21 @@ export class LootDrop {
             this.delay -= dt;
             return;
         }
+        if (this.flippy) {
+            this.flippy.anim.update(dt);
+            if (!this._sndDone && this.flippy.anim.progress > 0.55) {
+                this._sndDone = true;
+                game.sfx?.play(this.flippy.snd, 0.32, 0.05);
+            }
+        }
+        this._decide(game);
         const p = game.player;
         const dx = p.x - this.x;
         const dy = p.y - this.y;
         const d = Math.hypot(dx, dy);
         if (d < RPG.LOOT_PICKUP_RADIUS) {
-            const rpg = game.rpg;
-            const res = rpg.pickup(this.payload);
-            if (res.ok) {
-                game.createFloatingText(res.text, p.x, p.y - 56, res.color);
-                game.audio?.pickup?.();
-                const r = this.payload.rarity;
-                if (r === 'unique' || r === 'set' || r === 'runeword') {
-                    game._announce?.(`¡Objeto ${RARITY[r].name}: ${this.payload.name}!`);
-                    game.shake?.(0.15);
-                }
-                this.shouldRemove = true;
-            } else {
-                this.delay = 1.5;
-                if (game.gameTime - this._fullWarnAt > 4) {
-                    this._fullWarnAt = game.gameTime;
-                    game.createFloatingText('Mochila llena', p.x, p.y - 56, '#ff8888');
-                }
-            }
+            if (this.decision === 'sell') return this.sellNow(game);
+            if (this.decision === 'pick' && (this.payload.kind !== 'gear' || loadLootPrefs().walkPick)) this.pickNow(game);
             return;
         }
         if (this.magnetic && d < RPG.LOOT_MAGNET_RADIUS) {
@@ -1067,67 +1196,110 @@ export class LootDrop {
         }
     }
 
-    render(ctx, showLabel = true) {
-        const pl = this.payload;
-        const bob = Math.sin(this.phase) * 2;
+    /** Recoger ya (al pasar por encima o al tocar la etiqueta). */
+    pickNow(game) {
+        const p = game.player;
+        const res = game.rpg.pickup(this.payload);
+        if (res.ok) {
+            game.createFloatingText(res.text, p.x, p.y - 56, res.color);
+            game.sfx?.play(this.payload.kind === 'gold' ? 'gold' : 'pickup', 0.45);
+            const r = this.payload.rarity;
+            if (r === 'unique' || r === 'set' || r === 'runeword') {
+                game._announce?.(`¡Objeto ${RARITY[r].name}: ${this.payload.name}!`);
+                game.shake?.(0.15);
+            }
+            this.shouldRemove = true;
+            return true;
+        }
+        if (game.gameTime - this._fullWarnAt > 4) {
+            this._fullWarnAt = game.gameTime;
+            game.createFloatingText('No hay espacio', p.x, p.y - 56, '#ff8888');
+            game.sfx?.play('auto_off', 0.4);
+        }
+        return false;
+    }
+
+    /** Auto-vender: lo que el filtro no quiere se convierte en oro. */
+    sellNow(game) {
+        const g = Math.max(1, sellPrice(this.payload));
+        game.rpg.gold += g;
+        game.rpg.version++;
+        game.createFloatingText(`+${g} oro (vendido)`, game.player.x, game.player.y - 56, '#d8c38a');
+        game.sfx?.play('gold', 0.3, 0.1);
+        this.shouldRemove = true;
+    }
+
+    /** Objeto en el suelo (la etiqueta se dibuja aparte, encima de todo). */
+    render(ctx) {
+        if (this.delay > 0) return;
         const a = this.life < 3 ? Math.max(0, this.life / 3) : 1;
-        const color = pl.kind === 'gold' ? '#ffd24d' : itemColor(pl);
         ctx.save();
         ctx.globalAlpha = a;
-        const big = pl.rarity === 'unique' || pl.rarity === 'set' || pl.rarity === 'runeword';
-        if (big) {
-            const g = ctx.createLinearGradient(0, this.y - 70, 0, this.y);
-            g.addColorStop(0, 'rgba(255,255,255,0)');
-            g.addColorStop(1, color);
-            ctx.globalAlpha = a * 0.45;
-            ctx.fillStyle = g;
-            ctx.fillRect(this.x - 4, this.y - 70, 8, 70);
-            ctx.globalAlpha = a;
-        }
-        const glow = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, 20);
-        glow.addColorStop(0, color);
-        glow.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = a * 0.35;
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y + bob, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = a;
-        ctx.fillStyle = color;
-        ctx.strokeStyle = '#000';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        if (pl.kind === 'gold' || pl.kind === 'potion') {
-            ctx.arc(this.x, this.y + bob, pl.kind === 'gold' ? 5 : 6, 0, Math.PI * 2);
-        } else {
-            const s = pl.kind === 'rune' || big ? 9 : 7;
-            ctx.moveTo(this.x, this.y + bob - s);
-            ctx.lineTo(this.x + s, this.y + bob);
-            ctx.lineTo(this.x, this.y + bob + s);
-            ctx.lineTo(this.x - s, this.y + bob);
-            ctx.closePath();
-        }
-        ctx.fill();
-        ctx.stroke();
-        const label =
-            pl.kind === 'gold'
-                ? null
-                : pl.kind === 'rune'
-                  ? `Runa ${pl.name}`
-                  : pl.kind === 'potion'
-                    ? null
-                    : pl.rarity === 'normal'
-                      ? null
-                      : pl.name;
-        if (label && showLabel) {
-            ctx.font = 'bold 13px system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-            ctx.strokeText(label, this.x, this.y - 16 + bob);
-            ctx.fillStyle = color;
-            ctx.fillText(label, this.x, this.y - 16 + bob);
+        if (!this.flippy || !drawFlippy(ctx, this.flippy, this.x, this.y)) {
+            const pl = this.payload;
+            ctx.fillStyle = pl.kind === 'gold' ? '#ffd24d' : labelColor(pl);
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 5, 0, Math.PI * 2);
+            ctx.fill();
         }
         ctx.restore();
     }
+
+    get landed() {
+        return !this.flippy || this.flippy.anim.done || !this.flippy.anim.sprite;
+    }
+}
+
+/**
+ * Etiquetas de D2: caja negra translúcida con el nombre en el color de su
+ * rareza; si se tapan, se apilan hacia arriba. Deja en cada objeto su
+ * rectángulo (`lbl`) para poder tocarla.
+ */
+export function renderLootLabels(ctx, drops, view) {
+    const P = loadLootPrefs();
+    if (P.labels === 'none') {
+        for (const d of drops) d.lbl = null;
+        return;
+    }
+    const list = [];
+    for (const d of drops) {
+        d.lbl = null;
+        if (d.delay > 0 || !d.landed || d.shouldRemove) continue;
+        if (d.x < view.x0 || d.x > view.x1 || d.y < view.y0 || d.y > view.y1) continue;
+        if (P.labels === 'important' && !isImportant(d.payload)) continue;
+        list.push(d);
+    }
+    if (!list.length) return;
+    list.sort((a, b) => b.y - a.y);
+    ctx.save();
+    ctx.font = 'bold 15px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const placed = [];
+    const H = 20;
+    for (const d of list) {
+        const txt = labelText(d.payload);
+        const w = Math.ceil(ctx.measureText(txt).width) + 10;
+        const r = { x: d.x - w / 2, y: d.y - 34 - H, w, h: H };
+        for (let guard = 0; guard < 30; guard++) {
+            const hit = placed.find((o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
+            if (!hit) break;
+            r.y = hit.y - H - 1;
+        }
+        placed.push(r);
+        d.lbl = r;
+        const a = d.life < 3 ? Math.max(0, d.life / 3) : 1;
+        ctx.globalAlpha = 0.72 * a;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(r.x, r.y, r.w, r.h);
+        if (d.decision === 'sell') {
+            ctx.globalAlpha = 0.5 * a;
+            ctx.strokeStyle = '#6b5a3a';
+            ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+        }
+        ctx.globalAlpha = a;
+        ctx.fillStyle = labelColor(d.payload);
+        ctx.fillText(txt, d.x, r.y + H / 2 + 1);
+    }
+    ctx.restore();
 }

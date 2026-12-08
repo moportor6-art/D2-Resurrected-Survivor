@@ -443,6 +443,15 @@ export function registerWeaponClass(_cls) {
 // ---------------------------------------------------------------------------
 // Enemy
 // ---------------------------------------------------------------------------
+/** Normaliza el nombre del elemento ('poison' → 'pois', 'lightning' → 'ltng'). */
+export function normEl(el) {
+    if (!el) return 'phys';
+    if (el === 'poison') return 'pois';
+    if (el === 'lightning' || el === 'light') return 'ltng';
+    if (el === 'magic') return 'mag';
+    return el;
+}
+
 export class Enemy {
     constructor(x, y, type, hpMult, dmgMult) {
         this.x = x;
@@ -500,6 +509,11 @@ export class Enemy {
     /** Aplica estados de las habilidades de D2. */
     applyStatus(o) {
         const s = this.st;
+        // inmunes: ni frío ni veneno
+        const imm = (el) => (this.res?.[el] || 0) >= 100 || (el === 'pois' && this.poisonImmune);
+        if (imm('cold')) o = { ...o, slow: 0, freeze: 0 };
+        if (imm('pois')) o = { ...o, poison: 0 };
+        if (imm('fire')) o = { ...o, burn: 0 };
         if (o.slow) {
             this.slowTimer = Math.max(this.slowTimer, o.dur || 2);
             this.slowPct = Math.max(this.slowPct || 0, Math.min(0.8, o.slow));
@@ -545,6 +559,7 @@ export class Enemy {
         const ty = d > 0.01 ? dy / d : 0;
 
         // Estados de D2: venenos/quemaduras, empujes y control
+        if (this._immuneT > 0) this._immuneT -= dt;
         const st = this.st;
         if (st.curseT > 0) {
             st.curseT -= dt;
@@ -553,8 +568,8 @@ export class Enemy {
         st.dotTick -= dt;
         if (st.dotTick <= 0 && (st.poisonT > 0 || st.burnT > 0)) {
             st.dotTick = 0.5;
-            const dot = (st.poisonT > 0 ? st.poison : 0) + (st.burnT > 0 ? st.burn : 0);
-            if (dot > 0) this.takeDamage(dot * 0.5, { noSplash: true, el: st.poisonT > 0 ? 'pois' : 'fire' });
+            if (st.poisonT > 0 && st.poison > 0) this.takeDamage(st.poison * 0.5, { noSplash: true, el: 'pois' });
+            if (st.burnT > 0 && st.burn > 0) this.takeDamage(st.burn * 0.5, { noSplash: true, el: 'fire' });
         }
         if (st.poisonT > 0) st.poisonT -= dt;
         if (st.burnT > 0) st.burnT -= dt;
@@ -739,8 +754,13 @@ export class Enemy {
         if (Enemy.elemTakenAll && opts?.el && opts.el !== 'phys') dmg *= 1 + Enemy.elemTakenAll;
         // Afijos: Piel de piedra, Resistente a la magia, Inmune al veneno
         if (this.dr) dmg *= 1 - this.dr;
-        if (this.elemRes && opts?.el && opts.el !== 'phys') dmg *= 1 - this.elemRes;
-        if (this.poisonImmune && opts?.el === 'poison') dmg = 0;
+        // resistencias por elemento como en D2 (monstats + afijos); 100 % o más = inmune
+        const el = normEl(opts?.el);
+        const R = (this.res?.[el] || 0) + (el !== 'phys' && this.elemRes ? this.elemRes * 100 : 0) + (el === 'pois' && this.poisonImmune ? 100 : 0);
+        if (R >= 100) {
+            dmg = 0;
+            this._immuneT = 0.6; // destello de «Inmune»
+        } else if (R) dmg *= 1 - R / 100; // negativa = más daño (Andariel y el fuego)
         Enemy.onHurt?.(this, dmg);
         if (this.shielded && this.shieldHp > 0) {
             const reduction = this.type.damageReduction ?? 0.5;

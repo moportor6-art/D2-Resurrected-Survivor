@@ -326,6 +326,26 @@ export class RpgUI {
                 if (r.ok) this.sel = null;
                 return this._afterChange(r.ok ? `+${r.gold} oro` : r.reason);
             }
+            case 'tobelt': {
+                const r = rpg.bagToBelt(this.sel.key);
+                if (r.ok) this.sel = null;
+                return this._afterChange(r.ok ? 'Poción al cinturón' : r.reason);
+            }
+            case 'beltout': {
+                const r = rpg.beltToBag(this.sel.key);
+                if (r.ok) this.sel = null;
+                return this._afterChange(r.ok ? '' : r.reason);
+            }
+            case 'beltdrink':
+                rpg.usePotion(this.sel.key);
+                if (!rpg.belt[this.sel.key]) this.sel = null;
+                return this._afterChange('');
+            case 'sort': {
+                const loc = this.invView === 'stash' ? 'stash' : this.invView === 'cube' ? 'cube' : 'bag';
+                const r = rpg.sortContainer(loc, loc === 'stash' ? this.stashPage : null);
+                this.sel = null;
+                return this._afterChange(r.ok ? 'Ordenado' : r.reason);
+            }
             case 'drink':
                 rpg.useBagPotion(this.sel.key);
                 this.sel = null;
@@ -359,6 +379,12 @@ export class RpgUI {
 
     _clickCell(ref) {
         const rpg = this.rpg;
+        // poción de la mochila seleccionada + tocar una casilla del cinturón = ponerla ahí
+        if (ref.loc === 'belt' && this.sel?.loc === 'bag' && rpg.bag[this.sel.key]?.kind === 'potion') {
+            const r = rpg.bagToBelt(this.sel.key, ref.key);
+            this.sel = r.ok ? null : this.sel;
+            return this._afterChange(r.ok ? 'Poción al cinturón' : r.reason);
+        }
         if (this.socketFrom) {
             const target = rpg.getAt(ref.loc, ref.key);
             if (target && target.kind === 'gear') {
@@ -406,6 +432,7 @@ export class RpgUI {
         let r = { ok: true };
         if (ref.loc === 'equip') r = this.rpg.unequip(ref.key);
         else if (ref.loc === 'stash' || ref.loc === 'cube') r = this.rpg.moveFromStash(ref.key, ref.loc);
+        else if (ref.loc === 'belt') this.rpg.usePotion(ref.key);
         else if (it.kind === 'potion') this.rpg.useBagPotion(ref.key);
         else if (it.kind === 'gear') r = this.rpg.equipFromBag(ref.key);
         this.sel = null;
@@ -540,6 +567,7 @@ export class RpgUI {
         const bad = it && it.kind === 'gear' && (!canUseItem(this.rpg, it) || this.rpg.level < it.req) ? ' bad' : '';
         const rc = it ? itemColor(it) : '#3a3f58';
         const ph = loc === 'equip' ? `<span class="rpg-ph">${SLOT_INFO[key].icon}</span>` : '';
+        if (loc === 'belt') extra += ' d2beltcell';
         return `<button type="button" class="rpg-cell${it ? ' full' : ''}${sel}${tgt}${bad}${extra}" style="--rc:${rc};${style}" data-act="cell" data-loc="${loc}" data-key="${key}" aria-label="${it ? esc(it.name) : TXT.empty}">${
             it ? this._icon(it) : ph
         }</button>`;
@@ -578,7 +606,7 @@ export class RpgUI {
         // tamaño de casilla para que todo quepa sin desplazarse
         const W = window.innerWidth;
         const H = window.innerHeight;
-        const rowsNeeded = view === 'stash' ? 10.6 : 9.4;
+        const rowsNeeded = view === 'stash' ? 10.6 : 9.6;
         const colsNeeded = view === 'bag' ? 6.6 + 10.4 + 8 : view === 'stash' ? 10.4 + 10.4 + 7 : 3.4 + 10.4 + 8;
         const cell = Math.max(18, Math.min(42, Math.floor(Math.min((H - 150) / rowsNeeded, (W - 70) / colsNeeded))));
         const eq = loadEquipPrefs();
@@ -589,10 +617,16 @@ export class RpgUI {
             .map(([v, l]) => `<button type="button" class="rpg-tab${view === v ? ' on' : ''}" data-act="view" data-v="${v}">${l}</button>`)
             .join('')}
             <span class="d2sep"></span>
+            <button type="button" class="rpg-act" data-act="sort" title="Junta las pociones y ordena los objetos">Ordenar</button>
             <button type="button" class="rpg-act primary" data-act="best" title="Solo objetos que tu personaje puede usar">Equipar lo mejor</button>
             <button type="button" class="rpg-act${eq.auto ? ' primary' : ''}" data-act="bestauto">Auto: ${eq.auto ? 'Sí' : 'No'}</button>
             <button type="button" class="rpg-act" data-act="prio">Prioridad: ${PRIO_NAMES[eq.prio] || 'Camino'}</button></div>`;
-        const bag = `<div class="d2box"><h3>Inventario <small>(${used}/${RPG.BAG_SIZE})</small></h3>${this._gridHtml('bag', RPG.BAG_COLS, RPG.BAG_ROWS)}</div>`;
+        const belt = rpg.belt
+            .map((b, i) => `<div class="d2beltslot"><i>${i + 1}</i>${this._cell('belt', i, rpg.getAt('belt', i), ' d2item')}</div>`)
+            .join('');
+        const bag = `<div class="d2box"><h3>Inventario <small>(${used}/${RPG.BAG_SIZE} · desliza para ver más)</small></h3>
+            <div class="d2scroll" style="max-height:calc(${RPG.BAG_VISIBLE_ROWS} * var(--cell) + 4px)">${this._gridHtml('bag', RPG.BAG_COLS, RPG.BAG_ROWS)}</div>
+            <h3 class="d2belth">Cinturón <small>(toca una poción y luego una casilla)</small></h3><div class="d2belt">${belt}</div></div>`;
         let left = '';
         if (view === 'bag') {
             const paper = EQUIP_SLOTS.map((s) => {
@@ -667,21 +701,23 @@ export class RpgUI {
             const b = (act, label, cls = '') => `<button type="button" class="rpg-act ${cls}" data-act="${act}">${label}</button>`;
             if (this.socketFrom) buttons += b('socket-cancel', TXT.cancel);
             else if (s.loc === 'equip') buttons += b('unequip', TXT.unequip);
+            else if (s.loc === 'belt') buttons += b('beltdrink', 'Beber', 'primary') + b('beltout', 'A la mochila');
             else {
                 if (s.loc === 'bag') {
                     if (it.kind === 'gear' && rpg.canEquip(it).ok) buttons += b('equip', TXT.equip, 'primary');
-                    if (it.kind === 'potion') buttons += b('drink', 'Beber', 'primary');
+                    if (it.kind === 'potion') buttons += b('drink', 'Beber', 'primary') + b('tobelt', 'Al cinturón');
                     if (it.kind === 'rune') buttons += b('socket', TXT.socketRune, 'primary');
                     buttons += b('stash', TXT.toStash);
                     if (rpg.cubeOwned) buttons += b('tocube', 'Al cubo');
                 } else buttons += b('unstash', TXT.toBag, 'primary');
-                buttons += b('sell', `${TXT.sell} (+${sellPrice(it)}💰)`);
+                if (s.loc !== 'belt') buttons += b('sell', `${TXT.sell} (+${sellPrice(it)}💰)`);
                 if (s.loc === 'bag') buttons += b('drop', TXT.drop);
             }
         }
         if (ref.loc === 'equip' && it.kind === 'gear' && rpg.level < it.req) lines += `<div class="rpg-l bad">Guardado: se activa al nivel ${it.req}</div>`;
         if (it.kind === 'gear' && !canUseItem(rpg, it)) lines += `<div class="rpg-l bad">No es para tu personaje / camino</div>`;
-        if (s && s.loc !== 'equip' && !this.socketFrom) lines += `<div class="rpg-l hint">Toca una casilla vacía para moverlo ahí.</div>`;
+        if (it.kind === 'potion' && s?.loc === 'bag') lines += `<div class="rpg-l hint">Toca una casilla del cinturón para ponerla ahí.</div>`;
+        if (s && s.loc !== 'equip' && s.loc !== 'belt' && !this.socketFrom) lines += `<div class="rpg-l hint">Toca una casilla vacía para moverlo ahí.</div>`;
         box.innerHTML = `<h3 style="color:${d.color}">${esc(d.title)}</h3><div class="rpg-sub">${esc(d.sub)}</div>${lines}<div class="rpg-actions">${buttons}</div>`;
     }
 }

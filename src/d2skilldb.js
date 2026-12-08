@@ -26,12 +26,12 @@ const P = (mods) => ({ k: 'passive', mods });
 
 export const SKILL_DB = {
     // ------------------------------------------------------------ AMAZONA
-    'Magic Arrow': { k: 'proj', mis: 'magicarrow', hit: 'magicarrow', el: 'mag', dmg: [14, 3], mana: 0.5, cd: 0.75, speed: 720, sfx: 'bow' },
-    'Fire Arrow': { k: 'proj', mis: 'firearrow', hit: 'firearrow', el: 'fire', dmg: [16, 4], mana: 1, cd: 0.85, speed: 680, burn: 4, sfx: 'bow' },
-    'Cold Arrow': { k: 'proj', mis: 'coldarrow', hit: 'coldarrow', el: 'cold', dmg: [14, 3], mana: 1, cd: 0.85, speed: 680, slow: 0.4, sfx: 'bow' },
+    'Magic Arrow': { k: 'proj', mis: 'magicarrow', el: 'mag', dmg: [14, 3], mana: 0.5, cd: 0.75, speed: 720, sfx: 'bow' },
+    'Fire Arrow': { k: 'proj', mis: 'firearrow', hit: 'firehit', el: 'fire', dmg: [16, 4], mana: 1, cd: 0.85, speed: 680, burn: 4, sfx: 'bow' },
+    'Cold Arrow': { k: 'proj', mis: 'coldarrow', hit: 'iceexplode', el: 'cold', dmg: [14, 3], mana: 1, cd: 0.85, speed: 680, slow: 0.4, sfx: 'bow' },
     'Multiple Shot': { k: 'proj', mis: 'multipleshotarrow', el: 'phys', dmg: [8, 1.6], mana: 1.5, cd: 1.0, speed: 700, count: [3, 1], countCap: 24, spread: 6, sfx: 'bow' },
     'Exploding Arrow': { k: 'proj', mis: 'explodingarrow', hit: 'explodingarrowexp', el: 'fire', dmg: [18, 5], mana: 2, cd: 1.1, speed: 650, explode: 70, sfx: 'bow' },
-    'Ice Arrow': { k: 'proj', mis: 'icearrow', hit: 'icearrow', el: 'cold', dmg: [20, 5], mana: 2, cd: 1.1, speed: 680, freeze: 1.2, sfx: 'bow' },
+    'Ice Arrow': { k: 'proj', mis: 'icearrow', hit: 'iceexplode', el: 'cold', dmg: [20, 5], mana: 2, cd: 1.1, speed: 680, freeze: 1.2, sfx: 'bow' },
     'Guided Arrow': { k: 'proj', mis: 'guidedarrow', el: 'phys', alwaysHit: true, dmg: [24, 6], mana: 2, cd: 0.9, speed: 620, homing: true, sfx: 'bow' },
     'Strafe': { k: 'proj', mis: 'multipleshotarrow', el: 'phys', dmg: [12, 3], mana: 2.5, cd: 1.3, speed: 760, count: [5, 1], countCap: 10, each: true, sfx: 'bow' },
     'Immolation Arrow': { k: 'proj', mis: 'immolationarrow', hit: 'explodingarrowexp', el: 'fire', dmg: [26, 7], mana: 3, cd: 1.4, speed: 650, explode: 80, zone: 'immolationfire', zoneDur: 3, sfx: 'bow' },
@@ -143,7 +143,7 @@ export const SKILL_DB = {
     'Leap': { k: 'blocked' },
     'Double Swing': { k: 'strike', el: 'phys', mult: [1.0, 0.08], hits: 2, cd: 0.6, range: 105, sfx: 'swing' },
     'Stun': { k: 'strike', el: 'phys', mult: [1.2, 0.08], cd: 1.0, range: 100, stun: 1.2, sfx: 'swing_big' },
-    'Double Throw': { k: 'proj', mis: 'multipleshotarrow', el: 'phys', dmg: [14, 4], cd: 0.7, speed: 640, count: [2, 0], spread: 14, sfx: 'swing' },
+    'Double Throw': { k: 'proj', mis: 'throwaxe', el: 'phys', dmg: [14, 4], cd: 0.7, speed: 640, count: [2, 0], spread: 14, sfx: 'swing' },
     'Leap Attack': { k: 'blocked' },
     'Concentrate': { k: 'strike', el: 'phys', mult: [1.6, 0.12], cd: 1.0, range: 105, sfx: 'swing_big' },
     'Frenzy': { k: 'strike', el: 'phys', mult: [1.1, 0.08], hits: 2, cd: 0.45, range: 105, sfx: 'swing' },
