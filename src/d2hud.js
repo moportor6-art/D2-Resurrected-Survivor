@@ -10,6 +10,10 @@
  */
 
 import { CONFIG } from './config.js';
+import { SKILL_DB } from './d2skilldb.js';
+import { currentPath } from './d2skills.js';
+import { manaCost } from './d2mana.js';
+import { PATH_LEVEL } from './d2paths.js';
 
 const BASE = './assets/d2/ui/';
 // El ancho del lienzo cambia con la pantalla: se recalcula en cada fotograma.
@@ -47,6 +51,11 @@ const LVL_STATS = { x: 160, y: 56, w: 30, h: 30 };
 const LVL_SKILLS = { x: 514, y: 56, w: 30, h: 30 };
 const AUTO = { x: 188, y: 58, w: 66, h: 24 };
 const MINI = { x: 264, y: 50, w: 176, h: 26 };
+// casillas de habilidad: izquierda (lado de la vida) = siempre activas; derecha (maná) = activas
+const BOX_L = { x: 157, y: 91, w: 31, h: 30 };
+const BOX_R = { x: 515, y: 91, w: 31, h: 30 };
+const STRIP_Y = 33;
+const MINI_ICON = 15;
 const MINI_BTNS = [
     { frame: 0, act: 'stats', label: 'Personaje (C)' },
     { frame: 2, act: 'inv', label: 'Inventario (I)' },
@@ -265,13 +274,9 @@ export class D2Hud {
             }
         }
 
-        // iconos de habilidad en las casillas izquierda y derecha
-        if (rpg) {
-            const left = rpg.active[0] || null;
-            const right = rpg.aura || rpg.active[rpg.active.length - 1] || null;
-            this._skillIcon(ctx, rpg.classId, left, 157, 91);
-            if (right && right !== left) this._skillIcon(ctx, rpg.classId, right, 515, 91);
-        }
+        // habilidades: izquierda = siempre activas (pasivas, auras, espíritu, gritos);
+        // derecha = activas elegidas, con su recarga. Encima, la fila completa en pequeño.
+        if (rpg) this._skillBoxes(ctx, game, rpg);
 
         // botones de nuevo punto (como en D2)
         if (rpg?.statPoints > 0) {
@@ -301,7 +306,66 @@ export class D2Hud {
         ctx.restore();
     }
 
-    _skillIcon(ctx, cls, key, nx, ny) {
+    /** Lista de habilidades "siempre activas" para la casilla izquierda. */
+    _alwaysOn(rpg) {
+        const out = [];
+        const push = (k) => k && !out.includes(k) && out.push(k);
+        push(rpg.aura);
+        push(rpg.aura2);
+        push(rpg.spirit);
+        for (const k of rpg.passive) push(k);
+        for (const k of currentPath(rpg)?.free || []) if (rpg.skills[k] && SKILL_DB[k]?.mods) push(k);
+        return out;
+    }
+
+    _skillBoxes(ctx, game, rpg) {
+        const cls = rpg.classId;
+        const p = game.player;
+        const on = this._alwaysOn(rpg);
+        const act = rpg.active;
+        // casilla izquierda: la principal de las siempre activas
+        this._skillIcon(ctx, cls, on[0] || null, BOX_L.x, BOX_L.y);
+        // casilla derecha: aviso de camino pendiente o la activa principal
+        const pending = !rpg.path && rpg.level >= PATH_LEVEL;
+        const mainAct = act[act.length > rpg.essenceCount ? rpg.essenceCount : 0] || null;
+        this._skillIcon(ctx, cls, mainAct, BOX_R.x, BOX_R.y);
+        if (pending) {
+            const t = performance.now() / 1000;
+            ctx.save();
+            ctx.globalAlpha = 0.45 + 0.35 * Math.sin(t * 5);
+            ctx.fillStyle = '#ffcc55';
+            ctx.fillRect(cx(BOX_R.x), cy(BOX_R.y), BOX_R.w * S, BOX_R.h * S);
+            ctx.restore();
+            this.text(ctx, '!', cx(BOX_R.x + BOX_R.w / 2), cy(BOX_R.y + 6), { font: 'fontexocet10', align: 'center', color: '#fff2c0', scale: 1.8 });
+            this.text(ctx, 'Camino', cx(BOX_R.x + BOX_R.w / 2), cy(BOX_R.y - 9), { align: 'center', color: '#ffd060', scale: 1 });
+        }
+        // filas pequeñas encima de cada lado
+        on.forEach((k, i) => this._skillIcon(ctx, cls, k, 146 + i * (MINI_ICON + 1), STRIP_Y, MINI_ICON, MINI_ICON));
+        const n = act.length;
+        act.forEach((k, i) => {
+            const nx = 558 - (n - i) * (MINI_ICON + 1);
+            this._skillIcon(ctx, cls, k, nx, STRIP_Y, MINI_ICON, MINI_ICON);
+            const w = p.weapons.find((ww) => ww.def.skill === k);
+            const X = cx(nx + 0.5);
+            const Y = cy(STRIP_Y + 0.5);
+            const sz = MINI_ICON * S;
+            if (w) {
+                const full = Math.max(0.05, w.getCooldown?.(p) || w.def.baseCooldown || 1);
+                const f = Math.max(0, Math.min(1, w.cooldown / full));
+                if (f > 0.02) {
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(X, Y, sz, sz * f);
+                }
+            }
+            const mc = manaCost(k, rpg.skills[k] || 1) || 0;
+            if (mc > 0 && p.mana < mc && !rpg.essence?.includes(k)) {
+                ctx.fillStyle = 'rgba(20,40,160,0.55)';
+                ctx.fillRect(X, Y, sz, sz);
+            }
+        });
+    }
+
+    _skillIcon(ctx, cls, key, nx, ny, w = 31, h = 30) {
         if (!key || !this.treeData) return;
         const info = this.treeData[cls]?.skills.find((s) => s.key === key);
         if (!info) return;
@@ -314,7 +378,7 @@ export class D2Hud {
         if (!atlas) return;
         const sx = (info.icon % 10) * 96;
         const sy = Math.floor(info.icon / 10) * 96;
-        ctx.drawImage(atlas, sx, sy, 96, 96, cx(nx + 0.5), cy(ny + 0.5), 31 * S, 30 * S);
+        ctx.drawImage(atlas, sx, sy, 96, 96, cx(nx + 0.5), cy(ny + 0.5), w * S, h * S);
     }
 
     _autoButton(ctx, on) {
@@ -390,6 +454,9 @@ export class D2Hud {
         if (rpg?.statPoints > 0 && this._in(LVL_STATS, x, y)) return { act: 'stats', press: 'levelStats' };
         if (rpg?.skillPoints > 0 && this._in(LVL_SKILLS, x, y)) return { act: 'skills', press: 'levelSkills' };
         if (rpg && this._in(AUTO, x, y)) return { act: 'auto' };
+        if (rpg && this._in(BOX_R, x, y)) return { act: !rpg.path && rpg.level >= PATH_LEVEL ? 'path' : 'skills' };
+        if (rpg && this._in(BOX_L, x, y)) return { act: 'skills' };
+        if (rpg && y >= cy(STRIP_Y) && y <= cy(STRIP_Y + MINI_ICON + 1) && (x < cx(262) || x > cx(442))) return { act: 'skills' };
         // el resto del panel (piedra) también es HUD: no mueve al héroe
         if (y > cy(PANEL_H - 55) && x > cx(0) && x < cx(PANEL_W)) return { act: 'none' };
         return null;

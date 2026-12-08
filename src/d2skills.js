@@ -9,6 +9,7 @@
 import { Animator, drawShadow } from './d2sprites.js';
 import { Minion } from './d2combat.js';
 import { manaCost } from './d2mana.js';
+import { PATH_LEVEL, UNIVERSAL, pathBuild, pathById } from './d2paths.js';
 import {
     AUTO_BUILD,
     ESSENCE,
@@ -43,32 +44,55 @@ const EL_COLOR = { fire: '#ff8a3a', cold: '#8fd0ff', ltng: '#fff3a0', pois: '#7d
 const EL_MOD = { fire: 'firePct', cold: 'coldPct', ltng: 'ltngPct', pois: 'poisPct', mag: 'magPct', phys: 'physPct' };
 
 // ------------------------------------------------------------------ espacios y aprendizaje
+/**
+ * Modelo de la 0.5:
+ *  rpg.skills  → puntos aprendidos (todas, equipadas o no: cuentan para sinergias)
+ *  rpg.active  → activas equipadas (esencia fija + hasta 5)
+ *  rpg.passive → pasivas equipadas (hasta 6)
+ *  rpg.aura / rpg.aura2 → aura principal y secundaria (50 %) del Paladín
+ *  rpg.spirit  → espíritu del Druida (casilla propia)
+ *  rpg.path    → camino elegido (id), 'libre' o null (universal, niveles 1–11)
+ */
 export function initSkills(rpg) {
     rpg.skills = {};
     rpg.active = [];
     rpg.passive = [];
     rpg.aura = null;
+    rpg.aura2 = null;
+    rpg.spirit = null;
+    rpg.path = null;
     for (const k of ESSENCE[rpg.classId] || []) {
         rpg.skills[k] = 1;
         if (isAura(k)) rpg.aura = k;
         else if (isActive(k)) rpg.active.push(k);
     }
+    rpg.essence = [...(ESSENCE[rpg.classId] || [])];
     rpg.essenceCount = rpg.active.length;
+}
+
+export function currentPath(rpg) {
+    return rpg.path && rpg.path !== 'libre' ? pathById(rpg.classId, rpg.path) : null;
+}
+
+/** Habilidades que funcionan siempre sin casilla (sinergias, gritos, transformación). */
+export function isFree(rpg, key) {
+    const p = currentPath(rpg);
+    if (p?.free?.includes(key)) return true;
+    const db = SKILL_DB[key];
+    return !db || db.k === 'blocked'; // sin efecto propio: solo puntos (sinergia/prerrequisito)
 }
 
 export function slotInfo(rpg) {
     const lvl = rpg.level;
-    const freeActive = activeSlots(lvl) - 1; // la primera es la esencia
-    const usedActive = rpg.active.length - rpg.essenceCount;
     return {
-        activeMax: freeActive,
-        activeUsed: usedActive,
+        activeMax: activeSlots(lvl),
+        activeUsed: rpg.active.length - rpg.essenceCount,
         passiveMax: passiveSlots(lvl),
         passiveUsed: rpg.passive.length
     };
 }
 
-/** ¿Se puede poner un punto? Devuelve {ok, reason}. */
+/** ¿Se puede poner un punto? Devuelve {ok, reason}. (Las casillas ya no bloquean: se aprende y se equipa si cabe.) */
 export function canLearn(rpg, key) {
     const info = skillInfo(rpg.classId, key);
     if (!info) return { ok: false, reason: 'Habilidad desconocida' };
@@ -82,19 +106,68 @@ export function canLearn(rpg, key) {
             return { ok: false, reason: `Requiere ${ri?.name || r}` };
         }
     }
-    const db = SKILL_DB[key];
-    if (cur === 0 && db) {
-        const s = slotInfo(rpg);
-        if (isActive(key) && s.activeUsed >= s.activeMax) {
-            const next = [6, 12, 18, 24, 30].find((l) => l > rpg.level);
-            return { ok: false, reason: next ? `Sin espacio activo (siguiente en nivel ${next})` : 'Espacios activos completos' };
-        }
-        if (isPassive(key) && s.passiveUsed >= s.passiveMax) {
-            const next = [15, 30].find((l) => l > rpg.level);
-            return { ok: false, reason: next ? `Sin espacio pasivo (siguiente en nivel ${next})` : 'Espacios pasivos completos' };
+    return { ok: true };
+}
+
+export function isEquipped(rpg, key) {
+    return rpg.active.includes(key) || rpg.passive.includes(key) || rpg.aura === key || rpg.aura2 === key || rpg.spirit === key;
+}
+
+/** Equipa una habilidad aprendida si hay casilla. Devuelve true si quedó equipada. */
+export function equip(rpg, key) {
+    if (!rpg.skills[key] || isEquipped(rpg, key)) return false;
+    const p = currentPath(rpg);
+    const s = slotInfo(rpg);
+    if (p?.spirit === key) {
+        rpg.spirit = key;
+        return true;
+    }
+    if (isAura(key)) {
+        if (!rpg.aura) rpg.aura = key;
+        else if (p?.aura2 === key || (p && p.aura === rpg.aura && !rpg.aura2 && rpg.level >= PATH_LEVEL)) rpg.aura2 = key;
+        else if (!p) rpg.aura = rpg.skills[key] > (rpg.skills[rpg.aura] || 0) ? key : rpg.aura;
+        else return false;
+        return true;
+    }
+    if (isFree(rpg, key)) return false;
+    if (isActive(key) && s.activeUsed < s.activeMax) {
+        rpg.active.push(key);
+        return true;
+    }
+    // una activa del camino desplaza a una "de relleno" (ajena al camino)
+    if (isActive(key) && p?.actives.includes(key)) {
+        const filler = rpg.active.find((k) => !rpg.essence.includes(k) && !p.actives.includes(k));
+        if (filler) {
+            rpg.active[rpg.active.indexOf(filler)] = key;
+            return true;
         }
     }
-    return { ok: true };
+    if (isPassive(key) && s.passiveUsed < s.passiveMax) {
+        rpg.passive.push(key);
+        return true;
+    }
+    return false;
+}
+
+export function unequip(rpg, key) {
+    if (rpg.essence.includes(key)) return false;
+    rpg.active = rpg.active.filter((k) => k !== key);
+    rpg.passive = rpg.passive.filter((k) => k !== key);
+    if (rpg.aura2 === key) rpg.aura2 = null;
+    if (rpg.spirit === key) rpg.spirit = null;
+    return true;
+}
+
+/** Rellena las casillas libres: primero lo del camino, luego lo aprendido. */
+export function fillSlots(rpg) {
+    const p = currentPath(rpg);
+    const order = p ? pathBuild(p) : UNIVERSAL[rpg.classId] || [];
+    if (p?.aura && rpg.skills[p.aura]) rpg.aura = p.aura;
+    for (const k of order) if (rpg.skills[k]) equip(rpg, k);
+    // con camino, lo que no es del camino solo entra si sobra sitio en pasivas (la casilla libre)
+    const rest = Object.keys(rpg.skills).sort((a, b) => rpg.skills[b] - rpg.skills[a]);
+    // mientras las del camino no estén disponibles, las casillas libres se llenan con lo aprendido
+    for (const k of rest) equip(rpg, k);
 }
 
 export function learn(rpg, key) {
@@ -104,21 +177,54 @@ export function learn(rpg, key) {
     rpg.skills[key] = (rpg.skills[key] || 0) + 1;
     rpg.skillPoints--;
     if (first) {
-        if (isActive(key)) rpg.active.push(key);
-        else if (isPassive(key)) rpg.passive.push(key);
-        else if (isAura(key) && (!rpg.aura || rpg.skills[key] > (rpg.skills[rpg.aura] || 0))) rpg.aura = key;
+        const p = currentPath(rpg);
+        // con camino, una activa ajena al camino solo ocupa casilla si sobra sitio
+        if (p && isActive(key) && !p.actives.includes(key)) fillSlots(rpg);
+        else equip(rpg, key);
     }
     rpg.recompute();
     rpg.game?.syncSkillWeapons?.();
     return { ok: true, first };
 }
 
-/** Auto-aprender: sigue la build típica de la clase. */
+/** Elige el camino: devuelve todos los puntos (como Akara) y reparte según el camino. */
+export function choosePath(rpg, id) {
+    let refund = 0;
+    for (const [k, L] of Object.entries(rpg.skills)) refund += rpg.essence.includes(k) ? L - 1 : L;
+    rpg.skills = {};
+    rpg.active = [];
+    rpg.passive = [];
+    rpg.aura = null;
+    rpg.aura2 = null;
+    rpg.spirit = null;
+    for (const k of rpg.essence) {
+        rpg.skills[k] = 1;
+        if (isAura(k)) rpg.aura = k;
+        else if (isActive(k)) rpg.active.push(k);
+    }
+    rpg.skillPoints += refund;
+    rpg.path = id;
+    rpg.pathChanges = (rpg.pathChanges || 0) + (rpg._pathChosenOnce ? 1 : 0);
+    rpg._pathChosenOnce = true;
+    rpg.recompute();
+    rpg.game?.syncSkillWeapons?.();
+    return refund;
+}
+
+/** Lista de habilidades a seguir por el auto-aprender. */
+function buildList(rpg) {
+    const p = currentPath(rpg);
+    if (p) return pathBuild(p);
+    if (rpg.path === 'libre') return AUTO_BUILD[rpg.classId] || [];
+    return UNIVERSAL[rpg.classId] || AUTO_BUILD[rpg.classId] || [];
+}
+
+/** Auto-aprender: sigue la build del camino (o la universal antes del nivel 12). */
 export function autoLearn(rpg) {
-    const build = AUTO_BUILD[rpg.classId] || [];
+    const build = buildList(rpg);
     const learned = [];
     let guard = 0;
-    while (rpg.skillPoints > 0 && guard++ < 200) {
+    while (rpg.skillPoints > 0 && guard++ < 300) {
         let pick = null;
         // 1) la primera habilidad de la build aún no aprendida (con prerrequisitos)
         for (const k of build) {
@@ -147,6 +253,9 @@ export function autoLearn(rpg) {
         learn(rpg, pick);
         learned.push(pick);
     }
+    fillSlots(rpg);
+    rpg.recompute();
+    rpg.game?.syncSkillWeapons?.();
     return learned;
 }
 
@@ -164,13 +273,17 @@ function pathTo(rpg, key, seen = new Set()) {
 
 /** Suma de modificadores de pasivas equipadas y del aura activa. */
 export function skillMods(rpg, mods) {
-    const add = (src, L) => {
+    const add = (src, L, f = 1) => {
         for (const [m, v] of Object.entries(src)) {
             const key = m === 'dmgPct' ? 'damagePct' : m;
-            mods[key] = (mods[key] || 0) + lv(v, L);
+            mods[key] = (mods[key] || 0) + lv(v, L) * f;
         }
     };
-    for (const k of rpg.passive) {
+    const on = new Set(rpg.passive);
+    if (rpg.spirit) on.add(rpg.spirit);
+    // pasivas "libres" del camino (gritos, transformación…): siempre activas
+    for (const k of currentPath(rpg)?.free || []) if (rpg.skills[k] && SKILL_DB[k]?.k === 'passive') on.add(k);
+    for (const k of on) {
         const db = SKILL_DB[k];
         if (db?.mods) add(db.mods, rpg.skills[k] || 1);
     }
@@ -178,6 +291,19 @@ export function skillMods(rpg, mods) {
         const db = SKILL_DB[rpg.aura];
         if (db?.mods) add(db.mods, rpg.skills[rpg.aura] || 1);
     }
+    if (rpg.aura2 && rpg.aura2 !== rpg.aura) {
+        const db = SKILL_DB[rpg.aura2];
+        if (db?.mods) add(db.mods, rpg.skills[rpg.aura2] || 1, 0.5);
+    }
+}
+
+/** Transformación activa (Hombre lobo): token del sprite o null. */
+export function transformOf(rpg) {
+    for (const k of currentPath(rpg)?.free || []) {
+        const db = SKILL_DB[k];
+        if (db?.transform && rpg.skills[k]) return db.transform;
+    }
+    return null;
 }
 
 /** Bonificación por sinergia: +4% por cada nivel de otras habilidades de la misma pestaña y elemento. */
@@ -756,6 +882,17 @@ function fireStrikeSkill(game, key, L, db, target) {
             if (Math.hypot(e.x - target.x, e.y - target.y) < br + e.size) hitEnemy(game, e, bd, db, { L, noSplash: true, quiet: true });
         }
     }
+    // Golpe de rayo: el impacto salta en cadena a los enemigos cercanos
+    if (db.chainAfter) {
+        const sub = { ...db, k: 'chain', dmg: db.chainDmg || [12, 4], jumps: db.chainAfter, range: 260 };
+        fireChain(game, key, L, sub, target, target);
+    }
+    // Rabia: el veneno se contagia a los que están cerca
+    if (db.spreadPoison) {
+        for (const e of game.spatial.queryRect(target.x, target.y, db.spreadPoison)) {
+            if (e !== target && Math.hypot(e.x - target.x, e.y - target.y) < db.spreadPoison) hitEnemy(game, e, dmg * 0.25, db, { L, noSplash: true, quiet: true });
+        }
+    }
     if (db.bolts) {
         const n = Math.floor(lv(db.bolts, L));
         const sub = { ...db, k: 'proj', mis: db.boltMis, speed: 320, wobble: true, pierce: false, range: 260 };
@@ -790,13 +927,17 @@ function fireSummonSkill(game, key, L, db) {
             }
         }
         if (!best) return false;
+        if (db.revive && (!best.map || best.typeId?.startsWith('b_'))) return false; // a los jefes no se les revive
         best.raised = true;
         best.life = Math.min(best.life, 0.4);
         x = best.x;
         y = best.y;
     }
     const boost = 1 + (game.rpg?.mods?.minionPct || 0);
-    const m = new Minion(db.tok, x, y, {
+    // Revivir: el monstruo muerto vuelve como aliado con su propio aspecto
+    const revived = db.revive ? game.corpses.find((c) => c.raised && c.x === x && c.y === y) : null;
+    const tok = revived ? revived.map.tok : db.tok;
+    const m = new Minion(tok, x, y, {
         hp: lv(db.hp, L) * boost,
         damage: lv(db.dmg, L) * boost * p.getDamageMult(),
         speed: db.speed,
@@ -806,6 +947,11 @@ function fireSummonSkill(game, key, L, db) {
     m.skill = key;
     m.scale = db.scale || 1;
     m.tint = db.tint || null;
+    if (revived) {
+        m.scale = revived.map.scale || 1;
+        m.tint = 'saturate(0.5) brightness(1.25)';
+        m.ttl = db.ttl || 120; // dura dos minutos, como en D2
+    }
     m.ranged = db.ranged || null;
     m.burnAura = db.burnAura ? lv(db.burnAura, L) : 0;
     m.slowHit = db.slowHit || 0;

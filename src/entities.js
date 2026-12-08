@@ -72,9 +72,27 @@ export class Player {
 
     /** Asigna el personaje de D2 (token: 'ba', 'am', 'so', ...). */
     setD2Class(tok) {
+        this.d2tok = tok;
         this.anim = new Animator('chars', tok);
         this.anim.play('nu');
         this.caster = isCaster(tok);
+        this.transformed = null;
+    }
+
+    /** Transformación de la Druida (Hombre lobo): cambia el sprite; null = forma normal. */
+    setTransform(tok) {
+        if ((tok || null) === this.transformed) return;
+        const dir = this.anim?.dirVec ? { ...this.anim.dirVec } : null;
+        if (tok) {
+            this.anim = new Animator('monsters', tok);
+            this.caster = false;
+        } else {
+            this.anim = new Animator('chars', this.d2tok);
+            this.caster = isCaster(this.d2tok);
+        }
+        if (dir) this.anim.dirVec = dir;
+        this.anim.play('nu');
+        this.transformed = tok || null;
     }
 
     /** Lo llaman las armas al disparar: animación de ataque mirando al objetivo. */

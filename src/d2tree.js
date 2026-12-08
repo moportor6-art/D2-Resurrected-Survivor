@@ -7,7 +7,8 @@
  */
 
 import { SKILL_DB, isActive, isAura, isPassive, lv } from './d2skilldb.js';
-import { canLearn, learn, skillInfo, slotInfo, treeFor } from './d2skills.js';
+import { canLearn, currentPath, equip, isEquipped, isFree, learn, skillInfo, slotInfo, treeFor, unequip } from './d2skills.js';
+import { PATH_LEVEL, pathsFor } from './d2paths.js';
 import { manaCost } from './d2mana.js';
 
 const BASE = './assets/d2/skills/';
@@ -85,12 +86,16 @@ export class D2TreeUI {
         const slots = slotInfo(rpg);
         el('h2', '', info, 'Habilidades');
         el('div', 'd2tree-points', info, `Puntos restantes: ${rpg.skillPoints}`);
+        const cp = currentPath(rpg);
+        el('div', 'd2tree-path', info, rpg.path ? `Camino: ${cp ? cp.name : 'Libre'}` : rpg.level >= PATH_LEVEL ? 'Camino: ¡sin elegir!' : `Camino: universal (se elige al nivel ${PATH_LEVEL})`);
         el(
             'div',
             'd2tree-slots',
             info,
             `Activas ${slots.activeUsed}/${slots.activeMax}  ·  Pasivas ${slots.passiveUsed}/${slots.passiveMax}` +
-                (rpg.aura ? `  ·  Aura: ${skillInfo(cls, rpg.aura)?.name || ''}` : '')
+                (rpg.aura ? `  ·  Aura: ${skillInfo(cls, rpg.aura)?.name || ''}` : '') +
+                (rpg.aura2 ? ` + ${skillInfo(cls, rpg.aura2)?.name || ''} (50 %)` : '') +
+                (rpg.spirit ? `  ·  Espíritu: ${skillInfo(cls, rpg.spirit)?.name || ''}` : '')
         );
         const sk = this.sel ? tree.skills.find((s) => s.key === this.sel) : null;
         const box = el('div', 'd2tree-detail', info);
@@ -102,6 +107,10 @@ export class D2TreeUI {
             g.toggleAutoSkills();
             this.render();
         });
+        if (rpg.level >= PATH_LEVEL && pathsFor(cls).length && (!rpg.path || !(rpg.pathChanges >= 1))) {
+            const pb = el('button', 'btn ' + (rpg.path ? 'ghost' : 'primary d2tree-pathbtn'), row, rpg.path ? 'Cambiar camino (1 vez)' : 'ELEGIR CAMINO');
+            pb.addEventListener('click', () => g.openPath(!!rpg.path));
+        }
         const close = el('button', 'btn primary', row, 'Cerrar (T)');
         close.addEventListener('click', () => this.close());
 
@@ -142,6 +151,7 @@ export class D2TreeUI {
             b.style.backgroundPosition = `${(ix / 9) * 100}% ${rows > 1 ? (iy / (rows - 1)) * 100 : 0}%`;
             if (!L && !can) b.classList.add('locked');
             if (can) b.classList.add('can');
+            if (L && (isEquipped(rpg, s.key) || rpg.essence?.includes(s.key))) b.classList.add('equipped');
             if (!db || db.k === 'blocked') b.classList.add('noeffect');
             if (s.key === this.sel) b.classList.add('sel');
             if (rpg.aura === s.key) b.classList.add('aura');
@@ -203,6 +213,28 @@ export class D2TreeUI {
         const btn = el('button', 'btn ' + (c.ok ? 'primary' : 'ghost'), box, c.ok ? (L ? 'Subir nivel (+1)' : 'Aprender') : c.reason);
         btn.disabled = !c.ok;
         btn.addEventListener('click', () => this._learn(sk.key));
+        // equipar / quitar de las casillas
+        if (L && !isAura(sk.key) && (isActive(sk.key) || isPassive(sk.key))) {
+            if (isFree(rpg, sk.key)) el('div', 'd2tree-kind', box, 'Siempre activa: no ocupa casilla.');
+            else if (rpg.essence?.includes(sk.key)) el('div', 'd2tree-kind', box, 'Ataque básico fijo de la clase.');
+            else if (isEquipped(rpg, sk.key)) {
+                const ub = el('button', 'btn ghost', box, 'Quitar de la casilla');
+                ub.addEventListener('click', () => {
+                    unequip(rpg, sk.key);
+                    rpg.recompute();
+                    g.syncSkillWeapons();
+                    this.render();
+                });
+            } else {
+                const eb = el('button', 'btn ghost', box, 'Equipar en una casilla');
+                eb.addEventListener('click', () => {
+                    if (!equip(rpg, sk.key)) g.hud?.showBanner('SIN CASILLA LIBRE', '#c08060', 1.2);
+                    rpg.recompute();
+                    g.syncSkillWeapons();
+                    this.render();
+                });
+            }
+        }
         if (isAura(sk.key) && L && rpg.aura !== sk.key) {
             const ab = el('button', 'btn ghost', box, 'Usar esta aura');
             ab.addEventListener('click', () => {

@@ -217,6 +217,14 @@ export const SKILL_DB = {
     'Claws of Thunder': { k: 'strike', el: 'ltng', mult: [1.2, 0.1], cd: 0.7, mana: 1.5, range: 95, bolts: [4, 0.25], boltMis: 'chargedbolt', sfx: 'zap' },
     'Dragon Tail': { k: 'strike', el: 'fire', mult: [1.6, 0.12], cd: 1.0, mana: 1.5, range: 95, elemBurst: ['explodingarrowexp'], burstDmg: [20, 6], burstRadius: 80, sfx: 'swing_big' },
     'Blades of Ice': { k: 'strike', el: 'cold', mult: [1.2, 0.1], cd: 0.7, mana: 1.5, range: 95, elemBurst: ['bladesoficeexplode'], burstDmg: [14, 5], burstRadius: 70, slow: 0.5, sfx: 'swing' },
+    // 0.5 · caminos de clase: habilidades que faltaban
+    'Power Strike': { k: 'strike', el: 'ltng', mult: [1.3, 0.12], cd: 0.8, range: 105, elemBurst: ['chargedstrikebolt'], burstDmg: [14, 5], burstRadius: 60, sfx: 'zap' },
+    'Lightning Strike': { k: 'strike', el: 'ltng', mult: [1.25, 0.1], cd: 1.0, range: 105, chainAfter: [3, 0.25], chainDmg: [16, 6], sfx: 'zap' },
+    'Revive': { k: 'summon', revive: true, max: [1, 0.25], hp: [140, 30], dmg: [14, 4], speed: 170, cd: 4, corpse: true, ttl: 120 },
+    'Wearwolf': { k: 'passive', transform: '40', mods: { maxHpPct: [0.15, 0.02], speedPct: [0.12, 0.01], cooldownPct: [0.1, 0.01], damagePct: [0.1, 0.02] } },
+    'Fury': { k: 'strike', el: 'phys', mult: [0.85, 0.07], hits: 5, cd: 0.9, range: 100, sfx: 'swing' },
+    'Feral Rage': { k: 'strike', el: 'phys', mult: [1.15, 0.09], hits: 2, cd: 0.6, range: 100, lifeSteal: 0.05, sfx: 'swing' },
+    'Rabies': { k: 'strike', el: 'pois', mult: [1.0, 0.06], cd: 1.1, range: 100, poison: [24, 7], spreadPoison: 140, sfx: 'swing' },
     'Royal Strike': { k: 'strike', el: 'fire', mult: [1.5, 0.12], cd: 1.0, mana: 2, range: 100, elemBurst: ['explodingarrowexp', 'freezingarrowexp1'], burstDmg: [26, 8], burstRadius: 90, sfx: 'swing_big' }
 };
 
@@ -243,11 +251,14 @@ export const AUTO_BUILD = {
 };
 
 /** Espacios: activas y pasivas desbloqueadas por nivel de personaje. */
+// 0.5: ataque básico (esencia) fijo + 5 activas; 6 pasivas.
+export const ACTIVE_UNLOCKS = [2, 6, 12, 18, 24];
+export const PASSIVE_UNLOCKS = [12, 18, 24, 30];
 export function activeSlots(level) {
-    return 1 + [6, 12, 18, 24, 30].filter((l) => level >= l).length;
+    return ACTIVE_UNLOCKS.filter((l) => level >= l).length;
 }
 export function passiveSlots(level) {
-    return 2 + [15, 30].filter((l) => level >= l).length;
+    return 2 + PASSIVE_UNLOCKS.filter((l) => level >= l).length;
 }
 
 export function isPassive(key) {

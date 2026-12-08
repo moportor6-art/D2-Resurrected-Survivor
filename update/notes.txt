@@ -1,6 +1,9 @@
-Rendimiento: los mapas ya no se arrastran. Sprites en hojas pequeñas que se cargan según se usan, colores de élites sin copiar hojas y suelo, luz, sombras y panel pre-dibujados.
-Calidad Alta = sprites ORIGINALES de D2 (fieles y ligeros). Calidad Ultra = sprites mejorados con IA, ahora estables.
-Nuevo menú de Opciones gráficas (en pausa y en el menú): calidad, sprites, resolución, límite de FPS (30/60/90/120/sin límite), contador de FPS, escalado suave o nítido, sombras, luz, árboles, partículas, cadáveres, números de daño, temblor y ajuste automático.
-Ajuste automático: si los FPS caen, baja la calidad un escalón y te avisa.
-Maná como en D2: todas las habilidades gastan su maná real y con el globo vacío solo queda el ataque básico. El árbol muestra el coste real.
-Esta actualización llega por el actualizador rápido: no hace falta instalar APK ni EXE.
+Caminos de clase: del nivel 1 al 11 tu héroe es universal; al nivel 12 aparece "Elige tu camino" con 2 builds por clase (o Libre).
+Amazona Jabalinas/Arquera, Bárbaro Torbellino/Frenesí, Nigromante Invocador/Nova de veneno, Paladín Martillos/Castigador, Hechicera Ventisca/Rayos, Asesina Trampas/Artes marciales, Druida Viento/Hombre lobo.
+Al elegir se devuelven tus puntos y se reparten en el camino; puedes cambiar de camino una vez por partida desde el árbol.
+Casillas: ataque básico + 5 activas y 6 pasivas. Sinergias y gritos sin casilla, aura secundaria del Paladín al 50 % y casilla de espíritu de la Druida.
+Nuevas habilidades: Golpe de poder, Golpe de rayo, Revivir, Hombre lobo (con su sprite), Furia, Rabia salvaje y Rabia contagiosa.
+HUD: a la izquierda lo que está siempre activo, a la derecha tus activas con su recarga; la casilla derecha brilla cuando toca elegir camino.
+Árbol: equipar y quitar habilidades de las casillas, y lo equipado se marca en dorado.
+Fuera lo viejo: sin iconos genéricos arriba, joystick invisible hasta que tocas y pausa con estilo D2.
+Arreglado: el juego podía quedarse congelado al cerrar el árbol de habilidades.

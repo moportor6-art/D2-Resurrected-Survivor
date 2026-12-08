@@ -1980,3 +1980,165 @@ body {
     justify-content: center;
     margin-top: 6px;
 }
+
+/* 0.5: Elige tu camino */
+.d2path {
+    z-index: 58;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.78);
+}
+.d2path-card {
+    background: #0b0906;
+    border: 2px solid #6b5631;
+    box-shadow: 0 0 0 1px #1d160c, 0 0 40px rgba(200, 140, 40, 0.18);
+    width: min(1100px, 96%);
+    max-height: 96%;
+    overflow-y: auto;
+    padding: 12px 16px;
+    color: #c7b377;
+    font-family: Georgia, serif;
+}
+.d2path-title {
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 4px;
+    color: #e8cc80;
+    text-shadow: 0 0 10px rgba(255, 180, 60, 0.4);
+}
+.d2path-sub {
+    text-align: center;
+    color: #a09070;
+    font-size: 13px;
+    margin: 4px 0 10px;
+}
+.d2path-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.7fr;
+    gap: 10px;
+}
+.d2path-opt {
+    border: 1px solid #4a3a20;
+    background: linear-gradient(#171209, #0c0905);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.d2path-opt.current {
+    border-color: #d8b060;
+    box-shadow: 0 0 12px rgba(216, 176, 96, 0.35);
+}
+.d2path-name {
+    font-size: 17px;
+    color: #f0d890;
+    letter-spacing: 2px;
+}
+.d2path-desc {
+    font-size: 13px;
+    color: #c8b898;
+    line-height: 1.3;
+    min-height: 34px;
+}
+.d2path-label {
+    font-size: 11px;
+    color: #8a7a55;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.d2path-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.d2path-icon {
+    border: 1px solid #3a2c14;
+    background-repeat: no-repeat;
+    background-color: #000;
+}
+.d2path-free {
+    font-size: 11px;
+    color: #9a9080;
+}
+.d2path-pick {
+    margin-top: auto;
+}
+.d2path-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+@media (max-height: 500px) {
+    .d2path-list {
+        grid-template-columns: 1fr 1fr 0.6fr;
+    }
+    .d2path-desc {
+        font-size: 11px;
+        min-height: 0;
+    }
+}
+.d2tree-skill.equipped {
+    box-shadow: 0 0 0 2px #d8b060, 0 0 10px rgba(216, 176, 96, 0.6);
+}
+.d2tree-path {
+    color: #e8cc80;
+    font-size: 14px;
+    margin: 2px 0;
+}
+.d2tree-pathbtn {
+    animation: d2pulse 1.1s ease-in-out infinite;
+}
+@keyframes d2pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 4px rgba(255, 200, 80, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 16px rgba(255, 200, 80, 0.95);
+    }
+}
+
+/* 0.5: fuera lo viejo de la plantilla (iconos genéricos de armas, banner de jefe) */
+.weapon-icons,
+#weaponIcons,
+#passiveIcons,
+#bossBanner,
+#waveLabel,
+#highScore {
+    display: none !important;
+}
+/* joystick invisible en reposo: solo aparece donde tocas */
+.joystick {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+.joystick.active {
+    opacity: 0.9 !important;
+}
+/* botón de pausa con estilo D2 */
+#topRight {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+#btnPause {
+    width: 42px;
+    height: 42px;
+    border-radius: 2px;
+    background: linear-gradient(#2a2216, #120e08);
+    border: 2px solid #6b5631;
+    box-shadow: inset 0 0 0 1px #000, 0 2px 6px rgba(0, 0, 0, 0.7);
+    color: #d8c38a;
+    font-size: 18px;
+    line-height: 1;
+    filter: none;
+}
+#btnPause:active {
+    background: #3a2c14;
+}
+#fpsCounter {
+    color: #c7b377 !important;
+    font-family: Georgia, serif;
+    text-shadow: 0 1px 2px #000;
+}

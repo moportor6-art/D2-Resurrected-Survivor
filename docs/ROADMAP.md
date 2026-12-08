@@ -128,8 +128,31 @@ escalado en cada fotograma, lienzo a 2x).
   muestra el coste real
 - ❌ Comprobar 60 FPS estables en el Poco F8 Ultra (pendiente de tu prueba)
 
+### 0.5 · Caminos de clase ✅
+- ✅ Niveles 1–11 universales: habilidades básicas de las 3 pestañas de cada clase
+- ✅ **"Elige tu camino" al nivel 12**, con estilo D2 e iconos originales: 2 caminos por clase (del documento) + Libre.
+  Si eliges "Más tarde" se recuerda en cada nivel y la casilla de la derecha brilla; al 15 con auto-aprender se elige solo
+- ✅ Al elegir camino se devuelven todos los puntos (como Akara) y se reparten según el camino; **1 cambio de camino por partida**
+  desde el árbol
+- ✅ Casillas: ataque básico fijo + **5 activas** (niveles 2, 6, 12, 18, 24) y **6 pasivas** (2 + niveles 12, 18, 24, 30)
+- ✅ Sinergias, gritos del Bárbaro y transformación sin casilla; **aura secundaria al 50 %** del Paladín; **casilla de espíritu**
+  de la Druida
+- ✅ Mientras las activas del camino no se pueden aprender (nivel 30), las casillas libres se llenan con otras y luego se cambian solas
+- ✅ Árbol: indica el camino, marca lo equipado (borde dorado) y permite **Equipar / Quitar** de las casillas
+- ✅ Auto-reparto de atributos según el camino (siempre 10–15 % o más a Energía)
+- ✅ Habilidades nuevas: Golpe de poder, Golpe de rayo (cadena), Revivir (el monstruo vuelve como aliado 2 min), Hombre lobo
+  (transformación con su sprite original), Furia, Rabia salvaje y Rabia contagiosa
+- ✅ Carga → Celo (sin movimiento); Torbellino gira en el sitio
+- ✅ HUD: lado de la vida = siempre activas (pasivas, auras, espíritu, gritos); lado del maná = activas con su recarga y aviso de
+  maná insuficiente; la casilla derecha brilla con "Camino" cuando toca elegir
+- ✅ Fuera lo viejo de la plantilla: iconos genéricos de arriba, banner de jefe; joystick invisible en reposo (solo aparece al tocar);
+  botón de pausa con estilo D2
+- ✅ Corregido: al cerrar el árbol o la pantalla de camino el juego podía quedarse congelado
+- ❌ Torbellino, Furia, Fanatismo y otras de nivel 30 aún no se ven en una prueba larga (requieren nivel 30)
+- ❌ El tipo de arma del camino (arco, jabalina, escudo…) se aplicará en la 0.6 con el equipo
+
 ### Pendiente
-- ❌ 0.5 Caminos de clase · ❌ 0.6 Botín + Equipar lo mejor · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
+- ❌ 0.6 Botín + Equipar lo mejor · ❌ 0.7 Menús · ❌ 0.8 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ Cinemáticas · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

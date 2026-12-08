@@ -37,6 +37,9 @@ import { D2Hud } from './d2hud.js';
 import { D2Sfx } from './d2audio.js';
 import { Updater } from './updater.js';
 import { Act1 } from './d2act1.js';
+import { PathUI } from './d2pathui.js';
+import { pathById, PATH_FORCE_LEVEL, pathsFor } from './d2paths.js';
+import { transformOf } from './d2skills.js';
 import { SkillMissile, loadTree, skillInfo, tickAura } from './d2skills.js';
 import { SKILL_DB } from './d2skilldb.js';
 import { D2TreeUI } from './d2tree.js';
@@ -210,6 +213,7 @@ export class Game {
         this._installHudInput();
         // Actualizador propio: consulta GitHub al abrir el juego (sin molestar si no hay nada)
         this.gfxPanel = new GfxPanel(this);
+        this.pathUI = new PathUI(this);
         this.autoTuner = new AutoTuner(this);
         this.updater = new Updater();
         Updater.ready();
@@ -1305,6 +1309,7 @@ export class Game {
         }
         this.player.update(dt, this);
         if (this.player.dead) {
+            if (this.player.transformed) this.player.setTransform(null); // la muerte vuelve a la forma humana
             if (this.player.anim?.has('dt') && !this.replayActive) {
                 this.player.anim.play('dt', true);
                 this._dyingTimer = 1.8;
@@ -1668,7 +1673,65 @@ export class Game {
         this.tree.open(() => {
             if (this.state === GameState.PAUSED) this.state = prev === GameState.LEVEL_UP ? GameState.PLAYING : prev;
             this.syncSkillWeapons();
+            this._resumeLoop();
         });
+    }
+
+    /** Aviso del nivel 12: elegir camino (se recuerda en cada nivel; al 15 con auto-aprender, se elige solo). */
+    promptPath() {
+        const rpg = this.rpg;
+        if (!rpg || rpg.path || this.pathUI.isOpen) return;
+        if (rpg.level >= PATH_FORCE_LEVEL && rpg.auto.skills) {
+            const first = pathsFor(rpg.classId)[0];
+            if (first) this.pathUI.pick(first.id);
+            return;
+        }
+        this._pathPending = true;
+        setTimeout(() => this.openPath(), 450); // después del destello de subida de nivel
+    }
+
+    /** Reanuda el bucle tras una ventana que pausó el juego (árbol, camino…). */
+    _resumeLoop() {
+        if (this.state !== GameState.PLAYING) return;
+        this.lastTime = performance.now();
+        if (this.raf) cancelAnimationFrame(this.raf);
+        this._scheduleFrame();
+    }
+
+    openPath(change = false) {
+        const rpg = this.rpg;
+        if (!rpg || this.pathUI.isOpen) return;
+        if (this.state !== GameState.PLAYING && this.state !== GameState.LEVEL_UP && !change) return;
+        if (this.tree?.isOpen && !change) return;
+        const prev = this.state;
+        if (prev !== GameState.PAUSED) {
+            this.state = GameState.PAUSED;
+            this._pauseStartedAt = performance.now();
+        }
+        this.pathUI.open(
+            () => {
+                if (!change && this.state === GameState.PAUSED) this.state = prev === GameState.LEVEL_UP ? GameState.PLAYING : prev;
+                if (change && this.tree?.isOpen) this.tree.render();
+                this._resumeLoop();
+            },
+            { change }
+        );
+    }
+
+    onPathChosen(id) {
+        this._pathPending = false;
+        const rpg = this.rpg;
+        const p = pathById(rpg.classId, id);
+        this.hud.showBanner(p ? `CAMINO: ${p.name.toUpperCase()}` : 'CAMINO LIBRE', '#ffd060', 2.2);
+        this.sfx.play('levelup', 0.8);
+        this.ringFx?.(this.player.x, this.player.y, 160, '#ffd060');
+        this.applyTransform();
+    }
+
+    /** Aplica la transformación del camino (Hombre lobo) al sprite del héroe. */
+    applyTransform() {
+        if (!this.player || !this.rpg) return;
+        this.player.setTransform?.(transformOf(this.rpg));
     }
 
     openRpg(tab = 'inv') {
@@ -2139,6 +2202,10 @@ export class Game {
             case 'auto':
                 this.toggleAutoStats();
                 break;
+            case 'path':
+                this.sfx.play('window', 0.5);
+                this.openPath(false);
+                break;
         }
     }
 
@@ -2192,6 +2259,7 @@ export class Game {
         for (let i = this.minions.length - 1; i >= 0; i--) {
             const m = this.minions[i];
             m.update(dt, this);
+            if (m.ttl !== undefined && (m.ttl -= dt) <= 0) m.dead = true;
             if (m.dead) {
                 this.corpses.push(m.toCorpse());
                 this.corpses[this.corpses.length - 1].raised = true;
@@ -2233,6 +2301,7 @@ export class Game {
         const p = this.player;
         const rpg = this.rpg;
         if (!p || !rpg) return;
+        if (p.transformed !== (transformOf(rpg) || null)) this.applyTransform();
         const keep = p.weapons.filter((w) => !w.def.skill);
         // ataque básico: sube con el nivel del héroe
         for (const w of keep) if (w.def.type?.startsWith('d2')) w.level = Math.min(20, 1 + Math.floor((p.level - 1) / 2));

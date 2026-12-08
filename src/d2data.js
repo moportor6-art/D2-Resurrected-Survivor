@@ -104,12 +104,15 @@ export function d2Pools(classId, level, attrs) {
  * Primero cubre requisitos de Fuerza/Destreza (objetos equipados o en la
  * mochila que pidan más de lo que tienes); después reparte por porcentaje.
  */
-export function pickAutoStat(classId, alloc, attrs, reqs = {}) {
+export function pickAutoStat(classId, alloc, attrs, reqs = {}, pathStats = null) {
     const c = D2CLASS[classId];
     if (!c) return 'vit';
     if (reqs.str && attrs.str < reqs.str) return 'str';
     if (reqs.dex && attrs.dex < reqs.dex) return 'dex';
-    const prof = c.profile;
+    // el camino elegido manda (fracciones 0..1 → porcentaje)
+    const prof = pathStats
+        ? { str: pathStats.str * 100, dex: pathStats.dex * 100, vit: pathStats.vit * 100, ene: pathStats.ene * 100 }
+        : c.profile;
     const total = alloc.str + alloc.dex + alloc.vit + alloc.ene + 1;
     let best = 'vit';
     let bestGap = -Infinity;

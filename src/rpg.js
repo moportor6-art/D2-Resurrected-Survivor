@@ -38,7 +38,8 @@ import {
     sellPrice
 } from './rpg-items.js';
 import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2data.js';
-import { autoLearn, initSkills, skillMods } from './d2skills.js';
+import { autoLearn, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
+import { PATH_LEVEL } from './d2paths.js';
 
 const STARTER_WEAPON = {
     barbarian: 'hand_axe',
@@ -183,7 +184,11 @@ export class RpgState {
         if (this.auto.stats) this.autoAllocate();
         else this.recompute(); // la vida/maná por nivel de D2
         if (this.auto.skills) this.lastAutoLearned = autoLearn(this);
+        else fillSlots(this); // las casillas nuevas se llenan con lo ya aprendido
+        this.recompute();
         this.game?.syncSkillWeapons?.();
+        // Nivel 12: aviso para elegir camino (y recordatorio en cada nivel)
+        if (!this.path && this.level >= PATH_LEVEL) this.game?.promptPath?.();
     }
 
     /** Requisitos de Fuerza/Destreza más altos del equipo y la mochila. */
@@ -204,7 +209,7 @@ export class RpgState {
         const reqs = this._gearReqs();
         const attrs = { ...this.attrs };
         while (this.statPoints > 0) {
-            const k = pickAutoStat(this.classId, this.alloc, attrs, reqs);
+            const k = pickAutoStat(this.classId, this.alloc, attrs, reqs, currentPath(this)?.stats);
             this.alloc[k]++;
             attrs[k]++;
             added[k]++;
