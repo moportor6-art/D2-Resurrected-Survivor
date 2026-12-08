@@ -36,6 +36,17 @@ Filosofía: poco y sólido antes que mucho a medias. Cada versión deja el juego
   Los puntos de habilidad tienen la misma opción (ver 0.3). Se puede cambiar a reparto manual en
   cualquier momento, y el perfil se puede ajustar en Opciones. El botón de auto-asignar tiene el
   mismo efecto llamativo al activarse y desactivarse.
+- **Espacios de habilidades**:
+
+  | Tipo | Cantidad | Desbloqueo | Notas |
+  | --- | --- | --- | --- |
+  | Activas | 6 | 1 al inicio (la de la clase, fija) · niveles 6, 12, 18, 24, 30 | Máximo legible en móvil; elegir 6 de ~30 obliga a builds con personalidad |
+  | Pasivas | 4 | 2 al inicio · nivel 15 · nivel 30 | Las pasivas de D2 ya son fuertes; el equipo, talismanes y runas dan más sin ocupar espacio |
+  | Golpe Devastador | fija | desde el inicio | No ocupa espacio |
+  | Aura (solo Paladín) | 1 | desde el inicio | Espacio propio; una sola aura activa, como en D2 |
+
+  Las invocaciones (esqueletos, lobos, cuervos…) ocupan una activa y tienen un límite de criaturas
+  para no llenar la pantalla ni bajar los FPS.
 - **Sin maná no hay tiempo muerto**: el lanzador ataca con el arma hasta recuperar maná (clic izquierdo de D2).
 - **Pasiva común "Golpe Devastador"** (inspirada en Warcraft III): parte del daño de cada impacto,
   físico o mágico, salpica en área. Sube con el nivel y con puntos.
@@ -43,12 +54,17 @@ Filosofía: poco y sólido antes que mucho a medias. Cada versión deja el juego
   Torbellino se adapta a giro **en el sitio**.
 - Nada de anuncios, donaciones ni ventas.
 
+## Hecho
+
+- **0.1**: pipeline propio MPQ → DCC → PNG, escalado x2 con IA, los 7 personajes en 16 direcciones,
+  monstruos del Acto I y Andariel con muerte y cadáveres, interfaz en español, APK y EXE automáticos.
+
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.7)
 
 | Ver. | Qué se hace | MPQ |
 | --- | --- | --- |
 | **0.2 · Núcleo D2** | HUD real de D2 (panel inferior, globos de vida/maná, cinturón, fuente D2). Stats, maná, regeneración y pociones como en D2. Ataque inicial por clase (tabla), Golpe Devastador y auto-asignación de puntos por clase. Sonidos básicos (golpes, pociones, muerte). | d2data, d2sfx |
-| **0.3 · Habilidades** | Árbol de habilidades **idéntico al original** (panel, 3 pestañas por clase, iconos, requisitos de nivel y prerrequisitos, sinergias). Entran las habilidades clave de cada pestaña como armas automáticas; las de teletransporte o salto se quedan en el árbol bloqueadas o sustituidas. **Auto-aprender** con build típica por clase, con un botón llamativo: al activarlo, brillo dorado, partículas de fuego, sonido de subida de nivel y aviso en pantalla; al desactivarlo, se apaga con humo y sonido grave. Efectos de hechizo originales (missiles) y sus sonidos. | d2data, d2sfx |
+| **0.3 · Habilidades** | Árbol de habilidades **idéntico al original** (panel, 3 pestañas por clase, iconos, requisitos de nivel y prerrequisitos, sinergias). Entran las habilidades clave de cada pestaña como armas automáticas, con los espacios 6 activas + 4 pasivas (+ aura del Paladín); las de teletransporte o salto se quedan en el árbol bloqueadas o sustituidas. **Auto-aprender** con build típica por clase, con un botón llamativo: al activarlo, brillo dorado, partículas de fuego, sonido de subida de nivel y aviso en pantalla; al desactivarlo, se apaga con humo y sonido grave. Efectos de hechizo originales (missiles) y sus sonidos. | d2data, d2sfx |
 | **0.4 · Acto I en serio** | Suelo y decorado reales del Páramo de Sangre. Oleadas con comportamiento de D2 (el Chamán revive Caídos, Pícaras arqueras…). Campeones y únicos con afijos (Extra Rápido, Encantado de Fuego…). Jefes: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold y Andariel como final de 15 min. | d2data |
 | **0.5 · Botín e inventario** | Inventario de D2 con rejilla e iconos reales, colores de rareza, oro, runas y palabras rúnicas, alijo entre partidas. El equipo cambia el aspecto del héroe (armadura ligera/media/pesada, cascos, armas). | d2data, d2char |
 | **0.6 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. **Menú gráfico**: FPS (30/60/120/sin límite), escala de resolución, calidad de sprites (IA/original), efectos, sombras, radio de luz, temblor, números de daño, idioma, audio y controles. Música original. | d2data, d2music |
