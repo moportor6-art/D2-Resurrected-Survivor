@@ -33,8 +33,9 @@ Filosofía: poco y sólido antes que mucho a medias. Cada versión deja el juego
   | Nigromante | requisitos | requisitos | 55% | 45% |
   | Druida | 15% | 15% | 45% | 25% |
 
-  Los puntos de habilidad tienen la misma opción, siguiendo una build típica por clase. Se puede
-  cambiar a reparto manual en cualquier momento, y el perfil se puede ajustar en Opciones.
+  Los puntos de habilidad tienen la misma opción (ver 0.3). Se puede cambiar a reparto manual en
+  cualquier momento, y el perfil se puede ajustar en Opciones. El botón de auto-asignar tiene el
+  mismo efecto llamativo al activarse y desactivarse.
 - **Sin maná no hay tiempo muerto**: el lanzador ataca con el arma hasta recuperar maná (clic izquierdo de D2).
 - **Pasiva común "Golpe Devastador"** (inspirada en Warcraft III): parte del daño de cada impacto,
   físico o mágico, salpica en área. Sube con el nivel y con puntos.
@@ -47,7 +48,7 @@ Filosofía: poco y sólido antes que mucho a medias. Cada versión deja el juego
 | Ver. | Qué se hace | MPQ |
 | --- | --- | --- |
 | **0.2 · Núcleo D2** | HUD real de D2 (panel inferior, globos de vida/maná, cinturón, fuente D2). Stats, maná, regeneración y pociones como en D2. Ataque inicial por clase (tabla), Golpe Devastador y auto-asignación de puntos por clase. Sonidos básicos (golpes, pociones, muerte). | d2data, d2sfx |
-| **0.3 · Habilidades** | Árbol de habilidades de D2 real (3 pestañas por clase, iconos originales) con 4-5 habilidades elegidas por pestaña como armas automáticas, sinergias incluidas. Efectos de hechizo originales (missiles) y sus sonidos. | d2data, d2sfx |
+| **0.3 · Habilidades** | Árbol de habilidades **idéntico al original** (panel, 3 pestañas por clase, iconos, requisitos de nivel y prerrequisitos, sinergias). Entran las habilidades clave de cada pestaña como armas automáticas; las de teletransporte o salto se quedan en el árbol bloqueadas o sustituidas. **Auto-aprender** con build típica por clase, con un botón llamativo: al activarlo, brillo dorado, partículas de fuego, sonido de subida de nivel y aviso en pantalla; al desactivarlo, se apaga con humo y sonido grave. Efectos de hechizo originales (missiles) y sus sonidos. | d2data, d2sfx |
 | **0.4 · Acto I en serio** | Suelo y decorado reales del Páramo de Sangre. Oleadas con comportamiento de D2 (el Chamán revive Caídos, Pícaras arqueras…). Campeones y únicos con afijos (Extra Rápido, Encantado de Fuego…). Jefes: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold y Andariel como final de 15 min. | d2data |
 | **0.5 · Botín e inventario** | Inventario de D2 con rejilla e iconos reales, colores de rareza, oro, runas y palabras rúnicas, alijo entre partidas. El equipo cambia el aspecto del héroe (armadura ligera/media/pesada, cascos, armas). | d2data, d2char |
 | **0.6 · Menús y opciones** | Menú principal de D2 (logo en llamas), selección de personaje con las 7 clases animadas, hoja de personaje, minimapa. **Menú gráfico**: FPS (30/60/120/sin límite), escala de resolución, calidad de sprites (IA/original), efectos, sombras, radio de luz, temblor, números de daño, idioma, audio y controles. Música original. | d2data, d2music |
