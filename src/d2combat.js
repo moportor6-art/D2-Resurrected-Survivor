@@ -121,8 +121,18 @@ export function d2Fire(weapon, player, game) {
     switch (def.type) {
         case 'd2skill': {
             // habilidad del árbol de D2 (nivel = puntos invertidos)
+            // 0.76.1: sin maná la habilidad NO se lanza ni se cambia por otro ataque (antes cada habilidad
+            // sin maná disparaba un ataque normal extra y parecía que seguías lanzando flechas/hechizos).
+            // Solo queda el ataque normal, que en D2 no gasta maná.
             const r = castSkill(game, def.skill, weapon.level);
-            if (r === 'nomana') return fireStrike(weapon, player, game, game.d2Staff);
+            if (r === 'nomana') {
+                weapon.noMana = true;
+                // el ataque básico de la clase (Proyectil de fuego, Dientes…) sin maná golpea con el arma, como en D2
+                const freeBasic = player.weapons.some((w) => !w.def.skill && !w.def.mana && w.def.type?.startsWith('d2'));
+                if (!freeBasic && game.rpg?.essence?.[0] === def.skill) return fireStrike(weapon, player, game, game.d2Staff);
+                return false;
+            }
+            weapon.noMana = false;
             return r;
         }
         case 'd2strike':

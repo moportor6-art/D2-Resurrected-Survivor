@@ -7,6 +7,8 @@
  *    (antes, al pulsar «Aceptar» en Opciones gráficas el dedo caía sobre
  *    «Salir» del menú de pausa y la partida se cerraba).
  */
+import { d2Label } from './d2menu.js';
+
 let guardUntil = 0;
 
 /** Bloquea los botones protegidos durante `ms` (al abrir o cerrar un panel). */
@@ -51,8 +53,8 @@ export function confirmD2(o) {
             <div class="d2opts-title"></div>
             <div class="d2confirm-text"></div>
             <div class="d2opts-buttons d2confirm-buttons">
-                <button class="btn ghost d2confirm-no"></button>
-                <button class="btn primary d2confirm-yes"></button>
+                <button class="d2confirm-no" type="button"></button>
+                <button class="d2confirm-yes" type="button"></button>
             </div>
         </div>`;
         box.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -71,10 +73,16 @@ export function confirmD2(o) {
         else c.onNo?.();
     }
     box._close = close;
-    box.querySelector('.d2opts-title').textContent = o.title;
+    // 0.77: con la fuente de los menús de D2
+    const put = (sel, txt, h) => {
+        const n = box.querySelector(sel);
+        n.textContent = '';
+        n.appendChild(d2Label(txt, h));
+    };
+    put('.d2opts-title', o.title, 30);
     box.querySelector('.d2confirm-text').textContent = o.text || '';
-    box.querySelector('.d2confirm-yes').textContent = o.yes || 'Sí';
-    box.querySelector('.d2confirm-no').textContent = o.no || 'No';
+    put('.d2confirm-yes', o.yes || 'Sí', 28);
+    put('.d2confirm-no', o.no || 'No', 28);
     box.style.display = 'flex';
     tapGuard();
     o.sfx?.play?.('window', 0.5);

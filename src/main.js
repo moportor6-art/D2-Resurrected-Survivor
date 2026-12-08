@@ -26,7 +26,7 @@ import {
     registerWeaponClass
 } from './entities.js';
 import { Weapon } from './weapons.js';
-import { CLASS_TOKENS, Corpse, preloadAll, resetTintBudget, setSpriteSet } from './d2sprites.js';
+import { CLASS_TOKENS, Corpse, preloadAll, resetTintBudget, setSpriteSet, swapSpriteSet } from './d2sprites.js';
 import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
 import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
 import { monsterHits } from './d2rules.js';
@@ -44,6 +44,7 @@ import { PathUI } from './d2pathui.js';
 import { pathById, PATH_FORCE_LEVEL, pathsFor } from './d2paths.js';
 import { castableSupport, effLevel, transformOf } from './d2skills.js';
 import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
+import { D2EscMenu, loadMenuAssets } from './d2menu.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
 import { SkillMissile, loadTree, skillInfo, tickAura } from './d2skills.js';
 import { SKILL_DB } from './d2skilldb.js';
@@ -291,6 +292,7 @@ export class Game {
         this.ui.onLocaleChanged?.();
         this.rpgUI = new RpgUI(this);
         this.rpgUI.mountClassPicker();
+        this._installEscMenu();
 
         // Achievements tracker persists the lifetime record.
         this.achievements = new AchievementTracker(this.save);
@@ -689,18 +691,14 @@ export class Game {
             this.pickAllLoot();
         });
         // 0.76: salir pide confirmación
-        safeTap(q('btnQuit'), () =>
-            confirmD2({
-                title: '¿SALIR DE LA PARTIDA?',
-                text: 'Volverás al menú principal y se perderá el progreso de esta partida.',
-                yes: 'Salir',
-                no: 'Cancelar',
-                sfx: this.sfx,
-                onYes: () => this.quitToMenu()
-            })
-        );
+        safeTap(q('btnQuit'), () => this._askQuit());
         // al abrir o cerrar un panel, los botones quedan un instante sin responder
-        window.addEventListener('d2-panel', () => tapGuard());
+        window.addEventListener('d2-panel', () => {
+            tapGuard();
+            // con una ventana de opciones abierta, el menú de Esc de detrás no se ve
+            const open = [this.gfxPanel, this.potionPanel, this.lootPanel].some((pn) => pn?.isOpen);
+            if (this.escMenu) this.escMenu.root.style.visibility = open ? 'hidden' : '';
+        });
         this._installBackGuard();
     }
 
@@ -718,11 +716,59 @@ export class Game {
                 const panel = [this.gfxPanel, this.potionPanel, this.lootPanel].find((pnl) => pnl?.isOpen);
                 if (panel) return panel.close();
                 const pauseShown = this.ui.els.pauseMenu?.style.display === 'flex';
+                if (pauseShown && this.escMenu && this.escMenu.page !== 'main') return this.escMenu.show('main');
                 if (this.state === GameState.PLAYING || pauseShown || this._rpgOpen || this.tree?.isOpen) this.togglePause();
             });
         } catch {
             /* sin historial: nada que proteger */
         }
+    }
+
+    /** 0.77: el menú de pausa es el de Esc de D2 (fuente original y pentagramas). */
+    _installEscMenu() {
+        const host = this.ui.els.pauseMenu;
+        if (!host || typeof document === 'undefined') return;
+        loadMenuAssets().then(() => {
+            host.classList.add('d2');
+            this.escMenu = new D2EscMenu(host, {
+                sfx: this.sfx,
+                pages: {
+                    main: [
+                        { label: 'Opciones', page: 'opts' },
+                        { label: 'Salir de la partida', action: () => this._askQuit() },
+                        { label: 'Volver a la partida', action: () => this.togglePause() }
+                    ],
+                    opts: [
+                        { label: 'Opciones de vídeo', action: () => this.gfxPanel.open() },
+                        { label: 'Pociones automáticas', action: () => this.potionPanel.open() },
+                        { label: 'Botín y filtro', action: () => this.lootPanel.open() },
+                        { label: 'Menú anterior', page: 'main' }
+                    ]
+                }
+            });
+            const show = this.ui.showPause.bind(this.ui);
+            this.ui.showPause = () => {
+                show();
+                this.escMenu.show('main');
+            };
+            if (host.style.display === 'flex') this.escMenu.show('main');
+        });
+    }
+
+    _askQuit() {
+        confirmD2({
+            title: '¿SALIR DE LA PARTIDA?',
+            text: 'Volverás al menú principal y se perderá el progreso de esta partida.',
+            yes: 'Salir',
+            no: 'Cancelar',
+            sfx: this.sfx,
+            onYes: () => this.quitToMenu()
+        });
+    }
+
+    /** 0.76.1: cambia sprites clásicos/escalados sin recargar ni salir de la partida. */
+    swapSprites(set) {
+        swapSpriteSet(set).then(() => this.hud?.showBanner?.(set === 'hd' ? 'SPRITES ESCALADOS' : 'SPRITES CLÁSICOS', '#c8b070', 1.4));
     }
 
     quitToMenu() {

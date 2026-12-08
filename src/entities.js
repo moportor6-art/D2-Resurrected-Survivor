@@ -19,7 +19,7 @@ import { LayeredAnimator } from './d2hero.js';
 import { CONFIG } from './config.js';
 import { ENEMIES } from './data.js';
 import { Animator, ENEMY_SPRITES, drawShadow, isCaster } from './d2sprites.js';
-import { D2 } from './d2data.js';
+import { D2, manaRegenRate } from './d2data.js';
 import { auraOverlays } from './d2skills.js';
 
 export class Player {
@@ -152,8 +152,10 @@ export class Player {
 
         // Maná de D2: se llena en MANA_REGEN_FULL_SECONDS (más maná, más regeneración)
         if (this.maxMana > 0) {
-            const regen =
-                (this.maxMana / D2.MANA_REGEN_FULL_SECONDS) * (1 + (this.rpg?.mods.manaRegenPct ?? 0));
+            const r = this.rpg;
+            const regen = r
+                ? manaRegenRate(r.classId, this.maxMana, r.attrs?.ene ?? 0, r.mods.manaRegenPct ?? 0)
+                : this.maxMana / D2.MANA_REGEN_FULL_SECONDS;
             this.mana = Math.min(this.maxMana, this.mana + regen * dt);
         }
         for (let i = this.regens.length - 1; i >= 0; i--) {

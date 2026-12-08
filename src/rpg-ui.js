@@ -10,7 +10,9 @@
  */
 
 import { hitChance, playerAR, playerBlock, playerDefense, playerRes } from './d2rules.js';
-import { D2 } from './d2data.js';
+import { D2, D2CLASS, d2Pools, manaRegenRate } from './d2data.js';
+
+const MAX_LVL = 99;
 import {
     ATTRS,
     ATTR_KEYS,
@@ -526,15 +528,20 @@ export class RpgUI {
         const p = rpg.player;
         const m = rpg.mods;
         const pct = (v) => `${Math.round((v || 0) * 100)}%`;
+        const detail = this._attrDetail();
         const rows = ATTR_KEYS.map((k) => {
             const a = ATTRS[k];
             const base = CLASSES[rpg.classId].base[k];
+            const d = detail[k];
             return `<div class="rpg-attr"><span class="rpg-attr-name">${a.icon} ${a.name}</span>
                 <span class="rpg-attr-val">${rpg.attrs[k]}</span>
                 <span class="rpg-attr-sub">base ${base}${rpg.alloc[k] ? ` +${rpg.alloc[k]}` : ''}</span>
                 <button type="button" class="rpg-plus" data-act="stat" data-key="${k}" data-n="1" ${rpg.statPoints > 0 ? '' : 'disabled'} aria-label="+1 ${a.name}">+</button>
                 <button type="button" class="rpg-plus" data-act="stat" data-key="${k}" data-n="5" ${rpg.statPoints > 0 ? '' : 'disabled'} aria-label="+5 ${a.name}">+5</button>
-                <div class="rpg-attr-desc">${esc(a.desc)}</div></div>`;
+                <div class="rpg-attr-gives">${d.gives.map((g) => `<div>${esc(g)}</div>`).join('')}</div>
+                <div class="rpg-attr-range"><span>Ahora <b>${esc(d.now)}</b></span>${
+                    rpg.statPoints > 0 ? `<span>Con tus ${rpg.statPoints} puntos libres <b>${esc(d.free)}</b></span>` : ''
+                }<span>Máximo (nivel ${MAX_LVL}, todo aquí) <b>${esc(d.max)}</b></span></div></div>`;
         }).join('');
         const lvl = p.level;
         const g = rpg.game;
@@ -544,7 +551,8 @@ export class RpgUI {
         const def = playerDefense(rpg, lvl);
         const hitPct = hitChance(ar, 6 + ml * 6, lvl, ml);
         const beHit = hitChance(15 + ml * 12, def, ml, lvl);
-        const regen = (p.maxMana / D2.MANA_REGEN_FULL_SECONDS) * (1 + (m.manaRegenPct || 0));
+        const regen = manaRegenRate(rpg.classId, p.maxMana, rpg.attrs.ene, m.manaRegenPct || 0);
+        const fill = D2.MANA_REGEN_SECONDS[rpg.classId] || D2.MANA_REGEN_FULL_SECONDS;
         const res = (el) => `${Math.round(playerRes(rpg, el) * 100)}%`;
         const lines = [
             ['Daño cuerpo a cuerpo (Fuerza)', `+${pct(m.physPct)}`],
@@ -554,20 +562,26 @@ export class RpgUI {
             ['Defensa', `${Math.round(def)}`],
             ['Prob. de que te acierten', pct(beHit)],
             ['Bloqueo', pct(playerBlock(rpg, lvl))],
-            ['Maná', `${Math.round(p.maxMana)} · ${regen.toFixed(2)}/s`],
-            ['Resistencias', `Fuego ${res('fire')} · Frío ${res('cold')} · Rayo ${res('ltng')} · Veneno ${res('pois')}`],
+            ['Vida', `${Math.round(p.hp)} / ${Math.round(p.maxHp)} (×${D2.LIFE_SCALE} de D2 por las hordas)`],
+            ['Maná', `${Math.round(p.mana)} / ${Math.round(p.maxMana)}`],
+            ['Regeneración de maná', `${regen.toFixed(2)}/s (barra llena en ${Math.round(p.maxMana / Math.max(0.01, regen))} s; tu clase: ${fill} s)`],
+            ['Resistencias (máx. 75 %)', `Fuego ${res('fire')} · Frío ${res('cold')} · Rayo ${res('ltng')} · Veneno ${res('pois')}`],
+            ['Daño elemental', `Fuego +${pct(m.firePct)} · Frío +${pct(m.coldPct)} · Rayo +${pct(m.ltngPct)} · Veneno +${pct(m.poisPct)} · Mágico +${pct(m.magPct)}`],
+            ['+Habilidades (objetos)', `+${Math.round(m.allSkills || 0)} a todas`],
             ...(m.manaShield ? [['Escudo de energía', `${pct(m.manaShield)} del daño al maná`]] : []),
             ['Daño', `+${pct(m.damagePct)}`],
             ['Crítico', `${pct(p.getCritChance())} (x${(2 + (m.critDamage || 0)).toFixed(2)})`],
-            ['Enfriamiento', `-${pct(m.cooldownPct)}`],
+            ['Velocidad de ataque y lanzamiento', `+${pct(m.cooldownPct)} (menos espera entre ataques)`],
             ['Área', `+${pct(m.areaPct)}`],
-            ['Velocidad', `+${pct(m.speedPct)}`],
+            ['Velocidad de carrera', `+${pct(m.speedPct)}`],
             ['Vida máxima', `${Math.round(p.maxHp)}`],
-            ['Regeneración', `${((m.regen || 0)).toFixed(2)}/s`],
+            ['Regeneración de vida', `${((m.regen || 0)).toFixed(2)}/s`],
             ['Armadura', `${Math.round(m.armor || 0)} (${pct(rpg.armorReduction)} menos daño)`],
             ['Esquiva', pct(p.getDodgeChance())],
             ['Reducción total', pct(p.getDamageReduction())],
             ['Robo de vida', `${((m.lifesteal || 0) * 100).toFixed(1)}%`],
+            ['Robo de maná', `${((m.manasteal || 0) * 100).toFixed(1)}%`],
+            ['Golpe aplastante · Heridas abiertas', `${pct(m.crushChance)} · ${pct(m.openWounds)}`],
             ['Hallazgo mágico', pct(m.magicFind)],
             ['Oro extra', pct(m.goldFind)]
         ]
@@ -576,6 +590,65 @@ export class RpgUI {
         return `<div class="rpg-cols two"><section><h3>${TXT.statPoints}: <b class="${rpg.statPoints ? 'rpg-hot' : ''}">${rpg.statPoints}</b></h3>${rows}
             <p class="rpg-hint">Cada nivel: ${RPG.STAT_POINTS_PER_LEVEL} puntos de atributo y ${RPG.SKILL_POINTS_PER_LEVEL} de habilidad.</p></section>
             <section><h3>Estadísticas</h3>${lines}</section></div>`;
+    }
+
+    /**
+     * 0.77: qué da cada atributo, cuánto por punto, el valor de ahora, con los puntos libres
+     * y el máximo (nivel 99 con todos los puntos en ese atributo, sin objetos nuevos).
+     */
+    _attrDetail() {
+        const rpg = this.rpg;
+        const p = rpg.player;
+        const m = rpg.mods;
+        const c = D2CLASS[rpg.classId];
+        const lvl = rpg.level;
+        const free = rpg.statPoints;
+        const maxPts = RPG.STAT_POINTS_PER_LEVEL * (MAX_LVL - 1);
+        const spent = (k) => rpg.alloc[k] || 0;
+        const at = (k, add) => ({ ...rpg.attrs, [k]: rpg.attrs[k] + add });
+        const pools = (attrs, level = lvl) => d2Pools(rpg.classId, level, attrs);
+        const cur = pools(rpg.attrs);
+        const extraLife = p.maxHp - cur.life; // objetos y pasivas
+        const extraMana = p.maxMana - cur.mana;
+        const lifeAt = (attrs, level) => Math.round(pools(attrs, level).life + extraLife);
+        const manaAt = (attrs, level) => Math.round(pools(attrs, level).mana + extraMana);
+        const regenAt = (attrs, level) => manaRegenRate(rpg.classId, manaAt(attrs, level), attrs.ene, m.manaRegenPct || 0).toFixed(2);
+        const maxAdd = (k) => maxPts - spent(k);
+        const pc = (v) => `${Math.round(v * 100)} %`;
+        const strPct = (add) => pc((m.physPct || 0) + add * 0.01);
+        const dexPct = (add) => pc((m.dexPct || 0) + add * 0.01);
+        const ar = (add, level = lvl) => Math.round(playerAR({ ...rpg, attrs: at('dex', add) }, level));
+        const def = (add, level = lvl) => Math.round(playerDefense({ ...rpg, attrs: at('dex', add) }, level));
+        const lifePer = c.lifeVit * D2.LIFE_SCALE;
+        return {
+            str: {
+                gives: ['+1 % de daño cuerpo a cuerpo por punto', 'Necesaria para llevar armas y armaduras pesadas'],
+                now: `+${strPct(0)} daño cuerpo a cuerpo`,
+                free: `+${strPct(free)}`,
+                max: `+${strPct(maxAdd('str'))}`
+            },
+            dex: {
+                gives: ['+1 % de daño con arcos y jabalinas, +5 de índice de ataque y +¼ de defensa por punto', 'Sube el bloqueo con escudo'],
+                now: `+${dexPct(0)} daño a distancia · ataque ${ar(0)} · defensa ${def(0)}`,
+                free: `+${dexPct(free)} · ataque ${ar(free)} · defensa ${def(free)}`,
+                max: `+${dexPct(maxAdd('dex'))} · ataque ${ar(maxAdd('dex'), MAX_LVL)} · defensa ${def(maxAdd('dex'), MAX_LVL)}`
+            },
+            vit: {
+                gives: [`+${lifePer} de vida por punto (${c.lifeVit} de D2 ×${D2.LIFE_SCALE} por las hordas)`, `+${c.lifeLvl * D2.LIFE_SCALE} de vida por nivel`],
+                now: `${Math.round(p.maxHp)} de vida`,
+                free: `${lifeAt(at('vit', free), lvl)} de vida`,
+                max: `${lifeAt(at('vit', maxAdd('vit')), MAX_LVL)} de vida`
+            },
+            ene: {
+                gives: [
+                    `+${c.manaEne} de maná por punto y +1 % de regeneración de maná por punto`,
+                    `Tu clase llena la barra de maná en ${D2.MANA_REGEN_SECONDS[rpg.classId]} s (más maná = más maná por segundo)`
+                ],
+                now: `${Math.round(p.maxMana)} de maná · ${regenAt(rpg.attrs, lvl)}/s`,
+                free: `${manaAt(at('ene', free), lvl)} de maná · ${regenAt(at('ene', free), lvl)}/s`,
+                max: `${manaAt(at('ene', maxAdd('ene')), MAX_LVL)} de maná · ${regenAt(at('ene', maxAdd('ene')), MAX_LVL)}/s`
+            }
+        };
     }
 
     _skillsHtml() {

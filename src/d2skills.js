@@ -457,6 +457,8 @@ export function castSkill(game, key, L, origin = null) {
     const fromHero = !origin;
     // coste real de D2 (skills.txt); las auras y pasivas no pasan por aquí
     const mana = manaCost(key, L) ?? (db.mana ? db.mana * (1 + (L - 1) * 0.05) : 0);
+    // sin maná no se busca objetivo (se comprueba antes: ahorra trabajo cada fotograma)
+    if (fromHero && mana && p.maxMana > 0 && p.mana < mana) return 'nomana';
     const range = db.range || 480;
     const needsTarget = ['proj', 'chain', 'strike', 'rain', 'zone', 'curse', 'sentry'].includes(db.k);
     const target = nearestEnemy(game, o.x, o.y, db.k === 'strike' ? (db.range || 100) + 30 : range * p.getAreaMult());
@@ -465,7 +467,6 @@ export function castSkill(game, key, L, origin = null) {
     if (db.k === 'curse' && target && target.st?.curseT > 1.5) return false;
     // explosiones de cadáveres solo si hay enemigos cerca de algún cadáver
     if (db.k === 'blast' && db.corpses && !game.corpses.some((c) => !c.raised && game.spatial.queryRect(c.x, c.y, 90).length)) return false;
-    if (fromHero && mana && p.maxMana > 0 && p.mana < mana) return 'nomana';
     const ok = runSkill(game, key, L, db, o, target, fromHero);
     // el maná solo se gasta si la habilidad hizo algo
     if (ok && fromHero && mana && p.maxMana > 0) p.mana -= mana;

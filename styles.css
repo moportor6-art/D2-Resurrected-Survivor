@@ -2363,8 +2363,11 @@ body {
     z-index: 80;
 }
 .d2confirm-card {
-    width: min(420px, 90%);
+    width: min(520px, 92%);
     text-align: center;
+    background: rgba(0, 0, 0, 0.6) !important;
+    border: 0 !important;
+    box-shadow: none !important;
 }
 .d2confirm-text {
     font-size: 15px;
@@ -2375,6 +2378,136 @@ body {
 .d2confirm-buttons {
     gap: 28px;
 }
-.d2confirm-buttons .btn {
+.d2confirm-buttons button {
     min-width: 120px;
+    background: none;
+    border: 0;
+    padding: 6px 10px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.d2confirm-buttons button:active {
+    filter: brightness(1.4);
+}
+.d2confirm .d2opts-title {
+    display: flex;
+    justify-content: center;
+}
+
+/* 0.77: menú de Esc y opciones como en D2 (fuente font42 y pentagramas) */
+#pauseMenu.d2 {
+    background: rgba(0, 0, 0, 0.72);
+}
+#pauseMenu.d2 > .overlay-card {
+    display: none;
+}
+.d2esc {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.d2esc-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: min(4.5vh, 26px);
+}
+.d2esc-item {
+    background: none;
+    border: 0;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+.d2txt {
+    display: inline-flex;
+    align-items: center;
+    color: #c7b377;
+    font-family: Georgia, serif;
+    letter-spacing: 2px;
+    pointer-events: none;
+}
+#gameContainer .d2txt canvas,
+#gameContainer canvas.d2pent,
+.d2txt canvas,
+canvas.d2pent {
+    display: inline-block;
+    background: transparent;
+    border: 0;
+    image-rendering: auto;
+    pointer-events: none;
+}
+.d2opts {
+    background: rgba(0, 0, 0, 0.94);
+}
+.d2opts .d2opts-card {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    width: min(640px, 96%);
+}
+.d2opts .d2opts-title {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 6px;
+}
+.d2opts .d2opts-row {
+    grid-template-columns: 1fr 30px minmax(150px, 210px) 30px;
+    background: none;
+    border-bottom: 0;
+    padding: 1px 4px;
+}
+.d2opts .d2opts-value {
+    display: flex;
+    justify-content: center;
+    filter: brightness(1.25);
+}
+.d2opts .d2opts-arrow {
+    background: none;
+    border: 0;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+}
+.d2opts .d2opts-arrow:active {
+    background: rgba(120, 90, 40, 0.25);
+}
+.d2opts .d2opts-close {
+    background: none;
+    border: 0;
+    padding: 6px 18px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.d2opts .d2opts-close:active {
+    filter: brightness(1.4);
+}
+
+/* 0.77: qué da cada atributo */
+.rpg-attr-gives {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    color: #b9ab84;
+    line-height: 1.3;
+}
+.rpg-attr-range {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    font-size: 11px;
+    color: #8f8466;
+    margin-top: 2px;
+}
+.rpg-attr-range b {
+    color: #e6d39a;
+    font-weight: normal;
 }

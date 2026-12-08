@@ -12,6 +12,10 @@ export const D2 = {
     // D2 regenera el maná completo en 120 s; en un survivor se lanza mucho
     // más a menudo, así que se acelera manteniendo la dependencia de Energía.
     MANA_REGEN_FULL_SECONDS: 70, // D2 ~120 s; más lento que antes para que la Energía importe
+    // 0.77: los magos regeneran antes (aquí se lanza mucho más que en D2): segundos para llenar la barra
+    MANA_REGEN_SECONDS: { sorceress: 45, necromancer: 50, druid: 55, assassin: 60, amazon: 65, paladin: 65, barbarian: 70 },
+    // 0.77: cada punto de Energía por encima del inicial da además +1 % de regeneración de maná
+    ENE_REGEN_PER_POINT: 0.01,
     POTION_DURATION: 2.5, // la vida/maná de una poción entra poco a poco
     AUTO_PREFS_KEY: 'd2rs_auto_v1'
 };
@@ -144,4 +148,15 @@ export function saveAutoPrefs(p) {
     } catch {
         /* sin almacenamiento */
     }
+}
+
+/**
+ * 0.77: maná por segundo. Como en D2 depende del maná máximo (más maná, más regeneración),
+ * pero cada clase llena la barra en un tiempo distinto (magos antes) y la Energía suma +1 % por punto.
+ */
+export function manaRegenRate(classId, maxMana, ene, regenPct = 0) {
+    const secs = D2.MANA_REGEN_SECONDS[classId] || D2.MANA_REGEN_FULL_SECONDS;
+    const base = D2CLASS[classId]?.base.ene ?? ene;
+    const fromEne = Math.max(0, ene - base) * D2.ENE_REGEN_PER_POINT;
+    return (maxMana / secs) * (1 + regenPct + fromEne);
 }

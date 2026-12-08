@@ -151,6 +151,24 @@ export function loadSprite(kind, tok) {
     return p;
 }
 
+/**
+ * 0.76.1: cambia entre sprites clásicos y escalados SIN recargar la página (antes, al aceptar,
+ * el juego se recargaba y te sacaba de la partida). Vuelve a cargar todo lo que ya estaba cargado.
+ */
+export function swapSpriteSet(set) {
+    const prev = SPRITE_SET;
+    setSpriteSet(set);
+    if (prev === SPRITE_SET) return Promise.resolve();
+    const keys = [...sprites.keys(), ...loading.keys()].filter((k) => SETS.has(k.split('/')[0]));
+    const uniq = [...new Set(keys)];
+    for (const k of uniq) {
+        sprites.delete(k);
+        loading.delete(k);
+    }
+    tintCache.clear();
+    return Promise.allSettled(uniq.map((k) => loadSprite(...k.split('/'))));
+}
+
 export function getSprite(kind, tok) {
     return sprites.get(`${kind}/${tok}`) || null;
 }

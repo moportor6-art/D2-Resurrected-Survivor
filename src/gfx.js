@@ -5,6 +5,9 @@
  *  Baja / Media / Alta → sprites ORIGINALES de D2.
  *  Ultra              → sprites mejorados con IA (hojas pequeñas, estable).
  */
+import { d2Label } from './d2menu.js';
+import { safeTap } from './d2confirm.js';
+
 const KEY = 'd2rs_gfx_v1';
 
 export const PRESETS = {
@@ -112,14 +115,17 @@ export class OptionsPanel {
     _build() {
         const el = document.createElement('div');
         el.className = 'd2opts';
+        // 0.77: con la fuente de los menús de D2; «Menú anterior» abajo (nunca encima de «Salir»)
         el.innerHTML = `<div class="d2opts-card">
-            <div class="d2opts-title">${this.cfg.title}</div>
+            <div class="d2opts-title"></div>
             <div class="d2opts-rows"></div>
             <div class="d2opts-note"></div>
-            <div class="d2opts-buttons"><button class="btn primary d2opts-close">Aceptar</button></div>
+            <div class="d2opts-buttons"><button class="d2opts-close" type="button"></button></div>
         </div>`;
+        el.querySelector('.d2opts-title').appendChild(d2Label(this.cfg.title, 30));
+        el.querySelector('.d2opts-close').appendChild(d2Label('Menú anterior', 28));
         el.addEventListener('pointerdown', (e) => e.stopPropagation());
-        el.querySelector('.d2opts-close').addEventListener('click', () => this.close());
+        safeTap(el.querySelector('.d2opts-close'), () => this.close());
         (document.getElementById('gameContainer') || document.body).appendChild(el);
         this.el = el;
     }
@@ -132,20 +138,25 @@ export class OptionsPanel {
             const row = document.createElement('div');
             row.className = 'd2opts-row';
             const val = opts.find(([v]) => v === cur[key]) || opts[0];
-            row.innerHTML = `<span class="d2opts-label">${label}</span>
-                <button class="d2opts-arrow" data-d="-1">◀</button>
-                <span class="d2opts-value">${val[1]}</span>
-                <button class="d2opts-arrow" data-d="1">▶</button>`;
-            row.querySelectorAll('.d2opts-arrow').forEach((b) =>
-                b.addEventListener('click', () => {
-                    const now = this.cfg.get();
-                    const i = Math.max(0, opts.findIndex(([v]) => v === now[key]));
-                    const n = opts[(i + Number(b.dataset.d) + opts.length) % opts.length][0];
-                    this.cfg.change(key, n, this);
-                    this.game.sfx?.play('button', 0.4);
-                    this._fill();
-                })
-            );
+            row.innerHTML = `<span class="d2opts-label"></span>
+                <button class="d2opts-arrow" data-d="-1" type="button"></button>
+                <span class="d2opts-value"></span>
+                <button class="d2opts-arrow" data-d="1" type="button"></button>`;
+            row.querySelector('.d2opts-label').appendChild(d2Label(label, 19));
+            row.querySelector('.d2opts-value').appendChild(d2Label(val[1], 19, 'val'));
+            const [prev, next] = row.querySelectorAll('.d2opts-arrow');
+            prev.appendChild(d2Label('<', 26));
+            next.appendChild(d2Label('>', 26));
+            const step = (d) => {
+                const now = this.cfg.get();
+                const i = Math.max(0, opts.findIndex(([v]) => v === now[key]));
+                const n = opts[(i + d + opts.length) % opts.length][0];
+                this.cfg.change(key, n, this);
+                this.game.sfx?.play('button', 0.4);
+                this._fill();
+            };
+            safeTap(prev, () => step(-1));
+            safeTap(next, () => step(1));
             rows.appendChild(row);
         }
         this.el.querySelector('.d2opts-note').textContent = this.cfg.note?.(this) || '';
@@ -155,17 +166,23 @@ export class OptionsPanel {
 export class GfxPanel extends OptionsPanel {
     constructor(game) {
         super(game, {
-            title: 'OPCIONES GRÁFICAS',
+            title: 'OPCIONES DE VÍDEO',
             rows: ROWS,
             get: () => cur,
             onOpen: (pn) => {
                 pn._spritesAtOpen = pn._spritesAtOpen ?? cur.sprites;
             },
             onClose: (pn) => {
-                if (cur.sprites !== pn._spritesAtOpen) location.reload(); // cambiar sprites recarga los recursos
+                // 0.76.1: antes se recargaba la página y te sacaba de la partida; ahora se cambian en caliente
+                if (cur.sprites !== pn._spritesAtOpen) game.swapSprites?.(cur.sprites);
+                pn._spritesAtOpen = cur.sprites;
             },
             note: (pn) =>
-                cur.sprites !== pn._spritesAtOpen ? 'Cambiar los sprites recarga el juego al aceptar.' : cur.preset === 'ultra' ? 'Ultra usa los sprites mejorados con IA.' : '',
+                cur.sprites !== pn._spritesAtOpen
+                    ? 'Los sprites se cambian al aceptar, sin salir de la partida (el suelo, en la siguiente).'
+                    : cur.preset === 'ultra'
+                      ? 'Ultra usa los sprites mejorados con IA.'
+                      : '',
             change: (key, v) => {
                 if (key === 'preset') {
                     if (v !== 'custom') GFX.set({ preset: v, ...PRESETS[v] });
