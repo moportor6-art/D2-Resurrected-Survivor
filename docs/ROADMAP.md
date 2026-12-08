@@ -208,8 +208,8 @@ escalado en cada fotograma, lienzo a 2x).
 
 **Para que el inventario no se llene**
 - ❌ **Mochila al triple**: de 10×4 a **10×12** (120 casillas). Solo la rejilla de la mochila se desplaza (scroll vertical
-  con el dedo, se ven 4 filas a la vez con una barra al lado); el muñeco, el detalle y el alijo siguen fijos. Los
-  objetos no cruzan el corte entre bloques de 4 filas solo si hace falta; las partidas guardadas se reacomodan solas
+  con el dedo, se ven 4 filas a la vez con una barra al lado); el muñeco, el detalle y el alijo siguen fijos. Un
+  objeto grande puede quedar en cualquier fila (no hay cortes); las partidas guardadas se reacomodan solas
 - ❌ **Filtro de recogida** (menú de pausa, como el de pociones): qué se recoge automáticamente — únicos, conjuntos,
   raros, runas, talismanes, joyas, objetos con ranuras, mágicos, normales — por rareza
 - ❌ **Auto-vender basura**: lo que el filtro no quiere se convierte en oro al tocarlo (con su precio de venta), así
