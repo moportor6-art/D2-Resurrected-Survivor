@@ -1646,3 +1646,46 @@ body {
 .special-skill-btn {
     display: none !important;
 }
+
+/* Actualizador ------------------------------------------------------ */
+.d2-updater {
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.7);
+}
+.d2-updater-card {
+    max-width: 640px;
+    text-align: left;
+}
+.d2-updater-card h2 {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    color: #c8a85a;
+    margin: 0 0 12px;
+    text-align: center;
+}
+.d2-updater-line {
+    color: #d8c9a3;
+    font-size: 14px;
+    margin: 4px 0;
+    word-break: break-word;
+}
+.d2-updater-bar {
+    height: 14px;
+    margin: 14px 0 6px;
+    border: 1px solid #5a4520;
+    background: #0b0906;
+}
+.d2-updater-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(#d8b860, #8c6a22);
+    transition: width 0.15s;
+}
+.d2-updater-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}

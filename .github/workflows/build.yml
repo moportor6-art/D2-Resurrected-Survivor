@@ -39,6 +39,10 @@ jobs:
           # horizontal y pantalla completa
           sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           python3 tools/android-fullscreen.py android
+          # número de versión de la APK (Android la reconoce como más nueva)
+          VER=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
           npx cap sync android
       - name: Compilar APK
         run: |
@@ -54,11 +58,6 @@ jobs:
         with:
           name: android-apk
           path: out/*.apk
-      - name: Publicar en Releases
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: out/*.apk
 
   windows:
     name: EXE Windows
@@ -80,10 +79,28 @@ jobs:
           path: |
             dist/*.exe
             dist/*.zip
-      - name: Publicar en Releases
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+
+  release:
+    name: Publicar en Releases
+    needs: [android, windows]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          files: |
-            dist/*.exe
-            dist/*.zip
+          path: out
+      - name: Crear o actualizar la versión
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          TAG="v$VER"
+          { echo "Fangame sin ánimo de lucro (sin anuncios ni donaciones)."; echo; echo "Cambios:"; sed 's/^/- /' update/notes.txt 2>/dev/null; echo; echo "Android: instala la APK. Windows: ejecuta el EXE portátil."; echo "Desde la app, el actualizador descarga solo lo que cambia."; } > notes.md
+          FILES=$(find out -type f \( -name '*.apk' -o -name '*.exe' \))
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" $FILES --title "$VER" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          fi

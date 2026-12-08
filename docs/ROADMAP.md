@@ -77,6 +77,12 @@ Leyenda: ✅ hecho · ❌ pendiente
 - ❌ Auto-aprender habilidades → pasa a la 0.3 con el árbol original
 - ❌ Iconos de habilidad en las casillas izquierda/derecha del panel → 0.3
 
+### 0.2.1 · Arreglos ✅
+- ✅ Globos de vida y maná completos, sobre el cuenco, y se vacían de arriba abajo como en D2
+- ✅ Actualizador propio: avisa, muestra cambios y tamaño, descarga solo los archivos que cambian (Windows y Android) y abre Releases si hace falta la app nueva
+- ✅ Releases automáticas en GitHub con la APK y el EXE en cada versión
+- ✅ La APK lleva número de versión (Android la reconoce como más nueva)
+
 ### Pendiente
 - ❌ 0.3 Habilidades · ❌ 0.4 Acto I · ❌ 0.5 Botín · ❌ 0.6 Menús · ❌ 0.7 Survivor completo
 - ❌ 0.8–0.95 Historia · ❌ Cinemáticas · ❌ 1.0

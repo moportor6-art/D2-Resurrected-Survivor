@@ -31,6 +31,7 @@ import { D2CLASS, devastateStats } from './d2data.js';
 import { D2Fx } from './d2combat.js';
 import { D2Hud } from './d2hud.js';
 import { D2Sfx } from './d2audio.js';
+import { Updater } from './updater.js';
 import { CLASSES, RPG } from './rpg-data.js';
 import { rollDrops } from './rpg-items.js';
 import { LootDrop, RpgState, loadClassPref } from './rpg.js';
@@ -194,6 +195,10 @@ export class Game {
             a.startMusic = () => {};
         }
         this._installHudInput();
+        // Actualizador propio: consulta GitHub al abrir el juego (sin molestar si no hay nada)
+        this.updater = new Updater();
+        setTimeout(() => this.updater.check({ silent: true }), 2500);
+        document.getElementById('btnUpdate')?.addEventListener('click', () => this.updater.check({ silent: false }));
         const unlockSfx = () => this.sfx.unlock();
         window.addEventListener('pointerdown', unlockSfx);
         window.addEventListener('keydown', unlockSfx);

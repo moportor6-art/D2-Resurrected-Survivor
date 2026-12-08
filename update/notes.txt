@@ -1,0 +1,3 @@
+Globos de vida y maná corregidos: ahora se ven completos y se vacían de arriba abajo como en D2.
+Actualizador propio: descarga solo los archivos que cambian, con aviso, tamaño y progreso.
+Las versiones se publican solas en Releases de GitHub (APK y EXE).

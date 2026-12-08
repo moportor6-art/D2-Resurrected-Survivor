@@ -17,6 +17,9 @@ const PANEL_W = 704;
 const PANEL_H = 130; // incluye el hueco de los globos sobre la piedra
 const X0 = (W - PANEL_W * S) / 2;
 const ORDER = [0, 1, 2, 3, 4, 5];
+const GLOBE_TOP = 46; // centro del cuenco en y=86 (natural), globo de 80 px
+const GLOBE_L = 35;
+const GLOBE_R = 593.5;
 const XS = [0, 117, 245, 373, 501, 587];
 
 /** Natural -> canvas */
@@ -147,13 +150,16 @@ export class D2Hud {
         ctx.globalAlpha = prev;
     }
 
-    /** Globo de vida/maná lleno de abajo arriba según pct. */
+    /**
+     * Globo de vida/maná lleno de abajo arriba según pct. Se dibuja SOBRE el
+     * panel, centrado en el cuenco gris (que es la mitad vacía del globo).
+     */
     _globe(ctx, frame, nx, pct) {
         const im = this.img[`globe_${frame}`];
         if (!im) return;
         const size = 80 * S;
         const x = cx(nx);
-        const yTop = cy(PANEL_H - 14) - size;
+        const yTop = cy(GLOBE_TOP);
         const p = Math.max(0, Math.min(1, pct));
         const sh = im.height * p;
         if (sh <= 0) return;
@@ -167,21 +173,20 @@ export class D2Hud {
         const rpg = game.rpg;
         ctx.save();
         ctx.imageSmoothingEnabled = true;
-        // globos detrás del panel
-        this._globe(ctx, p.poisoned ? 2 : 0, 35, p.hp / p.maxHp);
-        this._globe(ctx, 1, 594, p.maxMana ? p.mana / p.maxMana : 0);
         // panel
         ORDER.forEach((f, i) => this._draw(ctx, `ctrlpnl_${f}`, XS[i], PANEL_H));
-        // brillo del cristal
-        this._draw(ctx, 'overlap_0', 33, PANEL_H - 6, 0.9);
-        this._draw(ctx, 'overlap_1', 593, PANEL_H - 6, 0.9);
+        // globos encima del cuenco + brillo del cristal
+        this._globe(ctx, p.poisoned ? 2 : 0, GLOBE_L, p.hp / p.maxHp);
+        this._globe(ctx, 1, GLOBE_R, p.maxMana ? p.mana / p.maxMana : 0);
+        this._draw(ctx, 'overlap_0', GLOBE_L - 1, GLOBE_TOP - 4 + 88, 0.9);
+        this._draw(ctx, 'overlap_1', GLOBE_R - 1, GLOBE_TOP - 4 + 88, 0.9);
 
         // textos de vida y maná sobre los globos
-        this.text(ctx, `Vida: ${Math.ceil(p.hp)}/${Math.round(p.maxHp)}`, cx(75), cy(28), {
+        this.text(ctx, `Vida: ${Math.ceil(p.hp)}/${Math.round(p.maxHp)}`, cx(75), cy(32), {
             align: 'center', color: '#f0e6d2', scale: 1.4
         });
         if (p.maxMana) {
-            this.text(ctx, `Maná: ${Math.floor(p.mana)}/${Math.round(p.maxMana)}`, cx(634), cy(28), {
+            this.text(ctx, `Maná: ${Math.floor(p.mana)}/${Math.round(p.maxMana)}`, cx(633), cy(32), {
                 align: 'center', color: '#f0e6d2', scale: 1.4
             });
         }

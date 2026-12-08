@@ -1,7 +1,7 @@
 {
     "name": "d2-resurrected-survivor",
     "productName": "D2 Resurrected Survivor",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Fangame sin ánimo de lucro: Diablo II + Vampire Survivors. Android y Windows.",
     "main": "electron/main.js",
     "private": true,
@@ -13,14 +13,17 @@
         "electron": "npm run build:web && electron .",
         "dist:win": "npm run build:web && electron-builder --win portable zip --x64",
         "android:sync": "npm run build:web && npx cap sync android",
-        "test": "node --test test/*.test.js"
+        "test": "node --test test/*.test.js",
+        "manifest": "node tools/make-manifest.js"
     },
     "devDependencies": {
         "@capacitor/android": "^7.0.0",
         "@capacitor/cli": "^7.0.0",
         "@capacitor/core": "^7.0.0",
         "electron": "^33.0.0",
-        "electron-builder": "^25.1.8"
+        "electron-builder": "^25.1.8",
+        "@capacitor/filesystem": "^7.0.0",
+        "@capacitor/browser": "^7.0.0"
     },
     "build": {
         "appId": "com.moportor6.d2survivor",
@@ -29,6 +32,7 @@
         "files": [
             "electron/**",
             "www/**",
+            "resources/icon.ico",
             "package.json"
         ],
         "directories": {
@@ -37,5 +41,6 @@
         "win": {
             "icon": "resources/icon.ico"
         }
-    }
+    },
+    "nativeVersion": 2
 }
