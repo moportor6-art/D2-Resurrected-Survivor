@@ -2014,7 +2014,7 @@ body {
 }
 .d2path-list {
     display: grid;
-    grid-template-columns: 1fr 1fr 0.7fr;
+    grid-template-columns: repeat(var(--paths, 2), 1fr) 0.7fr;
     gap: 10px;
 }
 .d2path-opt {
@@ -2071,7 +2071,7 @@ body {
 }
 @media (max-height: 500px) {
     .d2path-list {
-        grid-template-columns: 1fr 1fr 0.6fr;
+        grid-template-columns: repeat(var(--paths, 2), 1fr) 0.6fr;
     }
     .d2path-desc {
         font-size: 11px;
@@ -2774,4 +2774,14 @@ canvas.d2pent {
 .d2grid .rpg-cell.d2item.sel,
 .d2paper .rpg-cell.d2item.sel {
     box-shadow: inset 0 0 0 2px #c7b377;
+}
+/* 0.8.1: candado en los objetos */
+.rpg-lock {
+    position: absolute;
+    right: 1px;
+    top: 0;
+    font-size: 10px;
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 0 1px #000);
 }

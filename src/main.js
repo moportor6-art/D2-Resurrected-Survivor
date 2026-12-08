@@ -1296,6 +1296,12 @@ export class Game {
     }
 
     togglePause() {
+        // 0.8.1: con una ventana de opciones abierta (vídeo, sonido…) Esc la cierra y el juego SIGUE en pausa.
+        // Antes reanudaba la partida con la ventana delante: te atacaban sin poder jugar.
+        if (confirmOpen()) return;
+        const panel = this._panels().find((pnl) => pnl?.isOpen);
+        if (panel) return panel.close();
+        if (this.state === GameState.PAUSED && this.escMenu && this.escMenu.page !== 'main') return this.escMenu.show('main');
         if (this.tree?.isOpen) {
             this.tree.close();
             return;

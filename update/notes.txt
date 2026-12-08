@@ -1,5 +1,5 @@
-Menú principal de Diablo II: fondo de Lord of Destruction, logo en llamas y botones de piedra. Todo lo de antes sigue ahí (diario, speedrun, logros, repetición…) en sus submenús.
-Personajes con nombre como en D2: crea, borra y elige personaje. Al crearlo, las 7 clases esperan junto a la hoguera con sus animaciones originales reescaladas con IA.
-Guardar y salir: el menú de Esc guarda la partida en curso y al elegir el personaje continúas donde la dejaste.
-Opciones como D2: Sonido, Vídeo, Automapa (minimapa en una esquina) y Configurar controles.
-Inventario, alijo, cubo y Mercader con los gráficos originales de D2.
+Menús a pantalla completa en PC y móvil: el fondo llena todo el ancho y Salir/Aceptar van a los bordes.
+Esc con una ventana de opciones abierta (vídeo, sonido…) la cierra y el juego sigue en pausa (antes la partida seguía y te atacaban).
+Nigromante: los Dientes salen en abanico como en D2 y hay un camino nuevo, Huesos (Dientes, Lanza y Espíritu de hueso).
+Candado en los objetos: lo que tiene 🔒 no se vende con «Vender todo» ni con la auto-venta.
+Druida: la Fisura abre grietas de lava en el suelo (antes caía un volcán del cielo).

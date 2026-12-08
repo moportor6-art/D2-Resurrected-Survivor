@@ -72,6 +72,7 @@ const PATH_GEAR = {
     frenzy: { weapon: 'short_sword', shield: 'short_sword' },
     summoner: { weapon: 'wand', shield: 'preserved_head' },
     poisonnova: { weapon: 'wand', shield: 'preserved_head' },
+    bone: { weapon: 'wand', shield: 'preserved_head' },
     hammerdin: { weapon: 'scepter', shield: 'targe' },
     smiter: { weapon: 'short_sword', shield: 'targe' },
     blizzard: { weapon: 'eagle_orb' },
@@ -963,7 +964,7 @@ export class RpgState {
         let gold = 0;
         let n = 0;
         this.bag.forEach((it, i) => {
-            if (!it || it.kind === 'potion' || it.kind === 'cube') return;
+            if (!it || it.kind === 'potion' || it.kind === 'cube' || it.locked) return; // 0.8.1: con candado no se vende
             if (keepSpecial) {
                 if (it.rarity === 'unique' || it.rarity === 'set' || it.kind === 'rune' || it.kind === 'gem' || it.slot === 'jewel' || it.slot === 'charm') return;
             }
@@ -986,9 +987,21 @@ export class RpgState {
         return it;
     }
 
+    /** 0.8.1: candado: «Vender todo», vender y la auto-venta no tocan el objeto. */
+    toggleLock(loc, key) {
+        const it = this.getAt(loc, key);
+        if (!it || it.kind === 'potion') return { ok: false, reason: 'No se puede bloquear' };
+        it.locked = !it.locked;
+        if (!it.locked) delete it.locked;
+        this._persist(loc);
+        this.version++;
+        return { ok: true, locked: !!it.locked };
+    }
+
     sell(loc, key) {
         const it = this.getAt(loc, key);
         if (!it) return { ok: false, reason: 'Vacío' };
+        if (it.locked) return { ok: false, reason: 'Tiene candado: quítaselo para venderlo' };
         const price = sellPrice(it);
         this.take(loc, key);
         this.gold += price;
@@ -1406,6 +1419,7 @@ export class LootDrop {
         if (this._decVer === lootPrefsVersion) return;
         this._decVer = lootPrefsVersion;
         this.decision = this.manual ? 'leave' : game.rpg ? lootDecision(game.rpg, this.payload) : 'pick';
+        if (this.payload.locked && this.decision === 'sell') this.decision = 'pick'; // 0.8.1: con candado nunca se auto-vende
     }
 
     update(dt, game) {

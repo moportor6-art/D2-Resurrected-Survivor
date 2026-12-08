@@ -18,6 +18,7 @@
  *   passive pasiva (mods por nivel)
  *   blocked teletransporte/salto: no disponible en un survivor
  *
+ * arc: abanico total en grados (0.8.1): los proyectiles se reparten en ese cono, como en D2.
  * dmg: [base, por nivel]. el: fire|cold|ltng|pois|mag|phys.
  * Los proyectiles (mis/hit/zone/emit) usan nombres de missiles.txt.
  */
@@ -83,7 +84,7 @@ export const SKILL_DB = {
     'Chilling Armor': P({ armor: [8, 2.5], dmgReduction: [0.02, 0.005] }),
 
     // ------------------------------------------------------------ NIGROMANTE
-    'Teeth': { k: 'proj', mis: 'teeth', el: 'mag', dmg: [6, 1.5], mana: 1.5, cd: 1.0, speed: 520, count: [3, 1], countCap: 24, spread: 7, sfx: 'teeth', essence: true },
+    'Teeth': { k: 'proj', mis: 'teeth', el: 'mag', dmg: [6, 1.5], mana: 1.5, cd: 1.0, speed: 520, count: [3, 1], countCap: 24, arc: 40, sfx: 'teeth', essence: true },
     'Bone Spear': { k: 'proj', mis: 'bonespear', hit: 'bonespearexplode', el: 'mag', dmg: [24, 8], mana: 2.5, cd: 1.1, speed: 700, pierce: true, sfx: 'teeth' },
     'Bone Spirit': { k: 'proj', mis: 'bonespirit', el: 'mag', dmg: [40, 12], mana: 4, cd: 1.6, speed: 420, homing: true, sfx: 'teeth' },
     'Poison Dagger': { k: 'strike', el: 'pois', mult: [1.0, 0.05], cd: 0.8, mana: 1, range: 95, poison: [12, 4], sfx: 'swing' },
@@ -180,7 +181,8 @@ export const SKILL_DB = {
     'Firestorm': { k: 'proj', mis: 'firestormmaker', el: 'fire', dmg: [10, 4], mana: 2, cd: 1.2, speed: 380, count: [3, 0], spread: 10, pierce: true, range: 330, trail: 'firestorm', sfx: 'firecast' },
     'Molten Boulder': { k: 'proj', mis: 'moltenboulder', el: 'fire', dmg: [30, 9], mana: 4, cd: 1.8, speed: 260, pierce: true, knock: 50, range: 500, trail: 'firestorm', sfx: 'firecast' },
     'Arctic Blast': { k: 'proj', mis: 'arcticblast1', el: 'cold', dmg: [10, 4], mana: 2, cd: 0.7, speed: 420, count: [3, 0.2], spread: 10, pierce: true, range: 210, slow: 0.5, sfx: 'icebolt' },
-    'Eruption': { k: 'rain', mis: 'volcano', el: 'fire', dmg: [24, 8], mana: 5, cd: 2.6, radius: 50, shards: [6, 0.3], over: 1.5, sfx: 'firecast' },
+    // 0.8.1: Fisura como en D2: grietas en el suelo que escupen fuego (antes usaba el Volcán cayendo del cielo)
+    'Eruption': { k: 'rain', mark: 'eruptioncrack', hit: 'eruptionsmoke', el: 'fire', dmg: [24, 8], mana: 5, cd: 2.6, radius: 50, shards: [6, 0.3], over: 1.5, delay: 0.25, sfx: 'firecast' },
     'Cyclone Armor': P({ elemReduction: [0.12, 0.02] }),
     'Twister': { k: 'proj', mis: 'twister', el: 'phys', dmg: [12, 4], mana: 3, cd: 1.1, speed: 360, count: [3, 0], spread: 12, pierce: true, stun: 0.4, sfx: 'windcast' },
     'Volcano': { k: 'zone', zone: 'volcano', el: 'fire', dmg: [30, 9], mana: 6, cd: 4, zoneDur: 5, every: 0.6, radius: 90, sfx: 'firecast' },

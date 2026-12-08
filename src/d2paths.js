@@ -84,6 +84,18 @@ export const PATHS = {
             stats: { str: 0.12, dex: 0.13, vit: 0.5, ene: 0.25 },
             weapon: 'wand',
             support: ['Clay Golem', 'Decrepify', 'Bone Spear', 'Weaken']
+        },
+        {
+            // 0.8.1: la build clásica de huesos (Dientes era la habilidad de inicio y se quedaba en nivel 1)
+            id: 'bone',
+            name: 'Huesos',
+            desc: 'Dientes, Lanza y Espíritu de hueso: magia pura que atraviesa hordas y no falla, con Explosión de cadáver.',
+            actives: ['Teeth', 'Bone Spear', 'Bone Spirit', 'Corpse Explosion', 'Amplify Damage', 'Decrepify'],
+            passives: ['Bone Armor', 'Golem Mastery', 'Summon Resist', 'Skeleton Mastery'],
+            free: ['Bone Wall'],
+            stats: { str: 0.1, dex: 0.1, vit: 0.5, ene: 0.3 },
+            weapon: 'wand',
+            support: ['Clay Golem', 'Lower Resist', 'Weaken', 'Iron Maiden']
         }
     ],
     paladin: [
@@ -238,7 +250,7 @@ export function pathExcludes(pathId, key) {
 export const UNIVERSAL = {
     amazon: ['Magic Arrow', 'Jab', 'Critical Strike', 'Multiple Shot', 'Dodge', 'Poison Javelin'],
     sorceress: ['Charged Bolt', 'Warmth', 'Ice Bolt', 'Frost Nova', 'Static Field', 'Frozen Armor'],
-    necromancer: ['Amplify Damage', 'Skeleton Mastery', 'Corpse Explosion', 'Clay Golem', 'Bone Armor', 'Weaken'],
+    necromancer: ['Teeth', 'Amplify Damage', 'Skeleton Mastery', 'Corpse Explosion', 'Clay Golem', 'Bone Armor', 'Weaken'],
     paladin: ['Smite', 'Holy Bolt', 'Holy Fire', 'Sacrifice', 'Thorns'],
     barbarian: ['Bash', 'Sword Mastery', 'Howl', 'Double Swing', 'Shout'],
     druid: ['Firestorm', 'Raven', 'Molten Boulder', 'Arctic Blast', 'Oak Sage'],

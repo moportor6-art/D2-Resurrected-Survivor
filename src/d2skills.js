@@ -527,7 +527,8 @@ function fireProj(game, key, L, db, o, target, fromHero) {
     const dmg = skillDamage(game, key, L, lv(db.dmg, L));
     const oy = fromHero ? o.y - 30 : o.y - 20;
     let base = target ? Math.atan2(target.y - oy, target.x - o.x) : Math.random() * Math.PI * 2;
-    const spread = ((db.spread || 8) * Math.PI) / 180;
+    // 0.8.1: con `arc` el abanico total es fijo (pocos proyectiles bien separados, muchos en un cono denso)
+    const spread = ((db.arc && count > 1 ? db.arc / (count - 1) : db.spread || 8) * Math.PI) / 180;
     const range = (db.range || 480) * p.getAreaMult();
     if (db.lob && target) {
         game.d2Missiles.push(new SkillBomb(game, key, L, db, o.x, oy, target.x, target.y, dmg));

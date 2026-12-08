@@ -386,6 +386,10 @@ export class RpgUI {
                 this.sel = null;
                 return this._afterChange('');
             }
+            case 'lock': {
+                const r = rpg.toggleLock(this.sel.loc, this.sel.key);
+                return this._afterChange(r.ok ? (r.locked ? 'Con candado: «Vender todo» no lo venderá' : 'Candado quitado') : r.reason);
+            }
             case 'sell': {
                 const r = rpg.sell(this.sel.loc, this.sel.key);
                 if (r.ok) this.sel = null;
@@ -803,7 +807,7 @@ export class RpgUI {
         const ph = loc === 'equip' ? `<span class="rpg-ph">${SLOT_INFO[key].icon}</span>` : '';
         if (loc === 'belt') extra += ' d2beltcell';
         return `<button type="button" class="rpg-cell${it ? ' full' : ''}${sel}${tgt}${bad}${extra}" style="--rc:${rc};${style}" data-act="cell" data-loc="${loc}" data-key="${key}" aria-label="${it ? esc(it.name) : TXT.empty}">${
-            it ? this._icon(it) : ph
+            it ? this._icon(it) + (it.locked ? '<span class="rpg-lock" aria-label="con candado">🔒</span>' : '') : ph
         }</button>`;
     }
 
@@ -910,7 +914,7 @@ export class RpgUI {
             <h3>Vender</h3>
             <button type="button" class="rpg-shop-btn${this.confirmAct === 'sellall' ? ' warn' : ''}" data-act="sellall">💰 ${this.confirmAct === 'sellall' ? '¿Seguro? Toca otra vez' : 'Vender todo lo del inventario'}</button>
             <button type="button" class="rpg-shop-btn${this.confirmAct === 'sellkeep' ? ' warn' : ''}" data-act="sellkeep">💎 ${this.confirmAct === 'sellkeep' ? '¿Seguro? Toca otra vez' : 'Vender todo excepto únicos, conjuntos, hechizos, joyas y runas'}</button>
-            <p class="rpg-hint">Las pociones nunca se venden.</p>
+            <p class="rpg-hint">Las pociones y lo que tiene 🔒 candado nunca se venden (pon el candado desde el detalle del objeto).</p>
             <h3>Cargas</h3>
             <button type="button" class="rpg-shop-btn" data-act="recharge" ${rpg.rechargePrice() && rpg.gold >= rpg.rechargePrice() ? '' : 'disabled'}>🔋 Recargar las cargas de habilidad del equipo <b>${rpg.rechargePrice()}💰</b></button>
             <h3>Espacio</h3>
@@ -985,7 +989,8 @@ export class RpgUI {
                     buttons += b('stash', TXT.toStash);
                     if (rpg.cubeOwned) buttons += b('tocube', 'Al cubo');
                 } else buttons += b('unstash', TXT.toBag, 'primary');
-                if (s.loc !== 'belt') buttons += b('sell', `${TXT.sell} (+${sellPrice(it)}💰)`);
+                if (it.kind !== 'potion') buttons += b('lock', it.locked ? '🔓 Quitar candado' : '🔒 Candado');
+                if (s.loc !== 'belt' && !it.locked) buttons += b('sell', `${TXT.sell} (+${sellPrice(it)}💰)`);
                 if (s.loc === 'bag') buttons += b('drop', TXT.drop);
             }
         }

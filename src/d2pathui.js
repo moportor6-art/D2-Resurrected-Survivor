@@ -81,6 +81,8 @@ export class PathUI {
                 : 'Tu personaje ya domina lo básico. Elige cómo seguirá creciendo: se devuelven tus puntos y se reparten en el camino.'
         );
         const list = el('div', 'd2path-list', card);
+        // 0.8.1: una columna por camino (el Nigromante ya tiene 3) + la de «Libre», más estrecha
+        list.style.setProperty('--paths', String(pathsFor(cls).length || 2));
         for (const p of pathsFor(cls)) {
             const c = el('div', 'd2path-opt' + (rpg.path === p.id ? ' current' : ''), list);
             el('div', 'd2path-name', c, p.name.toUpperCase());

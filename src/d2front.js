@@ -176,19 +176,70 @@ export class D2Front {
         window.addEventListener('keydown', (e) => this._onKey(e));
     }
 
+    /**
+     * 0.8.1: pantalla completa. La escena de 800×600 se escala por la altura y queda centrada; lo que sobra a los
+     * lados (VW > 800) se rellena prolongando el fondo (ver _extBg). En pantallas más estrechas que 4:3 se ajusta al ancho.
+     */
     _fit() {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const k = Math.min(vw / W, vh / H);
+        const wide = vw / vh >= W / H;
+        const k = wide ? vh / H : vw / W;
+        const VW = wide ? Math.round(vw / k) : W;
+        const changed = VW !== this.VW;
         this.k = k;
+        this.VW = VW;
+        this.ox = (VW - W) / 2;
+        this.stage.style.width = VW + 'px';
+        this.canvas.style.width = VW + 'px';
         this.stage.style.transform = `translate(-50%, -50%) scale(${k})`;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const bk = Math.min(2, Math.max(1, k * dpr)); // nitidez sin pasarse de memoria
-        if (this.canvas.width !== Math.round(W * bk)) {
-            this.canvas.width = Math.round(W * bk);
+        if (this.canvas.width !== Math.round(VW * bk) || this.canvas.height !== Math.round(H * bk)) {
+            this.canvas.width = Math.round(VW * bk);
             this.canvas.height = Math.round(H * bk);
         }
         this.bk = bk;
+        if (changed && this.visible) this._layout();
+    }
+
+    /** Fondo prolongado a lo ancho: la escena en espejo a los lados, difuminada y oscurecida hacia el borde (una vez por tamaño). */
+    _extBg(key) {
+        const img = ASSETS?.img[ASSETS.meta.screens[key]];
+        if (!img) return null;
+        // la selección es la escena del menú con un marco encima: los lados salen del menú (sin copiar el marco)
+        const sideImg = (key === 'select' && ASSETS.img[ASSETS.meta.screens.menu]) || img;
+        const id = key + '|' + this.VW;
+        if (this._ext?.id === id) return this._ext.c;
+        const S = img.width / W;
+        const side = Math.ceil(this.ox * S);
+        const c = document.createElement('canvas');
+        c.width = img.width + side * 2;
+        c.height = img.height;
+        const g = c.getContext('2d');
+        g.drawImage(img, side, 0);
+        if (side > 0) {
+            // solo los 200 px exteriores (sin el texto «Expansion Set» ni el marco), estirados si hace falta
+            const strip = Math.min(side, Math.round(200 * S));
+            g.save();
+            g.filter = 'blur(5px)';
+            // izquierda: la franja izquierda en espejo
+            g.setTransform(-1, 0, 0, 1, side, 0);
+            g.drawImage(sideImg, 0, 0, strip, img.height, 0, 0, side, img.height);
+            // derecha: la franja derecha en espejo
+            g.setTransform(-1, 0, 0, 1, side * 2 + img.width, 0);
+            g.drawImage(sideImg, img.width - strip, 0, strip, img.height, 0, 0, side, img.height);
+            g.restore();
+            for (const [x0, x1] of [[side, 0], [side + img.width, c.width]]) {
+                const gr = g.createLinearGradient(x0, 0, x1, 0);
+                gr.addColorStop(0, 'rgba(0,0,0,0.25)');
+                gr.addColorStop(1, 'rgba(0,0,0,0.8)');
+                g.fillStyle = gr;
+                g.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), c.height);
+            }
+        }
+        this._ext = { id, c };
+        return c;
     }
 
     show() {
@@ -258,7 +309,9 @@ export class D2Front {
         this.layer.textContent = '';
         this.buttons = [];
         this.okBtn = null;
-        const add = (kind, x, y, label, fn, { enabled = true } = {}) => {
+        const ox = this.ox || 0;
+        // pin: 'l' / 'r' = pegado al borde de la pantalla (x es el margen), como en D2 Resurrected
+        const add = (kind, x, y, label, fn, { enabled = true, pin = '' } = {}) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'd2front-btn';
@@ -266,7 +319,9 @@ export class D2Front {
             const S = ASSETS?.meta.scale || 1;
             const w = im ? im.width / S : 272;
             const h = im ? im.height / S : 35;
-            Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+            if (pin === 'l') x -= ox;
+            else if (pin === 'r') x = W + ox - x - w;
+            Object.assign(b.style, { left: x + ox + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
             b.setAttribute('aria-label', label);
             b.disabled = !enabled;
             const rec = { kind, x, y, w, h, label, enabled, el: b };
@@ -329,8 +384,8 @@ export class D2Front {
             const list = loadChars();
             add('tall', 33, 468, 'CREAR PERSONAJE NUEVO', () => this.go('create'));
             add('tall', 433, 468, 'BORRAR PERSONAJE', () => this._askDelete(), { enabled: list.length > 0 });
-            add('medium', 33, 540, 'SALIR', () => this.go('main'));
-            add('medium', 627, 540, 'ACEPTAR', () => this._play(), { enabled: list.length > 0 });
+            add('medium', 33, 540, 'SALIR', () => this.go('main'), { pin: 'l' });
+            add('medium', 33, 540, 'ACEPTAR', () => this._play(), { enabled: list.length > 0, pin: 'r' });
             // casillas de la lista (tocar = marcar; tocar la marcada = jugar)
             const per = ROWS * 2;
             list.slice(this.page * per, this.page * per + per).forEach((c, j) => {
@@ -339,7 +394,7 @@ export class D2Front {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'd2front-btn';
-                Object.assign(b.style, { left: x + 'px', top: y + 'px', width: '272px', height: '93px' });
+                Object.assign(b.style, { left: x + ox + 'px', top: y + 'px', width: '272px', height: '93px' });
                 b.setAttribute('aria-label', `${c.name}, ${CLASSES[c.classId].name}, ${runLabel(c)}`);
                 safeTap(b, () => {
                     if (this.sel === i) return this._play();
@@ -353,10 +408,10 @@ export class D2Front {
                 add('cancel', 600, 432, 'SIGUIENTES', () => this._scroll(1), { enabled: (this.page + 1) * per < list.length });
             }
         } else if (s === 'create') {
-            add('medium', 33, 537, 'SALIR', () => this.go(loadChars().length ? 'select' : 'main'));
-            this.okBtn = add('medium', 627, 537, 'ACEPTAR', () => this._okCreate());
+            add('medium', 33, 537, 'SALIR', () => this.go(loadChars().length ? 'select' : 'main'), { pin: 'l' });
+            this.okBtn = add('medium', 33, 537, 'ACEPTAR', () => this._okCreate(), { pin: 'r' });
             if (this.cls && !this.name.isConnected) {
-                Object.assign(this.name.style, { left: '316px', top: '512px' });
+                Object.assign(this.name.style, { left: 316 + ox + 'px', top: '512px' });
                 this.stage.appendChild(this.name);
             }
             this._updateOk();
@@ -451,7 +506,7 @@ export class D2Front {
 
     _toStage(e) {
         const r = this.canvas.getBoundingClientRect();
-        return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
+        return [((e.clientX - r.left) / r.width) * this.VW - this.ox, ((e.clientY - r.top) / r.height) * H];
     }
 
     _onMove(e) {
@@ -528,20 +583,21 @@ export class D2Front {
         ctx.setTransform(this.bk, 0, 0, this.bk, 0, 0);
         ctx.imageSmoothingQuality = 'high';
         ctx.fillStyle = '#000';
-        ctx.fillRect(0, 0, W, H);
+        ctx.fillRect(0, 0, this.VW, H);
+        ctx.setTransform(this.bk, 0, 0, this.bk, this.ox * this.bk, 0); // coordenadas de la escena de D2
         if (!ASSETS) {
             this._txt('CARGANDO…', W / 2, H / 2, { align: 'center', font: 'font30', scale: 0.9 });
             return;
         }
         const s = this.screen;
         const bg = { main: 'menu', opts: 'menu', modes: 'menu', help: 'menu', select: 'select', create: 'create' }[s];
-        const bgi = ASSETS.img[ASSETS.meta.screens[bg]];
-        if (bgi) ctx.drawImage(bgi, 0, 0, W, H);
+        const ext = this._extBg(bg);
+        if (ext) ctx.drawImage(ext, -this.ox, 0, this.VW, H);
         const f = Math.floor(this.t * FPS);
         if (s === 'main' || s === 'opts' || s === 'modes' || s === 'help') {
             for (const n of ['logo_black_l', 'logo_black_r', 'logo_fire_l', 'logo_fire_r']) drawAnim(ctx, n, f, LOGO[0], LOGO[1]);
             this._txt('Fangame sin ánimo de lucro', W / 2, 578, { align: 'center', font: 'font16', scale: 0.55, color: '#8a8070' });
-            if (this.version) this._txt('v' + this.version, 10, 578, { font: 'font16', scale: 0.55, color: '#8a8070' });
+            if (this.version) this._txt('v' + this.version, 10 - this.ox, 578, { font: 'font16', scale: 0.55, color: '#8a8070' });
         } else if (s === 'select') this._renderSelect(ctx, f);
         else if (s === 'create') this._renderCreate(ctx, f);
         for (const b of this.buttons) this._renderButton(ctx, b);

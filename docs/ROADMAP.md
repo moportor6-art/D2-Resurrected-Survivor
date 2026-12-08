@@ -447,26 +447,26 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ✅ **Inventario, alijo, cubo y Mercader con los gráficos de D2**: el equipo sobre el panel original de D2 con cada
   casilla en su sitio, celdas de la rejilla, pestañas y botones de piedra, textos dorados (sin aspecto de plantilla)
 
-### 0.8.1 · Arreglos ❌ (siguiente)
-- ❌ **Menús a pantalla completa** (PC y móvil): el menú principal, la selección y la creación de personaje se ven
-  recortados en 4:3. El fondo llenará todo el ancho prolongando la escena por los lados; logo, personajes y hoguera
-  quedan en su sitio (escalados a la altura) y los botones (Salir, Aceptar, Crear, Borrar) van a los bordes, como en
-  D2 Resurrected. Sin recortar arriba/abajo (en un móvil 20:9 taparía el logo o los botones)
-- ❌ **Windows: Esc en Opciones de vídeo**: al pulsar Esc no se vuelve a la partida, el juego sigue corriendo (te
-  atacan) y te quedas en el menú de pausa hasta elegir «Volver». Esc debe cerrar el panel y dejar el juego en pausa
-  (o volver a la partida pausada correctamente)
-- ❌ **Nigromante: Dientes se ven como 1–2**. El número sí sube con el nivel (3 al 1, 7 al 5, 12 al 10, comprobado),
-  pero Dientes no está en ningún camino (Invocador, Nova de veneno) y se queda en nivel 1, y salen casi juntos (7°
-  entre cada uno). Abrirlos en abanico como en D2 y añadir un **camino de Huesos** (Dientes, Lanza de hueso, Espíritu
-  de hueso, Prisión/Muro de hueso), que es la build clásica que falta
-- ❌ **Candado en los objetos**: bloquear un objeto con un candado para que «Vender todo» (y la auto-venta) nunca lo venda
-- ❌ **Druida: «volcán que vuela»** = la **Fisura** (Eruption): usa el gráfico del Volcán y lo deja caer del cielo. En D2
-  la Fisura abre grietas en el suelo que escupen fuego alrededor del objetivo (sus propios gráficos)
+### 0.8.1 · Arreglos ✅
+- ✅ **Menús a pantalla completa** (PC y móvil): la escena de 800×600 se escala a la altura y lo que sobra a los lados se
+  rellena prolongando el fondo (en espejo, difuminado y oscurecido hacia el borde; en la selección, con la escena del
+  menú para no copiar el marco). Salir y Aceptar van a los bordes de la pantalla, como en D2 Resurrected
+- ✅ **Esc con una ventana de opciones abierta** (vídeo, sonido, automapa…): antes reanudaba la partida con la ventana
+  delante y te atacaban. Ahora Esc cierra la ventana y el juego sigue en pausa; otro Esc vuelve al menú de pausa
+  principal y el siguiente reanuda (lo mismo con P, el mando y el botón táctil)
+- ✅ **Nigromante: Dientes en abanico** (cono fijo de 40°: con 3 se ven separados, con 12 un cono denso como en D2) y
+  **camino de Huesos** (Dientes, Lanza de hueso, Espíritu de hueso, Explosión de cadáver, Amplificar daño y Decrepitud;
+  Dientes sube de nivel). Dientes también entra en la build universal (antes del nivel 12). La ventana de caminos
+  reparte el ancho entre todos los caminos de la clase
+- ✅ **Candado en los objetos** (🔒 desde el detalle del objeto, en mochila o alijo): «Vender todo», vender uno a uno y la
+  auto-venta al pasar por encima no lo tocan
+- ✅ **Druida: Fisura** con sus gráficos de D2 (grietas de lava en el suelo que escupen fuego alrededor del objetivo);
+  antes dejaba caer el Volcán desde el cielo
 
-### 0.8.2 · Habilidades fieles a D2 ❌
+### 0.8.2 · Habilidades fieles a D2 ❌ (siguiente)
 Revisión de las 7 clases contra la lógica de D2 (lo de la 0.8.1 aparte). Lo marcado *(decidir)* cambia el equilibrio
 del survivor y se decide antes de tocarlo.
-- ❌ **Abanico de los proyectiles múltiples** (Disparo múltiple, Dientes, Rayo cargado, Furia de cuchillas): hoy salen
+- ❌ **Abanico de los proyectiles múltiples** (Disparo múltiple, Rayo cargado, Furia de cuchillas; Dientes ya en la 0.8.1): hoy salen
   casi en línea (6–9°); en D2 se abren en abanico
 - ❌ **Disparo múltiple**: en D2 son 2 flechas al nivel 1 (+1 por nivel); aquí 3
 - ❌ **Campo estático**: en D2 quita el 25 % de la vida actual (fijo, crece el radio); aquí 12 % +1 % por nivel
@@ -493,7 +493,7 @@ del survivor y se decide antes de tocarlo.
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ❌ 0.8.1 Arreglos · ❌ 0.8.2 Habilidades fieles a D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ❌ 0.8.2 Habilidades fieles a D2 · ❌ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
