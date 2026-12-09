@@ -21,8 +21,11 @@ DIRS = {'N': (0, -1), 'S': (0, 1), 'E': (1, 0), 'W': (-1, 0)}
 OPP = {'N': 'S', 'S': 'N', 'E': 'W', 'W': 'E'}
 ORDER = 'NSEW'
 KINDS = {
-    # tipo: (prefijo en LvlPrest, sala de entrada, sala especial, paso)
-    'cave': ('Act 1 - Cave ', 'Prev ', 'Den Of Evil ', 24),
+    # tipo: prefijo en LvlPrest, sala de entrada, salas especiales (las hojas más lejanas), paso en celdas (x, y)
+    'cave': dict(pre='Act 1 - Cave ', start='Prev ', ends=['Den Of Evil '], step=(24, 24)),
+    'crypt': dict(pre='Act 1 - Crypt ', start='Prev ', ends=['Next '], step=(8, 8)),
+    'barracks': dict(pre='Act 1 - Barracks ', start='Court Connect', ends=['Forge ', 'Next '], step=(10, 14), start_dirs='NEW'),
+    'catacombs': dict(pre='Act 1 - Catacombs ', start='Prev ', ends=['Next '], step=(12, 12), start_multi=True),
 }
 
 
@@ -35,8 +38,8 @@ def presets(s):
     return P
 
 
-def layout(n, rng, span=2):
-    """Árbol de n salas en una rejilla, creciendo desde (0,0). Devuelve {pos: set(salidas)} y la sala más lejana."""
+def layout(n, rng, span=2, start_dirs='NSEW', ends=1):
+    """Árbol de n salas en una rejilla, creciendo desde (0,0). Devuelve {pos: set(salidas)} y las hojas más lejanas."""
     rooms = {(0, 0): set()}
     dist = {(0, 0): 0}
     while len(rooms) < n:
@@ -45,15 +48,16 @@ def layout(n, rng, span=2):
         for p, ex in rooms.items():
             for d, (dx, dy) in DIRS.items():
                 q = (p[0] + dx, p[1] + dy)
+                if p == (0, 0) and d not in start_dirs:
+                    continue
                 if q not in rooms and not (p == (0, 0) and ex) and max(abs(q[0]), abs(q[1])) <= span:  # la entrada: una salida
                     cand.append((p, d, q))
         p, d, q = rng.choice(cand)
         rooms[p].add(d)
         rooms[q] = {OPP[d]}
         dist[q] = dist[p] + 1
-    leaves = [p for p, ex in rooms.items() if len(ex) == 1 and p != (0, 0)]
-    end = max(leaves, key=lambda p: dist[p])
-    return rooms, end
+    leaves = sorted((p for p, ex in rooms.items() if len(ex) == 1 and p != (0, 0)), key=lambda p: -dist[p])
+    return rooms, leaves[:ends]
 
 
 def main():
@@ -62,27 +66,39 @@ def main():
     G = G.rstrip('/') + '/'
     s = MPQSet([G + 'Patch_D2.mpq', G + 'd2exp.mpq', G + 'd2data.mpq'])
     P = presets(s)
-    pre, start_n, spec_n, step = KINDS[kind]
+    K = KINDS[kind]
+    pre, sx, sy = K['pre'], K['step'][0], K['step'][1]
     rng = random.Random(seed)
-    rooms, end = layout(n, rng)
+    for _ in range(200):  # hasta que salgan tantas hojas como salas especiales
+        rooms, ends = layout(n, rng, start_dirs=K.get('start_dirs', 'NSEW'), ends=len(K['ends']))
+        if len(ends) == len(K['ends']):
+            break
     minx = min(p[0] for p in rooms)
     miny = min(p[1] for p in rooms)
     parts = []
+    special = {}
     for p, ex in rooms.items():
         code = ''.join(d for d in ORDER if d in ex)
         if p == (0, 0):
-            key = pre + start_n + code
-        elif p == end:
-            key = pre + spec_n + code
+            if K['start'] == 'Court Connect':  # el patio del Cuartel: un archivo por dirección de salida
+                files = [f for f in P[pre + 'Court Connect'] if f.split('/')[-1].startswith('Court' + code)]
+            else:
+                files = P.get(pre + K['start'] + code) or P.get(pre + K['start'] + 'NSEW')
+        elif p in ends:
+            tag = K['ends'][ends.index(p)].strip()
+            special[tag] = p
+            files = P[pre + K['ends'][ends.index(p)] + code]
         else:
             key = pre + ('Theme ' if rng.random() < 0.2 and (pre + 'Theme ' + code) in P else '') + code
-        files = P[key]
+            files = P[key]
         f = 'data\\global\\tiles\\' + rng.choice(files).replace('/', '\\')
-        parts.append((f, (p[0] - minx) * step, (p[1] - miny) * step))
-        print(p, key, f.split('\\')[-1])
-    start = ((0 - minx) * step + 12, (0 - miny) * step + 12)
-    endc = ((end[0] - minx) * step + 12, (end[1] - miny) * step + 12)
-    render_ds1.render(s, parts, out, name, 1, extra={'start': list(start), 'end': list(endc), 'rooms': len(rooms)})
+        parts.append((f, (p[0] - minx) * sx, (p[1] - miny) * sy))
+        print(p, code, f.split('\\')[-1])
+    cell = lambda p: [(p[0] - minx) * sx + sx // 2, (p[1] - miny) * sy + sy // 2]
+    start = cell((0, 0))
+    endc = cell(ends[0])
+    render_ds1.render(s, parts, out, name, 1, extra={'start': start, 'end': endc, 'rooms': len(rooms),
+                                                       'special': {k: cell(v) for k, v in special.items()}})
     # ¿se llega andando de la entrada a la sala especial?
     meta = json.load(open(os.path.join(out, name + '.json')))
     rows = meta['coll']['rows']

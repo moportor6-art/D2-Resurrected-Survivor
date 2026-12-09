@@ -4,8 +4,14 @@
  * y PNJ en sus puestos del DS1. Empieza por el Campamento de las Pícaras.
  */
 import { CONFIG } from './config.js';
-import { Animator, D2_PX, loadBitmap, loadSprite } from './d2sprites.js';
+import { Animator, D2_PX, ENEMY_SPRITES, loadBitmap, loadSprite } from './d2sprites.js';
+import { Minion } from './d2combat.js';
+import { generateItem, generateRune } from './rpg-items.js';
+import { LootDrop } from './rpg.js';
+import { lootFilter } from './d2items.js';
 import { MLVL } from './d2rules.js';
+import { d2Label } from './d2menu.js';
+import { safeTap } from './d2confirm.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
 
 const BASE = './assets/d2sd/maps/';
@@ -14,7 +20,7 @@ const ARENA0 = { w: CONFIG.ARENA_WIDTH, h: CONFIG.ARENA_HEIGHT };
 /** PNJ de monpreset.txt (Acto I) por id del DS1. `hidden`: aún no está en el campamento. */
 const NPCS = {
     0: { tok: 'GH', name: 'Gheed', id: 'gheed' },
-    1: { tok: 'DC', name: 'Deckard Cain', id: 'cain', hidden: true },
+    1: { tok: 'DC', name: 'Deckard Caín', id: 'cain', hidden: true },
     2: { tok: 'PS', name: 'Akara', id: 'akara' },
     4: { tok: 'RG', name: 'Pícara', id: 'rogue', guard: true },
     5: { tok: 'RC', name: 'Kashya', id: 'kashya' },
@@ -41,9 +47,10 @@ class Npc {
 }
 
 export class StoryMap {
-    constructor(game, name) {
+    constructor(game, name, opts = {}) {
         this.game = game;
         this.name = name;
+        this.opts = opts;
         this.meta = null;
         this.sheets = [];
         this.chunks = new Map(); // archivo → ImageBitmap (se cargan al verse)
@@ -75,6 +82,14 @@ export class StoryMap {
             if (this.blocked(x, y)) continue;
             this.npcs.push(new Npc(def, x, y));
             toks.add(def.tok);
+        }
+        // 0.85: Deckard Caín llega al campamento tras rescatarlo (junto a Akara)
+        if (this.opts.cain) {
+            const ak = this.npcs.find((n) => n.def.id === 'akara');
+            if (ak) {
+                this.npcs.push(new Npc(NPCS[1], ak.x + 150, ak.y + 70));
+                toks.add('DC');
+            }
         }
         await Promise.allSettled([...toks].map((t) => loadSprite('monsters', t)));
         this.ready = true;
@@ -191,46 +206,223 @@ export class StoryMap {
 }
 
 // ------------------------------------------------------------------ mundo de la Historia
-/** Textos del registro de misiones (string.tbl en español). */
+/**
+ * Misiones del Acto I (nombres y pasos de string.tbl en español). `giver` las encarga, `rewarder` (si no, `giver`)
+ * da la recompensa; `after`: misión que debe estar hecha antes de que se encargue esta.
+ */
 export const QUESTS = {
-    1: { name: 'Guarida del mal', giver: 'akara', steps: { active: 'Busca la guarida en el yermo de las afueras del campamento de las arpías.', den: 'Mata a todos los monstruos de la Guarida.', cleared: 'Vuelve con Akara a por tu recompensa.' } }
+    1: {
+        name: 'Guarida del mal',
+        giver: 'akara',
+        order: ['active', 'den', 'cleared', 'done'],
+        steps: { active: 'Busca la guarida en el yermo de las afueras del campamento de las arpías.', den: 'Mata a todos los monstruos de la Guarida.', cleared: 'Vuelve con Akara a por tu recompensa.' }
+    },
+    2: {
+        name: 'Cementerio de las hermanas',
+        giver: 'kashya',
+        order: ['active', 'cleared', 'done'],
+        steps: { active: 'Busca a Cuervo Sangriento del Cementerio cerca de las Llanuras frías.', cleared: 'Vuelve con Kashya a por tu recompensa.' }
+    },
+    3: {
+        name: 'Herramientas del comercio',
+        giver: 'charsi',
+        order: ['active', 'cleared', 'done'],
+        steps: { active: 'Busca el Malaise Horádrico en los Barracones del monasterio. Ten cuidado con el herrero que lo protege.', cleared: 'Devuelve el Malaise Horádrico a Charsi.' }
+    },
+    4: {
+        name: 'La búsqueda de Caín',
+        giver: 'akara',
+        after: 1,
+        order: ['active', 'scroll', 'stones', 'tristram', 'cleared', 'done'],
+        steps: {
+            active: 'Ve al Bosque Oscuro, busca el árbol de Inifuss y recupera el pergamino de Inifuss.',
+            scroll: 'Lleva el pergamino de Inifuss a Akara.',
+            stones: 'Ve a las piedras de Cairn en el Campo Pedregoso, tócalas y cruza el portal a Tristán.',
+            tristram: 'Encuentra y rescata a Deckard Caín.',
+            cleared: 'Visita a Caín y Akara en el campamento de las arpías.'
+        }
+    },
+    5: {
+        name: 'La Torre olvidada',
+        giver: null,
+        order: ['active', 'done'],
+        steps: { active: 'Busca la Torre del Pantano negro más allá del Bosque Oscuro y liquida a la Condesa del mal.' }
+    },
+    6: {
+        name: 'Hermanas de la tortura',
+        giver: 'cain',
+        rewarder: 'warriv',
+        order: ['active', 'cleared', 'done'],
+        steps: { active: 'Encuentra el Cubil de Andariel en las profundidades de las Catacumbas del monasterio y mátala.', cleared: 'Regresa a Warriv para llevar la Caravana al este.' }
+    }
 };
-const DEN_POOL = { fallen: 4, zombie: 3, quill: 2, shaman: 1 };
-const ENTRANCE = { x: 1950, y: 620 }; // boca de la Guarida en el Páramo (mundo del survivor 2400×1600)
-const ENT_HOLE = { dx: 255, dy: 95 }; // agujero dentro de la imagen de la entrada
-const NEAR_EXIT = 90;
+
+/** Jefes propios de la Historia (los demás vienen del Acto I del survivor). */
+export const STORY_BOSSES = {
+    b_countess: { id: 'b_countess', name: 'La Condesa', base: 'hunter', hp: 1700, speed: 105, damage: 30, exp: 900, size: 20, minions: ['ghost', 4], affixes: ['fire'], quote: '', res: { fire: 50, cold: 50 } }
+};
+ENEMY_SPRITES.b_countess = { tok: 'CR', scale: 1.3, tint: 'hue-rotate(-30deg) saturate(1.8) brightness(0.9)' };
+
+/** Áreas del Acto I. field = campo del survivor (zona del Acto I fija); map = mapa real de D2 (DS1). */
+export const AREAS = {
+    town: { kind: 'map', maps: ['townE1'], name: 'CAMPAMENTO DE LAS PÍCARAS', music: 'town1', lvl: 0, town: true },
+    bloodmoor: { kind: 'field', name: 'PÁRAMO DE SANGRE', zone: 0, lvl: 0, music: 'wild', prev: 'town', next: 'coldplains', marks: [{ img: 'den_entrance', x: 1950, y: 620, hole: [255, 95], to: 'den', label: 'GUARIDA DEL MAL' }] },
+    coldplains: { kind: 'field', name: 'CAMPO FRÍO', zone: 1, lvl: 150, music: 'wild', prev: 'bloodmoor', next: 'stony', marks: [{ hole: true, x: 1850, y: 420, to: 'burial', label: 'CEMENTERIO' }] },
+    stony: { kind: 'field', name: 'CAMPO PEDREGOSO', zone: 3, lvl: 300, music: 'wild', prev: 'coldplains', next: 'darkwood', marks: [{ stones: true, x: 1350, y: 760, label: 'PIEDRAS DE CAIRN' }] },
+    darkwood: { kind: 'field', name: 'BOSQUE OSCURO', zone: 1, lvl: 380, music: 'wild', prev: 'stony', next: 'marsh', marks: [{ obj: 'IT', x: 1700, y: 650, act: 'inifuss', label: 'ÁRBOL DE INIFUSS' }] },
+    marsh: { kind: 'field', name: 'PANTANO NEGRO', zone: 2, lvl: 480, music: 'wild', prev: 'darkwood', next: 'tamoe', marks: [{ img: 'tower_entrance', x: 1900, y: 560, hole: [330, 520], to: 'tower', label: 'TORRE OLVIDADA' }, { obj: 'TT', x: 1350, y: 1050, act: 'tome', label: 'TOMO MOHOSO' }] },
+    tamoe: { kind: 'field', name: 'TIERRAS ALTAS DE TAMOE', zone: 4, lvl: 600, music: 'monastery', prev: 'marsh', next: null, marks: [{ hole: true, x: 2150, y: 800, to: 'barracks', label: 'MONASTERIO' }] },
+    den: { kind: 'map', maps: ['den1', 'den2'], name: 'GUARIDA DEL MAL', lvl: 60, music: 'caves', back: 'bloodmoor', pool: { fallen: 4, zombie: 3, quill: 2, shaman: 1 }, packs: 16, boss: { id: 'b_corpsefire', preset: 46 }, clearQuest: 1 },
+    burial: { kind: 'map', maps: ['graveyard'], name: 'CEMENTERIO', lvl: 250, music: 'crypt', back: 'coldplains', pool: { skeleton: 3, zombie: 3, ghost: 1, skarcher: 2 }, packs: 7, boss: { id: 'b_bloodraven', preset: 12 } },
+    tower: { kind: 'map', maps: ['tower'], name: 'TORRE OLVIDADA', lvl: 540, music: 'crypt', back: 'marsh', pool: { ghost: 3, skeleton: 3, skarcher: 2, goat: 1 }, packs: 10, boss: { id: 'b_countess', at: 'end' } },
+    barracks: { kind: 'map', maps: ['barracks'], name: 'BARRACONES', lvl: 660, music: 'monastery', back: 'tamoe', pool: { hunter: 3, archer: 2, goat: 2, brute: 1 }, packs: 12, boss: { id: 'b_smith', at: 'special:Forge' }, next: { to: 'catacombs', at: 'special:Next', label: 'CATACUMBAS' } },
+    catacombs: { kind: 'map', maps: ['catacombs'], name: 'CATACUMBAS', lvl: 780, music: 'crypt', back: 'barracks', pool: { ghost: 2, hunter: 3, archer: 2, skeleton: 2 }, packs: 12, next: { to: 'lair', at: 'end', label: 'CUBIL DE ANDARIEL' } },
+    lair: { kind: 'map', maps: ['lair'], name: 'CUBIL DE ANDARIEL', lvl: 900, music: 'monastery', back: 'catacombs', pool: { hunter: 3, archer: 2 }, packs: 4, boss: { id: 'b_andariel', preset: 9 } },
+    tristram: { kind: 'map', maps: ['tristram'], name: 'TRISTÁN', lvl: 420, music: 'tristram', back: 'stony', pool: { zombie: 3, skeleton: 2, goat: 1, fallen: 2 }, packs: 10, boss: { id: 'b_griswold', at: 'far' }, cage: true }
+};
+const NEAR_EXIT = 95;
+const FIELD_W = 2400;
+const BOSS_LVL_PACK = 6; // cuenta del grupo del jefe en «monstruos restantes»
+
+/** Punto de mundo de una subcelda del mapa. */
+const subToWorld = (m, sx, sy) => [(m.meta.origin[0] + (sx - sy) * 16) * m.k, (m.meta.origin[1] + (sx + sy) * 8) * m.k];
+const cellToWorld = (m, cx, cy) => [(m.meta.origin[0] + (cx - cy) * 80) * m.k, (m.meta.origin[1] + (cx + cy) * 40 + 40) * m.k];
+
+/** Objeto de D2 dibujado en el mundo (piedras, árbol, jaula, portal…). */
+class WorldObj {
+    constructor(tok, x, y, o = {}) {
+        Object.assign(this, { tok, x, y, kind: 'wobj', state: 'nu', ...o });
+        this.anim = new Animator('objects', tok);
+        this.anim.play('nu');
+    }
+    set(mode) {
+        if (this.state === mode) return;
+        this.state = mode;
+        this.anim.play(mode, mode === 'op', 1);
+    }
+    update(dt) {
+        this.anim.update(dt);
+        if (this.state === 'op' && !this.anim.busy) this.set('on');
+    }
+    render(ctx) {
+        this.anim.draw(ctx, this.x, this.y, { blend: this.blend || null });
+    }
+}
 
 /**
- * Áreas del Acto I en el modo Historia: el campamento (mapa real, sin monstruos), el Páramo de Sangre (campo del
- * survivor con sus hordas) y la Guarida del Mal (laberinto real de cuevas con grupos que despiertan al acercarte).
- * Al morir se vuelve al campamento (como en D2, sin perder la partida).
+ * El Acto I de la Historia: campamento, campos (con las oleadas del survivor) y mapas reales de D2 con grupos que
+ * despiertan al acercarte y sus jefes en su sitio. Portal al campamento, mercenaria de Kashya y las seis misiones.
+ * Al morir se reaparece en el campamento (como en D2, sin perder la partida).
  */
 export class StoryWorld {
     constructor(game) {
         this.game = game;
         this.area = null;
+        this.def = null;
         this.map = null;
-        this.den = { variant: 1 + Math.floor(Math.random() * 2), packs: null, cleared: false };
-        this.armed = false; // las salidas se activan tras alejarse un poco (no rebota al llegar)
+        this.marks = [];
+        this.objs = [];
+        this.state = {}; // por área: grupos, salidas…
+        this.portal = null; // portal al campamento abierto {area, x, y}
+        this.armed = false;
         this.busy = false;
-        this.entrance = null;
-        loadBitmap(BASE + 'den_entrance.webp').then((b) => (this.entrance = b));
+        this.imgs = {};
+        for (const n of ['den_entrance', 'tower_entrance']) loadBitmap(BASE + n + '.webp').then((b) => (this.imgs[n] = b));
+        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP']) loadSprite('objects', t);
+        // portal al campamento (como el pergamino de D2): botón fuera del campamento y tecla B
+        if (typeof document !== 'undefined') {
+            const b = (this.portalBtn = document.createElement('button'));
+            b.type = 'button';
+            b.className = 'd2portal-btn';
+            b.title = 'Portal al campamento (B)';
+            b.appendChild(d2Label('Portal', 24));
+            b.style.display = 'none';
+            b.addEventListener('pointerdown', (e) => e.stopPropagation());
+            safeTap(b, () => this.townPortal());
+            (document.getElementById('gameContainer') || document.body).appendChild(b);
+            this._key = (e) => {
+                if ((e.key === 'b' || e.key === 'B') && game.state === 'playing' && !e.repeat) this.townPortal();
+            };
+            window.addEventListener('keydown', this._key);
+        }
         this.go('town', null);
     }
 
-    /** Tiempo «equivalente» para el escalado de los monstruos (el survivor usa minutos de partida). */
+    /** Tiempo «equivalente» del área para el escalado y el nivel de los monstruos. */
     get areaT() {
-        return this.area === 'den' ? 60 : 0;
+        return this.def?.lvl || 0;
     }
-    /** Sin oleadas del survivor: campamento y calabozos (sus monstruos los pone el mapa). */
+    /** Sin oleadas del survivor (campamento y mapas). */
     get peaceful() {
-        return this.area !== 'bloodmoor';
+        return this.def?.kind !== 'field';
     }
 
+    // ------------------------------------------------------------ misiones
+    get story() {
+        return getChar(currentCharId())?.story || { met: {}, gossip: {} };
+    }
+    get qstate() {
+        return this.story.q || {};
+    }
+    qIs(n, state) {
+        const o = QUESTS[n].order;
+        return o.indexOf(this.qstate[n]) >= o.indexOf(state);
+    }
+    /** Avanza la misión n a `state` (nunca hacia atrás). */
+    quest(n, state, banner = true) {
+        const id = currentCharId();
+        const c = id && getChar(id);
+        if (!c) return false;
+        const st = c.story || { met: {}, gossip: {} };
+        st.q = st.q || {};
+        const order = QUESTS[n].order;
+        if (st.q[n] && order.indexOf(st.q[n]) >= order.indexOf(state)) return false;
+        st.q[n] = state;
+        updateChar(id, { story: st });
+        if (banner) {
+            const step = QUESTS[n].steps[state];
+            this.game.hud?.showBanner(QUESTS[n].name.toUpperCase() + (step ? ': ' + step.toUpperCase() : ''), '#ffd060', 3.5);
+        }
+        this.game.sfx?.play('levelup', 0.35);
+        return true;
+    }
+
+    /** Recompensas de D2 al entregar cada misión (las llama la conversación). */
+    reward(n) {
+        const g = this.game;
+        const rpg = g.rpg;
+        const msg = (t) => setTimeout(() => g.hud?.showBanner(t, '#ffd060', 3.2), 400);
+        if (n === 1 && rpg) {
+            rpg.skillPoints = (rpg.skillPoints || 0) + 1;
+            msg('+1 PUNTO DE HABILIDAD');
+        } else if (n === 2) {
+            const id = currentCharId();
+            const c = getChar(id);
+            if (c) updateChar(id, { story: { ...(c.story || {}), merc: true } });
+            this.ensureMerc();
+            msg('KASHYA TE CEDE UNA PÍCARA');
+        } else if (n === 3 && rpg) {
+            const it = generateItem({ ilvl: rpg.level + 6, minRarity: 'rare', classId: rpg.classId, allow: lootFilter(rpg) });
+            if (it && rpg._put('bag', it) >= 0) msg('CHARSI TE FORJA: ' + it.name.toUpperCase());
+        } else if (n === 4 && rpg) {
+            const it = generateItem({ ilvl: rpg.level + 4, minRarity: 'magic', classId: rpg.classId, allow: (b, slot) => slot === 'ring' || b?.slot === 'ring' });
+            if (it && rpg._put('bag', it) >= 0) msg('AKARA TE DA: ' + it.name.toUpperCase());
+        } else if (n === 6) {
+            msg('ACTO I COMPLETADO');
+            setTimeout(() => g.front?.playCine?.(['act1end']), 3500);
+        }
+        if (rpg) {
+            rpg.version++;
+            g.rpgUI?.refreshHud?.(true);
+        }
+    }
+
+    // ------------------------------------------------------------ áreas
     async go(area, from) {
         const g = this.game;
         if (this.busy) return;
         this.busy = true;
+        const prev = this.area;
         g.talk?.closeSpeech?.();
         this.map?.dispose();
         this.map = null;
@@ -239,142 +431,217 @@ export class StoryWorld {
         g.enemyProjectiles.length = 0;
         g.corpses.length = 0;
         this.area = area;
+        const def = (this.def = AREAS[area]);
         this.armed = false;
+        this.marks = [];
+        this.objs = [];
         const p = g.player;
-        if (area === 'town') {
-            const m = new StoryMap(g, 'townE1');
-            if (from) g._restoredPos = false;
+        const st = (this.state[area] = this.state[area] || {});
+        if (def.kind === 'map') {
+            st.variant = st.variant || def.maps[Math.floor(Math.random() * def.maps.length)];
+            const m = new StoryMap(g, st.variant, { cain: def.town && this.qIs(4, 'cleared') });
+            g._restoredPos = !def.town || !!from;
             await m.load();
-            if (from === 'bloodmoor') this._placeAtEast(m);
             this.map = m;
-            g.music?.play('town1');
-            g.hud?.showBanner('CAMPAMENTO DE LAS PÍCARAS', '#c8b890', 2.4);
-        } else if (area === 'bloodmoor') {
-            if (from === 'den') [p.x, p.y] = [ENTRANCE.x - 40, ENTRANCE.y + 140];
-            else [p.x, p.y] = [120, 800];
-            g.music?.play('wild');
-            g.hud?.showBanner('PÁRAMO DE SANGRE', '#c8b890', 2.4);
-        } else if (area === 'den') {
-            const m = new StoryMap(g, 'den' + this.den.variant);
-            g._restoredPos = true;
-            await m.load();
-            const s = m.meta.start;
-            this._placeNear(m, s[0], s[1]);
-            this.denStart = { x: p.x, y: p.y };
-            this.map = m;
-            if (!this.den.packs) this._makePacks(m);
-            g.music?.play('caves');
-            g.hud?.showBanner('GUARIDA DEL MAL', '#c8b890', 2.4);
-            this._quest(1, 'den');
+            if (def.town) {
+                if (from === 'bloodmoor') this._placeAtEast(m);
+                else if (from) {
+                    g._restoredPos = false;
+                    m.placePlayer();
+                }
+                // portal de vuelta (si lo abriste fuera)
+                if (this.portal) this.objs.push(new WorldObj('TP', p.x + 90, p.y - 20, { to: this.portal.area, portal: true, label: 'PORTAL', blend: 'lighter' }));
+            } else this._enterMap(m, def, st, from);
+        } else {
+            // campo del survivor (arena normal)
+            if (from === 'portal' && this.portal) [p.x, p.y] = [this.portal.x, this.portal.y];
+            else if (from && from === def.next) [p.x, p.y] = [FIELD_W - 120, 800];
+            else if (from && AREAS[from]?.kind === 'map' && AREAS[from].back === area) {
+                const mk = def.marks.find((q) => q.to === from) || def.marks[0];
+                [p.x, p.y] = [mk.x - 60, mk.y + 150];
+            } else [p.x, p.y] = [120, 800];
+            this._fieldMarks(def);
         }
+        if (from === 'portal' && this.portal && def.kind === 'map' && !def.town) [p.x, p.y] = [this.portal.x, this.portal.y];
+        if (from === 'portal' && !def.town) this.portal = null; // el portal se cierra al volver por él
         g.story = this.map;
+        for (const m of g.minions) [m.x, m.y] = [p.x + 40, p.y + 30];
+        this.ensureMerc();
+        g.music?.play(def.music);
+        g.hud?.showBanner(def.name, '#c8b890', 2.4);
+        if (this.portalBtn) this.portalBtn.style.display = def.town ? 'none' : '';
         g._updateCamera?.();
+        // al entrar: misiones que se activan solas
+        if (area === 'den') this.quest(1, 'den');
+        if (area === 'catacombs' && !this.qstate[6]) this.quest(6, 'active');
+        if (area === 'tristram' && this.qstate[4] === 'stones') this.quest(4, 'tristram');
+        void prev;
         this.busy = false;
     }
 
-    /** Celda del mapa → punto libre de mundo más cercano. */
-    _placeNear(m, cx, cy) {
-        const k = m.k;
-        const bx = (m.meta.origin[0] + (cx - cy) * 80) * k;
-        const by = (m.meta.origin[1] + (cx + cy) * 40 + 40) * k;
+    /** Entrada a un mapa (calabozo o mapa único): posición, salida de vuelta, grupos, jefe y salida siguiente. */
+    _enterMap(m, def, st, from) {
         const p = this.game.player;
-        for (let r = 0; r < 3000; r += 20) {
-            for (let a = 0; a < 6.28; a += 0.4) {
-                const x = bx + Math.cos(a) * r;
-                const y = by + Math.sin(a) * r;
-                if (!m.blocked(x, y)) return ([p.x, p.y] = [x, y]);
+        const meta = m.meta;
+        // jefe: por su marca del DS1, la sala final, una sala especial o lo más lejos de la entrada
+        const bossAt = () => {
+            const b = def.boss;
+            if (!b) return null;
+            if (b.preset !== undefined) {
+                const o = meta.objects.find((q) => q.type === 1 && q.id === b.preset);
+                if (o) return [o.x * m.k, o.y * m.k];
+            }
+            if (b.at === 'end' && meta.end) return cellToWorld(m, ...meta.end);
+            if (b.at?.startsWith('special:') && meta.special?.[b.at.slice(8)]) return cellToWorld(m, ...meta.special[b.at.slice(8)]);
+            return null;
+        };
+        // entrada: la sala de inicio del laberinto o, en mapas únicos, el punto libre más lejos del jefe
+        let start = meta.start ? cellToWorld(m, ...meta.start) : null;
+        const free = this._freePoints(m);
+        const bpos = bossAt();
+        if (!start) {
+            // lejos del jefe, pero rodeado de suelo (no en una esquina del mapa con medio campo en negro)
+            const ref = bpos || [CONFIG.ARENA_WIDTH / 2, CONFIG.ARENA_HEIGHT / 2];
+            const open = (q) => [[300, 0], [-300, 0], [0, 200], [0, -200]].every(([dx, dy]) => !m.blocked(q[0] + dx, q[1] + dy));
+            const cand = free.filter(open);
+            const pool = cand.length ? cand : free;
+            start = pool.reduce((a, q) => (Math.hypot(q[0] - ref[0], q[1] - ref[1]) > Math.hypot(a[0] - ref[0], a[1] - ref[1]) ? q : a), pool[0]);
+        }
+        this._placeNear(m, start[0], start[1]);
+        st.start = st.start || { x: p.x, y: p.y };
+        if (from !== 'portal' && from !== def.next?.to) [p.x, p.y] = [st.start.x, st.start.y];
+        this.marks.push({ x: st.start.x, y: st.start.y, to: def.back, label: 'SALIDA: ' + AREAS[def.back].name, exit: true });
+        // salida siguiente (Barracones → Catacumbas → Cubil)
+        if (def.next) {
+            const n = def.next;
+            const c = n.at === 'end' ? meta.end : meta.special?.[n.at.slice(8)];
+            if (c) {
+                const [x, y] = cellToWorld(m, ...c);
+                const q = this._nearestFree(m, x, y);
+                this.marks.push({ x: q[0], y: q[1], to: n.to, label: n.label, exit: true, hole: true });
+                if (from === n.to) [p.x, p.y] = [q[0] + 70, q[1] + 50];
             }
         }
+        // grupos de monstruos (una vez por partida) y el jefe
+        if (!st.packs) {
+            st.packs = [];
+            const pts = free.slice().sort(() => Math.random() - 0.5);
+            for (const [x, y] of pts) {
+                if (Math.hypot(x - st.start.x, y - st.start.y) < 650) continue;
+                if (st.packs.some((q) => Math.hypot(q.x - x, q.y - y) < 480)) continue;
+                st.packs.push({ x, y, n: 4 + Math.floor(Math.random() * 4), done: false });
+                if (st.packs.length >= def.packs) break;
+            }
+            if (def.boss) {
+                let bp = bpos;
+                if (!bp) bp = free.reduce((a, q) => (Math.hypot(q[0] - st.start.x, q[1] - st.start.y) > Math.hypot(a[0] - st.start.x, a[1] - st.start.y) ? q : a), free[0]);
+                const q = this._nearestFree(m, bp[0], bp[1]);
+                st.packs.push({ x: q[0], y: q[1], boss: def.boss.id, done: false });
+            }
+        }
+        // la jaula de Caín en Tristán (en el centro libre del pueblo)
+        if (def.cage) {
+            const c = this._nearestFree(m, (meta.w * m.k) / 2, (meta.h * m.k) / 2 + 200);
+            const open = this.qIs(4, 'cleared');
+            const o = new WorldObj('GI', c[0], c[1], { act: 'cage', label: open ? null : 'DECKARD CAÍN' });
+            if (open) o.set('on');
+            this.objs.push(o);
+        }
+        // el Malaise donde cayó el Herrero
+        if (st.malus && !this.qIs(3, 'cleared')) this.objs.push(new WorldObj('HM', st.malus.x, st.malus.y, { act: 'malus', label: 'MALAISE HORÁDRICO' }));
     }
 
-    /** Vuelta del Páramo: junto al puente del este. */
+    _freePoints(m) {
+        const rows = m.coll;
+        const out = [];
+        for (let y = 2; y < rows.length - 2; y += 4) for (let x = 2; x < rows[0].length - 2; x += 4) if (!rows[y][x] && !rows[y][x + 1] && !rows[y + 1][x]) out.push(subToWorld(m, x, y));
+        return out;
+    }
+    _nearestFree(m, x, y) {
+        for (let r = 0; r < 3000; r += 16) {
+            for (let a = 0; a < 6.28; a += 0.35) {
+                const px = x + Math.cos(a) * r;
+                const py = y + Math.sin(a) * r;
+                if (!m.blocked(px, py) && !m.blocked(px + 12, py) && !m.blocked(px, py + 12)) return [px, py];
+            }
+        }
+        return [x, y];
+    }
+    _placeNear(m, x, y) {
+        const p = this.game.player;
+        [p.x, p.y] = this._nearestFree(m, x, y);
+    }
+
+    /** Vuelta del Páramo: junto al puente del este del campamento. */
     _placeAtEast(m) {
         const rows = m.coll;
         const W = m.meta.coll.w;
         const ys = [];
         for (let y = 0; y < rows.length; y++) if (!rows[y][W - 1]) ys.push(y);
         const sy = ys[Math.floor(ys.length / 2)] || rows.length / 2;
-        const sx = W - 14;
-        const px = (m.meta.origin[0] + (sx - sy) * 16) * m.k;
-        const py = (m.meta.origin[1] + (sx + sy) * 8) * m.k;
-        const p = this.game.player;
-        for (let r = 0; r < 2000; r += 16) {
-            for (let a = 0; a < 6.28; a += 0.5) {
-                const x = px + Math.cos(a) * r;
-                const y = py + Math.sin(a) * r;
-                if (!m.blocked(x, y)) return ([p.x, p.y] = [x, y]);
+        this._placeNear(m, ...subToWorld(m, W - 14, sy));
+    }
+
+    /** Marcas de un campo: entradas, objetos de misión, Piedras de Cairn. */
+    _fieldMarks(def) {
+        for (const mk of def.marks || []) {
+            if (mk.stones) {
+                // cinco piedras en pentágono; tras tocarlas todas se abre el portal rojo a Tristán
+                const done = this.qIs(4, 'tristram');
+                ['S1', 'S2', 'S3', 'S4', 'S5'].forEach((t, i) => {
+                    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                    const o = new WorldObj(t, mk.x + Math.cos(a) * 170, mk.y + Math.sin(a) * 110, { act: 'stone' });
+                    if (done) o.set('on');
+                    this.objs.push(o);
+                });
+                this.cairn = mk;
+                if (done) this._openTristram();
+                this.marks.push({ x: mk.x, y: mk.y - 170, label: mk.label, labelOnly: true });
+            } else if (mk.obj) {
+                const o = new WorldObj(mk.obj, mk.x, mk.y, { act: mk.act, label: mk.label });
+                if ((mk.act === 'inifuss' && this.qIs(4, 'scroll')) || (mk.act === 'tome' && this.qstate[5])) o.set('on');
+                this.objs.push(o);
+            } else {
+                const x = mk.img ? mk.x + ((mk.hole[0] - (this.imgs[mk.img]?.width || 0) / 2) * D2_PX) : mk.x;
+                const y = mk.img ? mk.y + ((mk.hole[1] - (this.imgs[mk.img]?.height || 0) / 2) * D2_PX) : mk.y;
+                this.marks.push({ ...mk, tx: x, ty: y });
             }
         }
+        if (def.prev) this.marks.push({ edge: 'left', label: '« ' + AREAS[def.prev].name });
+        if (def.next) this.marks.push({ edge: 'right', label: AREAS[def.next].name + ' »' });
     }
 
-    /** Grupos de monstruos repartidos por la Guarida (despiertan al acercarte, como las salas de D2). */
-    _makePacks(m) {
-        const k = m.k;
-        const rows = m.coll;
-        const free = [];
-        for (let y = 2; y < rows.length - 2; y += 4) for (let x = 2; x < rows[0].length - 2; x += 4) if (!rows[y][x]) free.push([x, y]);
-        const toWorld = ([sx, sy]) => [(m.meta.origin[0] + (sx - sy) * 16) * k, (m.meta.origin[1] + (sx + sy) * 8) * k];
-        const pts = free.map(toWorld).sort(() => Math.random() - 0.5);
-        const s = this.game.player;
-        const packs = [];
-        for (const [x, y] of pts) {
-            if (Math.hypot(x - s.x, y - s.y) < 700) continue;
-            if (packs.some((q) => Math.hypot(q.x - x, q.y - y) < 520)) continue;
-            packs.push({ x, y, n: 4 + Math.floor(Math.random() * 4), done: false });
-            if (packs.length >= 16) break;
-        }
-        // Cadáver Ensangrentado en su sala (PNJ 46 del DS1)
-        const o = m.meta.objects.find((q) => q.type === 1 && q.id === 46);
-        const e = m.meta.end;
-        const bx = o ? o.x * k : (m.meta.origin[0] + (e[0] - e[1]) * 80) * k;
-        const by = o ? o.y * k : (m.meta.origin[1] + (e[0] + e[1]) * 40) * k;
-        packs.push({ x: bx, y: by, boss: true, done: false });
-        this.den.packs = packs;
-        this.den.total = packs.reduce((a, q) => a + (q.boss ? 6 : q.n), 0);
+    _openTristram() {
+        if (this.objs.some((o) => o.tok === 'PP')) return;
+        const c = this.cairn;
+        this.objs.push(new WorldObj('PP', c.x, c.y + 20, { to: 'tristram', label: 'PORTAL A TRISTÁN', blend: 'lighter' }));
+        this.objs[this.objs.length - 1].set('on');
     }
 
-    _spawnPack(q) {
+    // ------------------------------------------------------------ mercenaria
+    ensureMerc() {
         const g = this.game;
-        const a1 = g.act1;
-        if (!a1) return;
-        const { hpMult, dmgMult } = g._computeDifficultyMults();
-        q.done = true;
-        if (q.boss) {
-            const b = a1.bossDef('b_corpsefire');
-            if (b) a1.spawnBoss(b, hpMult, dmgMult, { x: q.x, y: q.y });
-            for (const e of g.enemies) e._den = true;
-            return;
-        }
-        const keys = Object.keys(DEN_POOL);
-        const key = keys[Math.floor(Math.random() * keys.length)];
-        for (let i = 0; i < q.n; i++) {
-            const x = q.x + (Math.random() - 0.5) * 160;
-            const y = q.y + (Math.random() - 0.5) * 120;
-            if (this.map?.blocked(x, y)) continue;
-            const e = a1._make(key, x, y, hpMult, dmgMult);
-            e._den = true;
-        }
+        if (!this.story.merc || !g.player) return;
+        if (g.minions.some((m) => m.merc)) return;
+        const L = g.player.level || 1;
+        const m = new Minion('RG', g.player.x + 50, g.player.y + 40, { hp: 70 + L * 18, damage: 5 + L * 1.6, speed: 120, hitSfx: 'bow', kindRoot: 'monsters' });
+        m.ranged = 'arrow';
+        m.merc = true;
+        m.L = L;
+        m.tint = 'saturate(1.2)';
+        g.minions.push(m);
     }
 
-    /** Estado de las misiones del personaje (persistente, como en D2). */
-    get qstate() {
-        return getChar(currentCharId())?.story?.q || {};
-    }
-    _quest(n, state) {
-        const id = currentCharId();
-        const c = id && getChar(id);
-        if (!c) return;
-        const st = c.story || { met: {}, gossip: {} };
-        st.q = st.q || {};
-        const order = ['active', 'den', 'cleared', 'done'];
-        if (order.indexOf(st.q[n]) >= order.indexOf(state)) return; // nunca hacia atrás
-        if (state === 'den' && !st.q[n]) return; // sin misión aún, la Guarida es una cueva más
-        st.q[n] = state;
-        updateChar(id, { story: st });
-        this.game.hud?.showBanner(QUESTS[n].name.toUpperCase() + ': ' + QUESTS[n].steps[state === 'done' ? 'cleared' : state].toUpperCase(), '#ffd060', 3.5);
+    // ------------------------------------------------------------ portal y muerte
+    /** Portal al campamento (como el pergamino de D2): vuelves por él al mismo sitio. */
+    townPortal() {
+        const g = this.game;
+        if (this.busy || this.def?.town || !g.player) return;
+        this.portal = { area: this.area, x: g.player.x, y: g.player.y };
+        g.sfx?.play('portal', 0.6);
+        this.go('town', 'portal');
     }
 
-    /** Muerte en la Historia: como D2, se reaparece en el campamento con la vida llena. */
     onDeath() {
         const p = this.game.player;
         p.dead = false;
@@ -386,13 +653,67 @@ export class StoryWorld {
         this.go('town', 'death');
     }
 
-    update() {
+    /** Muertes de jefes de misión. */
+    onKilled(e) {
+        const id = e._boss?.id;
+        if (!id) return;
+        if (id === 'b_bloodraven') this.quest(2, 'cleared');
+        else if (id === 'b_andariel') this.quest(6, 'cleared');
+        else if (id === 'b_countess') {
+            this.quest(5, 'done');
+            // como D2: la Condesa suelta runas
+            const g = this.game;
+            for (let i = 0; i < 3; i++) g.lootDrops.push(new LootDrop(e.x, e.y, generateRune(16, Math.random, 2), { scatter: 90 }));
+        } else if (id === 'b_smith' && this.qstate[3] === 'active') {
+            const st = this.state[this.area];
+            st.malus = { x: e.x, y: e.y };
+            this.objs.push(new WorldObj('HM', e.x, e.y, { act: 'malus', label: 'MALAISE HORÁDRICO' }));
+        }
+    }
+
+    /** Usar un objeto de misión al acercarse. */
+    _activate(o) {
+        if (o.act === 'inifuss' && this.qstate[4] === 'active') {
+            o.set('op');
+            this.quest(4, 'scroll');
+        } else if (o.act === 'tome' && !this.qstate[5]) {
+            o.set('op');
+            this.quest(5, 'active');
+        } else if (o.act === 'stone' && this.qstate[4] === 'stones' && o.state === 'nu') {
+            o.set('op');
+            this.game.sfx?.play('portal', 0.3);
+            if (this.objs.filter((q) => q.act === 'stone').every((q) => q.state !== 'nu')) {
+                this._openTristram();
+                this.game.hud?.showBanner('SE ABRE EL PORTAL A TRISTÁN', '#ff8040', 3);
+            }
+        } else if (o.act === 'cage' && this.qstate[4] === 'tristram' && o.state === 'nu') {
+            o.set('op');
+            o.label = null;
+            this.quest(4, 'cleared');
+        } else if (o.act === 'malus') {
+            this.objs.splice(this.objs.indexOf(o), 1);
+            this.state[this.area].malus = null;
+            this.quest(3, 'cleared');
+        }
+    }
+
+    update(dt) {
         const g = this.game;
         const p = g.player;
         if (!p || this.busy) return;
-        // nivel de los monstruos del área (no crece con el tiempo que pases en el campamento)
+        const def = this.def;
         MLVL.t0 = g.gameTime - this.areaT;
-        if (this.area === 'town') {
+        for (const o of this.objs) {
+            o.update(dt);
+            const d = Math.hypot(o.x - p.x, o.y - p.y);
+            if (o.act && d < 110) this._activate(o);
+            if (o.to && d > NEAR_EXIT * 2) o.armed = true;
+            if (o.to && o.armed && d < NEAR_EXIT * 0.8) {
+                if (o.portal) return this.go(o.to, 'portal');
+                return this.go(o.to, this.area);
+            }
+        }
+        if (def.town) {
             const m = this.map;
             if (!m?.ready) return;
             const W = m.meta.coll.w;
@@ -401,68 +722,126 @@ export class StoryWorld {
             const sx = (py / 8 + px / 16) / 2;
             if (sx < W - 10) this.armed = true; // al llegar por el puente, primero hay que alejarse del borde
             if (this.armed && sx > W - 6) this.go('bloodmoor', 'town');
-        } else if (this.area === 'bloodmoor') {
-            if (g.act1) g.act1.actT0 = g.gameTime; // siempre la primera zona del acto, sin sus jefes
-            const d = Math.hypot(p.x - (ENTRANCE.x + (ENT_HOLE.dx - 295) * D2_PX), p.y - (ENTRANCE.y + (ENT_HOLE.dy - 130) * D2_PX));
-            if (d > NEAR_EXIT * 2.5 && p.x > 200) this.armed = true;
-            if (this.armed && d < NEAR_EXIT) this.go('den', 'bloodmoor');
-            else if (this.armed && p.x < 40) this.go('town', 'bloodmoor');
-        } else if (this.area === 'den') {
-            const s = this.denStart;
-            const d = Math.hypot(p.x - s.x, p.y - s.y);
-            if (d > NEAR_EXIT * 2.5) this.armed = true;
-            if (this.armed && d < NEAR_EXIT) return this.go('bloodmoor', 'den');
-            for (const q of this.den.packs) if (!q.done && Math.hypot(q.x - p.x, q.y - p.y) < 900) this._spawnPack(q);
-            if (!this.den.cleared && this.den.packs.every((q) => q.done) && !g.enemies.some((e) => e._den)) {
-                this.den.cleared = true;
-                this._quest(1, 'cleared');
-                g.sfx?.play('levelup', 0.6);
+            return;
+        }
+        if (def.kind === 'field') {
+            const a1 = g.act1;
+            if (a1) a1.actT0 = g.gameTime - (a1.zones[def.zone]?.from || 0) - 1; // la zona del Acto I de este campo
+            if (p.x > 160 && p.x < FIELD_W - 160) this.armed = true;
+            if (this.armed && p.x < 40 && def.prev) return this.go(def.prev, this.area);
+            if (this.armed && p.x > FIELD_W - 40 && def.next) return this.go(def.next, this.area);
+        }
+        for (const mk of this.marks) {
+            if (!mk.to) continue;
+            const x = mk.tx ?? mk.x;
+            const y = mk.ty ?? mk.y;
+            const d = Math.hypot(p.x - x, p.y - y);
+            if (d > NEAR_EXIT * 2.2) mk.armed = true;
+            if (mk.armed && d < NEAR_EXIT) return this.go(mk.to, this.area);
+        }
+        // grupos de los mapas y misión de «limpiar»
+        const st = this.state[this.area];
+        if (st?.packs) {
+            for (const q of st.packs) if (!q.done && Math.hypot(q.x - p.x, q.y - p.y) < 900) this._spawnPack(q, def);
+            if (def.clearQuest && !st.cleared && st.packs.every((q) => q.done) && !g.enemies.some((e) => e._area === this.area)) {
+                st.cleared = true;
+                this.quest(def.clearQuest, 'cleared');
             }
         }
     }
 
-    /** Seguimiento de la misión bajo el minimapa (pantalla). */
-    renderHud(ctx) {
-        const st = this.qstate[1];
-        if (!st || st === 'done') return;
-        const hud = this.game.hud;
-        const step = st === 'den' && this.area !== 'den' ? 'active' : st;
-        let txt = QUESTS[1].steps[step];
-        if (this.area === 'den' && st === 'den') txt = 'Monstruos restantes: ' + this.denLeft;
-        hud.text(ctx, QUESTS[1].name, 18, 188, { color: '#c7b377', scale: 0.85 });
-        hud.text(ctx, txt, 18, 208, { color: '#e0e0e0', scale: 0.7 });
+    _spawnPack(q, def) {
+        const g = this.game;
+        const a1 = g.act1;
+        if (!a1) return;
+        const { hpMult, dmgMult } = g._computeDifficultyMults();
+        q.done = true;
+        if (q.boss) {
+            const b = STORY_BOSSES[q.boss] || a1.bossDef(q.boss);
+            if (b) a1.spawnBoss(b, hpMult, dmgMult, { x: q.x, y: q.y });
+        } else {
+            const keys = Object.keys(def.pool);
+            const key = keys[Math.floor(Math.random() * keys.length)];
+            for (let i = 0; i < q.n; i++) {
+                const x = q.x + (Math.random() - 0.5) * 160;
+                const y = q.y + (Math.random() - 0.5) * 120;
+                if (this.map?.blocked(x, y)) continue;
+                a1._make(key, x, y, hpMult, dmgMult);
+            }
+        }
+        for (const e of g.enemies) e._area = e._area || this.area;
     }
 
-    /** Monstruos de la Guarida que quedan (para el registro de misiones). */
-    get denLeft() {
-        const alive = this.game.enemies.filter((e) => e._den).length;
-        const waiting = (this.den.packs || []).filter((q) => !q.done).reduce((a, q) => a + (q.boss ? 6 : q.n), 0);
+    /** Monstruos que quedan en el área (para «Monstruos restantes»). */
+    get left() {
+        const st = this.state[this.area];
+        const alive = this.game.enemies.filter((e) => e._area === this.area).length;
+        const waiting = (st?.packs || []).filter((q) => !q.done).reduce((a, q) => a + (q.boss ? BOSS_LVL_PACK : q.n), 0);
         return alive + waiting;
     }
 
-    /** Marcas del mundo: la boca de la Guarida en el Páramo y la salida de la Guarida. */
+    // ------------------------------------------------------------ dibujo
+    /** Objetos del mundo (piedras, árbol, jaula, portales) e imágenes de entradas, ordenados con los actores. */
     actors() {
-        const out = [];
-        if (this.area === 'bloodmoor' && this.entrance) out.push(this._ent || (this._ent = { mark: 'entrance', x: ENTRANCE.x, y: ENTRANCE.y + 60 }));
+        const out = this.objs.slice();
+        for (const mk of this.marks) if (mk.img && this.imgs[mk.img]) out.push(mk._a || (mk._a = { mark: mk, x: mk.x, y: mk.y + 60 }));
         return out;
     }
     renderMark(ctx, a) {
-        if (a.mark === 'entrance' && this.entrance) {
-            const k = D2_PX;
-            const w = this.entrance.width * k;
-            const h = this.entrance.height * k;
-            ctx.drawImage(this.entrance, ENTRANCE.x - w / 2, ENTRANCE.y - h / 2, w, h);
-        }
+        const mk = a.mark;
+        const im = this.imgs[mk.img];
+        const w = im.width * D2_PX;
+        const h = im.height * D2_PX;
+        ctx.drawImage(im, mk.x - w / 2, mk.y - h / 2, w, h);
     }
-    /** Rótulos sobre el suelo: salidas. */
+    /** Entradas sin imagen (boca oscura), rótulos y bordes de los campos. */
     renderLabels(ctx) {
         const g = this.game;
         const hud = g.hud;
-        if (this.area === 'bloodmoor') {
-            hud.text(ctx, 'GUARIDA DEL MAL', ENTRANCE.x, ENTRANCE.y - 150, { align: 'center', color: '#c7b377', scale: 0.9 });
-            hud.text(ctx, '« CAMPAMENTO', 70, 800, { align: 'left', color: '#c7b377', scale: 0.9 });
-        } else if (this.area === 'den' && this.denStart) {
-            hud.text(ctx, 'SALIDA AL PÁRAMO', this.denStart.x, this.denStart.y - 60, { align: 'center', color: '#c7b377', scale: 0.9 });
+        for (const mk of this.marks) {
+            if (mk.edge) {
+                const x = mk.edge === 'left' ? 70 : FIELD_W - 70;
+                hud.text(ctx, mk.label, x, 800, { align: mk.edge === 'left' ? 'left' : 'right', color: '#c7b377', scale: 0.9 });
+                continue;
+            }
+            const x = mk.tx ?? mk.x;
+            const y = mk.ty ?? mk.y;
+            if (mk.hole === true) {
+                ctx.save();
+                const gr = ctx.createRadialGradient(x, y, 4, x, y, 70);
+                gr.addColorStop(0, 'rgba(0,0,0,0.95)');
+                gr.addColorStop(0.7, 'rgba(10,6,2,0.75)');
+                gr.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = gr;
+                ctx.beginPath();
+                ctx.ellipse(x, y, 80, 40, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            if (mk.label) hud.text(ctx, mk.label, x, y - (mk.img ? 150 : 60), { align: 'center', color: '#c7b377', scale: 0.85 });
+        }
+        for (const o of this.objs) {
+            if (!o.label) continue;
+            // encima del objeto (el árbol de Inifuss es mucho más alto que una piedra)
+            const f = o.anim.sprite?.data.anims[o.anim.mode]?.frames[0]?.[0];
+            const top = f ? -f[6] * D2_PX : 140;
+            hud.text(ctx, o.label, o.x, o.y - top - 16, { align: 'center', color: o.to ? '#ff9050' : '#c7b377', scale: 0.85 });
+        }
+    }
+
+    /** Misiones en curso bajo el minimapa (pantalla). */
+    renderHud(ctx) {
+        const hud = this.game.hud;
+        let y = 188;
+        for (const n of Object.keys(QUESTS)) {
+            const s = this.qstate[n];
+            if (!s || s === 'done') continue;
+            let txt = QUESTS[n].steps[s] || '';
+            if (n === '1' && s === 'den' && this.area === 'den') txt = 'Monstruos restantes: ' + this.left;
+            hud.text(ctx, QUESTS[n].name, 18, y, { color: '#c7b377', scale: 0.8 });
+            hud.text(ctx, txt.length > 70 ? txt.slice(0, 68) + '…' : txt, 18, y + 18, { color: '#e0e0e0', scale: 0.62 });
+            y += 44;
+            if (y > 340) break;
         }
     }
 
@@ -470,5 +849,7 @@ export class StoryWorld {
         this.map?.dispose();
         this.map = null;
         this.game.story = null;
+        this.portalBtn?.remove();
+        if (this._key) window.removeEventListener('keydown', this._key);
     }
 }

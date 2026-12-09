@@ -2947,3 +2947,21 @@ canvas.d2pent {
         filter: brightness(1.6) sepia(0.6) saturate(2.4) hue-rotate(-12deg) drop-shadow(0 0 6px rgba(255, 140, 40, 0.65));
     }
 }
+
+/* 0.85: portal al campamento (Historia) */
+.d2portal-btn {
+    position: absolute;
+    right: 14px;
+    top: 74px;
+    z-index: 35;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid #5a4a30;
+    padding: 5px 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+@media (hover: hover) and (pointer: fine) {
+    .d2portal-btn:hover .d2txt canvas {
+        filter: brightness(1.6) sepia(0.6) saturate(2.4) hue-rotate(-12deg) drop-shadow(0 0 6px rgba(255, 140, 40, 0.65));
+    }
+}

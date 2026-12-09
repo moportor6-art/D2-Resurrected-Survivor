@@ -762,7 +762,7 @@ export function installFront(game) {
     };
     if (ui.els.startScreen?.style.display !== 'none') {
         front.show();
-        front.playCine(CINEMATICS.map((c) => c.id)); // 0.82: intros al abrir, se saltan con un toque o tecla
+        front.playCine(['d2intro', 'd2xintro']); // 0.82: intros al abrir, se saltan con un toque o tecla
     }
     loadAssets();
     return front;

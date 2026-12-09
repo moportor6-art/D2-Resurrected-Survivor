@@ -774,6 +774,7 @@ export class Act1 {
     // ------------------------------------------------------- eventos
     onKilled(e) {
         const g = this.game;
+        g.world?.onKilled(e); // 0.85: jefes de misión de la Historia
         if (e._key === 'fallen' || e._tag === 'shaman') {
             for (const o of g.enemies) {
                 if (o._key === 'fallen' && o !== e && !o._elite && Math.hypot(o.x - e.x, o.y - e.y) < 220) o._flee = 1.1;
@@ -797,7 +798,7 @@ export class Act1 {
         if (e._boss) {
             const b = e._boss;
             g.hud.showBanner(`${b.name.toUpperCase()} HA CAÍDO`, '#c7b377', 2.6);
-            if (b.final && !this.completed) {
+            if (b.final && !this.completed && !g.world) {
                 this.completed = true;
                 const last = this.act === ACT_LIST.length - 1;
                 const msg = last ? `¡${DIFFS[this.diff].name.toUpperCase()} COMPLETADO!` : `ACTO ${ROMAN[this.act]} COMPLETADO`;
@@ -930,7 +931,7 @@ export class Act1 {
             this.spawnUnique(hpMult, dmgMult);
         }
         // jefes del acto
-        for (const b of this.actData.bosses) {
+        for (const b of g.world ? [] : this.actData.bosses) {
             if (t >= b.at - 5 && !this.bossWarned.has(b.id)) {
                 this.bossWarned.add(b.id);
                 g.audio?.bossWarn?.();

@@ -131,54 +131,62 @@ export class NpcTalk {
         const st = this.state.q?.[q];
         const lines = this.data[id]?.q?.[q];
         if (!st || !lines) return null;
-        const giver = QUESTS[q].giver === id;
-        if (st === 'active' || st === 'den') return giver ? lines.early : lines.after || null;
-        if (st === 'cleared') return giver ? lines.success : lines.after || null;
-        if (st === 'done') return giver ? lines.after || null : lines.success || null;
-        return null;
+        const Q = QUESTS[q];
+        const giver = Q.giver === id;
+        const rewarder = (Q.rewarder || Q.giver) === id;
+        if (st === 'done') return rewarder ? lines.after || null : lines.success || lines.success_scroll || null;
+        if (st === 'cleared') return rewarder ? lines.success || null : lines.after || lines.after_scroll || null;
+        // en curso
+        if (q === '4' && giver && st === 'scroll') return lines.instructions || null; // Akara descifra el pergamino
+        if (giver) return (st !== 'active' && lines.early_scroll) || lines.early || null;
+        return (st !== 'active' && lines.after_scroll) || lines.after || null;
     }
 
     _questTalk(id, q) {
         const e = this._questLine(id, q);
         if (!e) return this.close();
-        const st = this.state;
-        // la recompensa la da quien encargó la misión (Akara: un punto de habilidad, como en D2)
-        if (QUESTS[q].giver === id && st.q[q] === 'cleared') {
-            st.q[q] = 'done';
-            this._save(st);
-            const rpg = this.game.rpg;
-            if (rpg) {
-                rpg.skillPoints = (rpg.skillPoints || 0) + 1;
-                rpg.version++;
-                this.game.rpgUI?.refreshHud?.(true);
-            }
-            setTimeout(() => this.game.hud?.showBanner('+1 PUNTO DE HABILIDAD', '#ffd060', 3), 400);
-        }
+        const w = this.game.world;
+        const st = this.state.q?.[q];
+        const Q = QUESTS[q];
+        if ((Q.rewarder || Q.giver) === id && st === 'cleared') {
+            w?.quest(q, 'done', false);
+            w?.reward(Number(q));
+        } else if (q === '4' && Q.giver === id && st === 'scroll') w?.quest(4, 'stones');
         this.say(this.data[id].name, e);
     }
 
-    /** Hablar: la primera vez su presentación (la propia de tu clase si la tiene); después sus chismes en orden. */
+    /** Hablar: la primera vez su presentación (la propia de tu clase si la tiene); después encarga su misión o cuenta chismes. */
     talk(id) {
         const d = this.data[id];
         const st = this.state;
         st.met = st.met || {};
         st.gossip = st.gossip || {};
+        const qs = st.q || {};
         let e;
-        if (!st.met[id] && (d.intro || d.introCls)) {
+        let newQuest = null;
+        if (!st.met[id] && (d.intro || Object.keys(d.introCls || {}).length)) {
             e = d.introCls?.[CLS[this.game.rpg?.classId]] || d.intro;
             st.met[id] = true;
-        } else if (QUESTS[1].giver === id && !st.q?.[1] && d.q?.['1']?.init) {
-            // tras presentarse, Akara encarga la Guarida del mal
-            e = d.q['1'].init;
-            st.q = st.q || {};
-            st.q[1] = 'active';
-            setTimeout(() => this.game.hud?.showBanner('NUEVA MISIÓN: GUARIDA DEL MAL', '#ffd060', 3), 600);
-        } else if (d.gossip.length) {
-            const i = (st.gossip[id] || 0) % d.gossip.length;
-            e = d.gossip[i];
-            st.gossip[id] = i + 1;
+        } else {
+            for (const q of Object.keys(QUESTS)) {
+                const Q = QUESTS[q];
+                if (Q.giver !== id || qs[q] || !d.q?.[q]?.init) continue;
+                if (Q.after && qs[Q.after] !== 'done') continue;
+                e = d.q[q].init;
+                newQuest = q;
+                break;
+            }
+            if (!e && d.gossip.length) {
+                const i = (st.gossip[id] || 0) % d.gossip.length;
+                e = d.gossip[i];
+                st.gossip[id] = i + 1;
+            }
         }
         this._save(st);
+        if (newQuest) {
+            this.game.world?.quest(newQuest, 'active', false);
+            setTimeout(() => this.game.hud?.showBanner('NUEVA MISIÓN: ' + QUESTS[newQuest].name.toUpperCase(), '#ffd060', 3), 600);
+        }
         if (e) this.say(d.name, e);
         else this.close();
     }

@@ -1625,7 +1625,7 @@ export class Game {
         this._maybeTriggerLevelUp();
         this._updateParticlesAndText(dt);
 
-        this.world?.update();
+        this.world?.update(dt);
         this.story?.update(dt);
         this.talk?.update();
         if (this.act1) this.act1.update(dt, hpMult, dmgMult, diff.spawnMult);

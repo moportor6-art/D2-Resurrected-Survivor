@@ -1,6 +1,7 @@
-Doble arma fiel a D2:
-La Asesina lleva una garra en cada mano (dos katares). Una garra en la izquierda solo con otra garra en la derecha, como en D2.
-El Bárbaro lleva dos armas a una mano, también jabalinas y armas arrojadizas, y los mandobles con una sola mano.
-El camino Torbellino ya no obliga a un arma a dos manos: también va con dos armas.
-Con las dos manos ocupadas, un arma nueva sustituye a la peor de las dos (antes siempre a la de la derecha).
-Arreglado: la segunda garra ya no se dibuja también donde va el escudo.
+0.85 completa: ¡todo el Acto I de la Historia, con sus seis misiones!
+Cementerio de las hermanas (Kashya): Cuervo Sangriento en el Cementerio real. Recompensa: una pícara que lucha a tu lado.
+Herramientas del comercio (Charsi): el Herrero en los Barracones del monasterio. Recoge el Malaise y Charsi te forja un objeto raro.
+La búsqueda de Caín (Akara): el Árbol de Inifuss en el Bosque Oscuro, las Piedras de Cairn y el portal rojo a Tristán. Abre la jaula de Caín y vendrá al campamento.
+La Torre olvidada: lee el tomo del Pantano Negro y baja a por la Condesa, que suelta runas.
+Hermanas de la tortura: las Catacumbas y el Cubil de Andariel. Vuelve con Warriv y verás la cinemática del final del Acto I.
+Botón Portal (o tecla B) para volver al campamento y regresar al mismo sitio.
