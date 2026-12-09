@@ -689,6 +689,8 @@ son los pergaminos de identificación (los objetos ya salen identificados).
   Historia solo apuestan Gheed, Elzix, Alkor, Jamella y Anya. Falta: precios exactos de D2 y reparar (no hay durabilidad).
 - **Tiendas como las originales:** ventanas de compra y venta con sus pestañas (armas, armaduras, varios), precios de D2,
   inventario que se renueva al volver al pueblo; Gheed, Elzix, Alkor, Jamella y Anya para apostar.
+- ✅ (0.99.4) Charsi imbuye la pieza normal que elijas (recompensa del Malaise) y Larzuk abre huecos en la pieza que elijas
+  (recompensa del Asedio: normal, los de su base; mágica 1–2; rara, única o de conjunto 1), desde su tienda.
 - **Herrero como el original, con mejoras:** reparar (una pieza o todo), y las del juego (mejoras, huecos, recetas);
   Charsi imbuye (recompensa del Malaise) y Larzuk abre huecos al elegir la pieza.
 - **Mercenarios por acto:** contratar a Kashya, Greiz, Asheara y Qual-Kehk con sus tipos de D2; resucitarlos en el pueblo.

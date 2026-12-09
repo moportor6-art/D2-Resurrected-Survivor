@@ -208,6 +208,20 @@ export function addSocket(item) {
     return true;
 }
 
+/**
+ * 0.99.4: huecos de Larzuk (recompensa del Asedio de Harrogath), como en D2: cualquier pieza sin huecos que admita;
+ * una normal recibe los que permite su base, una mágica 1 o 2, una rara, única o de conjunto 1.
+ */
+export function larzukSocket(item, rng = Math.random) {
+    if (!item || item.kind !== 'gear' || item.sockets) return 0;
+    const max = !MAX_SOCKETS[item.slot] ? 0 : item.code ? baseByCode(item.code)?.maxSock || 0 : MAX_SOCKETS[item.slot] || 0;
+    if (!max) return 0;
+    const n = item.rarity === 'normal' ? max : item.rarity === 'magic' ? Math.min(max, rng() < 0.5 ? 1 : 2) : 1;
+    item.sockets = n;
+    item.socketed = item.socketed || [];
+    return n;
+}
+
 // ---------------------------------------------------------------------------
 // Generation
 // ---------------------------------------------------------------------------

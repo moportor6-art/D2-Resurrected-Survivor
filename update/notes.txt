@@ -1,4 +1,4 @@
-0.99.3: tiendas de la Historia como en D2.
-Cada comerciante vende lo suyo en pestañas: los herreros, armas y armaduras; los magos, bastones, varitas, orbes, cetros y joyería mágica; los sanadores, pociones.
-La mercancía va con tu nivel y se renueva cada vez que vuelves al pueblo. Toca un objeto para verlo y otra vez para comprarlo.
-En la Historia solo apuestan Gheed, Elzix, Alkor, Jamella y Anya, como en D2.
+0.99.4: favores de los herreros como en D2.
+Tras el Malaise, Charsi imbuye la pieza normal que elijas y la vuelve rara.
+Tras el Asedio de Harrogath, Larzuk abre huecos en la pieza que elijas (normal: los de su base; mágica: 1 o 2; rara, única o de conjunto: 1).
+Selecciona la pieza en la mochila y usa el botón en su tienda.

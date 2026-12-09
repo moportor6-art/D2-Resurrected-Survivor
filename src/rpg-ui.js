@@ -436,6 +436,12 @@ export class RpgUI {
                 const r = rpg.buyPotion(el.dataset.pid);
                 return this._afterChange(r.ok ? 'Comprado' : r.reason);
             }
+            case 'smith': {
+                const it = this.sel && this.sel.loc !== 'equip' ? rpg.getAt(this.sel.loc, this.sel.key) : null;
+                const r = this.game.world?.smithService?.(el.dataset.k, it) || { ok: false, reason: '—' };
+                if (r.ok && this.sel) rpg._persist?.(this.sel.loc);
+                return this._afterChange(r.ok ? (el.dataset.k === 'imbue' ? `Imbuido: ${r.item.name}` : `Huecos: ${r.item.sockets}`) : r.reason);
+            }
             case 'vtab':
                 this.vtab = el.dataset.v;
                 this.vsel = null;
@@ -945,7 +951,12 @@ export class RpgUI {
             const d = describeItem(sel, { level: rpg.level, setCount: 0, attrs: rpg.attrs });
             det = `<div class="rpg-vdet"><div class="rpg-l" style="color:${itemColor(sel)}"><b>${esc(sel.name)}</b></div>${d.lines.map((l) => `<div class="rpg-l ${l.c}">${esc(l.t)}</div>`).join('')}<p class="rpg-hint">Toca otra vez para comprarlo.</p></div>`;
         }
-        return `<section class="rpg-vendor"><div class="rpg-tabs">${head}</div><div class="rpg-vlist">${items || '<p class="rpg-hint">No queda nada; vuelve más tarde.</p>'}</div>${det}<p class="rpg-hint">La mercancía se renueva cada vez que vuelves al pueblo.</p></section>`;
+        // 0.99.4: favores de misión de los herreros (sobre la pieza seleccionada en la mochila)
+        const st = this.game.world?.story || {};
+        let favor = '';
+        if (this.vendor === 'charsi' && st.imbueOwed) favor = `<button type="button" class="rpg-shop-btn warn" data-act="smith" data-k="imbue">⚒ Imbuir la pieza normal seleccionada (gratis, una vez)</button>`;
+        if (this.vendor === 'larzuk' && st.larzukOwed) favor = `<button type="button" class="rpg-shop-btn warn" data-act="smith" data-k="socket">🔩 Abrir huecos en la pieza seleccionada (gratis, una vez)</button>`;
+        return `<section class="rpg-vendor">${favor}<div class="rpg-tabs">${head}</div><div class="rpg-vlist">${items || '<p class="rpg-hint">No queda nada; vuelve más tarde.</p>'}</div>${det}<p class="rpg-hint">La mercancía se renueva cada vez que vuelves al pueblo.</p></section>`;
     }
 
     _shopHtml() {

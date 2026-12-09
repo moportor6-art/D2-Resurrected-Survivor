@@ -6,7 +6,7 @@
 import { CONFIG } from './config.js';
 import { Animator, D2_PX, ENEMY_SPRITES, loadBitmap, loadSprite } from './d2sprites.js';
 import { Minion } from './d2combat.js';
-import { generateItem, generateRune, addSocket } from './rpg-items.js';
+import { generateItem, generateRune, addSocket, larzukSocket } from './rpg-items.js';
 import { LootDrop, sanitizeItem } from './rpg.js';
 import { LayeredAnimator } from './d2hero.js';
 import { lootFilter } from './d2items.js';
@@ -962,8 +962,10 @@ export class StoryWorld {
             this.ensureMerc();
             msg('KASHYA TE CEDE UNA PÍCARA');
         } else if (n === 3 && rpg) {
-            const it = generateItem({ ilvl: rpg.level + 6, minRarity: 'rare', classId: rpg.classId, allow: lootFilter(rpg) });
-            if (it && rpg._put('bag', it) >= 0) msg('CHARSI TE FORJA: ' + it.name.toUpperCase());
+            // 0.99.4: como en D2: Charsi imbuye la pieza normal que elijas (en su tienda)
+            const id = currentCharId();
+            updateChar(id, { story: { ...this.story, imbueOwed: true } });
+            msg('CHARSI IMBUIRÁ UNA PIEZA NORMAL QUE ELIJAS (EN SU TIENDA)');
         } else if (n === 4 && rpg) {
             const it = generateItem({ ilvl: rpg.level + 4, minRarity: 'magic', classId: rpg.classId, allow: (b, slot) => slot === 'ring' || b?.slot === 'ring' });
             if (it && rpg._put('bag', it) >= 0) msg('AKARA TE DA: ' + it.name.toUpperCase());
@@ -979,16 +981,10 @@ export class StoryWorld {
             msg('ACTO IV COMPLETADO');
             setTimeout(() => g.front?.playCine?.(['act4end']), 3500);
         } else if (n === 25 && rpg) {
-            // Larzuk abre huecos en una pieza normal equipada (arma primero)
-            const it = ['weapon', 'armor', 'helm', 'shield', 'offhand'].map((k) => rpg.equip?.[k]).find((q) => q && q.kind === 'gear' && q.rarity === 'normal');
-            let n2 = 0;
-            while (it && addSocket(it)) n2++;
-            if (n2) rpg.recompute();
-            msg(n2 ? `LARZUK ABRE ${n2} HUECOS EN: ${it.name.toUpperCase()}` : 'LARZUK: EQUIPA UNA PIEZA NORMAL Y TE ABRIRÁ HUECOS');
-            if (!n2) {
-                const id = currentCharId();
-                updateChar(id, { story: { ...this.story, larzukOwed: true } });
-            }
+            // 0.99.4: como en D2: Larzuk abre huecos en la pieza que elijas (en su tienda)
+            const id = currentCharId();
+            updateChar(id, { story: { ...this.story, larzukOwed: true } });
+            msg('LARZUK ABRIRÁ HUECOS EN LA PIEZA QUE ELIJAS (EN SU TIENDA)');
         } else if (n === 26) {
             // Qual-Kehk: las runas Ral, Ort y Tal
             for (let i = 0; i < 3; i++) g.lootDrops.push(new LootDrop(g.player.x + 40, g.player.y + 30, generateRune(10, Math.random, 2), { scatter: 90 }));
@@ -1817,6 +1813,29 @@ export class StoryWorld {
         const id = currentCharId();
         const c = id && getChar(id);
         if (c) updateChar(id, { story: { ...(c.story || {}), act: n } });
+    }
+
+    /** 0.99.4: servicios de misión de los herreros (Charsi imbuye; Larzuk abre huecos) sobre una pieza de la mochila. */
+    smithService(kind, it) {
+        const rpg = this.game.rpg;
+        if (!rpg || !it || it.kind !== 'gear') return { ok: false, reason: 'Elige una pieza de equipo de la mochila' };
+        const id = currentCharId();
+        if (kind === 'imbue') {
+            if (!this.story.imbueOwed) return { ok: false, reason: 'Charsi aún no te debe ningún favor' };
+            if (it.rarity !== 'normal') return { ok: false, reason: 'Solo piezas normales' };
+            const nu = generateItem({ ilvl: rpg.level + 4, code: it.code, rarity: 'rare', classId: rpg.classId });
+            if (!nu || nu.rarity !== 'rare') return { ok: false, reason: 'No se puede imbuir esta pieza' };
+            Object.keys(it).forEach((k) => delete it[k]);
+            Object.assign(it, nu);
+            updateChar(id, { story: { ...this.story, imbueOwed: false } });
+        } else {
+            if (!this.story.larzukOwed) return { ok: false, reason: 'Larzuk aún no te debe ningún favor' };
+            if (!larzukSocket(it)) return { ok: false, reason: 'Esta pieza no admite huecos o ya los tiene' };
+            updateChar(id, { story: { ...this.story, larzukOwed: false } });
+        }
+        rpg.version++;
+        rpg.recompute();
+        return { ok: true, item: it };
     }
 
     /** 0.99.3: mercancía de un comerciante (se renueva cada vez que vuelves al pueblo desde fuera). */
