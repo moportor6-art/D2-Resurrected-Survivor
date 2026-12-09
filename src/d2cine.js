@@ -7,7 +7,8 @@ const DIR = './assets/d2/video/';
 export const CINEMATICS = [
     { id: 'd2intro', title: 'Intro de Diablo II' },
     { id: 'd2xintro', title: 'Intro de Lord of Destruction' },
-    { id: 'act1end', title: 'Final del Acto I' }
+    { id: 'act1end', title: 'Final del Acto I' },
+    { id: 'act2end', title: 'Final del Acto II' }
 ];
 
 /** Reproduce las cinemáticas en orden. Devuelve una promesa que se cumple al terminar o saltar la última. */

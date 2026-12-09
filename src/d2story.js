@@ -314,6 +314,34 @@ QUESTS[9] = {
     order: ['active', 'cleared', 'done'],
     steps: { active: 'Destruye el altar de la serpiente en el Templo de la Garra Viperina, bajo el valle de las serpientes.', cleared: 'Habla con la gente de Lut Gholein.' }
 };
+QUESTS[10] = {
+    act: 1,
+    local: 4,
+    name: 'Santuario arcano',
+    giver: 'drognan',
+    after: 9,
+    rewarder: 'none', // se completa al leer el diario de Horazón
+    order: ['active', 'sanct', 'done'],
+    steps: { active: 'Busca dentro del palacio el Santuario Arcano.', sanct: 'Encuentra el Diario de Horazón.' }
+};
+QUESTS[11] = {
+    act: 1,
+    local: 5,
+    name: 'El invocador',
+    giver: null,
+    rewarder: 'jerhyn',
+    order: ['active', 'cleared', 'done'],
+    steps: { active: 'Mata al Invocador.', cleared: 'Vuelve a la ciudad a por más información.' }
+};
+QUESTS[12] = {
+    act: 1,
+    local: 6,
+    name: 'Las siete tumbas',
+    giver: 'jerhyn',
+    after: 11,
+    order: ['active', 'duriel', 'cleared', 'done'],
+    steps: { active: 'Encuentra la Tumba de Tal Rasha.', duriel: 'Mata a Duriel.', cleared: 'Habla con Jerhyn.' }
+};
 /** Piezas del bastón horádrico (cofres y altar). */
 export const PARTS = { cube: 'CUBO HORÁDRICO', shaft: 'BASTÓN DE LOS REYES', amulet: 'AMULETO DE LA VÍBORA' };
 for (const q of Object.keys(QUESTS)) {
@@ -346,12 +374,18 @@ export const AREAS = {
     barracks: { kind: 'map', maps: ['barracks'], name: 'BARRACONES', lvl: 660, music: 'monastery', back: 'tamoe', pool: { hunter: 3, archer: 2, goat: 2, brute: 1 }, packs: 12, boss: { id: 'b_smith', at: 'special:Forge' }, next: { to: 'catacombs', at: 'special:Next', label: 'CATACUMBAS' } },
     catacombs: { kind: 'map', maps: ['catacombs'], name: 'CATACUMBAS', lvl: 780, music: 'crypt', back: 'barracks', pool: { ghost: 2, hunter: 3, archer: 2, skeleton: 2 }, packs: 12, next: { to: 'lair', at: 'end', label: 'CUBIL DE ANDARIEL' } },
     // ---- Acto II (act: 1). exit = salida del pueblo andando por un borde; warps = trampillas del DS1 (losetas especiales)
-    town2: { act: 1, kind: 'map', maps: ['lutW'], name: 'LUT GHOLEIN', music: 'town2', lvl: 0, town: true, exit: { edge: 'W', to: 'rockywaste' }, warps: [{ main: 2, to: 'sewers', label: 'CLOACAS' }, { main: 3, to: 'sewers', label: 'CLOACAS' }] },
+    town2: { act: 1, kind: 'map', maps: ['lutW'], name: 'LUT GHOLEIN', music: 'town2', lvl: 0, town: true, exit: { edge: 'W', to: 'rockywaste' }, warps: [{ main: 2, to: 'sewers', label: 'CLOACAS' }, { main: 3, to: 'sewers', label: 'CLOACAS' }, { main: 4, to: 'harem', label: 'PALACIO', need: 10 }] },
     rockywaste: { act: 1, kind: 'field', name: 'ARENAS ROCOSAS', zone: 0, lvl: 0, music: 'desert', prev: 'town2', next: 'dryhills', marks: [] },
     dryhills: { act: 1, kind: 'field', name: 'COLINAS ÁRIDAS', zone: 0, lvl: 150, music: 'desert', prev: 'rockywaste', next: 'faroasis', marks: [{ hole: true, x: 1900, y: 600, to: 'halls', label: 'SALAS DE LA MUERTE' }] },
     faroasis: { act: 1, kind: 'field', name: 'OASIS LEJANO', zone: 1, lvl: 300, music: 'desert', prev: 'dryhills', next: 'lostcity', marks: [{ hole: true, x: 1850, y: 720, to: 'maggot', label: 'CUBIL DE GUSANOS' }] },
     lostcity: { act: 1, kind: 'field', name: 'CIUDAD PERDIDA', zone: 2, lvl: 420, music: 'valley', prev: 'faroasis', next: 'valley', marks: [] },
     valley: { act: 1, kind: 'field', name: 'VALLE DE LAS SERPIENTES', zone: 4, lvl: 520, music: 'valley', prev: 'lostcity', next: null, marks: [{ hole: true, x: 1900, y: 650, to: 'viper', label: 'TEMPLO DE LA GARRA VIPERINA' }] },
+    canyon: { act: 1, kind: 'field', name: 'CAÑÓN DE LOS MAGOS', zone: 4, lvl: 680, music: 'valley', prev: null, next: null, marks: [], tombs: [[420, 420], [900, 300], [1450, 360], [1950, 450], [600, 1150], [1250, 1250], [1850, 1120]] },
+    harem: { act: 1, kind: 'map', maps: ['harem'], name: 'HARÉN DEL PALACIO', lvl: 450, music: 'harem', back: 'town2', startWarp: 0, pool: { raider: 3, bat: 2, blunder: 1 }, packs: 3, next: { to: 'cellar', at: 'warp:2', label: 'SÓTANO DEL PALACIO' } },
+    cellar: { act: 1, kind: 'map', maps: ['cellar'], name: 'SÓTANO DEL PALACIO', lvl: 500, music: 'harem', back: 'harem', startWarp: 1, pool: { raider: 3, bat: 2, blunder: 2, vampire: 1 }, packs: 8, next: { to: 'sanctuary', at: 'warp:2', label: 'SANTUARIO ARCANO', portal: 'ay' } },
+    sanctuary: { act: 1, kind: 'map', maps: ['sanct1', 'sanct2'], name: 'SANTUARIO ARCANO', lvl: 560, music: 'sanctuary', back: 'cellar', pool: { vampire: 2, bat: 2, unraveler: 2, mummy: 1 }, packs: 10, boss: { id: 'b_summoner', at: 'special:Summoner' } },
+    truetomb: { act: 1, kind: 'map', maps: ['ttomb1', 'ttomb2'], name: 'TUMBA DE TAL RASHA', lvl: 760, music: 'tombs', back: 'canyon', pool: { unraveler: 3, mummy: 2, scarab: 2, blunder: 1 }, packs: 10, orifice: 'special:Talrasha' },
+    duriel: { act: 1, kind: 'map', maps: ['duriel'], name: 'CUBIL DE DURIEL', lvl: 900, music: 'tombs', back: 'truetomb', pool: { unraveler: 1 }, packs: 0, boss: { id: 'b_duriel', preset: 19 } },
     halls: { act: 1, kind: 'map', maps: ['halls1', 'halls2'], name: 'SALAS DE LA MUERTE', lvl: 260, music: 'tombs', back: 'dryhills', pool: { mummy: 3, scarab: 2, bat: 2, raider: 1 }, packs: 12, boss: { id: 'b_bloodwitch', at: 'special:Cube' }, chest: { part: 'cube', at: 'special:Cube' } },
     maggot: { act: 1, kind: 'map', maps: ['maggot1', 'maggot2'], name: 'CUBIL DE GUSANOS', lvl: 380, music: 'lair', back: 'faroasis', pool: { maggot: 4, swarm: 2, scarab: 2 }, packs: 10, boss: { id: 'b_coldworm', at: 'special:Tight Spot' }, chest: { part: 'shaft', at: 'special:Tight Spot' } },
     viper: { act: 1, kind: 'map', maps: ['viper'], name: 'TEMPLO DE LA GARRA VIPERINA', lvl: 620, music: 'tombs', back: 'valley', pool: { viper: 4, mummy: 2, unraveler: 1 }, packs: 5, boss: { id: 'b_fangskin', preset: 47 }, altar: 23 },
@@ -359,6 +393,8 @@ export const AREAS = {
     lair: { kind: 'map', maps: ['lair'], name: 'CUBIL DE ANDARIEL', lvl: 900, music: 'monastery', back: 'catacombs', pool: { hunter: 3, archer: 2 }, packs: 4, boss: { id: 'b_andariel', preset: 9 } },
     tristram: { kind: 'map', maps: ['tristram'], name: 'TRISTÁN', lvl: 420, music: 'tristram', back: 'stony', pool: { zombie: 3, skeleton: 2, goat: 1, fallen: 2 }, packs: 10, boss: { id: 'b_griswold', at: 'far' }, cage: true }
 };
+// las seis tumbas falsas del Cañón (comparten planos)
+for (let i = 1; i <= 6; i++) AREAS['tomb' + i] = { act: 1, kind: 'map', maps: ['ftomb1', 'ftomb2'], name: 'TUMBA DE TAL RASHA', lvl: 720, music: 'tombs', back: 'canyon', pool: { unraveler: 3, mummy: 2, scarab: 2, blunder: 1 }, packs: 8 };
 for (const a of Object.values(AREAS)) a.act = a.act || 0;
 /** Pueblo de cada acto. */
 export const TOWNS = ['town', 'town2'];
@@ -410,7 +446,7 @@ export class StoryWorld {
         this.busy = false;
         this.imgs = {};
         for (const n of ['den_entrance', 'tower_entrance']) loadBitmap(BASE + n + '.webp').then((b) => (this.imgs[n] = b));
-        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP', 'xk', 'za']) loadSprite('objects', t);
+        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP', 'xk', 'za', 'HA', 'SJ', 'ay']) loadSprite('objects', t);
         // portal al campamento (como el pergamino de D2): botón fuera del campamento y tecla B
         if (typeof document !== 'undefined') {
             const b = (this.portalBtn = document.createElement('button'));
@@ -537,6 +573,10 @@ export class StoryWorld {
                 this.toAct(1);
             }, 3500);
         }
+        else if (n === 12) {
+            msg('ACTO II COMPLETADO');
+            setTimeout(() => g.front?.playCine?.(['act2end']), 3500);
+        }
         if (rpg) {
             rpg.version++;
             g.rpgUI?.refreshHud?.(true);
@@ -573,6 +613,7 @@ export class StoryWorld {
             if (def.town) {
                 // trampillas del pueblo (Cloacas de Lut Gholein)
                 for (const w of def.warps || []) {
+                    if (w.need && !this.qstate[w.need]) continue; // los guardias no dejan pasar al palacio sin la misión
                     const sp = m.meta.specials.find((q) => q.main === w.main);
                     if (!sp) continue;
                     const [x, y] = this._nearestFree(m, sp.x * m.k, sp.y * m.k + 40); // la del muelle cae en la escalera
@@ -612,6 +653,10 @@ export class StoryWorld {
         if (area === 'den') this.quest(1, 'den');
         if (area === 'catacombs' && !this.qstate[6]) this.quest(6, 'active');
         if (area === 'tristram' && this.qstate[4] === 'stones') this.quest(4, 'tristram');
+        if (area === 'sanctuary') {
+            this.quest(10, 'sanct');
+            if (!this.qstate[11]) this.quest(11, 'active');
+        }
         if (area === 'lostcity' && !this.qstate[9]) {
             this.quest(9, 'active');
             setTimeout(() => g.hud?.showBanner('EL SOL SE OSCURECE…', '#a08060', 3), 2600);
@@ -622,6 +667,7 @@ export class StoryWorld {
 
     /** Entrada a un mapa (calabozo o mapa único): posición, salida de vuelta, grupos, jefe y salida siguiente. */
     _enterMap(m, def, st, from) {
+        const area = this.area;
         const p = this.game.player;
         const meta = m.meta;
         // jefe: por su marca del DS1, la sala final, una sala especial o lo más lejos de la entrada
@@ -638,6 +684,11 @@ export class StoryWorld {
         };
         // entrada: la sala de inicio del laberinto o, en mapas únicos, el punto libre más lejos del jefe
         let start = meta.start ? cellToWorld(m, ...meta.start) : null;
+        const warp = (n) => {
+            const sp = meta.specials.find((q) => q.main === n);
+            return sp ? [sp.x * m.k, sp.y * m.k + 40] : null;
+        };
+        if (def.startWarp !== undefined) start = warp(def.startWarp) || start;
         const free = this._freePoints(m);
         const bpos = bossAt();
         if (!start) {
@@ -655,12 +706,14 @@ export class StoryWorld {
         // salida siguiente (Barracones → Catacumbas → Cubil)
         if (def.next) {
             const n = def.next;
-            const c = n.at === 'end' ? meta.end : meta.special?.[n.at.slice(8)];
-            if (c) {
-                const [x, y] = cellToWorld(m, ...c);
-                const q = this._nearestFree(m, x, y);
-                this.marks.push({ x: q[0], y: q[1], to: n.to, label: n.label, exit: true, hole: true });
-                if (from === n.to) [p.x, p.y] = [q[0] + 70, q[1] + 50];
+            const c = n.at === 'end' ? meta.end : n.at.startsWith('special:') ? meta.special?.[n.at.slice(8)] : null;
+            const at = c ? cellToWorld(m, ...c) : n.at.startsWith('warp:') ? warp(Number(n.at.slice(5))) : null;
+            if (at) {
+                const q = this._nearestFree(m, at[0], at[1]);
+                // al Santuario Arcano se entra por el portal del sótano
+                if (n.portal) this.objs.push(Object.assign(new WorldObj(n.portal, q[0], q[1], { to: n.to, label: n.label, blend: 'lighter' }), { armed: from !== n.to }));
+                else this.marks.push({ x: q[0], y: q[1], to: n.to, label: n.label, exit: true, hole: true });
+                if (from === n.to) [p.x, p.y] = this._nearestFree(m, q[0] + 110, q[1] + 70);
             }
         }
         // grupos de monstruos (una vez por partida) y el jefe
@@ -668,10 +721,10 @@ export class StoryWorld {
             st.packs = [];
             const pts = free.slice().sort(() => Math.random() - 0.5);
             for (const [x, y] of pts) {
+                if (st.packs.length >= def.packs) break;
                 if (Math.hypot(x - st.start.x, y - st.start.y) < 650) continue;
                 if (st.packs.some((q) => Math.hypot(q.x - x, q.y - y) < 480)) continue;
                 st.packs.push({ x, y, n: 4 + Math.floor(Math.random() * 4), done: false });
-                if (st.packs.length >= def.packs) break;
             }
             if (def.boss) {
                 let bp = bpos;
@@ -698,6 +751,21 @@ export class StoryWorld {
                 if (this.parts[def.chest.part]) (o.set('on'), (o.label = null));
                 this.objs.push(o);
             }
+        }
+        // Tumba de Tal Rasha: el orificio del bastón y, tras ponerlo, el portal al Cubil de Duriel
+        if (def.orifice) {
+            const c = meta.special?.[def.orifice.slice(8)];
+            if (c) {
+                const q = this._nearestFree(m, ...cellToWorld(m, ...c));
+                const o = new WorldObj('HA', q[0], q[1], { act: 'orifice', label: 'ORIFICIO' });
+                this.objs.push(o);
+                if (this.qIs(8, 'done')) ((o.label = null), o.set('on'), this._openDuriel(o, from));
+            }
+        }
+        // Santuario Arcano: el diario de Horazón donde cayó el Invocador y el portal rojo al Cañón
+        if (area === 'sanctuary' && this.story.summoner) {
+            const j = st.journal || this._nearestFree(m, ...(meta.special?.Summoner ? cellToWorld(m, ...meta.special.Summoner) : [p.x, p.y]));
+            this._journal(j[0] ?? j.x, j[1] ?? j.y);
         }
         // altar de la serpiente (Sol mancillado) con el Amuleto de la Víbora
         if (def.altar !== undefined) {
@@ -769,8 +837,48 @@ export class StoryWorld {
                 this.marks.push({ ...mk, tx: x, ty: y });
             }
         }
+        if (def.tombs) {
+            const id = currentCharId();
+            const c = id && getChar(id);
+            let t = this.story.trueTomb;
+            if (t === undefined && c) {
+                t = Math.floor(Math.random() * 7);
+                updateChar(id, { story: { ...(c.story || {}), trueTomb: t } });
+            }
+            let j = 0;
+            def.tombs.forEach(([x, y], i) => {
+                const to = i === t ? 'truetomb' : 'tomb' + ++j;
+                this.marks.push({ hole: true, x, y, tx: x, ty: y, to, label: i === t && this.qIs(10, 'done') ? '✶ TUMBA DE TAL RASHA ✶' : 'TUMBA DE TAL RASHA' });
+            });
+        }
         if (def.prev) this.marks.push({ edge: 'left', label: '« ' + AREAS[def.prev].name });
         if (def.next) this.marks.push({ edge: 'right', label: AREAS[def.next].name + ' »' });
+    }
+
+    /** El diario de Horazón (tras matar al Invocador); leído, abre el portal rojo al Cañón de los Magos. */
+    _journal(x, y) {
+        if (this.objs.some((o) => o.act === 'journal')) return;
+        const read = this.qIs(10, 'done');
+        const o = new WorldObj('TT', x, y, { act: 'journal', label: read ? null : 'DIARIO DE HORAZÓN' });
+        if (read) o.set('on');
+        this.objs.push(o);
+        if (read) this._canyonPortal(o);
+    }
+    _canyonPortal(o) {
+        if (this.objs.some((q) => q.to === 'canyon')) return;
+        const q = this._nearestFree(this.map, o.x + 140, o.y + 60);
+        const pp = new WorldObj('PP', q[0], q[1], { to: 'canyon', label: 'CAÑÓN DE LOS MAGOS', blend: 'lighter' });
+        pp.set('on');
+        this.objs.push(pp);
+    }
+    _openDuriel(o, from) {
+        if (this.objs.some((q) => q.to === 'duriel')) return;
+        const q = this._nearestFree(this.map, o.x + 150, o.y + 70);
+        const sj = new WorldObj('SJ', q[0], q[1], { to: 'duriel', label: 'CUBIL DE DURIEL', blend: 'lighter' });
+        sj.set('on');
+        sj.armed = from !== 'duriel';
+        this.objs.push(sj);
+        if (from === 'duriel') this._placeNear(this.map, q[0] + 110, q[1] + 80);
     }
 
     _openTristram() {
@@ -820,7 +928,16 @@ export class StoryWorld {
         const id = e._boss?.id;
         if (!id) return;
         if (id === 'b_bloodraven') this.quest(2, 'cleared');
-        else if (id === 'b_radament') {
+        else if (id === 'b_summoner') {
+            const cid = currentCharId();
+            updateChar(cid, { story: { ...this.story, summoner: true } });
+            const st = this.state[this.area];
+            st.journal = this._nearestFree(this.map, e.x, e.y);
+            this._journal(...st.journal);
+        } else if (id === 'b_duriel') {
+            this.quest(12, 'cleared');
+            setTimeout(() => this.game.hud?.showBanner('TYRAEL: «MEFISTO HUYE AL ESTE, A KURAST». HABLA CON JERHYN', '#ffd060', 4.5), 1500);
+        } else if (id === 'b_radament') {
             // como en D2: Radament suelta el Libro de Habilidad (+1 punto)
             this.quest(7, 'cleared');
             if (!this.qstate[8]) setTimeout(() => this.quest(8, 'active'), 4200); // y el pergamino horádrico
@@ -876,6 +993,25 @@ export class StoryWorld {
             this.takePart('amulet');
             this.quest(9, 'cleared');
             setTimeout(() => this.game.hud?.showBanner('EL SOL VUELVE A BRILLAR', '#ffd060', 3), 3400);
+        } else if (o.act === 'journal' && o.state === 'nu') {
+            o.set('op');
+            o.label = null;
+            this.quest(10, 'done');
+            this.quest(11, 'cleared', false);
+            this.game.hud?.showBanner('EL DIARIO DE HORAZÓN REVELA EL SÍMBOLO DE LA VERDADERA TUMBA', '#ffd060', 3.5);
+            this._canyonPortal(o);
+        } else if (o.act === 'orifice' && o.state === 'nu') {
+            if (this.qstate[8] !== 'cleared') {
+                if (!this._noStaff || this.game.gameTime - this._noStaff > 5) this.game.hud?.showBanner('NECESITAS EL BASTÓN HORÁDRICO', '#c03020', 2.5);
+                this._noStaff = this.game.gameTime;
+                return;
+            }
+            o.set('op');
+            o.label = null;
+            this.quest(8, 'done');
+            if (!this.qIs(12, 'duriel')) this.quest(12, 'duriel');
+            this.game.sfx?.play('portal', 0.6);
+            this._openDuriel(o);
         } else if (o.act === 'malus') {
             this.objs.splice(this.objs.indexOf(o), 1);
             this.state[this.area].malus = null;

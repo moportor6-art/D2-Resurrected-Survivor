@@ -33,6 +33,8 @@ KINDS = {
     'talrasha': dict(pre='Act 2 - Tomb ', start='Prev ', ends=['Talrasha '], step=(15, 15), act=2),
     'falsetomb': dict(pre='Act 2 - Tomb ', start='Prev ', ends=['Treasure '], step=(15, 15), act=2),
     # Cubil de Gusanos: Coldworm el Excavador guarda el cofre del bastón (sala «Tight Spot», solo con salida S)
+    # Santuario Arcano: pasarelas sobre el vacío; el Invocador al final de un brazo
+    'arcane': dict(pre='Act 2 - Arcane ', start='Prev ', ends=['Summoner '], step=(12, 12), act=2, close=3),  # escaleras en zigzag
     'maggot': dict(pre='Act 2 - Lair ', start='Prev ', ends=['Tight Spot '], step=(10, 10), end_dirs='S', act=2, close=2),
 }
 
