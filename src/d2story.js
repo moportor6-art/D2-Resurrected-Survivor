@@ -6,7 +6,7 @@
 import { CONFIG } from './config.js';
 import { Animator, D2_PX, ENEMY_SPRITES, loadBitmap, loadSprite } from './d2sprites.js';
 import { Minion } from './d2combat.js';
-import { generateItem, generateRune } from './rpg-items.js';
+import { generateItem, generateRune, addSocket } from './rpg-items.js';
 import { LootDrop } from './rpg.js';
 import { lootFilter } from './d2items.js';
 import { MLVL, ACT_TIME } from './d2rules.js';
@@ -63,7 +63,23 @@ const NPCS3 = {
     15: { tok: 'TZ', name: 'Natalya', id: 'natalya' },
     25: { tok: 'IW', name: 'Lobo de Hierro', id: 'ironwolf', guard: true }
 };
-const NPCS_ACT = [NPCS, NPCS2, NPCS3];
+/** 0.9.6: PNJ de la Fortaleza del Pandemónium (Acto IV) y de Harrogath (Acto V). */
+const NPCS4 = {
+    7: { tok: 'TY', name: 'Tyrael', id: 'tyrael' },
+    10: { tok: 'ja', name: 'Jamella', id: 'jamella' },
+    11: { tok: '20', name: 'Halbu', id: 'halbu' },
+    25: { tok: 'DC', name: 'Deckard Caín', id: 'cain' }
+};
+const NPCS5 = {
+    2: { tok: 'XT', name: 'Malah', id: 'malah' },
+    3: { tok: '0J', name: 'Nihlathak', id: 'nihlathak' },
+    4: { tok: 'XV', name: 'Qual-Kehk', id: 'qualkehk' },
+    21: { tok: 'DC', name: 'Deckard Caín', id: 'cain' },
+    30: { tok: '6z', name: null, id: 'injured' },
+    31: { tok: '6z', name: null, id: 'injured' },
+    32: { tok: '6z', name: null, id: 'injured' }
+};
+const NPCS_ACT = [NPCS, NPCS2, NPCS3, NPCS4, NPCS5];
 
 /** Personaje no jugador quieto en su puesto (los de D2 dan vueltas cerca; llegará con los diálogos). */
 class Npc {
@@ -132,6 +148,21 @@ export class StoryMap {
             const [x, y] = [gate.x * this.k + 120, gate.y * this.k + 170];
             this.npcs.push(new Npc(NPCS2[13], x, y));
             toks.add('JE');
+        }
+        // Harrogath: Larzuk (herrero), Anya (tras rescatarla) y Tyrael (tras Baal… no: al llegar) no están en el DS1
+        if (this.opts.act === 4) {
+            const malah = this.npcs.find((n) => n.def.id === 'malah');
+            const qk = this.npcs.find((n) => n.def.id === 'qualkehk') || malah;
+            const add = (def, near, dx, dy) => {
+                if (!near || this.npcs.some((n) => n.def.id === def.id)) return;
+                const [x, y] = this._free(near.x + dx, near.y + dy);
+                this.npcs.push(new Npc(def, x, y));
+                toks.add(def.tok);
+            };
+            add({ tok: 'XR', name: 'Larzuk', id: 'larzuk' }, qk, 260, -120);
+            if (this.opts.anya) add({ tok: 'XS', name: 'Anya', id: 'anya' }, malah, 200, 110);
+            // Nihlathak se va al templo al traicionar a Harrogath
+            if (this.opts.anya) this.npcs = this.npcs.filter((n) => n.def.id !== 'nihlathak');
         }
         // Hratli tampoco está en el DS1 de los muelles: junto a Alkor
         const alk = this.opts.act === 2 && this.npcs.find((n) => n.def.id === 'alkor');
@@ -406,6 +437,58 @@ QUESTS[18] = {
     order: ['active', 'durance', 'done'],
     steps: { active: 'Aplasta la orbe impositora con la voluntad de Khalim para abrir el camino a la represión de Mefisto.', durance: 'Busca a Mefisto en su represión y mátalo.' }
 };
+// 0.9.6: Acto IV (19–21) y Acto V (25–30)
+QUESTS[19] = { act: 3, local: 1, name: 'El ángel caído', giver: 'tyrael', order: ['active', 'cleared', 'done'], steps: { active: 'Busca a Izual en las llanuras de la desesperación.', cleared: 'Pide la recompensa a Tyrael.' } };
+QUESTS[20] = {
+    act: 3,
+    local: 3,
+    name: 'Forja del Infierno',
+    giver: null,
+    after: 19,
+    rewarder: 'none',
+    order: ['active', 'done'],
+    steps: { active: 'Lleva la piedra espiritual de Mefisto a la forja del Infierno, en el río de llamas, y destrúyela con el martillo.' }
+};
+QUESTS[21] = {
+    act: 3,
+    local: 2,
+    name: 'Final del terror',
+    giver: 'tyrael',
+    after: 19,
+    rewarder: 'none',
+    order: ['active', 'seals', 'diablo', 'done'],
+    steps: { active: 'Encuentra a Diablo en su santuario.', seals: 'Rompe los sellos del Santuario del Caos.', diablo: 'Mata a Diablo.' }
+};
+QUESTS[25] = { act: 4, local: 1, name: 'Asedio a Harrogath', giver: 'larzuk', order: ['active', 'cleared', 'done'], steps: { active: 'Mata a Shenk el Supervisor en las Colinas Sangrientas.', cleared: 'Pide la recompensa a Larzuk.' } };
+QUESTS[26] = {
+    act: 4,
+    local: 2,
+    name: 'Rescate en el monte Arreat',
+    giver: 'qualkehk',
+    order: ['active', 'cleared', 'done'],
+    steps: { active: 'Busca a los soldados en las Tierras Altas Glaciales y libéralos.', cleared: 'Vuelve a Qual-Kehk a por tu recompensa.' }
+};
+QUESTS[27] = {
+    act: 4,
+    local: 3,
+    name: 'Prisión de hielo',
+    giver: 'malah',
+    rewarder: 'malah',
+    order: ['active', 'malah', 'potion', 'cleared', 'done'],
+    steps: { active: 'Busca a Anya bajo el pasaje cristalino junto al río helado.', malah: 'Habla con Malah.', potion: 'Utiliza la poción que te dio Malah para descongelar a Anya.', cleared: 'Pide tu recompensa a Malah.' }
+};
+QUESTS[28] = { act: 4, local: 4, name: 'Traición de Harrogath', giver: 'anya', after: 27, order: ['active', 'cleared', 'done'], steps: { active: 'Lleva el portal de Anya al templo de Nihlathak y mata a Nihlathak.', cleared: 'Habla con Anya.' } };
+QUESTS[29] = {
+    act: 4,
+    local: 5,
+    name: 'Rito del paso',
+    giver: 'qualkehk',
+    after: 26,
+    rewarder: 'none',
+    order: ['active', 'altar', 'done'],
+    steps: { active: 'Viaja por el camino de los Antiguos hasta la cima del monte Arreat.', altar: 'Derrota a los tres Antiguos sin salir del monte Arreat.' }
+};
+QUESTS[30] = { act: 4, local: 6, name: 'Víspera de destrucción', giver: null, after: 29, rewarder: 'none', order: ['active', 'baal', 'done'], steps: { active: 'Vence a los esbirros de Baal en el Trono de la Destrucción.', baal: 'Mata a Baal en la cámara de la Piedra del Mundo.' } };
 /** Reliquias de Khalim. */
 export const KHALIM = { eye: 'OJO DE KHALIM', brain: 'CEREBRO DE KHALIM', heart: 'CORAZÓN DE KHALIM', flail: 'ROMPECABEZAS DE KHALIM' };
 /** Piezas del bastón horádrico (cofres y altar). */
@@ -419,9 +502,17 @@ for (const q of Object.keys(QUESTS)) {
 export const STORY_BOSSES = {
     b_countess: { id: 'b_countess', name: 'La Condesa', base: 'hunter', hp: 1700, speed: 105, damage: 30, exp: 900, size: 20, minions: ['ghost', 4], affixes: ['fire'], quote: '', res: { fire: 50, cold: 50 } },
     b_bloodwitch: { id: 'b_bloodwitch', name: 'Bloodwitch la Salvaje', base: 'huntress', hp: 1900, speed: 120, damage: 34, exp: 1000, size: 20, minions: ['huntress', 4], affixes: ['fast'], quote: '', res: { pois: 30 } },
+    b_frozenstein: { id: 'b_frozenstein', name: 'Frozenstein', base: 'horror', hp: 5200, speed: 85, damage: 70, exp: 4000, size: 24, minions: ['horror', 5], affixes: ['cold'], quote: '', res: { cold: 75 } },
+    b_vizier: { id: 'b_vizier', name: 'Gran Visir del Caos', base: 'doom', hp: 6000, speed: 100, damage: 80, exp: 5000, size: 22, minions: ['doom', 4], affixes: ['fire'], quote: '', res: { fire: 50 } },
+    b_deseis: { id: 'b_deseis', name: 'Lord De Seis', base: 'doom', hp: 6500, speed: 105, damage: 85, exp: 5000, size: 22, minions: ['doom', 4], affixes: ['strong'], quote: '', res: { cold: 50 } },
+    b_infector: { id: 'b_infector', name: 'Infector de Almas', base: 'venom', hp: 7000, speed: 110, damage: 90, exp: 5500, size: 24, minions: ['venom', 4], affixes: ['fast'], quote: '', res: { ltng: 50 } },
     b_sarina: { id: 'b_sarina', name: 'Sarina la Doncella Guerrera', base: 'zealot', hp: 3000, speed: 110, damage: 46, exp: 1700, size: 20, minions: ['zealot', 4], affixes: ['fast'], quote: '', res: { fire: 30, cold: 30 } },
     b_fangskin: { id: 'b_fangskin', name: 'Fangskin', base: 'viper', hp: 2600, speed: 110, damage: 42, exp: 1400, size: 22, minions: ['viper', 5], affixes: ['ltng'], quote: '', res: { ltng: 75, pois: 50 } }
 };
+ENEMY_SPRITES.b_frozenstein = { tok: 'f0', scale: 1.35, tint: 'hue-rotate(160deg) saturate(1.4) brightness(1.15)' };
+ENEMY_SPRITES.b_vizier = { tok: 'UM', scale: 1.3, tint: 'hue-rotate(-30deg) saturate(1.6)' };
+ENEMY_SPRITES.b_deseis = { tok: 'UM', scale: 1.3, tint: 'hue-rotate(200deg) saturate(1.5)' };
+ENEMY_SPRITES.b_infector = { tok: 'DM', scale: 1.3, tint: 'hue-rotate(80deg) saturate(1.6)' };
 ENEMY_SPRITES.b_sarina = { tok: 'ZZ', scale: 1.3, tint: 'hue-rotate(200deg) saturate(1.6)' };
 ENEMY_SPRITES.b_bloodwitch = { tok: 'PW', scale: 1.3, tint: 'hue-rotate(-40deg) saturate(1.7)' };
 ENEMY_SPRITES.b_fangskin = { tok: 'SD', scale: 1.35, tint: 'hue-rotate(70deg) saturate(1.6) brightness(1.1)' };
@@ -479,6 +570,26 @@ Object.assign(AREAS, {
     durance: { act: 2, kind: 'map', maps: ['durance1', 'durance2'], name: 'PRISIÓN DEL ODIO', lvl: 760, music: 'kurastsewer', back: 'travincal', pool: { bonefetish: 3, vampire: 2, blunder: 2, cantor: 2 }, packs: 12, next: { to: 'mephisto', at: 'special:Next', label: 'PRISIÓN DE MEFISTO' } },
     mephisto: { act: 2, kind: 'map', maps: ['mephisto'], name: 'PRISIÓN DE MEFISTO', lvl: 900, music: 'kurastsewer', back: 'durance', startWarp: 3, pool: { cantor: 2, zealot: 2 }, packs: 3, boss: { id: 'b_mephisto', preset: 22 } }
 });
+// ---- Acto IV (act: 3) y Acto V (act: 4)
+Object.assign(AREAS, {
+    town4: { act: 3, kind: 'map', maps: ['town4'], name: 'FORTALEZA DEL PANDEMÓNIUM', music: 'town4', lvl: 0, town: true, warps: [{ xy: [1440, 1290], to: 'steppes', label: 'ESTEPAS EXTERIORES' }] },
+    steppes: { act: 3, kind: 'field', name: 'ESTEPAS EXTERIORES', zone: 0, lvl: 0, music: 'mesa', prev: 'town4', next: 'plains', marks: [] },
+    plains: { act: 3, kind: 'field', name: 'LLANURAS DE LA DESESPERACIÓN', zone: 1, lvl: 200, music: 'mesa', prev: 'steppes', next: 'damned', marks: [], boss: { id: 'b_izual', x: 1700, y: 600, q: 19 } },
+    damned: { act: 3, kind: 'field', name: 'CIUDAD DE LOS CONDENADOS', zone: 2, lvl: 400, music: 'mesa', prev: 'plains', next: 'river', marks: [] },
+    river: { act: 3, kind: 'field', name: 'RÍO DE LLAMAS', zone: 3, lvl: 550, music: 'mesa', prev: 'damned', next: null, marks: [{ obj: 'ux', x: 1500, y: 650, act: 'forge', label: 'FORJA DEL INFIERNO' }, { hole: true, x: 2050, y: 900, to: 'chaos', label: 'SANTUARIO DEL CAOS' }], boss: { id: 'b_hephasto', x: 1650, y: 760, q: 20 } },
+    chaos: { act: 3, kind: 'map', maps: ['chaos'], name: 'SANTUARIO DEL CAOS', lvl: 800, music: 'diablo', back: 'river', start: [36, 88], pool: { venom: 3, doom: 3, finger: 2, vile: 2 }, packs: 10, seals: true },
+    town5: { act: 4, kind: 'map', maps: ['town5'], name: 'HARROGATH', music: 'xtown', lvl: 0, town: true, exit: { edge: 'W', to: 'foothills' }, warps: [] },
+    foothills: { act: 4, kind: 'field', name: 'COLINAS SANGRIENTAS', zone: 0, lvl: 0, music: 'siege', prev: 'town5', next: 'highlands', marks: [], boss: { id: 'b_shenk', x: 1800, y: 700, q: 25 } },
+    highlands: { act: 4, kind: 'field', name: 'TIERRAS ALTAS GLACIALES', zone: 1, lvl: 150, music: 'siege', prev: 'foothills', next: 'plateau', marks: [{ obj: 'GI', x: 700, y: 500, act: 'prison', label: 'SOLDADOS PRESOS' }, { obj: 'GI', x: 1300, y: 1150, act: 'prison', label: 'SOLDADOS PRESOS' }, { obj: 'GI', x: 1900, y: 550, act: 'prison', label: 'SOLDADOS PRESOS' }] },
+    plateau: { act: 4, kind: 'field', name: 'MESETA DE ARREAT', zone: 2, lvl: 300, music: 'siege', prev: 'highlands', next: 'tundra', marks: [{ hole: true, x: 1900, y: 650, to: 'anya', label: 'PASAJE CRISTALINO' }] },
+    tundra: { act: 4, kind: 'field', name: 'TUNDRA HELADA', zone: 3, lvl: 450, music: 'icecaves', prev: 'plateau', next: 'ancients', marks: [] },
+    ancients: { act: 4, kind: 'field', name: 'CAMINO DE LOS ANTIGUOS', zone: 4, lvl: 600, music: 'icecaves', prev: 'tundra', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'summit', label: 'CIMA DEL ARREAT' }] },
+    anya: { act: 4, kind: 'map', maps: ['anya'], name: 'RÍO HELADO', lvl: 380, music: 'icecaves', back: 'plateau', pool: { horror: 3, yeti: 2, succubus: 2 }, packs: 10, boss: { id: 'b_frozenstein', preset: 46 }, anya: 46 },
+    nihl: { act: 4, kind: 'map', maps: ['nihl'], name: 'SALONES DE VAUGHT', lvl: 520, music: 'xtemple', back: 'town5', pool: { horde: 3, defiler: 2, bloodlord: 2, witch: 1 }, packs: 12, boss: { id: 'b_nihlathak' } },
+    summit: { act: 4, kind: 'map', maps: ['summit'], name: 'CIMA DEL ARREAT', lvl: 700, music: 'icecaves', back: 'ancients', pool: { horde: 1 }, packs: 0, ancientsAltar: true, next: { to: 'throne', at: 'warp:1', label: 'FORTALEZA DE LA PIEDRA DEL MUNDO' } },
+    throne: { act: 4, kind: 'map', maps: ['throne'], name: 'TRONO DE LA DESTRUCCIÓN', lvl: 800, music: 'baal', back: 'summit', pool: { bloodlord: 3, witch: 3, horde: 2, defiler: 2, imp: 2 }, packs: 12, baalWaves: true },
+    wstone: { act: 4, kind: 'map', maps: ['wstone'], name: 'CÁMARA DE LA PIEDRA DEL MUNDO', lvl: 900, music: 'baal', back: 'throne', pool: { witch: 1 }, packs: 0, boss: { id: 'b_baal', preset: 33 } }
+});
 // las seis tumbas falsas del Cañón (comparten planos)
 for (let i = 1; i <= 6; i++) AREAS['tomb' + i] = { act: 1, kind: 'map', maps: ['ftomb1', 'ftomb2'], name: 'TUMBA DE TAL RASHA', lvl: 720, music: 'tombs', back: 'canyon', pool: { unraveler: 3, mummy: 2, scarab: 2, blunder: 1 }, packs: 8 };
 for (const a of Object.values(AREAS)) a.act = a.act || 0;
@@ -510,7 +621,7 @@ export function survivorExpCurve(p) {
 }
 
 /** Pueblo de cada acto. */
-export const TOWNS = ['town', 'town2', 'town3'];
+export const TOWNS = ['town', 'town2', 'town3', 'town4', 'town5'];
 const NEAR_EXIT = 95;
 const FIELD_W = 2400;
 const BOSS_LVL_PACK = 6; // cuenta del grupo del jefe en «monstruos restantes»
@@ -559,7 +670,7 @@ export class StoryWorld {
         this.busy = false;
         this.imgs = {};
         for (const n of ['den_entrance', 'tower_entrance']) loadBitmap(BASE + n + '.webp').then((b) => (this.imgs[n] = b));
-        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP', 'xk', 'za', 'HA', 'SJ', 'ay', 'ga', 'ab', '55']) loadSprite('objects', t);
+        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP', 'xk', 'za', 'HA', 'SJ', 'ay', 'ga', 'ab', '55', 'ux', '30', '31', '32', '33', '34', '2n', '4a', '4x']) loadSprite('objects', t);
         // portal al campamento (como el pergamino de D2): botón fuera del campamento y tecla B
         if (typeof document !== 'undefined') {
             const b = (this.portalBtn = document.createElement('button'));
@@ -599,6 +710,10 @@ export class StoryWorld {
         };
         game.canvas?.addEventListener('pointerdown', this._tap, true);
         this._syncAct(this.act);
+        if (this.story.res10 && game.rpg && !game.rpg.questRes) {
+            game.rpg.questRes = 0.1;
+            game.rpg.recompute();
+        }
         if (this.story.life20 && game.rpg && !game.rpg.questLife) {
             game.rpg.questLife = 20;
             game.rpg.recompute();
@@ -708,6 +823,18 @@ export class StoryWorld {
         this.game.hud?.showBanner('GUÍA DE MISIÓN: ' + (s.settings.questGuide ? 'ACTIVADA' : 'DESACTIVADA'), '#ffe08a', 2.2);
     }
 
+    /** Aparece un jefe de misión en un punto (sellos, Diablo, Antiguos). */
+    _spawnStory(id, x, y) {
+        const a1 = this.game.act1;
+        const bd = STORY_BOSSES[id] || a1?.bossDef(id);
+        if (!bd || !a1) return;
+        const { hpMult, dmgMult } = this.game._computeDifficultyMults();
+        a1.spawnBoss(bd, hpMult, dmgMult, { x, y });
+    }
+    _sealBoss(id) {
+        this.game.hud?.showBanner({ b_vizier: 'EL GRAN VISIR HA CAÍDO', b_deseis: 'LORD DE SEIS HA CAÍDO', b_infector: 'EL INFECTOR DE ALMAS HA CAÍDO' }[id], '#ff8040', 2.5);
+    }
+
     /** Recompensas de D2 al entregar cada misión (las llama la conversación). */
     reward(n) {
         const g = this.game;
@@ -728,6 +855,47 @@ export class StoryWorld {
         } else if (n === 4 && rpg) {
             const it = generateItem({ ilvl: rpg.level + 4, minRarity: 'magic', classId: rpg.classId, allow: (b, slot) => slot === 'ring' || b?.slot === 'ring' });
             if (it && rpg._put('bag', it) >= 0) msg('AKARA TE DA: ' + it.name.toUpperCase());
+        } else if (n === 19 && rpg) {
+            // como en D2: el alma de Izual concede dos puntos de habilidad; empieza la Forja del Infierno
+            rpg.skillPoints = (rpg.skillPoints || 0) + 2;
+            msg('+2 PUNTOS DE HABILIDAD');
+        } else if (n === 20) {
+            // la forja destruye la piedra espiritual de Mefisto y suelta gemas y runas
+            for (let i = 0; i < 4; i++) g.lootDrops.push(new LootDrop(g.player.x + 40, g.player.y + 30, generateRune(20, Math.random, 2), { scatter: 110 }));
+            msg('LA PIEDRA ESPIRITUAL DE MEFISTO SE HACE AÑICOS');
+        } else if (n === 21) {
+            msg('ACTO IV COMPLETADO');
+            setTimeout(() => g.front?.playCine?.(['act4end']), 3500);
+        } else if (n === 25 && rpg) {
+            // Larzuk abre huecos en una pieza normal equipada (arma primero)
+            const it = ['weapon', 'armor', 'helm', 'shield', 'offhand'].map((k) => rpg.equip?.[k]).find((q) => q && q.kind === 'gear' && q.rarity === 'normal');
+            let n2 = 0;
+            while (it && addSocket(it)) n2++;
+            if (n2) rpg.recompute();
+            msg(n2 ? `LARZUK ABRE ${n2} HUECOS EN: ${it.name.toUpperCase()}` : 'LARZUK: EQUIPA UNA PIEZA NORMAL Y TE ABRIRÁ HUECOS');
+            if (!n2) {
+                const id = currentCharId();
+                updateChar(id, { story: { ...this.story, larzukOwed: true } });
+            }
+        } else if (n === 26) {
+            // Qual-Kehk: las runas Ral, Ort y Tal
+            for (let i = 0; i < 3; i++) g.lootDrops.push(new LootDrop(g.player.x + 40, g.player.y + 30, generateRune(10, Math.random, 2), { scatter: 90 }));
+            msg('QUAL-KEHK TE DA TRES RUNAS');
+        } else if (n === 27 && rpg) {
+            // pergamino de resistencia de Malah: +10 a todas las resistencias, para siempre
+            const id = currentCharId();
+            updateChar(id, { story: { ...this.story, res10: true } });
+            rpg.questRes = 0.1;
+            rpg.recompute();
+            msg('+10 A TODAS LAS RESISTENCIAS');
+        } else if (n === 28 && rpg) {
+            const it = generateItem({ ilvl: rpg.level + 8, minRarity: 'rare', classId: rpg.classId, allow: lootFilter(rpg) });
+            if (it && rpg._put('bag', it) >= 0) msg('ANYA TE DA: ' + it.name.toUpperCase());
+        } else if (n === 29) {
+            msg('LOS ANTIGUOS TE DEJAN PASAR');
+        } else if (n === 30) {
+            msg('¡HAS SALVADO SANTUARIO!');
+            setTimeout(() => g.front?.playCine?.(['d2xout']), 4000);
         } else if (n === 6) {
             msg('ACTO I COMPLETADO');
             // como en D2: Warriv lleva la caravana al este, a Lut Gholein
@@ -751,7 +919,11 @@ export class StoryWorld {
             msg('POCIÓN DE VIDA: +20 DE VIDA');
         } else if (n === 18) {
             msg('ACTO III COMPLETADO');
-            setTimeout(() => g.front?.playCine?.(['act3end']), 3500);
+            // como en D2: el portal de la sala de Mefisto lleva a la Fortaleza del Pandemónium
+            setTimeout(() => {
+                g.front?.playCine?.(['act3end']);
+                this.toAct(3);
+            }, 3500);
         } else if (n === 12) {
             msg('ACTO II COMPLETADO');
             setTimeout(() => g.front?.playCine?.(['act2end']), 3500);
@@ -785,7 +957,7 @@ export class StoryWorld {
         if (def.kind === 'map') {
             st.variant = st.variant || def.maps[Math.floor(Math.random() * def.maps.length)];
             this._syncAct(def.act);
-            const m = new StoryMap(g, st.variant, { act: def.act, cain: def.town && this.qIs(4, 'cleared') });
+            const m = new StoryMap(g, st.variant, { act: def.act, cain: def.town && this.qIs(4, 'cleared'), anya: def.town && this.qIs(27, 'cleared') });
             g._restoredPos = !def.town || !!from;
             await m.load();
             this.map = m;
@@ -793,10 +965,22 @@ export class StoryWorld {
                 // trampillas del pueblo (Cloacas de Lut Gholein)
                 for (const w of def.warps || []) {
                     if (w.need && !this.qstate[w.need]) continue; // los guardias no dejan pasar al palacio sin la misión
-                    const sp = m.meta.specials.find((q) => q.main === w.main);
+                    const sp = w.xy ? { x: w.xy[0], y: w.xy[1] } : m.meta.specials.find((q) => q.main === w.main);
                     if (!sp) continue;
                     const [x, y] = this._nearestFree(m, sp.x * m.k, sp.y * m.k + 40); // la del muelle cae en la escalera
                     this.marks.push({ x, y, to: w.to, label: w.label, hole: true, exit: true });
+                }
+                // Traición de Harrogath: el portal rojo de Anya lleva al templo de Nihlathak
+                if (area === 'town5' && this.qstate[28] && this.qstate[28] !== 'done') {
+                    const an = m.npcs.find((n) => n.def.id === 'anya');
+                    if (an) {
+                        const q = this._nearestFree(m, an.x + 150, an.y + 60);
+                        const pp = new WorldObj('PP', q[0], q[1], { to: 'nihl', label: 'TEMPLO DE NIHLATHAK', blend: 'lighter' });
+                        pp.set('on');
+                        pp.armed = from !== 'nihl';
+                        this.objs.push(pp);
+                        if (from === 'nihl') this._placeNear(m, q[0] + 110, q[1] + 80);
+                    }
                 }
                 const back = from && this.marks.find((mk) => mk.to === from);
                 if (from && from === def.exit?.to) this._placeAtEdge(m, def.exit.edge);
@@ -833,6 +1017,9 @@ export class StoryWorld {
         if (area === 'catacombs' && !this.qstate[6]) this.quest(6, 'active');
         if (area === 'tristram' && this.qstate[4] === 'stones') this.quest(4, 'tristram');
         if (area === 'travincal' && !this.qstate[17]) this.quest(17, 'active');
+        if (area === 'chaos' && this.qstate[21] === 'active') this.quest(21, 'seals');
+        if (area === 'river' && this.qIs(19, 'done') && !this.qstate[20]) this.quest(20, 'active');
+        if (area === 'throne' && this.qIs(29, 'done') && !this.qstate[30]) this.quest(30, 'active');
         if (area === 'sanctuary') {
             this.quest(10, 'sanct');
             if (!this.qstate[11]) this.quest(11, 'active');
@@ -869,6 +1056,7 @@ export class StoryWorld {
             return sp ? [sp.x * m.k, sp.y * m.k + 40] : null;
         };
         if (def.startWarp !== undefined) start = warp(def.startWarp) || start;
+        if (def.start) start = cellToWorld(m, ...def.start);
         const free = this._freePoints(m);
         const bpos = bossAt();
         if (!start) {
@@ -884,7 +1072,7 @@ export class StoryWorld {
         if (from !== 'portal' && from !== def.next?.to) [p.x, p.y] = [st.start.x, st.start.y];
         this.marks.push({ x: st.start.x, y: st.start.y, to: def.back, label: 'SALIDA: ' + AREAS[def.back].name, exit: true });
         // salida siguiente (Barracones → Catacumbas → Cubil)
-        if (def.next) {
+        if (def.next && (!def.ancientsAltar || this.qIs(29, 'done'))) {
             const n = def.next;
             const c = n.at === 'end' ? meta.end : n.at.startsWith('special:') ? meta.special?.[n.at.slice(8)] : null;
             const at = c ? cellToWorld(m, ...c) : n.at.startsWith('warp:') ? warp(Number(n.at.slice(5))) : null;
@@ -934,6 +1122,41 @@ export class StoryWorld {
                 this.objs.push(o);
             }
         }
+        // Santuario del Caos: cinco sellos en los brazos; rotos todos, aparece Diablo en el pentagrama
+        if (def.seals) {
+            const open = this.story.seals || [];
+            [[32, 8], [40, 11], [9, 34], [58, 31], [62, 40]].forEach(([cx, cy], i) => {
+                const q = this._nearestFree(m, ...cellToWorld(m, cx, cy));
+                const o = new WorldObj(['30', '31', '32', '33', '34'][i], q[0], q[1], { act: 'seal', seal: i, label: open.includes(i) ? null : 'SELLO' });
+                if (open.includes(i)) o.set('on');
+                this.objs.push(o);
+            });
+            this.heart = cellToWorld(m, 36, 36);
+        }
+        // Río helado: Anya congelada junto a Frozenstein
+        if (def.anya !== undefined) {
+            const a = meta.objects.find((q) => q.type === 1 && q.id === def.anya);
+            if (a) {
+                const q = this._nearestFree(m, a.x * m.k + 120, a.y * m.k + 60);
+                const free = this.qIs(27, 'cleared');
+                const o = new WorldObj('2n', q[0], q[1], { act: 'anya', label: free ? null : 'ANYA' });
+                if (free) o.set('on');
+                this.objs.push(o);
+            }
+        }
+        // Cima del Arreat: el Altar de los Cielos despierta a los tres Antiguos
+        if (def.ancientsAltar) {
+            const st3 = meta.objects.filter((q) => q.type === 1 && q.id >= 24 && q.id <= 26);
+            const cx = st3.length ? st3.reduce((a, q) => a + q.x, 0) / st3.length : meta.w / 2;
+            const cy = st3.length ? st3.reduce((a, q) => a + q.y, 0) / st3.length : meta.h / 2;
+            const q = this._nearestFree(m, cx * m.k, cy * m.k + 80);
+            const o = new WorldObj('4a', q[0], q[1], { act: 'altar5', label: this.qIs(29, 'done') ? null : 'ALTAR DE LOS CIELOS' });
+            if (this.qIs(29, 'altar')) o.set('on');
+            this.objs.push(o);
+            this.ancientsAt = st3.map((q2) => this._nearestFree(m, q2.x * m.k, q2.y * m.k));
+        }
+        // Trono de la Destrucción: el portal de Baal a la cámara de la Piedra del Mundo
+        if (def.baalWaves && this.qIs(30, 'baal')) this._baalPortal(from);
         // Templo en ruinas: el tomo de Lam Esen
         if (def.tome) {
             const q = this._nearestFree(m, (meta.w * m.k) / 2, (meta.h * m.k) / 2 + 120);
@@ -1059,6 +1282,20 @@ export class StoryWorld {
             });
         }
         for (const o of this.objs) if (o.act === 'gidbinn' && this.qIs(15, 'cleared')) (o.set('on'), (o.label = null));
+        for (const o of this.objs) if (o.act === 'prison' && (this.story.freed || []).includes(Math.round(o.x))) (o.set('on'), (o.label = null));
+        // 0.9.6: jefes de misión en los campos (Izual, Hefasto, Shenk) mientras su misión siga abierta
+        const fb = def.boss;
+        const past = (n, st) => QUESTS[n].order.includes(st) && this.qIs(n, st);
+        if (fb && !past(fb.q, 'cleared') && !past(fb.q, 'done') && !(fb.q === 20 && this.story.hephasto)) {
+            const a1 = this.game.act1;
+            const bd = a1?.bossDef(fb.id);
+            if (bd)
+                setTimeout(() => {
+                    if (this.area !== this.areaOf(def)) return;
+                    const { hpMult, dmgMult } = this.game._computeDifficultyMults();
+                    a1.spawnBoss(bd, hpMult, dmgMult, { x: fb.x, y: fb.y });
+                }, 1500);
+        }
         if (def.prev) this.marks.push({ edge: 'left', label: '« ' + AREAS[def.prev].name });
         if (def.next) this.marks.push({ edge: 'right', label: AREAS[def.next].name + ' »' });
     }
@@ -1087,6 +1324,19 @@ export class StoryWorld {
         sj.armed = from !== 'duriel';
         this.objs.push(sj);
         if (from === 'duriel') this._placeNear(this.map, q[0] + 110, q[1] + 80);
+    }
+
+    /** Portal rojo de Baal junto al trono (tras vencer a sus esbirros). */
+    _baalPortal(from) {
+        if (this.objs.some((q) => q.to === 'wstone')) return;
+        const m = this.map;
+        const t = m.meta.objects.find((q) => q.type === 1 && q.id === 28);
+        const [x, y] = this._nearestFree(m, t ? t.x * m.k + 160 : this.game.player.x + 200, t ? t.y * m.k + 80 : this.game.player.y);
+        const o = new WorldObj('4x', x, y, { to: 'wstone', label: 'CÁMARA DE LA PIEDRA DEL MUNDO' });
+        o.set('on');
+        o.armed = from !== 'wstone';
+        this.objs.push(o);
+        if (from === 'wstone') this._placeNear(m, x + 110, y + 80);
     }
 
     _openDurance(o, from) {
@@ -1160,6 +1410,10 @@ export class StoryWorld {
         e.expValue = v.xp * (su ? 5 : 1);
     }
 
+    areaOf(def) {
+        return Object.keys(AREAS).find((k) => AREAS[k] === def);
+    }
+
     /** Muertes de jefes de misión. */
     onKilled(e) {
         // El pájaro dorado: el primer único del Acto III suelta la estatuilla de jade
@@ -1170,7 +1424,28 @@ export class StoryWorld {
         const id = e._boss?.id;
         if (!id) return;
         if (id === 'b_bloodraven') this.quest(2, 'cleared');
-        else if (id === 'b_council') {
+        else if (id === 'b_izual') this.quest(19, 'cleared');
+        else if (id === 'b_hephasto') {
+            const cid = currentCharId();
+            updateChar(cid, { story: { ...this.story, hephasto: true } });
+        } else if (id === 'b_diablo') {
+            this.quest(21, 'done');
+            this.reward(21);
+        } else if (['b_vizier', 'b_deseis', 'b_infector'].includes(id)) this._sealBoss(id);
+        else if (id === 'b_shenk') this.quest(25, 'cleared');
+        else if (id === 'b_frozenstein') this.game.hud?.showBanner('FROZENSTEIN HA CAÍDO', '#c8e0ff', 2.5);
+        else if (id === 'b_nihlathak') this.quest(28, 'cleared');
+        else if (['b_talic', 'b_madawc', 'b_korlic'].includes(id)) {
+            this.ancientsLeft = (this.ancientsLeft || 1) - 1;
+            if (this.ancientsLeft <= 0) {
+                this.quest(29, 'done');
+                this.reward(29);
+                this.go('summit', 'summit'); // se abre la puerta a la Fortaleza
+            }
+        } else if (id === 'b_baal') {
+            this.quest(30, 'done');
+            this.reward(30);
+        } else if (id === 'b_council') {
             // el Gran Consejo suelta el Rompecabezas de Khalim
             this.quest(17, 'cleared');
             this.takePart('flail');
@@ -1242,6 +1517,66 @@ export class StoryWorld {
             this.takePart('amulet');
             this.quest(9, 'cleared');
             setTimeout(() => this.game.hud?.showBanner('EL SOL VUELVE A BRILLAR', '#ffd060', 3), 3400);
+        } else if (o.act === 'seal' && o.state === 'nu') {
+            o.set('op');
+            o.label = null;
+            const id = currentCharId();
+            const seals = [...new Set([...(this.story.seals || []), o.seal])];
+            updateChar(id, { story: { ...this.story, seals } });
+            if (!this.qstate[21] || this.qstate[21] === 'active') this.quest(21, 'seals', false);
+            this.game.sfx?.play('portal', 0.5);
+            // cada grupo de sellos despierta a su guardián, como en D2 (N: Lord De Seis, O: Gran Visir, E: Infector)
+            const groups = [[[0, 1], 'b_deseis'], [[2], 'b_vizier'], [[3, 4], 'b_infector']];
+            for (const [ids, boss] of groups) if (ids.includes(o.seal) && ids.every((k) => seals.includes(k))) this._spawnStory(boss, o.x + 120, o.y + 60);
+            if (seals.length >= 5) {
+                this.quest(21, 'diablo');
+                this.game.hud?.showBanner('«¡NO SABES LO QUE ES EL TERROR!»', '#ff4020', 3.5);
+                setTimeout(() => this._spawnStory('b_diablo', this.heart[0], this.heart[1]), 2500);
+            }
+        } else if (o.act === 'forge' && o.state === 'nu') {
+            if (!this.story.hephasto) {
+                if (!this._noForge || this.game.gameTime - this._noForge > 5) this.game.hud?.showBanner('HEFASTO EL ARMERO GUARDA LA FORJA', '#c03020', 2.5);
+                this._noForge = this.game.gameTime;
+                return;
+            }
+            o.set('op');
+            o.label = null;
+            this.quest(20, 'done');
+            this.reward(20);
+        } else if (o.act === 'prison' && o.state === 'nu') {
+            o.set('op');
+            o.label = null;
+            const id = currentCharId();
+            const freed = [...new Set([...(this.story.freed || []), Math.round(o.x)])];
+            updateChar(id, { story: { ...this.story, freed } });
+            this.game.hud?.showBanner(`SOLDADOS LIBERADOS: ${freed.length * 5} / 15`, '#ffd060', 2.5);
+            if (!this.qstate[26]) this.quest(26, 'active', false);
+            if (freed.length >= 3) this.quest(26, 'cleared');
+        } else if (o.act === 'anya' && o.state === 'nu') {
+            const st = this.qstate[27];
+            if (st === 'potion') {
+                o.set('on');
+                o.label = null;
+                this.quest(27, 'cleared');
+                this.game.hud?.showBanner('ANYA SE DESCONGELA Y VUELVE A HARROGATH', '#c8e0ff', 3);
+            } else if (st === 'active' || !st) {
+                if (!st) this.quest(27, 'active', false);
+                this.quest(27, 'malah');
+            } else if (!this._noPot || this.game.gameTime - this._noPot > 5) {
+                this._noPot = this.game.gameTime;
+                this.game.hud?.showBanner('NECESITAS LA POCIÓN DE MALAH', '#c8e0ff', 2.5);
+            }
+        } else if (o.act === 'altar5' && o.state === 'nu') {
+            if (!this.qstate[29]) return;
+            o.set('op');
+            o.label = null;
+            this.quest(29, 'altar');
+            this.game.hud?.showBanner('«DEMUESTRA TU VALÍA, MORTAL»', '#c8e0ff', 3);
+            this.ancientsLeft = 3;
+            ['b_talic', 'b_madawc', 'b_korlic'].forEach((b, i) => {
+                const at = this.ancientsAt?.[i] || [o.x + (i - 1) * 200, o.y - 150];
+                setTimeout(() => this._spawnStory(b, at[0], at[1]), 1500 + i * 400);
+            });
         } else if (o.act === 'lamesen' && o.state === 'nu') {
             o.set('op');
             o.label = null;
@@ -1321,10 +1656,10 @@ export class StoryWorld {
             const H = m.coll.length;
             const e = def.exit;
             // al llegar por el borde, primero hay que alejarse de él (E/O: subcelda x; N/S: subcelda y)
-            const far = { E: sx < W - 10, W: sx > 10, N: sy > 10, S: sy < H - 10 }[e.edge];
-            const out = { E: sx > W - 6, W: sx < 6, N: sy < 6, S: sy > H - 6 }[e.edge];
+            const far = e && { E: sx < W - 10, W: sx > 10, N: sy > 10, S: sy < H - 10 }[e.edge];
+            const out = e && { E: sx > W - 6, W: sx < 6, N: sy < 6, S: sy > H - 6 }[e.edge];
             if (far) this.armed = true;
-            if (this.armed && out) return this.go(e.to, this.area);
+            if (e && this.armed && out) return this.go(e.to, this.area);
         }
         if (def.kind === 'field') {
             const a1 = g.act1;
@@ -1348,6 +1683,12 @@ export class StoryWorld {
             if (def.clearQuest && !st.cleared && st.packs.every((q) => q.done) && !g.enemies.some((e) => e._area === this.area)) {
                 st.cleared = true;
                 this.quest(def.clearQuest, 'cleared');
+            }
+            // Víspera de destrucción: vencidos los esbirros del trono, Baal abre su portal
+            if (def.baalWaves && this.qstate[30] === 'active' && st.packs.every((q) => q.done) && !g.enemies.some((e) => e._area === this.area)) {
+                this.quest(30, 'baal');
+                g.hud?.showBanner('«¡VEN, MORTAL! TE ESPERO EN LA PIEDRA DEL MUNDO»', '#ff4020', 3.5);
+                this._baalPortal();
             }
         }
     }
@@ -1443,6 +1784,8 @@ export class StoryWorld {
             const s = this.qstate[n];
             if (!s || s === 'done') continue;
             let txt = QUESTS[n].steps[s] || '';
+            if (n === '21' && s === 'seals') txt = 'Sellos rotos: ' + (this.story.seals || []).length + ' / 5';
+            if (n === '26' && s === 'active') txt = 'Soldados liberados: ' + (this.story.freed || []).length * 5 + ' / 15';
             if (n === '1' && s === 'den' && this.area === 'den') txt = 'Monstruos restantes: ' + this.left;
             if (n === '14' && s === 'parts') txt = Object.keys(KHALIM).map((k) => (this.parts[k] ? '✓ ' : '· ') + KHALIM[k].toLowerCase().replace(' de khalim', '')).join('   ');
             if (n === '8' && s === 'parts') txt = Object.keys(PARTS).map((k) => (this.parts[k] ? '✓ ' : '· ') + PARTS[k].toLowerCase()).join('   ');

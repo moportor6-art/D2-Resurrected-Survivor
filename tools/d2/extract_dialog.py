@@ -110,13 +110,16 @@ def act_generic(G, repo, act, s, T, snd):
             v = voice(npc, g)
             if v:
                 d['greet'].append(v)
-        ik = next((k for k in (key + 'IntroGossip1', key + 'ActIntroGossip1') if k in T), None)  # Hratli: «ActIntro»
+        cands = (key + 'IntroGossip1', key + 'ActIntroGossip1', '%sAct%dIntroGossip1' % (key, act), INTRO.get(npc + str(act), ''))
+        ik = next((k for k in cands if k in T), None)  # Hratli: «ActIntro»; Acto V: «MalahAct5Intro»
         if ik:
             d['intro'] = {'text': clean(T[ik]), 'voice': voice(npc, A + '_intro')}
         for c, C in CLS.items():
             k = '%sIntro%sGossip1' % (key, C)
             if k not in T:
                 k = '%sActIntro%sGossip1' % (key, C)
+            if k not in T:
+                k = '%sAct%dIntro%sGossip1' % (key, act, C)
             if k in T:
                 d['introCls'][c] = {'text': clean(T[k]), 'voice': voice(npc, '%s_intro_%s' % (A, c))}
         n = 1
@@ -124,7 +127,7 @@ def act_generic(G, repo, act, s, T, snd):
             d['gossip'].append({'text': clean(T['%sGossip%d' % (key, n)]), 'voice': voice(npc, '%s_gossip_%d' % (A, n))})
             n += 1
         for k, v in T.items():
-            m = re.match(r'^A%dQ([1-6])(QuestSuccessful|Successful|AfterInit|EarlyReturn|Init)(Cap|Cube|Scroll|Stave|Staff|Brain|Eye|Flail|Heart|\d)?(%s)$' % (act, '|'.join(qkeys)), k)
+            m = re.match(r'^A%dQ([1-6])(QuestSuccessful|Successful|AfterInit|EarlyReturn|Init)(Cap|Cube|Scroll|Stave|Staff|Brain|Eye|Flail|Heart|\d|FoundAnya)?(%s)$' % (act, '|'.join(qkeys)), k)
             if not m:
                 continue
             q, st, var = m.group(1), STATE[m.group(2)], (m.group(3) or '').lower()
@@ -145,7 +148,14 @@ ACT_NPCS = {
     3: {'ormus': ('Ormus', None, ['Ormus']), 'alkor': ('Alkor', None, ['Alkor']), 'asheara': ('Asheara', None, ['Asheara']),
         'hratli': ('Hratli', None, ['Hratli']), 'natalya': ('Natalya', None, ['Natalya']), 'meshif': ('MeshifAct3', 'Meshif', ['MeshifAct3']),
         'cain': ('CainAct3', 'Deckard Caín', ['CainAct3', 'Cain'])},
+    4: {'tyrael': ('TyraelAct4', 'Tyrael', ['Tyrael']), 'cain': ('CainAct4', 'Deckard Caín', ['Cain']),
+        'halbu': ('Halbu', None, ['Halbu']), 'jamella': ('Jamella', None, ['Jamella'])},
+    5: {'larzuk': ('Larzuk', None, ['Larzuk']), 'malah': ('Malah', None, ['Malah']), 'anya': ('Anya', None, ['Anya']),
+        'nihlathak': ('Nihlathak', None, ['Nihlathak']), 'qualkehk': ('QualKehk', 'Qual-Kehk', ['QualKehk']),
+        'cain': ('CainAct5', 'Deckard Caín', ['Cain']), 'tyrael': ('TyraelAct5', 'Tyrael', ['Tyrael'])},
 }
+# claves de presentación que no siguen el patrón
+INTRO = {'tyrael4': 'TyraelActIntroGossip1'}
 
 
 def save(G, repo, act, data, want):
@@ -153,7 +163,9 @@ def save(G, repo, act, data, want):
     out_dir = os.path.join(repo, 'assets', 'd2', 'speech', 'act%d' % act)
     with tempfile.TemporaryDirectory() as tmp:
         for name in want:  # de uno en uno: un nombre que falte hace fallar al lote entero
-            subprocess.run(['smpq', '-x', G + 'd2speech.mpq', name], cwd=tmp, capture_output=True)
+            # el Acto V está en el MPQ de voces de la expansión
+            for mpq in ('d2speech.mpq', 'd2xtalk.mpq'):
+                subprocess.run(['smpq', '-x', G + mpq, name], cwd=tmp, capture_output=True)
         ok = 0
         for src, dst in want.items():
             p = os.path.join(tmp, src.replace('\\', '/'))

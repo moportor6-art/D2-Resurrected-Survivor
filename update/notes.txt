@@ -1,6 +1,5 @@
-0.95: en el Survivor cada mapa dura 30 minutos, como en Vampire Survivors.
-Las seis zonas de cada mapa duran 5 minutos y los jefes intermedios se reparten en ese tiempo.
-Al minuto 30 llega el jefe final del lugar (Andariel, Duriel, Mefisto, Diablo, Baal): véncelo para pasar al siguiente mapa.
-La dificultad y la densidad de las hordas suben poco a poco durante los 30 minutos, sin picos.
-Cada mapa completado desbloquea una clase nueva para crear personajes.
-La Historia no cambia.
+0.97: ¡la Historia completa! Actos IV y V con mapas, PNJ, voces, misiones y cinemáticas originales.
+Acto IV: el portal de Mefisto lleva a la Fortaleza del Pandemónium (Tyrael, Caín, Halbu, Jamella). El ángel caído (Izual), Forja del Infierno (Hefasto) y Final del terror: el Santuario del Caos real con sus cinco sellos, sus guardianes y Diablo.
+Acto V: Tyrael abre el camino a Harrogath (Larzuk, Malah, Qual-Kehk, Nihlathak, Caín y Anya). Asedio a Harrogath (Shenk), Rescate en el monte Arreat, Prisión de hielo (Anya y Frozenstein), Traición de Harrogath (Nihlathak), Rito del paso (los Antiguos) y Víspera de destrucción (Baal).
+Recompensas de D2: puntos de habilidad, runas, huecos de Larzuk, +10 a todas las resistencias, objetos.
+Cinemáticas del final del Acto IV y del final de Lord of Destruction.

@@ -11,7 +11,7 @@ const FIELD_W = 2400;
 const NEAR = 230; // a esta distancia del objetivo el halo se desvanece
 
 /** Conexiones que abren las misiones (portales y salidas que aparecen en el mundo). */
-const EXTRA = { stony: ['tristram'], sanctuary: ['canyon'], canyon: ['truetomb'], truetomb: ['duriel'], travincal: ['durance'] };
+const EXTRA = { stony: ['tristram'], sanctuary: ['canyon'], canyon: ['truetomb'], truetomb: ['duriel'], travincal: ['durance'], town5: ['nihl'], throne: ['wstone'] };
 
 /** Áreas vecinas de cada área (por salidas, trampillas, bordes, entradas y portales). */
 function neighbours(id) {
@@ -105,6 +105,15 @@ export class QuestGuide {
             case '16': return npc({ active: 'cain', meshif: 'meshif', bird: 'cain', alkor: 'alkor' }[s]);
             case '17': return s === 'cleared' ? npc('cain') : { area: 'travincal', boss: 'b_council' };
             case '18': return s === 'durance' ? { area: 'mephisto', boss: 'b_mephisto' } : w.qstate[14] === 'cleared' ? { area: 'travincal', obj: 'orb' } : null;
+            case '19': return s === 'cleared' ? npc('tyrael') : { area: 'plains', boss: 'b_izual' };
+            case '20': return w.story.hephasto ? { area: 'river', obj: 'forge' } : { area: 'river', boss: 'b_hephasto' };
+            case '21': return s === 'diablo' ? { area: 'chaos', boss: 'b_diablo' } : { area: 'chaos', obj: 'seal' };
+            case '25': return s === 'cleared' ? npc('larzuk') : { area: 'foothills', boss: 'b_shenk' };
+            case '26': return s === 'cleared' ? npc('qualkehk') : { area: 'highlands', obj: 'prison' };
+            case '27': return { malah: npc('malah'), cleared: npc('malah') }[s] || { area: 'anya', obj: 'anya' };
+            case '28': return s === 'cleared' ? npc('anya') : { area: 'nihl', boss: 'b_nihlathak' };
+            case '29': return s === 'altar' ? { area: 'summit', boss: 'b_talic' } : { area: 'summit', obj: 'altar5' };
+            case '30': return s === 'baal' ? { area: 'wstone', boss: 'b_baal' } : { area: 'throne', pack: true };
         }
         return null;
     }
@@ -120,7 +129,7 @@ export class QuestGuide {
             return { area: TOWNS[w.act], npc: Q.giver };
         }
         const last = Object.keys(QUESTS).filter((n) => QUESTS[n].act === w.act).every((n) => qs[n] === 'done');
-        const travel = ['warriv', 'meshif'][w.act];
+        const travel = ['warriv', 'meshif', null, 'tyrael'][w.act];
         if (last && travel && TOWNS[w.act + 1]) return { area: TOWNS[w.act], npc: travel };
         return null;
     }

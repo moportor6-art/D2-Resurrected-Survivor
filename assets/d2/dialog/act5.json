@@ -1,0 +1,836 @@
+{
+ "npcs": {
+  "larzuk": {
+   "name": "Larzuk",
+   "greet": [
+    "larzuk/lar_goodday.ogg",
+    "larzuk/lar_goodday.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "He oído que tus amazonas sobresalen en los ataques mortales a distancia y por lo que visto, es la mejor manera de enfrentarse a los esbirros infernales.\n¿Todas las de tu clase son tan... grandes?",
+     "voice": "larzuk/lar_act5_01.ogg"
+    },
+    {
+     "text": "¿Por qué dejasteis vuestras bellas islas para venir a este frío campo de batalla? Tal vez, si sobrevivimos a esto, volvamos juntos a las islas.",
+     "voice": "larzuk/lar_act5_02.ogg"
+    },
+    {
+     "text": "¿Ese aullido infernal también te ha tenido en vela toda la noche? Algunos creen que es un aullido de animales, pero esos sonidos no pertenecen a ningún animal que yo conozca.",
+     "voice": "larzuk/lar_act5_03.ogg"
+    },
+    {
+     "text": "Fuerzas demoníacas han utilizado nuestras propias torres y barricadas en nuestra contra. Sería sensato acabar con los demonios al aire libre, antes de que puedan subir estas fortificaciones.",
+     "voice": "larzuk/lar_act5_04.ogg"
+    },
+    {
+     "text": "La desesperación de Nihlathak es contagiosa y además, su comportamiento no corresponde a un anciano de su talla. Creo que estaríamos mejor sin él.",
+     "voice": "larzuk/lar_act5_05.ogg"
+    },
+    {
+     "text": "Le he expuesto a Qual-Kehk mis ideas para acabar con el asedio, pero las ha rechazado. ¿Es porque no tengo cicatrices de guerra o porque piensa que me desinflaré pronto?",
+     "voice": "larzuk/lar_act5_06.ogg"
+    },
+    {
+     "text": "Cuenta la leyenda que la cima del monte Arreat está custodiada por los espíritus de nuestros antepasados. Aunque nuestro pueblo tiene prohibido el ascenso a la cima de la montaña, algunos viajeros lo han intentado. Ninguno ha regresado.",
+     "voice": "larzuk/lar_act5_07.ogg"
+    },
+    {
+     "text": "Ésta es una ciudad animada durante las celebraciones de las victorias. Los bárbaros entrenamos duro desde la infancia para convertirnos en guerreros y nuestras celebraciones gozan del mismo fervor.\n¿No tendrás cerveza para comerciar?",
+     "voice": "larzuk/lar_act5_08.ogg"
+    },
+    {
+     "text": "Todos los días muere uno de mis amigos en los combates que se libran fuera de la ciudad y mientras, yo me ocupo de mi yunque a salvo. Si no necesitásemos armas con tanta desesperación, podría salir a participar en la lucha.\nBuena suerte, guerrero.",
+     "voice": null
+    },
+    {
+     "text": "Para que lo sepas... El oro que me pagas no forra mis bolsillos. Una gran parte del mismo se destina a comprar los metales que necesito fundir para hacer armas y armaduras. El resto, bueno, todo lo que puedo ahorrar va a Malah y Qual-Kehk para comprar otros suministros.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "4": {
+     "after": {
+      "text": "Bueno, rescatar a Anya, eso es bueno. Hablar conmigo mientras Nihlathak entrega la Reliquia a Baal, eso... eso es malo.",
+      "voice": "larzuk/lar_act5_q4_after.ogg"
+     },
+     "success": {
+      "text": "Hmmmmmm...¿Qué planea hacer Baal dentro del monte Arreat?",
+      "voice": "larzuk/lar_act5_q4_successful.ogg"
+     },
+     "early": {
+      "text": "¿De qué hay que hablar? Mata a Nihlathak.",
+      "voice": "larzuk/lar_act5_q4_early.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "Los mismo Antiguos envidiarán las canciones que cantaremos sobre ti.\n¡No nos olvides, por favor! Adiós, amigo mío.",
+      "voice": "larzuk/lar_act5_q6_successful.ogg"
+     },
+     "early": {
+      "text": "Puede que sea un simple armero, pero sé algo... Baal planea destruir el mundo con los secretos que guarda la montaña. No hay que ser un genio para saber que hay que detenerlo.",
+      "voice": "larzuk/lar_act5_q6_early.ogg"
+     }
+    },
+    "2": {
+     "success": {
+      "text": "Desde que llegaste, Caín ha hablado de tus actos en los reinos del sur, derrotando a Mefisto y a Diablo. Al principio, me burlaba de sus historias, pero cada día que pasa me parecen más creíbles.",
+      "voice": "larzuk/lar_act5_q2_successful.ogg"
+     },
+     "early": {
+      "text": "Cuando era un niño jugaba a los soldados entre las barricadas de la montaña. No es fácil moverse por ese laberinto de muros.",
+      "voice": "larzuk/lar_act5_q2_early.ogg"
+     },
+     "after": {
+      "text": "Yo he creado las espadas y armaduras de los hombres de Qual-Kehk. Eran como mis hermanos. No puedo imaginar el dolor que están sufriendo. ¡Sálvalos, si puedes!",
+      "voice": "larzuk/lar_act5_q2_after.ogg"
+     }
+    },
+    "1": {
+     "init": {
+      "text": "Si estás aquí para derrotar a Baal... ¡debes demostrarlo! Mientras hablamos, los demonios de Baal asedian Harrogath. Las catapultas lanzan muerte en el exterior de los muros de la ciudad. El mismo Baal asciende la montaña sagrada y aquí ha dejado al mando a uno de sus generales más depravados, Shenk, el que todo lo ve. Éste es muy estricto y depravado y lanza a sus propios esbirros a cumplir actividades suicidas en el campo de batalla.\nSi quieres demostrar tu utilidad, destruye al monstruo Shenk, que manda en esas infernales catapultas que hay en el exterior de Harrogath. Si lo consigues, vuelve a mí.",
+      "voice": "larzuk/lar_act5_q1_init.ogg"
+     },
+     "early": {
+      "text": "¿Qué ocurre, héroe? ¿Cuestionas tu fortaleza? Sé que nosotros sí lo hacemos.",
+      "voice": "larzuk/lar_act5_q1_early.ogg"
+     },
+     "after": {
+      "text": "¿Te dije que había catapultas?",
+      "voice": "larzuk/lar_act5_q1_after.ogg"
+     },
+     "success": {
+      "text": "Eres un guerrero incluso mejor de lo que esperaba... Lamento haberte subestimado. Como muestra de mi gratitud, haré unos huecos en un objeto de tu elección. Y a partir de ahora, conseguirás un buen precio en todas mis mercancías.",
+      "voice": "larzuk/lar_act5_q1_successful.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "Nunca me gustó Nihlathak, pero jamás sospeché que nos traicionaría. No puedo entender cómo un Anciano pudo hacer tal cosa.",
+      "voice": "larzuk/lar_act5_q3_successful.ogg"
+     },
+     "early": {
+      "text": "Como hija del Anciano Aust, Anya es la única persona, además de Nihlathak, que posee un conocimiento real sobre los secretos del monte Arreat. Odiaría ver nuestro destino sólo en manos de Nihlathak.",
+      "voice": "larzuk/lar_act5_q3_early.ogg"
+     },
+     "after": {
+      "text": "Anya es una alquimista sorprendente, sobre todo por su juventud. Desde que la conozco, nunca ha dejado que nada le impida perseguir sus creencias. No dudaría de la participación de Nihlathak. Desde que murió su padre, no se han llevado bien.",
+      "voice": "larzuk/lar_act5_q3_after.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "Has caminado sobre las tumbas de nuestros grandiosos antepasados. No sé si debo inclinarme ante ti o reprenderte por el sacrilegio cometido.\nPisa suavemente cuando camines con dioses.",
+      "voice": "larzuk/lar_act5_q5_early.ogg"
+     },
+     "success": {
+      "text": "Los Antiguos te han honrado y nosotros también lo hacemos. No me quedan dudas sobre ti.",
+      "voice": "larzuk/lar_act5_q5_successful.ogg"
+     },
+     "after": {
+      "text": "He rezado todas las noches para que los Antiguos nos traigan la paz... y ahora tienes que luchar con ellos.\n¿A quién le rezaré ahora, guerrero?",
+      "voice": "larzuk/lar_act5_q5_after.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "ama": {
+     "text": "Así que eres una amazona. He oído rumores sobre las de tu clase. Vuestras extrañas armas pueden ser un reto para mis habilidades, pero estoy preparado para afrontarlo.\nSoy Larzuk, el armero. Mis antepasados fueron algunos de los mejores artesanos de Harrogath.  Por desgracia, mis suministros disminuyen cada día que pasa y los demonios que hay tras los muros aún no se han debilitado.  Me temo que se acerca el día en que tenga que soltar mi martillo para empuñar una espada en su lugar.",
+     "voice": null
+    }
+   },
+   "intro": {
+    "text": "Soy Larzuk, el armero. Mis antepasados fueron algunos de los mejores artesanos de Harrogath.\nLamentablemente, mis suministros disminuyen cada día que pasa y los demonios que hay tras los muros no se han debilitado.\nMe temo que se acerca el día en que tenga que soltar mi martillo para empuñar una espada en su lugar.",
+    "voice": "larzuk/lar_act5_intro.ogg"
+   }
+  },
+  "malah": {
+   "name": "Malah",
+   "greet": [
+    "malah/mal_greetingshero.ogg",
+    "malah/mal_hello.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Soy consciente de los sorprendentes poderes mágicos que una hechicera puede canalizar. Si sobrevivimos a la ira de Baal, estaría muy honrada si pudieras mostrarlos y, quizás, enseñarme algo de lo que sabes.\nPuedo ser vieja, pero no estoy muerta.",
+     "voice": "malah/mal_act5_01.ogg"
+    },
+    {
+     "text": "Sé que tú y mi hijo, Bannuk, no os separasteis en las mejores condiciones. No comprendió las ansias que te llevaron a abandonar tu patria. Sin embargo, aunque nunca lo admitió, cuando creció pude ver el mismo deseo en sus ojos.\nEs una pena que no le animara a ir contigo. Podría seguir con vida.",
+     "voice": "malah/mal_act5_02.ogg"
+    },
+    {
+     "text": "Aunque una vez consideradas un refugio por nuestro pueblo, las Cuevas de hielo ya no proporcionan resguardo de las malvadas hordas. Hay criaturas que congelarán tu corazón antes de devorarlo.",
+     "voice": "malah/mal_act5_03.ogg"
+    },
+    {
+     "text": "En el campo de batalla dar la espalda incluso a los muertos es una insensatez.",
+     "voice": "malah/mal_act5_04.ogg"
+    },
+    {
+     "text": "Esta batalla hace ver visiones a nuestros guerreros. Aquellos afortunados que han regresado de la montaña dicen haber visto ángeles volando. Es posible que volaran, pero eso no los convierte en ángeles.",
+     "voice": "malah/mal_act5_05.ogg"
+    },
+    {
+     "text": "Quizás has oído la historia de la terrible muerte de mi hijo a manos de los esbirros de Baal.  Era el único hijo que me quedaba vivo...\nEl juramento de compasión que he hecho como curandera sólo afecta a la humanidad. Acaba con ellos, guerrero. ¡Con todos!",
+     "voice": "malah/mal_act5_06.ogg"
+    },
+    {
+     "text": "Las catapultas son máquinas infernales, hechas de carne de demonios fundida con acero. Ten cuidado con ellas.",
+     "voice": "malah/mal_act5_07.ogg"
+    },
+    {
+     "text": "Qual-Kehk es un líder respetable, pero las pérdidas le han afectado. Sólo está impaciente porque juzga la valía de un guerrero por la acción, no por las palabras. Debes demostrar que eres digno de su confianza.",
+     "voice": "malah/mal_act5_08.ogg"
+    },
+    {
+     "text": "Larzuk posee una buena alma, pero a veces su mente parece poco segura.\nUna vez me pidió veinte de mis mejores pieles de borrego. ¡Dijo que las llenaría con aire caliente y que flotaría como una nube sobre el campo de batalla para espiar a las legiones de Baal!\nMe preocupa que el asedio le haya vuelto loco.",
+     "voice": "malah/mal_act5_09.ogg"
+    },
+    {
+     "text": "Ten cuidado, guerrero. Aunque soy una curandera experimentada, la resurrección escapa a mis poderes.",
+     "voice": "malah/mal_act5_10.ogg"
+    },
+    {
+     "text": "Rezo por el día en que los campos se cubran de nieve que no tenga manchas de sangre de los nuestros. Quizás ese día llegue pronto... Quizás no llegue nunca...\n¡Qué olvidadiza soy! ¿Cómo puedo ayudarte en tu misión?",
+     "voice": "malah/mal_act5_11.ogg"
+    },
+    {
+     "text": "Tu oro es muy útil. Los suministros médicos para los heridos escasean y son muy caros. Cuando podemos encontrar un distribuidor, debemos pagar caro lo que queremos.",
+     "voice": null
+    },
+    {
+     "text": "Excepto Qual-Kehk, el resto de vecinos no ve lo que yo veo, la masacre a la que nos enfrentamos. Nuestros héroes más valientes y fuertes acuden a mí cojeando en busca de ayuda. Hago lo que puedo, curando y vendando a algunos, y preparando a otros para el más allá.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "3": {
+     "init": {
+      "text": "Hay un asunto que no sé si compartir, pero creo que eres el único que puede ayudarme.\nAnya, la joven alquimista e hija de uno de nuestros Ancianos asesinados, lleva un tiempo desaparecida. Es una mujer fuerte y astuta con un espíritu inigualable. Una noche, antes de tu llegada, la escuché discutiendo con Nihlathak sobre la muerte de su padre. A la siguiente mañana se había marchado.\nNihlathak tiene su propia versión sobre el lugar al que fue y porqué, pero no le creo. Me temo que es el causante de su desaparición.\nPor favor, si te es posible, busca a Anya y tráela de vuelta. Ella sabrá qué hacer con Nihlathak.",
+      "voice": "malah/mal_act5_q3_init.ogg"
+     },
+     "after": {
+      "text": "Cuando hables con Nihlathak, ten cuidado. No se sabe qué puede decir o hacer.",
+      "voice": "malah/mal_act5_q3_after.ogg"
+     },
+     "early": {
+      "text": "Si fuera cualquier otro, asumiría su muerte. Sin embargo, a Anya no se le puede vencer tan fácilmente. Sé que está viva.",
+      "voice": "malah/mal_act5_q3_early.ogg"
+     },
+     "success": {
+      "text": "Gracias por devolvernos a Anya. He inventado este hechizo para mejorar tus resistencias como muestra de mi agradecimiento. Sé que no es mucho, pero espero que te sea útil.\nVe a hablar con Anya, por favor. Tiene noticias urgentes relacionadas con Nihlathak.",
+      "voice": "malah/mal_act5_q3_successful.ogg"
+     }
+    },
+    "2": {
+     "success": {
+      "text": "Has inspirado a la gente de la ciudad, no sólo a aquellos que rescataste, sino también a aquellos que ayudaste de otras formas.",
+      "voice": "malah/mal_act5_q2_successful.ogg"
+     },
+     "after": {
+      "text": "Los hombres de Qual-Kehk llevan presos un tiempo. Sin duda están cansados y débiles. Una vez liberados, debes protegerlos.",
+      "voice": "malah/mal_act5_q2_after.ogg"
+     },
+     "early": {
+      "text": "Los soldados que consiguieron escapar hablaron de un sistema de barricadas ubicado entre los pasos de la montaña. Dijeron que allí están retenidos los prisioneros.",
+      "voice": "malah/mal_act5_q2_early.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "Puede que esto no sea muy alentador, pero has caído mejor que otros que pasaron por esas puertas.\nRespecto a Shenk, el que todo lo ve, recuerda que un general no es nada sin sus hombres.",
+      "voice": "malah/mal_act5_q1_early.ogg"
+     },
+     "success": {
+      "text": "Por fin, el asedio ha terminado. Verdaderamente eres un ángel. Te doy las gracias.",
+      "voice": "malah/mal_act5_q1_successful.ogg"
+     },
+     "after": {
+      "text": "Qual-Kehk y sus hombres han luchado durante un tiempo para intentar acabar con el asedio. Donde muchos han fracasado, tú puedes tener éxito.",
+      "voice": "malah/mal_act5_q1_after.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "No dudes de tu capacidad, yo creo que eres digno de pasar por las puertas de los Antiguos, pero tú también debes creer.",
+      "voice": "malah/mal_act5_q5_early.ogg"
+     },
+     "after": {
+      "text": "Al llegar a la cima, dejarás de ser un simple guerrero. Cuando vuelvas, aún serás algo más grande.",
+      "voice": "malah/mal_act5_q5_after.ogg"
+     },
+     "success": {
+      "text": "Sabía que los Antiguos te encontrarían digno de conocer los secretos del monte Arreat. Ahora tienes que detener a Baal antes de que destruya todo lo sagrado.",
+      "voice": "malah/mal_act5_q5_successful.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "Si Tyrael dice que hay que destruir el Mundo de piedra, es que hay que hacerlo. No podemos permitir que se imponga la corrupción de Baal. El mundo cambiará... es cierto, pero, ¿quién sabe si no será mejor?",
+      "voice": "malah/mal_act5_q6_successful.ogg"
+     },
+     "early": {
+      "text": "YSabías que tarde o temprano llegaría este momento. Mata a Baal, termina la partida.",
+      "voice": "malah/mal_act5_q6_early.ogg"
+     }
+    },
+    "4": {
+     "success": {
+      "text": "Bueno, la reliquia se ha perdido. No sigamos con los errores del pasado. Lo que más importa es tu futuro.",
+      "voice": "malah/mal_act5_q4_successful.ogg"
+     },
+     "early": {
+      "text": "Nihlathak nunca fue muy agradable. Pero traicionar al mundo entero... ¿dónde descansará su alma...?",
+      "voice": "malah/mal_act5_q4_early.ogg"
+     },
+     "after": {
+      "text": "Mi peor miedo se ha hecho realidad. Nihlathak se ha vuelto loco.\n¡Debes detenerle, antes de que entregue la Reliquia al señor de la destrucción!",
+      "voice": "malah/mal_act5_q4_after.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "sor": {
+     "text": "Una hechicera... ¿aquí en Harrogath?\nHubo un tiempo, hijo mío, en el que pensaba que estaba destinada a seguir el camino de los de tu clase. Sin embargo, mis poderes nunca se desarrollaron más allá de un simple hechizo. Aunque puedo curar casi cualquier herida con tiempo y energía, no puedo hacer mucho para ayudar a derrotar a Baal.\n¡Pero basta ya! He perdido demasiado tiempo reflexionando y he perdido mis modales.\nYo, Malah, te doy la bienvenida a Harrogath, el último bastión de la Orden del monte Arreat. Has venido al lugar adecuado, si intentas derrotar a Baal, el señor de la destrucción.\nBaal ha llenado de desperdicios nuestra montaña y a sus moradores. Sus esbirros continúan atacando nuestra ciudad y Qual-Kehk y sus hombres no han logrado detenerlos. Baal aún se encuentra fuera de la montaña buscando algo, pero no sé qué puede ser.\nTodos los Ancianos, excepto Nihlathak, se sacrificaron para crear una cubierta protectora alrededor de Harrogath.\nAlgunos de nosotros, entre ellos Nihlathak, no ven con buenos ojos tu presencia. Somos un pueblo orgulloso y no nos resulta fácil aceptar ayuda. Sin embargo, yo sí me alegro de que estés aquí.\nSi necesitas una cura o una poción, ven a verme. Para conseguir armas, armaduras y hacer reparaciones, acude a Larzuk. Nihlathak, a pesar de su disposición, puede ser útil con otras cosas. Por último, Qual-Kehk, nuestro hombre de armas, está al mando de las fuerzas de Harrogath que combaten con Baal.",
+     "voice": "malah/mal_act5_intro_sor.ogg"
+    },
+    "bar": {
+     "text": "Has viajado muy lejos para devolvernos nuestro hogar, bárbaro. Desde que te marchaste han sucedido muchas cosas en Harrogath. Nuestra patria está irreconocible, con tanto mal por todas partes.\nPero he conseguido sobrevivir. Tú también has visto tu parte de sufrimiento, estoy segura. Volver a verte, con vida, hace que mi corazón se alegre. Rezaré para que puedas ayudarnos a salir de este infierno.\nBaal ha llenado de desperdicios nuestra montaña y a sus moradores. Sus esbirros continúan atacando nuestra ciudad y Qual-Kehk y sus hombres no han logrado detenerlos. Baal aún se encuentra fuera de la montaña buscando algo, pero no sé qué puede ser.\nNihlathak es el único superviviente del Consejo de ancianos, pero me temo que últimamente no ha sido el mismo. Los otros Ancianos se sacrificaron para crear una cubierta protectora alrededor de Harrogath. Si Nihlathak se muestra cortante contigo es porque se siente responsable de nuestra situación. No le hace gracia enviar a más gente a morir.\nHa habido tantos cambios desde que te fuiste, que no creo que nos queden muchas esperanzas.\nSi necesitas una cura o una poción, ven a verme. Para conseguir armas, armaduras y hacer reparaciones, acude a Larzuk. Nihlathak, a pesar de su disposición, puede ser útil con otras cosas. Por último, Qual-Kehk, nuestro hombre de armas, está al mando de las fuerzas de Harrogath que combaten con Baal.",
+     "voice": "malah/mal_act5_intro_bar.ogg"
+    }
+   },
+   "intro": {
+    "text": "Yo, Malah, te doy la bienvenida a Harrogath, el último bastión de la Orden del monte Arreat. Has venido al lugar adecuado, si intentas acabar con Baal, el señor de la destrucción.\nBaal ha llenado de desperdicios nuestra montaña y a sus moradores. Sus esbirros continúan atacando nuestra ciudad y Qual-Kehk y sus hombres no han logrado detenerlos. Baal aún se encuentra fuera de la montaña buscando algo, pero no sé qué puede ser.\nTodos los Ancianos, excepto Nihlathak, se sacrificaron para crear una cubierta protectora alrededor de Harrogath.\nAlgunos de nosotros, entre ellos Nihlathak, no ven con buenos ojos tu presencia. Somos un pueblo orgulloso y no nos resulta fácil aceptar ayuda. Sin embargo, yo sí me alegro de que estés aquí.\nSi necesitas una cura o una poción, ven a verme. Para conseguir armas, armaduras y hacer reparaciones, acude a Larzuk. Nihlathak, a pesar de su disposición, puede ser útil con otras cosas. Por último, Qual-Kehk, nuestro hombre de armas, está al mando de las fuerzas de Harrogath que combaten con Baal.",
+    "voice": "malah/mal_act5_intro.ogg"
+   }
+  },
+  "anya": {
+   "name": "Anya",
+   "greet": [
+    "anya/any_hello.ogg",
+    "anya/any_hellowarrior.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Ahora que todos los ancianos han muerto, no sé quién guiará a nuestro pueblo en estos oscuros tiempos. Tras mi padre, yo era la siguiente en la línea sucesoria, pero esta carga es demasiado grande para mí sola.\nSomos un pueblo... de sangre fuerte. Haré lo que pueda y dejaré que el destino haga el resto.",
+     "voice": "anya/any_act5_gossip_01.ogg"
+    },
+    {
+     "text": "Los esbirros de Baal no son criaturas con las que se pueda jugar. Tal es su deseo de sangre, que se sacrificarán ellos mismos para destruirte.",
+     "voice": "anya/any_act5_gossip_02.ogg"
+    },
+    {
+     "text": "Muchos extranjeros creen que las fantásticas historias sobre nuestros antepasados, los Antiguos, son leyendas. Sin embargo, creo que los Antiguos eran algo más que humanos: que la humanidad ha dejado de ser lo que una vez fue.",
+     "voice": "anya/any_act5_gossip_03.ogg"
+    },
+    {
+     "text": "Cuando era un niño, los ancianos me contaban historias sobre la montaña y su poder... y sobre sus protectores, los bárbaros.\nBaal no sólo está tomando nuestra tierra, con cada paso que asciende en la montaña, se queda con una parte de nosotros como pueblo.",
+     "voice": "anya/any_act5_gossip_04.ogg"
+    },
+    {
+     "text": "Sinceramente me alegra que estés aquí, guerrero. Quizás, las cosas serían diferentes si hubiéramos pedido ayuda a los reinos vecinos. Nuestro estúpido, estúpido orgullo...",
+     "voice": "anya/any_act5_gossip_05.ogg"
+    },
+    {
+     "text": "Mi padre, Aust, estaba entre esos ancianos lo suficientemente sensatos como para ver que necesitaríamos la ayuda exterior para enfrentarnos a las legiones de Baal. Creía que este conflicto afectaría a todo el mundo, no sólo a nuestra patria. Dijo que el mundo necesita al monte Arreat tanto como nuestra ciudad necesita alimento y agua. Creo que es cierto.",
+     "voice": "anya/any_act5_gossip_06.ogg"
+    },
+    {
+     "text": "La confianza de Qual-Kehk en sus habilidades rayó con la arrogancia, pero en los primeros días del asedio, Baal le dio una lección de humildad. Aunque nos salvó de la destrucción total, perdió un tercio de sus soldados.\nNadie sintió esas pérdidas tanto como yo. Aunque no lo admita, tu presencia le da esperanzas, guerrero.",
+     "voice": "anya/any_act5_gossip_07.ogg"
+    },
+    {
+     "text": "Si Larzuk cantara o bailara la mitad de bien que hace su trabajo de herrero, ya estaría casado. Mira esos hombros.",
+     "voice": "anya/any_act5_gossip_08.ogg"
+    },
+    {
+     "text": "Nihlathak fue el último de nuestros ancianos y se encargaba de salvaguardar la montaña. Él solo intentó guiarnos en el peor momento de nuestra historia, pero resultó tan inútil como el resto de nosotros.\nNo puedo perdonar su traición, pero puedo aprender de ello.",
+     "voice": "anya/any_act5_gossip_09.ogg"
+    },
+    {
+     "text": "Nuestro pueblo cree que los Antiguos que protegen el monte Arreat tienen el poder necesario para detener a Baal. Por desgracia, el señor de la destrucción muestra un gran poder para minar nuestra fe.",
+     "voice": "anya/any_act5_gossip_10.ogg"
+    }
+   ],
+   "q": {
+    "6": {
+     "success": {
+      "text": "Has conseguido lo imposible, héroe. La derrota del último de los tres Principales males es una gran victoria para la Luz.\nEs extraño que digas que hay que destruir el Mundo de piedra. Las profecías no decían nada sobre eso. Quizás todo por lo que hemos luchado se perderá... o quizás, ¡no tengamos que luchar nunca más!",
+      "voice": "anya/any_act5_q6_successful.ogg"
+     },
+     "early": {
+      "text": "¿Baal ha bloqueado el acceso de Tyrael a la cámara del Mundo de piedra? Esto ya sí se ha convertido en una batalla contra el infierno. Fuera o no fuera decreto del cielo, ahora ésta es tu lucha... tu destino.",
+      "voice": "anya/any_act5_q6_early.ogg"
+     }
+    },
+    "2": {
+     "early": {
+      "text": "Bueno, me encontraste en la montaña, seguro que también los encontrarás a ellos.",
+      "voice": "anya/any_act5_q2_early.ogg"
+     },
+     "success": {
+      "text": "Seguro que esos hombres te agradecen la libertad que les proporcionaste tanto como yo.",
+      "voice": "anya/any_act5_q2_successful.ogg"
+     },
+     "after": {
+      "text": "Si están tratando a esos hombres como me trataron a mí, debes encontrarles. No sobrevivirán demasiado tiempo.",
+      "voice": "anya/any_act5_q2_after.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "Te muestras ante mí como un digno héroe y en ti recae la última esperanza de nuestro pueblo.\nDebes aguantar, guerrero.",
+      "voice": "anya/any_act5_q5_successful.ogg"
+     },
+     "after": {
+      "text": "No tendrías que realizar la prueba ante los Antiguos, si no fuera por la traición de Nihlathak. Fue un estúpido y se merece sufrir durante toda la eternidad.",
+      "voice": "anya/any_act5_q5_after.ogg"
+     },
+     "early": {
+      "text": "Mira, debo disculparme. Me siento responsable por tu última lucha. Si hubiera evitado que Nihlathak le diera la Reliquia a Baal, no tendrías que luchar con esos fantasmas.",
+      "voice": "anya/any_act5_q5_early.ogg"
+     }
+    },
+    "4": {
+     "early": {
+      "text": "¡Nihlathak es un traidor! ¡Si Baal consigue la Reliquia, accederá a la montaña y sembrará el caos!\nNo puedo creer que Nihlathak ofreciera la Reliquia a Baal en cualquier clase de trato. Está completamente loco, si cree que puede hacer tratos con el señor de la destrucción.",
+      "voice": "anya/any_act5_q4_early.ogg"
+     },
+     "success": {
+      "text": "Has detenido a Nihlathak, ¡pero no tenía la Reliquia! Ya debe haberla entregado a Baal. Ahora, Baal no tendrá que pasar la prueba al llegar a la cima de Arreat. ¡Maldito Nihlathak!\nSin embargo, te agradezco que lo intentaras. Permíteme honrar tu valor inscribiendo de forma mágica tu nombre en un objeto de tu elección. Es lo menos que puedo hacer.",
+      "voice": "anya/any_act5_q4_successful.ogg"
+     },
+     "after": {
+      "text": "Por muy nobles que sean las intenciones de Nihlathak, sus actos no tienen excusa.",
+      "voice": "anya/any_act5_q4_after.ogg"
+     },
+     "init": {
+      "text": "Nihlathak me dijo que llegó a un acuerdo con Baal para proteger Harrogath. A cambio del favor del demonio, el pobre infeliz planea darle a Baal la Reliquia de los antiguos, ¡nuestro más sagrado tótem! Al hacer eso, Baal podría acceder al monte Arreat sin que los Ancianos pudieran hacer nada. Intenté detener a Nihlathak, pero me encerró en una tumba helada.\n¡Hay que detener a Nihlathak antes de que condene al mundo entero! Por mucho que me gustaría arrebatarle la vida, me temo que me faltan las fuerzas.\nDebes ir a su guarida a través del portal que he abierto, acabar con él y traer de vuelta la Reliquia de los antiguos. Evita que Nihlathak destruya lo que nos ha costado millones de años proteger.",
+      "voice": "anya/any_act5_q4_init.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "Gracias, héroe, por rescatarme.\nPara mostrarte mi gratitud, te doy esto. Larzuk lo hizo por encargo para ti.",
+      "voice": "anya/any_act5_q3_successful.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "Comenzaba a preguntarme cuánto tiempo te llevaría detener a esas bestias. Buen trabajo.",
+      "voice": "anya/any_act5_q1_successful.ogg"
+     },
+     "early": {
+      "text": "Esos demonios han estado fuera desde antes de tu llegada. ¿No puedes hacer nada para detenerlos? Tu tarea es muy simple, guerrero. Busca a Shenk y acaba con él.",
+      "voice": "anya/any_act5_q1_early.ogg"
+     },
+     "after": {
+      "text": "Has demostrado tu habilidad rescatando bellas doncellas... Pero, ¿cómo se te da acabar con bestias feroces?",
+      "voice": "anya/any_act5_q1_after.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "Has demostrado ser un verdadero héroe para mí y para mi gente.\nSon tiempos oscuros, guerrero. Espero que pongas fin al reino de destrucción de Baal.\nNuestro Consejo de ancianos ha desaparecido y mi padre, Aust, con él. Lo único que nos aleja de la desesperación total es la promesa de vengarnos de Baal.",
+    "voice": "anya/any_act5_intro.ogg"
+   }
+  },
+  "nihlathak": {
+   "name": "Nihlathak",
+   "greet": [
+    "nihlathak/nih_whatisit.ogg",
+    "nihlathak/nih_whatisit2.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Si buscas casos de magia peligrosa, echa un vistazo a lo de Larzuk, asesina. Fue el único de la ciudad que escapó a la Fiebre roja la pasada primavera. Dijo que su buena suerte se debió al hecho de 'lavarse las manos' antes de comer. Muy sospechoso...",
+     "voice": "nihlathak/nih_act5_01.ogg"
+    },
+    {
+     "text": "¿Por qué buscas este lugar, extranjero? ¿Eres un buitre que viene a robar los cuerpos de nuestros guerreros caídos?\nPese a quien pese, este no es lugar para hacerte un nombre. Es nuestro deber proteger la montaña. Sólo es cuestión de tiempo antes de que derrotemos a las legiones del infierno.",
+     "voice": "nihlathak/nih_act5_02.ogg"
+    },
+    {
+     "text": "Qual-Kehk es inútil. Ha enviado ciegamente a nuestros soldados a la muerte, suponiendo que las legiones de Baal lucharían como lo hacen los hombres. Por supuesto, todo el mundo sabe que no es así.",
+     "voice": "nihlathak/nih_act5_03.ogg"
+    },
+    {
+     "text": "Las hordas de demonios han conseguido un poder inconmensurable, ayudadas por nuestros estúpidos errores. Pero es posible que haya encontrado una forma de corregir esos errores...",
+     "voice": "nihlathak/nih_act5_04.ogg"
+    },
+    {
+     "text": "Oh, sí... Recuerdo a nuestros guerreros como niños. Malah unía sus huesos rotos y les daba polvos para la fiebre. Ahora acudirán a ella con heridas que nunca curarán.\nEstoy cansado. Déjame sólo, por favor.",
+     "voice": "nihlathak/nih_act5_05.ogg"
+    },
+    {
+     "text": "¡Si no tienes nada útil para mí, ya puedes irte!",
+     "voice": "nihlathak/nih_act5_06.ogg"
+    },
+    {
+     "text": "El padre de Anya era mi mejor amigo. Hay tantos a los que llorar... ¡No tengo tiempo para ti!",
+     "voice": "nihlathak/nih_act5_07.ogg"
+    },
+    {
+     "text": "Me han criticado desde siempre, pero sobre todo últimamente, desde la muerte de mis compañeros Ancianos. Por todo ello, he aprendido una cosa. Cada hombre debe hacer lo correcto, sin importarle lo que piensen los demás.",
+     "voice": null
+    },
+    {
+     "text": "El Consejo de ancianos siempre se creyó preparado para la llegada de los Tres. Es obvio que no estábamos suficientemente preparados.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "3": {
+     "early": {
+      "text": "¡Mira, ya te lo he dicho! ¡Está muerta! Si sabes lo que te conviene, concentrarías tus esfuerzos en salvar Harrogath, no en causas perdidas como Anya.",
+      "voice": "nihlathak/nih_act5_q3_early.ogg"
+     },
+     "after": {
+      "text": "¿Anya? ¿Con quién has estado hablando? Seguro que con esa entrometida de Malah. Bueno, te diré qué es lo que ocurre. Anya vino a mí a por consejo, tras tener una visión en la que su madre y su hermano pequeño aparecían atrapados más allá de las Cuevas de hielo. Ella había decidido ir a rescatarles. Le dije que su búsqueda era una estupidez y que estaría más segura dentro de la ciudad. Sin embargo, es una chica obstinada y no me escuchó. A la mañana siguiente se había marchado. Nadie está más preocupado por su desapareción que yo.  Sin embargo, si sientes la necesidad de ser el mensajero de Malah, no intentaré detenerte.",
+      "voice": "nihlathak/nih_act5_q3_after.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "¿Qué sigues haciendo aquí? Creía que habías salido a morir.\nVe... y date prisa en hacerlo.",
+      "voice": "nihlathak/nih_act5_q1_early.ogg"
+     },
+     "after": {
+      "text": "Tras tantas muertes, ¿quién te crees que eres para pensar que puedes lograr lo que nuestros orgullosos guerreros no pudieron?",
+      "voice": "nihlathak/nih_act5_q1_after.ogg"
+     },
+     "success": {
+      "text": "Acabar con el asedio no te garantiza respeto inmediato, forastero. El respeto sólo se consigue con sacrificio, algo que estoy seguro que no conoces.",
+      "voice": "nihlathak/nih_act5_q1_successful.ogg"
+     }
+    },
+    "2": {
+     "after": {
+      "text": "Has demostrado que puedes quitar vidas, pero ¿también puedes salvarlas?",
+      "voice": "nihlathak/nih_act5_q2_after.ogg"
+     },
+     "success": {
+      "text": "Así que devolviste la oveja perdida a su pastor. Bien hecho.",
+      "voice": "nihlathak/nih_act5_q2_successful.ogg"
+     },
+     "early": {
+      "text": "¿Alguna vez te has parado a pensar por qué esos demonios están apresando a los hombres de Qual-Kehk? ¿Por qué nos están atacando? ¿Has pensado qué busca Baal en la montaña?\nNo, no lo has hecho. No tienes ni idea de a qué te enfrentas.",
+      "voice": "nihlathak/nih_act5_q2_early.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "nec": {
+     "text": "Ahhh, un nigromante.\nAunque admiro el valor de los de tu clase a la hora de buscar el lado más oscuro de la magia, no necesitamos tus servicios. Pronto cambiará el cariz de la batalla sin que te entrometas.\nTenía que haber supuesto que los de tu clase vendrían. Sois como una mariposa a la que atrae la luz, os atrae la muerte. Os alimenta, en más de un sentido. ¿No es así?",
+     "voice": "nihlathak/nih_act5_intro_nec.ogg"
+    }
+   },
+   "intro": {
+    "text": "Bien, bien. Debido al asedio los suministros son escasos... excepto el suministros de tontos.\n¿Por qué buscas este lugar, extranjero? ¿Eres un buitre que viene a robar los cuerpos de nuestros guerreros caídos?\nPese a quien pese, este no es lugar para hacerte un nombre. Es nuestro deber proteger la montaña. Sólo es cuestión de tiempo antes de que derrotemos a las legiones del infierno.",
+    "voice": "nihlathak/nih_act5_intro.ogg"
+   }
+  },
+  "qualkehk": {
+   "name": "Qual-Kehk",
+   "greet": [
+    "qualkehk/qua_canihelpyou.ogg",
+    "qualkehk/qua_quicklytraveler.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Sería un honor tener a un guerrero de la Luz luchando codo con codo con mis hombres. Veo que tu fe te da una gran fuerza, Paladín, pero no esperes que te mantenga a salvo.",
+     "voice": "qualkehk/qua_act5_01.ogg"
+    },
+    {
+     "text": "Harrogath necesita tus poderes, noble druida. Sin embargo, ¿en medio de este ataque sobrenatural tus poderes estarán a la altura del trabajo?",
+     "voice": "qualkehk/qua_act5_02.ogg"
+    },
+    {
+     "text": "La muerte del hijo de Malah fue una gran tragedia. Era nuestro mejor arquero. Mientras encabezaba una exitosa campaña contra las fuerzas de Baal, un demonio le empaló con su lanza. La herida fue tan... Bueno, incluso la misma Malah reconoce que una muerte rápida fue una bendición.",
+     "voice": "qualkehk/qua_act5_03.ogg"
+    },
+    {
+     "text": "Hemos perdido muchos buenos guerreros debido a las máquinas de asedio de Baal. Tienen un gran alcance. Aunque son vulnerables, si te acercas suficientemente rápido.",
+     "voice": "qualkehk/qua_act5_04.ogg"
+    },
+    {
+     "text": "Las legiones de Baal parecen no tener fin, pero si acabas con sus comandantes, les sacas de la lucha por un tiempo.",
+     "voice": "qualkehk/qua_act5_05.ogg"
+    },
+    {
+     "text": "Al principio, partidas de nuestros mejores exploradores sufrieron emboscadas planeadas por los demonios que aparecían de la nada a su alrededor. Los supervivientes a veces hablaban de una extraña criatura que flotaba a lo lejos.\nQuizás, si le hacemos bajar se podrían evitar algunas sorpresas desagradables.",
+     "voice": "qualkehk/qua_act5_06.ogg"
+    },
+    {
+     "text": "Esto no se parece a ninguna batalla que haya librado. Mientras racionamos el agua y los alimentos, las hordas de demonios disfrutan de grandes festines todas las noches con la carne y la sangre de nuestros muertos.",
+     "voice": "qualkehk/qua_act5_07.ogg"
+    },
+    {
+     "text": "Larzuk es un herrero de gran talento, pero tiene la cabeza llena de extrañas ideas.\nEl otro día me expuso un plan para acabar con el asedio. Quería llenar unos tubos largos con pólvora y bolas de acero y entonces... bueno, como he dicho, algo extraño.",
+     "voice": null
+    },
+    {
+     "text": "Nuestros Ancianos eran líderes sabios en tiempos más pacíficos, pero ahora la supervivencia de nuestro pueblo ha recaído en mí. Mis hombres y yo lucharemos hasta la muerte, pero no hay forma de asegurar las consecuencias.\nSolía creer que nada podría burlar nuestra guardia y asaltar la montaña sagrada. Ahora sé que estaba terriblemente equivocado.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "4": {
+     "success": {
+      "text": "¡Nihlathak era un horrible demonio que encontrará su hogar entre los esbirros torturados del infierno! Combatiste la oscuridad sin miedo y por eso, alabo tu habilidad y valor.",
+      "voice": "qualkehk/qua_act5_q4_successful.ogg"
+     },
+     "after": {
+      "text": "Vi a Nihlathak salir de la ciudad antes de que encontraras a Anya. Debe dar explicaciones por sus actos criminales.\nSi puedes, debes encontrarlo y traerlo de vuelta. Es probable que no venga por voluntad propia y te veas forzado a acabar con él. Si tienes que hacerlo, hazlo.",
+      "voice": "qualkehk/qua_act5_q4_after.ogg"
+     },
+     "early": {
+      "text": "Mi consejo es entrar rápido y pegar fuerte. Nihlathak no puede ser ni la mitad de duro que las bestias a las que te has enfrentado ahí fuera.",
+      "voice": "qualkehk/qua_act5_q4_early.ogg"
+     }
+    },
+    "2": {
+     "success": {
+      "text": "Gracias por rescatar a mis hombres. Han contado maravillas de tu valentía en combate. Quizás, quede esperanza para nosotros después de todo.\nSi lo deseas, puedes alquilar algunos de los mercenarios que rescataste. Y por favor... acepta este juego de runas. Las he guardado para un escudo con huecos, pero creo que tú les darás un mejor uso.\nAsegúrate de ponerlas en el orden correcto para obtener un efecto total.",
+      "voice": "qualkehk/qua_act5_q2_successful.ogg"
+     },
+     "early": {
+      "text": "Dicen que el buen criterio, no la falta de decisión, es la mejor parte del valor, guerrero.",
+      "voice": "qualkehk/qua_act5_q2_early.ogg"
+     },
+     "after": {
+      "text": "Aquellos de mis hombres suficientemente afortunados como para escapar por su cuenta me contaron que los mantenían prisioneros en las tierras altas y las mesetas.",
+      "voice": "qualkehk/qua_act5_q2_after.ogg"
+     },
+     "init": {
+      "text": "Mi preocupación se centra en mis hombres hechos prisioneros en el campo de batalla por los demonios de Baal. Odio pensar qué les ha ocurrido.\nMientras asciendes la montaña, mantén los ojos abiertos en busca de mis soldados y vuelve a traerlos, si puedes.",
+      "voice": "qualkehk/qua_act5_q2_init.ogg"
+     }
+    },
+    "5": {
+     "after": {
+      "text": "Los Antiguos no son nuestros enemigos, debes recordarlo. Son nuestros antepasados, nuestros dioses.",
+      "voice": "qualkehk/qua_act5_q5_after.ogg"
+     },
+     "success": {
+      "text": "Derrotar a los Antiguos en combate es una gran hazaña. Espero que esto signifique que estás listo para luchar con Baal.",
+      "voice": "qualkehk/qua_act5_q5_successful.ogg"
+     },
+     "init": {
+      "text": "Cada vez que oigo hablar de ti, guerrero, tus hazañas se vuelven más legendarias.\nPero presta atención. Te estás aproximando a la cima del monte Arreat. Nunca osaría aventurarme allí, es sagrado, es nuestro lugar más sagrado. Las leyendas cuentan que está custodiado por los Antiguos, que impiden el paso a todos los que no son dignos.\nAquí no importa tu reputación... Serán los Antiguos quienes decidan tu valía.\nBuena suerte.",
+      "voice": "qualkehk/qua_act5_q5_init.ogg"
+     },
+     "early": {
+      "text": "Te lo advierto, los Antiguos no son como los demonios que estás acostumbrado a combatir.",
+      "voice": "qualkehk/qua_act5_q5_early.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "El rescate de Anya fue todo un logro.",
+      "voice": "qualkehk/qua_act5_q3_successful.ogg"
+     },
+     "after": {
+      "text": "El padre de Anya, Aust, era nuestro Anciano más sabio. Él también murió junto a los otros Ancianos que crearon la cubierta que protege esta ciudad. La cubierta ha mantenido a los demonios de Baal fuera de Harrogath, pero a un alto precio. Por otra parte, Nihlathak fue el único Anciano que escapó de los demonios. De alguna manera, consiguió encontrar refugio, mientras los otros morían a su alrededor.\nDesde ese día, Nihlathak y Anya han estado enfrentados.",
+      "voice": "qualkehk/qua_act5_q3_after.ogg"
+     },
+     "early": {
+      "text": "Parece que todo el mundo cree que Nihlathak tomó parte en la desaparición de Anya. ¿Por qué haría una cosa así?",
+      "voice": "qualkehk/qua_act5_q3_early.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "Así que... Has conseguido acabar con el asedio. Eres más poderoso de lo que creía. Te has ganado mi respeto por derecho.",
+      "voice": "qualkehk/qua_act5_q1_successful.ogg"
+     },
+     "early": {
+      "text": "Así que aún vives. O eres muy rápido o un cobarde.",
+      "voice": "qualkehk/qua_act5_q1_early.ogg"
+     },
+     "after": {
+      "text": "¿Vas a enfrentarte a Shenk, el que todo lo ve, y a acabar con el asedio? Deberías pedir a Malah que lleve a cabo tus últimos ritos antes de irte, extranjero.",
+      "voice": "qualkehk/qua_act5_q1_after.ogg"
+     }
+    },
+    "6": {
+     "early": {
+      "text": "Te has aventurado a un lugar que supera las leyendas. Corres a enfrentarte a un mal que pocos pueden imaginar.\nTen cuidado, amigo mío, y que la Luz vele por ti.",
+      "voice": null
+     },
+     "success": {
+      "text": "La destrucción del Mundo de piedra no es una buena señal para nuestro mundo. Pero intentaré no preocuparme... después de todo, ¡tenemos guerreros como tú luchando por nosotros y por la Luz!\n¡Adiós!",
+      "voice": "qualkehk/qua_act5_q6_successful.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "pal": {
+     "text": "¡Un paladín! He oído hablar de tu gente.\nCuando era un joven guerrero llegué a considerar la peregrinación a Kurast, pero era joven y por lo tanto más ingenuo. Mi lugar siempre ha estado aquí, protegiendo Harrogath y el monte Arreat.\nSoy Qual-Kehk, el hombre de armas principal de Harrogath.\nTienes el aspecto de un guerrero... Un soldado extra será de ayuda, pero no esperes que nadie llore, si te matan.\nBaal hace honor a su nombre. Ha arrasado nuestras tierras como una despiadada plaga. La cubierta protectora creada por nuestros Ancianos mantiene el mal a raya, pero el asedio de Baal se ha cobrado su cuota de todas maneras. La mayoría de mis hombres están muertos, mientras que otros están atrapados en los pasos de la montaña.\nPero, ¡juro que aún no estamos vencidos! ¡Lucharemos hasta el final para proteger esta montaña!",
+     "voice": "qualkehk/qua_act5_intro_pal.ogg"
+    }
+   },
+   "intro": {
+    "text": "Soy Qual-Kehk, el hombre de armas principal de Harrogath.\nTienes el aspecto de un guerrero... Un soldado extra será de ayuda, pero no esperes que nadie llore, si te matan.\nBaal hace honor a su nombre. Ha arrasado nuestras tierras como una despiadada plaga. La cubierta protectora creada por nuestros Ancianos mantiene el mal a raya, pero el asedio de Baal se ha cobrado su cuota de todas maneras. La mayoría de mis hombres están muertos, mientras que otros están atrapados en los pasos de la montaña.\nPero, ¡juro que aún no estamos vencidos! ¡Lucharemos hasta el final para proteger esta montaña!",
+    "voice": "qualkehk/qua_act5_intro.ogg"
+   }
+  },
+  "cain": {
+   "name": "Deckard Caín",
+   "greet": [
+    "cain/cain_greetings.ogg",
+    "cain/cain_hello.ogg",
+    "cain/cain_goodtoseeyou.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Con el engendro infernal, el tamaño no hace justicia a su amenaza. Los demonios que miden la mitad que un hombre pueden matar con un gesto y además, los animales infernales pisotean a todo aquel que se pone en su camino.",
+     "voice": "cain/cain_act5_01.ogg"
+    },
+    {
+     "text": "Aunque estos bárbaros son conocidos en todo el imperio como feroces guerreros, también son capaces de mostrar una gran compasión. Se han entrenado a lo largo de la historia para una batalla, que según sus leyendas decidirá el destino del mundo.",
+     "voice": "cain/cain_act5_02.ogg"
+    },
+    {
+     "text": "El ángel Tyrael ha velado por los guardianes de Arreat desde siempre. No creo que Baal y Tyrael luchen por unas míseras almas. Están aquí para librar una batalla que viene de lejos.",
+     "voice": "cain/cain_act5_03.ogg"
+    },
+    {
+     "text": "Durante el tiempo que pasé con los Horadrim, hablamos a menudo sobre la naturaleza del monte Arreat.\nSabíamos que los clanes bárbaros guardaban celosamente la montaña como parte de su tarea sagrada. Sin embargo, muchos desestimaron su fervor, creyéndolo una superstición... todo unido a una innata hostilidad frente a los extranjeros.\nNunca más se supo de los Horadrim que ascendieron el monte Arreat... Pero aún no creo que murieran a manos de los bárbaros.",
+     "voice": "cain/cain_act5_04.ogg"
+    },
+    {
+     "text": "Todos los usuarios de las artes mágicas conocen la existencia del Monte Arreat, pero pocos comprenden su verdadera naturaleza. Es el nexo de una magia incomprensible.\nEs mala señal que el señor de la destrucción ascienda a su cima con semejante propósito. Temo por el mundo entero, si Baal encuentra lo que busca.",
+     "voice": "cain/cain_act5_05.ogg"
+    },
+    {
+     "text": "He pasado décadas intentando comprender las fuerzas que actúan en este mundo. Pero ante todo lo que está ocurriendo, me doy cuenta de mis pocos conocimientos. Te ayudaré en lo que pueda, amigo mío.",
+     "voice": "cain/cain_act5_06.ogg"
+    },
+    {
+     "text": "Aunque el Consejo de ancianos de Harrogath ya no existe, hay muchos líderes jóvenes que pueden ocupar su lugar. Anya es suficientemente valiente e inteligente para gobernar, si sobreviven a esta catástrofe.",
+     "voice": "cain/cain_act5_07.ogg"
+    },
+    {
+     "text": "Ah, Anya. Un buen ejemplo de fortaleza femenina... Me recuerda a las sacerdotisas de Zakarum que conocí en mi juventud. Ya sabes, no hacían votos de castidad.",
+     "voice": "cain/cain_act5_08.ogg"
+    },
+    {
+     "text": "Es una suerte que esta ciudad disponga de un herrero tan bueno. Sin duda, la calidad del trabajo de Larzuk es un buen complemento para tus habilidades. Habría sido bien recibido entre los Horadrim.",
+     "voice": "cain/cain_act5_09.ogg"
+    },
+    {
+     "text": "Creo que las almas de piedra están en el centro de este conflicto. Si ese estúpido de Marius no hubiera intervenido, Baal aún estaría preso en Tal-Rasha.",
+     "voice": "cain/cain_act5_10.ogg"
+    }
+   ],
+   "q": {
+    "5": {
+     "early": {
+      "text": "Hemos llegado demasiado lejos para que nos derroten ahora, amigo mío. He visto que has completado muchas y difíciles misiones. Aunque esta puede ser tu mayor prueba, no está fuera de tu alcance.",
+      "voice": "cain/cain_act5_q5_early.ogg"
+     },
+     "after": {
+      "text": "Una prueba de entereza es un rito de paso para un héroe bárbaro.",
+      "voice": "cain/cain_act5_q5_after.ogg"
+     },
+     "success": {
+      "text": "Has demostrado tu valía ante esta gente. Te miran como su guerrero, su campeón.",
+      "voice": "cain/cain_act5_q5_successful.ogg"
+     }
+    },
+    "3": {
+     "early": {
+      "text": "La historia de Nihlathak parece razonable, teniendo en cuenta lo que escuché sobre Anya. Sin embargo, las mejores mentiras a menudo se esconden entre la verdad.",
+      "voice": "cain/cain_act5_q3_early.ogg"
+     },
+     "after": {
+      "text": "Yo escucharía a Malah. Nihlathak tiene una lengua viperina. Actúa como si todo el peso de esta ciudad recayera sobre sus hombros. Quizás, aquí pase algo más de lo que sabemos.",
+      "voice": "cain/cain_act5_q3_after.ogg"
+     },
+     "success": {
+      "text": "Para ser tan joven, Anya inspira mucho respeto. Ahora que está aquí, intentaré conversar con ella sobre el monte Arreat y tú deberías hacer lo mismo.",
+      "voice": "cain/cain_act5_q3_successful.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "Comprendo tu reticencia, pero ha llegado la hora de atacar.",
+      "voice": "cain/cain_act5_q1_early.ogg"
+     },
+     "after": {
+      "text": "Creo que acabar con el asedio a Harrogath es la única manera que tienes para conseguir la confianza de esta gente.",
+      "voice": "cain/cain_act5_q1_after.ogg"
+     },
+     "success": {
+      "text": "Esas catapultas no se parecen a nada que haya visto antes. Te has impuesto a Shenk, amigo mío, pero Baal aún está lejos de ti.",
+      "voice": "cain/cain_act5_q1_successful.ogg"
+     }
+    },
+    "4": {
+     "success": {
+      "text": "Ten cuidado. Baal se hace más fuerte cada momento que pasa.",
+      "voice": null
+     },
+     "after": {
+      "text": "Lamentablemente, sé muy poco sobre esta Reliquia. Sin embargo, si lo que dicen los demás es cierto, Baal no debe hacerse con ella. Detén a Nihlathak antes de que todo esté perdido.",
+      "voice": "cain/cain_act5_q4_after.ogg"
+     },
+     "early": {
+      "text": "Los acontecimientos han dado un giro inesperado. Sé que parece que siempre has estado un paso por detrás, amigo mío. Pero míralo de esta manera... Tienes dominado al mal.",
+      "voice": "cain/cain_act5_q4_early.ogg"
+     }
+    },
+    "2": {
+     "after": {
+      "text": "Sé de primera mano que la cautividad es un triste destino para un hombre. Encuéntralos rápido.",
+      "voice": "cain/cain_act5_q2_after.ogg"
+     },
+     "early": {
+      "text": "Si tienes problemas a la hora de encontrar a los soldados de Qual-Kehk deberías hablar con Malah. Ha curado a aquellos que los consiguieron antes. Quizás pueda darte algún consejo.",
+      "voice": "cain/cain_act5_q2_early.ogg"
+     },
+     "success": {
+      "text": "Te has convertido en un héroe para esta ciudad, amigo mío. Las sombras se han disipado desde que trajiste la Luz a Harrogath.",
+      "voice": "cain/cain_act5_q2_successful.ogg"
+     }
+    },
+    "6": {
+     "early": {
+      "text": "Recuerda que Baal una vez se hizo con el control de Tal Rasha, uno de los antiguos Horadrim más poderosos. Tus combates con Mefisto y Diablo no son nada comparados con el combate contra Baal. El señor de la destrucción tiene la ayuda del saber de Tal Rash... la misma montaña temblará cuando choques.",
+      "voice": "cain/cain_act5_q6_early.ogg"
+     },
+     "success": {
+      "text": "Sabía que derrotarías a Baal. Has hecho todo lo que te habías propuesto, amigo mío. Desde que me liberaste de Tristán, he creído en ti. Ha sido un grandísimo honor ayudarte en tu camino. Así que... Baal corrompió el Mundo de piedra y ahora Tyrael debe destruirlo. No te preocupes. Tengo fe y sé que la Luz nos guiará en lo que encontremos más adelante. Ahora vuelve a la cámara del Mundo de piedra y entra al portal que Tyrael te ha abierto.",
+      "voice": "cain/cain_act5_q6_successful.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "Me sorprende ver este lugar intacto. Todo aquello que se encuentra en el camino de Baal, señor de la destrucción, queda en ruinas.\nEstos bárbaros deben ser los legendarios guardianes del monte Arreat. Son personas resistentes y orgullosas, no esperes que te reciban con los brazos abiertos. Aquí es raro ver extranjeros.\nQuizás pueda ganarme su confianza. Pasaré algún tiempo con los vecinos e intentaré entenderles mejor. Ya te informaré de mis descubrimientos.",
+    "voice": "cain/cain_act5_intro.ogg"
+   }
+  },
+  "tyrael": {
+   "name": "Tyrael",
+   "greet": [
+    "tyrael/tyr_hello.ogg",
+    "tyrael/tyr_greetings.ogg"
+   ],
+   "gossip": [],
+   "q": {
+    "6": {
+     "success": {
+      "text": "Estoy impresionado, mortal. Has superado el mayor desafío jamás conocido por este mundo y has derrotado al último de los Principales males. Sin embargo, es demasiado tarde para salvar el Mundo de piedra. El toque destructivo de Baal lo ha corrompido por completo.\nCon el paso del tiempo, las energias del Mundo de piedra se irán agotando y las barreras entre los mundos desaparecerán... los poderes del infierno fluirán hasta este... santuario... y acabarán con tu gente y todo aquello por lo que habéis trabajado. Por eso, debo destruir el Mundo de piedra corrupto antes de que los poderes del infierno echen raíces. Esta acción cambiará tu mundo para siempre, con consecuencias que no puedo preveer. Sin embargo, es la única manera de garantizar la supervivencia de la humanidad. Ahora ve, mortal. He abierto un portal que te llevará a un lugar seguro.\nQue la Luz eterna brille sobre ti y tus descendientes por lo que has hecho hoy. ¡La supervivencia de la humanidad es tu legado! Y sobre todo, te has ganado un descanso de esta infinita batalla.",
+      "voice": "tyrael/tyr_act5_q6_successful.ogg"
+     }
+    }
+   },
+   "introCls": {}
+  }
+ }
+}

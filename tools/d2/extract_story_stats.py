@@ -35,7 +35,8 @@ MON = {
     # jefes con fila propia
     'b_andariel': 'andariel', 'b_duriel': 'duriel', 'b_mephisto': 'mephisto', 'b_radament': 'radament', 'b_summoner': 'summoner',
     'b_bloodraven': 'bloodraven', 'b_smith': 'smith', 'b_griswold': 'griswold', 'b_coldworm': 'maggotqueen1',
-    'b_council': 'councilmember1', 'b_diablo': 'diablo', 'b_izual': 'izual', 'b_baal': 'baalcrab',
+    'b_council': 'councilmember1', 'b_diablo': 'diablo', 'b_izual': 'izual', 'b_baal': 'baalcrab', 'b_hephasto': 'hephasto',
+    'b_shenk': 'overseer1', 'b_nihlathak': 'nihlathakboss', 'b_talic': 'ancientbarb1', 'b_madawc': 'ancientbarb2', 'b_korlic': 'ancientbarb3',
 }
 # área de la Historia → nombre en Levels.txt (columna Name o LevelName)
 AREAS = {
@@ -51,6 +52,10 @@ AREAS = {
     'bazaar': 'Act 3 - Kurast 2', 'upperkurast': 'Act 3 - Kurast 3', 'causeway': 'Kurast Causeway', 'travincal': 'Act 3 - Travincal',
     'spidercav': 'Act 3 - Spider 2', 'flayerdun': 'Flayer Dungeon Level 3', 'ksewer': 'Act 3 - Sewer 2', 'temple': 'Act 3 - Temple 1',
     'durance': 'Act 3 - Mephisto 2', 'mephisto': 'Act 3 - Mephisto 3',
+    'steppes': 'Outer Steppes', 'plains': 'Plains of Despair', 'damned': 'City of the Damned', 'river': 'River of Flame',
+    'chaos': 'Chaos Sanctuary', 'foothills': 'Bloody Foothills', 'highlands': 'Act 5 - Barricade 1', 'plateau': 'Arreat Plateau',
+    'tundra': 'Act 5 - Barricade Snow', 'ancients': 'Act 5 - Ice Cave 3', 'anya': 'Act 5 - Ice Cave 1A', 'nihl': 'Halls of Vaught',
+    'summit': 'Act 5 - Mountain Top', 'throne': 'Throne of Destruction', 'wstone': 'The Worldstone Chamber',
 }
 
 

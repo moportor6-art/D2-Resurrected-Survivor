@@ -15,7 +15,7 @@ const SPEECH = (a) => `./assets/d2/speech/act${a + 1}/`;
 const NEAR = 150; // distancia para hablar (unidades de mundo)
 const CLS = { sorceress: 'sor', amazon: 'ama', barbarian: 'bar', necromancer: 'nec', paladin: 'pal' };
 /** Quién comercia (todos venden en la tienda del survivor por ahora). */
-const TRADE = { akara: 'Comerciar', charsi: 'Comerciar o reparar', gheed: 'Comerciar o apostar', drognan: 'Comerciar', fara: 'Comerciar o reparar', elzix: 'Comerciar o apostar', lysander: 'Comerciar', ormus: 'Comerciar', hratli: 'Comerciar o reparar', alkor: 'Comerciar o apostar', asheara: 'Comerciar' };
+const TRADE = { akara: 'Comerciar', charsi: 'Comerciar o reparar', gheed: 'Comerciar o apostar', drognan: 'Comerciar', fara: 'Comerciar o reparar', elzix: 'Comerciar o apostar', lysander: 'Comerciar', ormus: 'Comerciar', hratli: 'Comerciar o reparar', alkor: 'Comerciar o apostar', asheara: 'Comerciar', halbu: 'Comerciar o reparar', jamella: 'Comerciar o apostar', larzuk: 'Comerciar o reparar', malah: 'Comerciar', anya: 'Comerciar o apostar' };
 
 export class NpcTalk {
     constructor(game) {
@@ -121,10 +121,14 @@ export class NpcTalk {
             if (this.act === 0 && this.state.q?.[6] === 'done') opts.push(['Ir al este', () => (this.close(), w.toAct(1))]);
             else if (this.act === 1) opts.push(['Ir al oeste', () => (this.close(), w.toAct(0))]);
         }
+        // Tyrael abre el portal a Harrogath tras vencer a Diablo
+        if (n.def.id === 'tyrael' && w && this.act === 3 && this.state.q?.[21] === 'done') opts.push(['Ir a Harrogath', () => (this.close(), w.toAct(4))]);
         // Meshif navega entre Lut Gholein y Kurast
         if (n.def.id === 'meshif' && w) {
             if (this.act === 1 && this.state.q?.[12] === 'done') opts.push(['Navegar al este', () => (this.close(), w.toAct(2))]);
             else if (this.act === 2) opts.push(['Navegar al oeste', () => (this.close(), w.toAct(1))]);
+            // tras Mefisto, Meshif no navega más: el portal al Pandemónium
+            if (this.act === 2 && this.state.q?.[18] === 'done') opts.push(['Ir al Pandemónium', () => (this.close(), w.toAct(3))]);
         }
         if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.rpgUI?.open('shop'))]);
         opts.push(['Cancelar', () => this.close()]);
@@ -180,6 +184,13 @@ export class NpcTalk {
             }
             return lines.success || null;
         }
+        if (q === '27') {
+            // Prisión de hielo: Malah da la poción para descongelar a Anya
+            if (id === 'malah' && st === 'malah') return lines.early || lines.init || null;
+            if (id === 'malah' && st === 'cleared') return lines.success || null;
+            if (st === 'done') return lines.success || lines.after || null;
+            return id === 'malah' && st === 'active' ? lines.after || null : null;
+        }
         if (q === '16') {
             // El pájaro dorado: Caín → Meshif → Caín → Alkor
             const step = { active: ['cain', 'init_1'], meshif: ['meshif', 'init_2'], bird: ['cain', 'init_3'], alkor: ['alkor', 'success'] }[st];
@@ -206,6 +217,10 @@ export class NpcTalk {
         } else if (q === '4' && Q.giver === id && st === 'scroll') w?.quest(4, 'stones');
         else if (q === '8' && st === 'active') w?.quest(8, 'parts');
         else if (q === '14' && id === 'cain' && st === 'active') w?.quest(14, 'parts');
+        else if (q === '27' && id === 'malah' && st === 'malah') {
+            w?.quest(27, 'potion');
+            this.game.hud?.showBanner('MALAH TE DA UNA POCIÓN DE DESHIELO', '#c8e0ff', 2.5);
+        }
         else if (q === '16') {
             const next = { active: ['cain', 'meshif'], meshif: ['meshif', 'bird'], bird: ['cain', 'alkor'], alkor: ['alkor', 'done'] }[st];
             if (next && next[0] === id) {
@@ -218,7 +233,8 @@ export class NpcTalk {
 
     /** Hablar: la primera vez su presentación (la propia de tu clase si la tiene); después encarga su misión o cuenta chismes. */
     talk(id) {
-        const d = this.data[id];
+        const d = this.data?.[id];
+        if (!d) return; // diálogos del acto aún cargando
         const st = this.state;
         st.met = st.met || {};
         st.gossip = st.gossip || {};

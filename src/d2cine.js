@@ -9,7 +9,9 @@ export const CINEMATICS = [
     { id: 'd2xintro', title: 'Intro de Lord of Destruction' },
     { id: 'act1end', title: 'Final del Acto I' },
     { id: 'act2end', title: 'Final del Acto II' },
-    { id: 'act3end', title: 'Final del Acto III' }
+    { id: 'act3end', title: 'Final del Acto III' },
+    { id: 'act4end', title: 'Final del Acto IV' },
+    { id: 'd2xout', title: 'Final de Lord of Destruction' }
 ];
 
 /** Reproduce las cinemáticas en orden. Devuelve una promesa que se cumple al terminar o saltar la última. */

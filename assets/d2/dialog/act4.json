@@ -1,0 +1,124 @@
+{
+ "npcs": {
+  "tyrael": {
+   "name": "Tyrael",
+   "greet": [
+    "tyrael/tyr_hello.ogg",
+    "tyrael/tyr_greetings.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Hace tiempo hice el juramento de proteger a los Horadrim y a sus descendientes. Como Deckard Caín es el último de su estimada orden, no dejaré que muera aquí, tan lejos de las tierras que lo vieron nacer. No te preocupes, sé que es amigo tuyo. No le ocurrirá nada.",
+     "voice": "tyrael/tyr_act4_gossip_01.ogg"
+    }
+   ],
+   "q": {
+    "2": {
+     "after": {
+      "text": "Ha llegado la hora de cazar y destruir a Diablo. Pero ten cuidado, el Señor del Terror no debe infravalorarse. Sin ayuda destruyó la ciudad de Tristán y corrompió al último valiente que intentó detenerle. Esta vez debes derrotarle para siempre. Sólo destruyendo la piedra del alma que lleva su espíritu se desvanecerá para siempre. Buena suerte. Aunque ésta puede ser nuestra hora más tenebrosa, ¡también puede ser tu momento de mayor gloria!",
+      "voice": "tyrael/tyr_act4_q2_init.ogg"
+     },
+     "success": {
+      "text": "¡Alabada sea la Luz! ¡Has logrado lo imposible! Diablo y Mefisto han sido desterrados al abismo negro del que provienen y ya no quedan piedras espirituales corrompidas. Lo has hecho bien, héroe. Por ahora puedes estar contento.",
+      "voice": "tyrael/tyr_act4_q2_successful.ogg"
+     },
+     "init": {
+      "text": "Ha llegado la hora de cazar y destruir a Diablo. Pero ten cuidado, el Señor del Terror no debe infravalorarse. Sin ayuda destruyó la ciudad de Tristán y corrompió al último valiente que intentó detenerle. Esta vez debes derrotarle para siempre. Sólo destruyendo la piedra del alma que lleva su espíritu se desvanecerá para siempre. Buena suerte. ¡Aunque ésta puede ser nuestra hora más tenebrosa, también puede ser tu momento de mayor gloria!",
+      "voice": "tyrael/tyr_act4_q2_init.ogg"
+     }
+    },
+    "1": {
+     "after": {
+      "text": "Aunque Izual ya no lleva la espada rúnica de los ángeles, Ira celeste, todavía tiene gran fuerza y poder en su nueva forma. Además ahora no es capaz de distinguir a los amigos de los enemigos. Si le encuentras, será hostil con toda seguridad. ¡Actúa con la mayor precaución!",
+      "voice": "tyrael/tyr_act4_q1_after.ogg"
+     },
+     "init": {
+      "text": "Hay un alma atormentada y tenebrosa que quedó atrapada en este abandonado reino hace mucho. Los mortales le llamaban Izual y en otra época fue mi lugarteniente de confianza. Contra mis deseos dirigió un asalto fallido a la misma fragua del Infierno. A pesar de su valor y fuerza, Izual fue capturado por los demonios mayores, que le manipularon con su perverso poder, forzándole a traicionar a los suyos y a desvelar los secretos mejor guardados del Cielo. Se convirtió en una sombra corrupta de lo que había sido, un ángel caído en el que no confiaban ni el cielo ni el infierno. Por sus transgresiones, el espíritu de Izual fue retenido en la forma de una terrible criatura convocada desde el abismo. Su espíritu demente ha residido en esa cáscara atormentada durante muchos siglos. Me parece que ya ha sufrido suficiente. Te imploro, valiente, que encuentres a Izual y lo liberes de su cruel prisión. Pon fin a su culpa y sufrimiento.",
+      "voice": "tyrael/tyr_act4_q1_init.ogg"
+     },
+     "early": {
+      "text": "¡No debes retrasarte, mortal! ¡Izual debe descansar, pero Diablo sigue al acecho en este reino! Vete... ¡Apresúrate!",
+      "voice": "tyrael/tyr_act4_q1_early.ogg"
+     },
+     "success": {
+      "text": "Gracias heroe, por dejar descansar en paz al espíritu torturado de Izual. ¡Que la Luz te proteja y los poderes del Cielo iluminen tu camino!, pero si lo que me dices es cierto, me temo que nos han estado engañando todo el tiempo. Izual ayudo a Diablo y sus hermanos a que me engañaran para que usara las piedras espirituales contra ellos... Ahora los poderes de las piedras están corruptos.\nCon los poderes combinados de las piedras espirituales bajo su mando, los males fundamentales podrán convertir el mundo mortal en un puesto de avanzada permanente del Infierno.",
+      "voice": "tyrael/tyr_act4_q1_successful.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "Me alegro de verte de nuevo, valiente. ¡La derrota de Mefisto es una gran victoria para la Luz! Sabía que, con tiempo, encontrarías el camino hasta aquí. La fortaleza del Pandemónium es el último bastión del poder celestial antes de las puertas del Infierno abrasador. Este lugar ha sido santificado con la sangre de miles de campeones de la Luz, muchos de los cuales eran mortales como tú. Ahora se acerca la batalla final contra los demonios mayores... y solamente tú deberás hacerles frente. Me han prohibido ayudarte directamente, salvo por algunos pequeños consejos, ya que ésta es la hora del triunfo de los hombres mortales... Tu triunfo. ¡Qué la Luz te proteja y los poderes del Cielo iluminen tu camino!",
+    "voice": "tyrael/tyr_act4_intro.ogg"
+   }
+  },
+  "cain": {
+   "name": "Deckard Caín",
+   "greet": [
+    "cain/cain_greetings.ogg",
+    "cain/cain_hello.ogg",
+    "cain/cain_goodtoseeyou.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "He leído mucho sobre el enigmático arcángel Tyrael. Era venerado por los Horadrim tanto por su compasión por los mortales como por su inquebrantable espíritu. Se rumorea que se rebeló contra los deseos del Cielo y dió a los Horadrim las piedras del alma originales para atrapar a Diablo y a sus hermanos.",
+     "voice": "cain/cain_act4_gossip_01.ogg"
+    }
+   ],
+   "q": {
+    "2": {
+     "success": {
+      "text": "Sabía que podías conseguirlo amigo, has hecho un trabajo fantástico. Aunque mis antepasados solían luchar contra los Tres Males y sus secuaces, yo siempre he llevado una vida relegada a lo intelectual. Me alegro de que mi sabiduría haya sido de ayuda. Ahora, deseo abandonar este lugar. Aunque las puertas celestiales son una maravilla que hay que conservar, espero no volver a verlas en muchos, muchos años.",
+      "voice": "cain/cain_act4_q2_successful.ogg"
+     },
+     "after": {
+      "text": "¡No tienes tiempo para estar vagueando por aquí! Diablo te espera en el Infierno. Recuerda, el arma más peligrosa que tiene Diablo en tu contra es el terror. No te abandones a tus temores. ¡Resiste su poder y termina con él de una vez!",
+      "voice": "cain/cain_act4_q2_after.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "¡Tienes suerte de seguir con vida! ¡Es vital que encuentres a Diablo y le detengas! Tienes que hablar de esto con Tyrael. Él sabrá cómo hacerlo.",
+      "voice": "cain/cain_act4_q1_successful.ogg"
+     },
+     "early": {
+      "text": "Te ha sido difícil encontrar al ángel caído, ¿eh? Más vale que te des prisa. ¡Parece que un gran diablo está saturando el aire por aquí cerca!",
+      "voice": "cain/cain_act4_q1_early.ogg"
+     },
+     "after": {
+      "text": "¿Tyrael te ha pedido que te enfrentes a Izual el Caído? ¡Tiene que confiar mucho en tus habilidades! Espero que sepas lo que haces... Ten cuidado. Eres nuestra última esperanza.",
+      "voice": "cain/cain_act4_q1_after.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "¡Felicidades, valiente! Seguro que... incluso el propio Diablo ha sentido la furia desatada cuando aplastaste la piedra del alma de su hermano.",
+      "voice": "cain/cain_act4_q3_successful.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "Saludos. ¿Puedes creerlo? ¿Te atreviste alguna vez a soñar que te encontrarías algún día ante el cruce del Cielo y el Infierno? Esta fortaleza del Pandemónium es milagrosa de verdad. Pero tu viaje aún no ha terminado. Diablo sigue libre en el Infierno, movilizando a sus fuerzas demoníacas. Mientras no esté vencido, nuestro mundo no alcanzará la paz. ¡Apresúrate...! ¡La arena del tiempo no detiene su marcha por nadie!",
+    "voice": "cain/cain_act4_intro.ogg"
+   }
+  },
+  "halbu": {
+   "name": "Halbu",
+   "greet": [
+    "halbu/hal_hello.ogg",
+    "halbu/hal_hailtoyou.ogg"
+   ],
+   "gossip": [],
+   "q": {},
+   "introCls": {}
+  },
+  "jamella": {
+   "name": "Jamella",
+   "greet": [],
+   "gossip": [],
+   "q": {},
+   "introCls": {}
+  }
+ }
+}

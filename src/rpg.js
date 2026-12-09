@@ -537,6 +537,7 @@ export class RpgState {
         skillMods(this, mods);
         for (const k in this.buffs || {}) addMods(mods, this.buffs[k].mods);
         if (this.questLife) mods.maxHp = (mods.maxHp || 0) + this.questLife; // Poción de vida (El pájaro dorado, Historia)
+        if (this.questRes) for (const k of ['res_fire', 'res_cold', 'res_ltng', 'res_pois']) mods[k] = (mods[k] || 0) + this.questRes; // pergamino de Malah (Prisión de hielo)
         const base = CLASSES[this.classId].base;
         for (const k of ATTR_KEYS) {
             const total = base[k] + this.alloc[k] + (mods[k] || 0);
