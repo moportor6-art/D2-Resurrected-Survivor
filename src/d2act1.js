@@ -649,9 +649,15 @@ export class Act1 {
 
     _pos(dist) {
         const p = this.game.player;
-        const a = Math.random() * Math.PI * 2;
         const r = dist ?? spawnRadius() + Math.random() * 120;
-        return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
+        const st = this.game.story;
+        // 0.97.5: en un campo con mapa, nunca dentro de árboles, muros o fuera del mapa
+        for (let i = 0; i < 12; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const q = { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
+            if (!st?.ready || !st.blocked(q.x, q.y)) return q;
+        }
+        return { x: p.x, y: p.y - 300 };
     }
 
     _applyAffixes(e, list) {

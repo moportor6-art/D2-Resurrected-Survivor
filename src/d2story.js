@@ -553,12 +553,12 @@ ENEMY_SPRITES.b_countess = { tok: 'cr', scale: 1.3, tint: 'hue-rotate(-30deg) sa
 /** Áreas del Acto I. field = campo del survivor (zona del Acto I fija); map = mapa real de D2 (DS1). */
 export const AREAS = {
     town: { kind: 'map', maps: ['townE1'], name: 'CAMPAMENTO DE LAS PÍCARAS', music: 'town1', lvl: 0, town: true, exit: { edge: 'E', to: 'bloodmoor' } },
-    bloodmoor: { kind: 'field', name: 'PÁRAMO DE SANGRE', zone: 0, lvl: 0, music: 'wild', prev: 'town', next: 'coldplains', marks: [{ img: 'den_entrance', x: 1950, y: 620, hole: [255, 95], to: 'den', label: 'GUARIDA DEL MAL' }] },
-    coldplains: { kind: 'field', name: 'CAMPO FRÍO', zone: 1, lvl: 150, music: 'wild', prev: 'bloodmoor', next: 'stony', marks: [{ hole: true, x: 1850, y: 420, to: 'burial', label: 'CEMENTERIO' }] },
-    stony: { kind: 'field', name: 'CAMPO PEDREGOSO', zone: 3, lvl: 300, music: 'wild', prev: 'coldplains', next: 'darkwood', marks: [{ stones: true, x: 1350, y: 760, label: 'PIEDRAS DE CAIRN' }] },
-    darkwood: { kind: 'field', name: 'BOSQUE OSCURO', zone: 1, lvl: 380, music: 'wild', prev: 'stony', next: 'marsh', marks: [{ obj: 'IT', x: 1700, y: 650, act: 'inifuss', label: 'ÁRBOL DE INIFUSS' }] },
-    marsh: { kind: 'field', name: 'PANTANO NEGRO', zone: 2, lvl: 480, music: 'wild', prev: 'darkwood', next: 'tamoe', marks: [{ img: 'tower_entrance', x: 1900, y: 560, hole: [330, 520], to: 'tower', label: 'TORRE OLVIDADA' }, { obj: 'TT', x: 1350, y: 1050, act: 'tome', label: 'TOMO MOHOSO' }] },
-    tamoe: { kind: 'field', name: 'TIERRAS ALTAS DE TAMOE', zone: 4, lvl: 600, music: 'monastery', prev: 'marsh', next: null, marks: [{ hole: true, x: 2150, y: 800, to: 'barracks', label: 'MONASTERIO' }] },
+    bloodmoor: { kind: 'field', maps: ['o_bloodmoor'], name: 'PÁRAMO DE SANGRE', zone: 0, lvl: 0, music: 'wild', prev: 'town', next: 'coldplains', marks: [{ img: 'den_entrance', x: 1950, y: 620, hole: [255, 95], to: 'den', label: 'GUARIDA DEL MAL' }] },
+    coldplains: { kind: 'field', maps: ['o_coldplains'], name: 'CAMPO FRÍO', zone: 1, lvl: 150, music: 'wild', prev: 'bloodmoor', next: 'stony', marks: [{ hole: true, x: 1850, y: 420, to: 'burial', label: 'CEMENTERIO' }] },
+    stony: { kind: 'field', maps: ['o_stony'], name: 'CAMPO PEDREGOSO', zone: 3, lvl: 300, music: 'wild', prev: 'coldplains', next: 'darkwood', marks: [{ stones: true, x: 1350, y: 760, label: 'PIEDRAS DE CAIRN' }] },
+    darkwood: { kind: 'field', maps: ['o_darkwood'], name: 'BOSQUE OSCURO', zone: 1, lvl: 380, music: 'wild', prev: 'stony', next: 'marsh', marks: [{ obj: 'IT', x: 1700, y: 650, act: 'inifuss', label: 'ÁRBOL DE INIFUSS' }] },
+    marsh: { kind: 'field', maps: ['o_marsh'], name: 'PANTANO NEGRO', zone: 2, lvl: 480, music: 'wild', prev: 'darkwood', next: 'tamoe', marks: [{ img: 'tower_entrance', x: 1900, y: 560, hole: [330, 520], to: 'tower', label: 'TORRE OLVIDADA' }, { obj: 'TT', x: 1350, y: 1050, act: 'tome', label: 'TOMO MOHOSO' }] },
+    tamoe: { kind: 'field', maps: ['o_tamoe'], name: 'TIERRAS ALTAS DE TAMOE', zone: 4, lvl: 600, music: 'monastery', prev: 'marsh', next: null, marks: [{ hole: true, x: 2150, y: 800, to: 'barracks', label: 'MONASTERIO' }] },
     den: { kind: 'map', maps: ['den1', 'den2'], name: 'GUARIDA DEL MAL', lvl: 60, music: 'caves', back: 'bloodmoor', pool: { fallen: 4, zombie: 3, quill: 2, shaman: 1 }, packs: 16, boss: { id: 'b_corpsefire', preset: 46 }, clearQuest: 1 },
     burial: { kind: 'map', maps: ['graveyard'], name: 'CEMENTERIO', lvl: 250, music: 'crypt', back: 'coldplains', pool: { skeleton: 3, zombie: 3, ghost: 1, skarcher: 2 }, packs: 7, boss: { id: 'b_bloodraven', preset: 12 } },
     tower: { kind: 'map', maps: ['tower'], name: 'TORRE OLVIDADA', lvl: 540, music: 'crypt', back: 'marsh', pool: { ghost: 3, skeleton: 3, skarcher: 2, goat: 1 }, packs: 10, boss: { id: 'b_countess', at: 'end' } },
@@ -974,7 +974,7 @@ export class StoryWorld {
         const prev = this.area;
         // 0.97.5: el área nueva se prepara con la vieja aún en pantalla (antes: fundido a negro mientras cargaba)
         let next = null;
-        if (AREAS[area]?.kind === 'map') {
+        if (AREAS[area]?.maps) {
             next = this._mapFor(area);
             g._areaLoading = true; // todo quieto mientras carga
             try {
@@ -1035,6 +1035,19 @@ export class StoryWorld {
                 // portal de vuelta (si lo abriste fuera)
                 if (this.portal) this.objs.push(new WorldObj('TP', p.x + 90, p.y - 20, { to: this.portal.area, portal: true, label: 'PORTAL', blend: 'lighter' }));
             } else this._enterMap(m, def, st, from);
+        } else if (next) {
+            // 0.97.5: campo abierto como en D2 (mapa generado con los bordes, rellenos y salidas O/E), con las hordas
+            this._syncAct(def.act);
+            const m = next;
+            g._restoredPos = true;
+            m.activate();
+            this.map = m;
+            this._fieldMarks(this._mapMarks(m, def));
+            const back = from && this.marks.find((mk) => mk.to === from);
+            if (from === 'portal' && this.portal) [p.x, p.y] = [this.portal.x, this.portal.y];
+            else if (from && from === def.next) this._placeAtEdge(m, 'E');
+            else if (back) this._placeNear(m, (back.tx ?? back.x) + 90, (back.ty ?? back.y) + 90);
+            else this._placeAtEdge(m, 'W');
         } else {
             this._syncAct(def.act);
             // campo del survivor (arena normal)
@@ -1093,7 +1106,7 @@ export class StoryWorld {
 
     /** 0.97.5: precarga el área a la que vas cuando te acercas a su salida. */
     _prefetch(area) {
-        if (!area || AREAS[area]?.kind !== 'map' || this._pre?.area === area) return;
+        if (!area || !AREAS[area]?.maps || this._pre?.area === area) return;
         this._dropPrefetch(null);
         const m = this._mapFor(area);
         this._pre = { area, m };
@@ -1313,6 +1326,17 @@ export class StoryWorld {
         for (let y = 0; y < rows.length; y++) if (!rows[y][col]) ys.push(y);
         const sy = ys[Math.floor(ys.length / 2)] || rows.length / 2;
         this._placeNear(m, ...subToWorld(m, edge === 'W' ? 14 : W - 14, sy));
+    }
+
+    /** 0.97.5: las marcas del campo, en su bloque del mapa generado (el generador lo deja con hierba). */
+    _mapMarks(m, def) {
+        const marks = (def.marks || []).map((mk, i) => {
+            const c = m.meta.special?.['m' + i];
+            if (!c) return mk;
+            const [x, y] = this._nearestFree(m, ...cellToWorld(m, ...c));
+            return { ...mk, x, y };
+        });
+        return { ...def, marks };
     }
 
     /** Marcas de un campo: entradas, objetos de misión, Piedras de Cairn. */
@@ -1736,7 +1760,21 @@ export class StoryWorld {
             if (e && { E: sx > W - 40, W: sx < 40, N: sy < 40, S: sy > H - 40 }[e.edge]) this._prefetch(e.to); // 0.97.5
             if (e && this.armed && out) return this.go(e.to, this.area);
         }
-        if (def.kind === 'field') {
+        if (def.kind === 'field' && this.map?.ready) {
+            // 0.97.5: campo con mapa: salidas por los bordes O (anterior) y E (siguiente), como el pueblo
+            const a1 = g.act1;
+            if (a1) a1.actT0 = g.gameTime - (a1.zones[def.zone]?.from || 0) * ACT_TIME - 1;
+            const m = this.map;
+            const W = m.meta.coll.w;
+            const px = p.x / m.k - m.meta.origin[0];
+            const py = p.y / m.k - m.meta.origin[1];
+            const sx = (py / 8 + px / 16) / 2;
+            if (sx > 12 && sx < W - 12) this.armed = true;
+            if (sx < 50) this._prefetch(def.prev);
+            else if (sx > W - 50) this._prefetch(def.next);
+            if (this.armed && sx < 4 && def.prev) return this.go(def.prev, this.area);
+            if (this.armed && sx > W - 4 && def.next) return this.go(def.next, this.area);
+        } else if (def.kind === 'field') {
             const a1 = g.act1;
             if (a1) a1.actT0 = g.gameTime - (a1.zones[def.zone]?.from || 0) * ACT_TIME - 1; // la zona del acto de este campo
             if (p.x > 160 && p.x < FIELD_W - 160) this.armed = true;
@@ -1821,6 +1859,12 @@ export class StoryWorld {
         const hud = g.hud;
         for (const mk of this.marks) {
             if (mk.edge) {
+                if (this.map) {
+                    // 0.97.5: campo con mapa: el rótulo en la salida del borde O o E
+                    const q = (mk._at ||= this.guide?._edge(mk.edge === 'left' ? 'W' : 'E'));
+                    if (q) hud.text(ctx, mk.label, q[0], q[1] - 80, { align: 'center', color: '#c7b377', scale: 1.1 });
+                    continue;
+                }
                 const x = mk.edge === 'left' ? 70 : FIELD_W - 70;
                 hud.text(ctx, mk.label, x, 800, { align: mk.edge === 'left' ? 'left' : 'right', color: '#c7b377', scale: 0.9 });
                 continue;

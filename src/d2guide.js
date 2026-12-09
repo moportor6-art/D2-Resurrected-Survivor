@@ -143,6 +143,10 @@ export class QuestGuide {
             const hop = nextHop(w.area, t.area);
             if (!hop) return null;
             const def = w.def;
+            if (def.kind === 'field' && w.map) {
+                if (hop === def.prev) return this._edge('W'); // 0.97.5: campo con mapa
+                if (hop === def.next) return this._edge('E');
+            }
             if (def.kind === 'field') {
                 if (hop === def.prev) return [40, 800];
                 if (hop === def.next) return [FIELD_W - 40, 800];

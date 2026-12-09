@@ -643,6 +643,11 @@ se pase de un área a otra como en D2, andando y sin corte.
 
 - ✅ Paso 1 (0.97.5.1): el área a la que vas se precarga al acercarte a su salida (cueva, puerta, borde del pueblo o del
   campo) y se entra sin fundido a negro; si aún no estaba lista, se sigue viendo la actual hasta que lo está.
+- ✅ Paso 2a (0.97.5.2): los seis campos del Acto I (Páramo de Sangre, Campo Frío, Campo Pedregoso, Bosque Oscuro,
+  Pantano Negro, Tierras Altas de Tamoe) son mapas de exterior como los de D2: generador con los bordes de árboles, la
+  hierba y las piezas de relleno originales (piedras, vallas, corrales, campamentos de caídos, cabañas, ruinas, estanques,
+  bosquecillos), salida O al área anterior y E a la siguiente, cuevas y objetos de misión en su sitio, con las hordas.
+- Paso 2b: lo mismo en los Actos II y III (desierto y selva) y, después, coserlos para recorrerlos de seguido.
 - Paso 2 (como D2, elegido): los campos abiertos como mapas reales de exterior (losetas y planos DS1 del Páramo de Sangre, Campo Frío…,
   como el pueblo), cosidos por sus bordes al pueblo y entre sí, que se van cargando por trozos alrededor del héroe.
   Así el mundo de cada acto se recorre de seguido, con las hordas del survivor.

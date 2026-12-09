@@ -93,9 +93,11 @@ def main():
     render(s, [(path, 0, 0)], out, name, act)
 
 
-def render(s, parts, out, name, act=1, extra=None):
+def render(s, parts, out, name, act=1, extra=None, fill=None):
     pal = load_palette(s, 'ACT%d' % act)
     m = merge(s, parts)
+    if fill:
+        fill(m)  # 0.97.5: el generador de exteriores rellena de hierba los bloques sin pieza
     W, H = m['w'], m['h']
     table = load_tiles(s, m['files'])
     cache = {}

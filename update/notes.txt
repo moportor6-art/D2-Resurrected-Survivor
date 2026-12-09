@@ -1,3 +1,4 @@
-0.97.5 (paso 1): transiciones sin pantalla negra en la Historia.
-El área a la que vas se precarga al acercarte a su salida: cuevas, puertas, bordes del pueblo y de los campos.
-Al cruzar se entra al instante; si aún no estaba lista, se sigue viendo la actual (sin negro) hasta que lo está.
+0.97.5 (paso 2a): campos del Acto I como en el D2 original.
+El Páramo de Sangre, el Campo Frío, el Campo Pedregoso, el Bosque Oscuro, el Pantano Negro y las Tierras Altas de Tamoe ya son mapas reales de exterior.
+Con bordes de árboles y muros de piedra, hierba, vallas, corrales, campamentos de caídos, cabañas, ruinas, estanques y bosquecillos.
+Se sale por los bordes hacia el área anterior y la siguiente, y las cuevas y objetos de misión siguen en su sitio, con las hordas.
