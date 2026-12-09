@@ -810,6 +810,8 @@ export class Game {
                         { label: 'Configurar controles', action: () => this.ctrlPanel.open() },
                         { label: 'Pociones automáticas', action: () => this.potionPanel.open() },
                         { label: 'Botín y filtro', action: () => this.lootPanel.open() },
+                        // 0.92: halo con flecha que guía la misión (solo en la Historia)
+                        { label: 'Guía de misión', action: () => this.world?.toggleGuide(), when: () => !!this.world },
                         { label: 'Menú anterior', page: 'main' }
                     ]
                 }

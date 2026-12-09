@@ -11,6 +11,8 @@ import { LootDrop } from './rpg.js';
 import { lootFilter } from './d2items.js';
 import { MLVL } from './d2rules.js';
 import { actTokens } from './d2act1.js';
+import { QuestGuide } from './d2guide.js';
+import { saveSave } from './storage.js';
 import { d2Label } from './d2menu.js';
 import { safeTap } from './d2confirm.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
@@ -546,6 +548,17 @@ export class StoryWorld {
             };
             window.addEventListener('keydown', this._key);
         }
+        this.guide = new QuestGuide(this);
+        // 0.92: tocar una misión del seguimiento hace que la guía la siga
+        this._tap = (e) => {
+            const cv = game.canvas;
+            if (!cv || game.state !== 'playing') return;
+            const r = cv.getBoundingClientRect();
+            const x = ((e.clientX - r.left) * CONFIG.CANVAS_WIDTH) / r.width;
+            const y = ((e.clientY - r.top) * CONFIG.CANVAS_HEIGHT) / r.height;
+            if (this.guide.tap(x, y)) e.stopPropagation();
+        };
+        game.canvas?.addEventListener('pointerdown', this._tap, true);
         this._syncAct(this.act);
         if (this.story.life20 && game.rpg && !game.rpg.questLife) {
             game.rpg.questLife = 20;
@@ -607,6 +620,7 @@ export class StoryWorld {
         const order = QUESTS[n].order;
         if (st.q[n] && order.indexOf(st.q[n]) >= order.indexOf(state)) return false;
         st.q[n] = state;
+        st.lastQ = n; // la guía sigue la última misión que avanzaste
         updateChar(id, { story: st });
         if (banner) {
             const step = QUESTS[n].steps[state];
@@ -636,6 +650,23 @@ export class StoryWorld {
                 this.quest(q, 'cleared');
                 if (made) this.game.hud?.showBanner(made, '#ffd060', 3);
             }, 1800);
+    }
+
+    /** La guía sigue la misión n (al tocarla en el seguimiento). */
+    setGuide(n) {
+        const id = currentCharId();
+        const c = id && getChar(id);
+        if (!c) return;
+        updateChar(id, { story: { ...(c.story || {}), guideQ: n } });
+        this.game.hud?.showBanner('GUÍA: ' + QUESTS[n].name.toUpperCase(), '#ffe08a', 2);
+    }
+    /** Opciones → Guía de misión. */
+    toggleGuide() {
+        const s = this.game.save;
+        if (!s?.settings) return;
+        s.settings.questGuide = s.settings.questGuide === false;
+        saveSave(s);
+        this.game.hud?.showBanner('GUÍA DE MISIÓN: ' + (s.settings.questGuide ? 'ACTIVADA' : 'DESACTIVADA'), '#ffe08a', 2.2);
     }
 
     /** Recompensas de D2 al entregar cada misión (las llama la conversación). */
@@ -1204,6 +1235,7 @@ export class StoryWorld {
     update(dt) {
         const g = this.game;
         const p = g.player;
+        this.guide?.update(dt);
         if (!p || this.busy) return;
         const def = this.def;
         MLVL.t0 = g.gameTime - this.areaT;
@@ -1329,6 +1361,7 @@ export class StoryWorld {
             }
             if (mk.label) hud.text(ctx, mk.label, x, y - (mk.img ? 150 : 60), { align: 'center', color: '#c7b377', scale: 0.85 });
         }
+        this.guide?.render(ctx);
         for (const o of this.objs) {
             if (!o.label) continue;
             // encima del objeto (el árbol de Inifuss es mucho más alto que una piedra)
@@ -1342,6 +1375,8 @@ export class StoryWorld {
     renderHud(ctx) {
         const hud = this.game.hud;
         let y = 188;
+        const rows = this.guide ? (this.guide.rows = []) : [];
+        const gq = this.guide?._quest();
         for (const n of Object.keys(QUESTS)) {
             if (QUESTS[n].act !== this.act) continue;
             const s = this.qstate[n];
@@ -1350,7 +1385,8 @@ export class StoryWorld {
             if (n === '1' && s === 'den' && this.area === 'den') txt = 'Monstruos restantes: ' + this.left;
             if (n === '14' && s === 'parts') txt = Object.keys(KHALIM).map((k) => (this.parts[k] ? '✓ ' : '· ') + KHALIM[k].toLowerCase().replace(' de khalim', '')).join('   ');
             if (n === '8' && s === 'parts') txt = Object.keys(PARTS).map((k) => (this.parts[k] ? '✓ ' : '· ') + PARTS[k].toLowerCase()).join('   ');
-            hud.text(ctx, QUESTS[n].name, 18, y, { color: '#c7b377', scale: 0.8 });
+            rows.push({ q: n, x0: 0, x1: 360, y0: y - 16, y1: y + 26 });
+            hud.text(ctx, (gq === n && this.guide.on ? '» ' : '') + QUESTS[n].name, 18, y, { color: gq === n ? '#ffe08a' : '#c7b377', scale: 0.8 });
             hud.text(ctx, txt.length > 70 ? txt.slice(0, 68) + '…' : txt, 18, y + 18, { color: '#e0e0e0', scale: 0.62 });
             y += 44;
             if (y > 340) break;
@@ -1362,6 +1398,7 @@ export class StoryWorld {
         this.map = null;
         this.game.story = null;
         this.portalBtn?.remove();
+        this.game.canvas?.removeEventListener('pointerdown', this._tap, true);
         if (this._key) window.removeEventListener('keydown', this._key);
     }
 }

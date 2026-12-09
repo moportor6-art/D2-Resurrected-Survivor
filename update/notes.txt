@@ -1,7 +1,6 @@
-0.9 completa: ¡Acto III en la Historia!
-Tras Duriel y Jerhyn, Meshif navega al este: los Muelles de Kurast con su mapa real y sus PNJ con voz (Ormus, Alkor, Asheara, Hratli, Natalya, Meshif y Caín).
-Campos: Bosque de Arañas, Gran Pantano, Selva Desolladora, Kurast Inferior, Bazar, Kurast Superior y la Calzada de Kurast.
-Voluntad de Khalim: el ojo (Caverna de Arañas), el cerebro (Mazmorra de los Desolladores), el corazón (Cloacas de Kurast) y el Rompecabezas (Gran Consejo).
-El tomo de Lam Esen (Templo en ruinas), el Gidbinn (Selva Desolladora), El pájaro dorado (Poción de vida +20) y El templo ennegrecido (Travincal).
-El guardián: aplasta la orbe impositora, baja por la Prisión del Odio y mata a Mefisto. Cinemática original del final del Acto III.
-Meshif: «Navegar al este» y «Navegar al oeste».
+0.92: Guía de misión (solo en la Historia).
+Un halo dorado sobre la cabeza de tu héroe con una flecha que apunta al siguiente objetivo de la misión.
+Te lleva a la salida correcta, a la entrada del calabozo, al cofre o altar, al jefe o al PNJ al que tienes que volver.
+Dentro de los laberintos sigue el camino real por los pasillos. Cerca del objetivo se desvanece.
+Sin misión activa, te lleva al PNJ que te da la siguiente. Toca una misión del seguimiento para que la guía la siga.
+Se apaga en Opciones → Guía de misión. En el Survivor no sale.

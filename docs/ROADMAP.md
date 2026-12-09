@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ❌ 0.92 Guía de misión · ❌ 0.92–0.97 Historia · ❌ 0.95 Survivor: actos de 30 min · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ❌ 0.92–0.97 Historia · ❌ 0.95 Survivor: actos de 30 min · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -582,7 +582,7 @@ Cada versión de la historia entra con sus mapas, misiones y cinemática a la ve
 - **Survivor**: la cinemática de cada acto se ve al desbloquear su zona, y la final al vencer a Baal.
 - Siempre se pueden saltar y volver a ver desde el menú.
 
-## 0.92 — Guía de misión (Historia)
+## 0.92 — Guía de misión (Historia) ✅
 
 Un halo sobre la cabeza del héroe, con una flecha que apunta hacia el siguiente objetivo de la misión activa (como un
 «ángel de la guarda»), para no perderse en los momentos complicados.
