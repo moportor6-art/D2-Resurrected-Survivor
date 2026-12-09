@@ -47,6 +47,8 @@ import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { D2EscMenu, loadMenuAssets } from './d2menu.js';
 import { installFront } from './d2front.js';
 import { D2Music } from './d2music.js';
+import { StoryMap } from './d2story.js';
+import { NpcTalk } from './d2talk.js';
 import { drawAutomap, loadAutomap, saveAutomap } from './d2automap.js';
 import { applyRun, currentCharId, getChar, snapshotRun, updateChar } from './d2chars.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
@@ -912,6 +914,7 @@ export class Game {
 
     start() {
         this.state = GameState.PLAYING;
+        this._restoredPos = false;
         this.gameTime = 0;
         this.kills = 0;
         this.enemies = [];
@@ -995,6 +998,17 @@ export class Game {
         // Acto I (0.4): zonas, monstruos con comportamiento de D2, élites y jefes
         this.act1 = this.rpg ? new Act1(this) : null;
         if (!this.act1) this.music.stop();
+        // 0.85: modo Historia (empieza en el Campamento de las Pícaras)
+        this.story?.dispose();
+        this.story = null;
+        this.talk?.dispose();
+        this.talk = null;
+        if (this.storyMode && this.rpg) {
+            this.story = new StoryMap(this, 'townE1');
+            this.talk = new NpcTalk(this);
+            this.story.load().catch((e) => console.warn('[historia]', e));
+            this.music.play('town1');
+        }
         Enemy.onHurt = this.act1 ? (e, d) => this.act1?.onHurt(e, d) : null;
         Player.chillMult = this.act1 ? () => this.act1?.speedMult ?? 1 : null;
         Player.chillCd = this.act1 ? () => (this.act1?.chill > 0 ? 1.5 : 1) : null;
@@ -1303,6 +1317,7 @@ export class Game {
     }
 
     togglePause() {
+        if (this.talk?.isOpen()) return this.talk.closeSpeech(); // 0.85: Esc cierra la conversación
         // 0.8.1: con una ventana de opciones abierta (vídeo, sonido…) Esc la cierra y el juego SIGUE en pausa.
         // Antes reanudaba la partida con la ventana delante: te atacaban sin poder jugar.
         if (confirmOpen()) return;
@@ -1610,6 +1625,8 @@ export class Game {
         this._maybeTriggerLevelUp();
         this._updateParticlesAndText(dt);
 
+        this.story?.update(dt);
+        this.talk?.update();
         if (this.act1) this.act1.update(dt, hpMult, dmgMult, diff.spawnMult);
         else this._spawnLogic(dt, hpMult, dmgMult, diff.spawnMult);
 
@@ -2804,13 +2821,15 @@ export class Game {
         for (const m of this.minions) if (vis(m)) list.push(m);
         if (this.player) list.push(this.player);
         if (this.act1) for (const t of this.act1.actors()) list.push(t);
+        if (this.story) for (const t of this.story.actors()) list.push(t);
         list.sort((a, b) => a.y - b.y);
         // 0.83: sombras y barras de vida en una pasada cada una (antes se alternaban con cada sprite:
         // cientos de cambios de textura y de estado por fotograma con hordas grandes)
         Enemy.batched = true;
         if (GFX.get().shadows) for (const a of list) if (a instanceof Enemy && a.anim?.sprite) drawShadow(ctx, a.x, a.y + 2, a.size * 1.1);
         for (const a of list) {
-            if (a.p && a.d !== undefined) this.act1.renderTree(ctx, a);
+            if (a.piece) this.story.renderPiece(ctx, a);
+            else if (a.p && a.d !== undefined) this.act1.renderTree(ctx, a);
             else if (a === this.player || a.kind) a.render(ctx);
             else if (!a.renderSprite?.(ctx)) this._renderEnemyFallback(ctx, a);
         }
@@ -2835,6 +2854,7 @@ export class Game {
         }
         this._renderSlashes(ctx);
         this.act1?.renderNames(ctx);
+        this.story?.renderNames(ctx);
         if (this.rpg?.maCharges) drawCharges(ctx, this); // 0.8.2: cargas de la Asesina
     }
 

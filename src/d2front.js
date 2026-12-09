@@ -258,6 +258,7 @@ export class D2Front {
     show() {
         if (this.visible) return;
         this.visible = true;
+        this.game.talk?._prompt(null);
         if (!this.cine) this.game.music?.play('introedit');
         this.root.style.display = 'block';
         this._fit();
@@ -475,8 +476,25 @@ export class D2Front {
             this.hide();
             this._click('btnStart');
         };
-        // 0.83: como D2, con Pesadilla o Infierno desbloqueados se elige dificultad (una partida guardada sigue en la suya)
-        if (c.run || !c.diffMax) return go(0);
+        // una partida guardada sigue en su modo y su dificultad
+        if (c.run) {
+            this.game.storyMode = c.run.mode === 'story';
+            return go(0);
+        }
+        // 0.85: modo Historia o Survivor; 0.83: con Pesadilla o Infierno desbloqueados, además la dificultad
+        const pickDiff = () => (c.diffMax ? this._askDiff(c, go) : go(0));
+        confirmD2({
+            title: 'ELIGE EL MODO',
+            no: 'Cancelar',
+            sfx: this.game.sfx,
+            choices: [
+                { label: 'Historia', note: 'El campamento, sus misiones y su gente', fn: () => ((this.game.storyMode = true), setTimeout(pickDiff, 0)) },
+                { label: 'Survivor', note: 'Hordas sin fin, acto tras acto', fn: () => ((this.game.storyMode = false), setTimeout(pickDiff, 0)) }
+            ]
+        });
+    }
+
+    _askDiff(c, go) {
         confirmD2({
             title: 'ELIGE LA DIFICULTAD',
             no: 'Cancelar',
@@ -516,8 +534,10 @@ export class D2Front {
         }
         const c = createChar(this.name.value, this.cls);
         setCurrentChar(c);
-        this.hide();
-        this._click('btnStart'); // como D2: al crear el personaje se entra a jugar
+        // como D2: al crear el personaje se entra a jugar (0.85: antes se elige el modo)
+        this.go('select');
+        this.sel = Math.max(0, loadChars().findIndex((x) => x.id === c.id));
+        this._play();
     }
 
     // ---------------------------------------------------------- crear: clases

@@ -121,15 +121,27 @@ export class Player {
 
     update(dt, game) {
         // Movement ---------------------------------------------------------
-        const v = game.input.getMoveVector();
+        const v = game.talking ? { x: 0, y: 0 } : game.input.getMoveVector(); // 0.85: quieto mientras habla
         // iter-14: stage modifier (e.g. tundra applies 0.9 here for icy
         // footing). Defaults to 1 when no stage modifiers are present so
         // forest/crypt and unit tests that don't construct a full Game still
         // behave identically to v2.6.
         const stageSpeedMult = game.stageMods?.playerSpeedMult ?? 1;
         const speed = CONFIG.PLAYER_SPEED * this.getSpeedMult() * stageSpeedMult;
+        const ox = this.x;
+        const oy = this.y;
         this.x += v.x * speed * dt;
         this.y += v.y * speed * dt;
+        // 0.85: paredes del mapa del modo Historia (si choca, se desliza por el eje libre)
+        const st = game.story;
+        if (st?.ready && st.blocked(this.x, this.y)) {
+            if (!st.blocked(this.x, oy)) this.y = oy;
+            else if (!st.blocked(ox, this.y)) this.x = ox;
+            else {
+                this.x = ox;
+                this.y = oy;
+            }
+        }
 
         // Animación ------------------------------------------------------
         if (this.anim) {

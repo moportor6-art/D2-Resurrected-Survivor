@@ -1,0 +1,840 @@
+{
+ "npcs": {
+  "akara": {
+   "name": "Akara",
+   "greet": [
+    "akara/aka_hello.ogg",
+    "akara/aka_greetings.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "La Hermandad del Ojo Ciego tiene una historia larga y distinguida. Durante generaciones nuestra orden ha sido una fuerza mortífera, así como un bastión para las mujeres que querían forjar su propio destino.\nPero ten cuidado, el ansia de poder y conocimiento puede llevarte al desastre. He visto cómo la ambición se arraigaba en los corazones más valientes y la imprudencia entorpecía la sabiduría que tanto cuesta obtener.\nHarías bien en avanzar con cautela por el oscuro camino que has elegido explorar.",
+     "voice": "akara/aka_act1_gossip_01.ogg"
+    },
+    {
+     "text": "Tengo entendido que Caín es el último descendiente de los antiguos Horadrim y conoce su sabiduría. Puede sernos muy útil para discernir la causa de nuestra crisis.",
+     "voice": "akara/aka_act1_gossip_02.ogg"
+    },
+    {
+     "text": "Kashya ha sido siempre muy leal, pero me temo que la ira y frustración que le han provocado los últimos acontecimientos la llevarán por el mal camino. Protege demasiado a las pocas arpías que quedan bajo sus órdenes y no las enviará a la lucha a menos que sea imprescindible.",
+     "voice": "akara/aka_act1_gossip_03.ogg"
+    },
+    {
+     "text": "Charsi es joven e inocente. Aunque creo que su sangre bárbara bulle ante las expectativas de aventura y peligro. Se enorgullece de su trabajo y le gusta pensar que sus armas y corazas ayudan a acabar con esta maligna plaga.",
+     "voice": "akara/aka_act1_gossip_04.ogg"
+    },
+    {
+     "text": "Ha estado con nosotras durante poco tiempo, pero presiento que Warriv se ha enfrentado a pruebas espantosas. Aunque sabe, como yo, que una terrible maldad ha cubierto esta tierra, lo único que le importa realmente es que su caravana llegue a tiempo a los puertos comerciales del Este.",
+     "voice": "akara/aka_act1_gossip_05.ogg"
+    },
+    {
+     "text": "Sinceramente, he intentado alejarme de Gheed con todas mis fuerzas. Carece de honradez y se aprovecha de las desgracias ajenas para mejorar su situación.",
+     "voice": "akara/aka_act1_gossip_06.ogg"
+    },
+    {
+     "text": "El mal ha invadido la espesura y los seguidores del infierno han tomado el hogar que nos pertenece por derecho. Debemos erradicar la maldad del monasterio y devolver el orden al mundo.",
+     "voice": "akara/aka_act1_gossip_07.ogg"
+    },
+    {
+     "text": "Con frecuencia sueño con el día en el que recobraremos lo nuestro. El Ojo Ciego percibe una futura gloria en la niebla de los tiempos, pero no puede ver más allá.",
+     "voice": "akara/aka_act1_gossip_08.ogg"
+    },
+    {
+     "text": "Nuestro control mental sólo es comparable con nuestra destreza con el arco... Espero que sea suficiente para resistir esta gran prueba.",
+     "voice": "akara/aka_act1_gossip_09.ogg"
+    },
+    {
+     "text": "Intenta no sufrir el mismo destino que las corruptas arpías. Perder la vida es una tragedia, pero perder el alma es mucho peor.",
+     "voice": "akara/aka_act1_gossip_10.ogg"
+    },
+    {
+     "text": "No debes sentirte culpable al acabar con las corruptas, incluso aunque antes fueran de nuestra orden, ya que se interponen entre Andariel y tú.\nQuizás, cuando la reina de los demonios esté muerta, nuestras hermanas volverán a la vida, pero lo más seguro es que estén atadas a su pacto infernal para siempre.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "6": {
+     "early": {
+      "text": "Nos has ayudado mucho, pero presiento que eso sólo ha alimentado la furia de Andariel. No parará hasta que estemos todas muertas. Debes matar a Andariel antes de que su ejército nos tome la delantera.",
+      "voice": "akara/aka_act1_q6_early.ogg"
+     },
+     "success": {
+      "text": "Por fin podemos regocijarnos. Nunca podremos pagar la deuda que tenemos contigo. Espero que con el tiempo podamos reconstruir la orden. Te damos las gracias.",
+      "voice": "akara/aka_act1_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Andariel ha profanado todo lo que amamos. No podemos permitir que sirva a Diablo. ¡Destrúyela! ¡Hay que terminar con su corrupción de la orden!",
+      "voice": "akara/aka_act1_q6_after.ogg"
+     }
+    },
+    "2": {
+     "success": {
+      "text": "¿Dices que Cuervo Sangriento creía que Andariel era la matrona del Ojo Ciego? Ha sido un sucio engaño, pero explicaría la corrupción de nuestras hermanas. ¡Andariel debe pagar por este sacrilegio!",
+      "voice": "akara/aka_act1_q2_successful.ogg"
+     },
+     "early": {
+      "text": "No has destruido a Cuervo Sangriento, me temo que nuestra orden se acabará para siempre.",
+      "voice": "akara/aka_act1_q2_early.ogg"
+     },
+     "after": {
+      "text": "Cuervo Sangriento luchó valientemente contra Diablo en las catacumbas que hay bajo Tristán... Desde entonces ya no es la misma. Es obvio que trajo consigo una influencia malvada.",
+      "voice": "akara/aka_act1_q2_after.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "No puedo decirte nada más sobre esa antigua torre.",
+      "voice": "akara/aka_act1_q5_early.ogg"
+     },
+     "success": {
+      "text": "Creo que las historias sobre el tesoro de la torre son viles patrañas. Me alegro de que hayas encontrado algo de valor en esa trampa mortal. Nuestras hermanas han sido muy afortunadas.",
+      "voice": "akara/aka_act1_q5_successful.ogg"
+     },
+     "after": {
+      "text": "Los peligros no son sólo arquitectónicos, una vez dentro de ese espantoso lugar, muchos sucumben ante un vil miasma.",
+      "voice": "akara/aka_act1_q5_after.ogg"
+     }
+    },
+    "4": {
+     "early_scroll": {
+      "text": "¿Cómo puedes encontrar a Caín sin ir a Tristán? Debes localizar el Árbol de Inifuss en la primera jornada de tu viaje.",
+      "voice": "akara/aka_act1_q4_early_scroll.ogg"
+     },
+     "early": {
+      "text": "¡Si todavía vive, Deckard Caín debe estar en grave peligro! ¡Debes dirigirte a Tristán a toda prisa, antes de que todo esté perdido!",
+      "voice": "akara/aka_act1_q4_early.ogg"
+     },
+     "init": {
+      "text": "Esta claro que nos enfrentamos a un mal difícil de comprender y más difícil de combatir.\nSólo hay un sabio Horadrim, versado en las historias arcanas que podría aconsejarnos... Se llama Deckard Caín.\nDebes ir a Tristán y encontrarlo. Espero que siga con vida.",
+      "voice": "akara/aka_act1_q4_init.ogg"
+     },
+     "success": {
+      "text": "Has arriesgado la vida para rescatar a Caín, por lo que te damos las gracias. Debemos pedirle consejo inmediatamente.",
+      "voice": "akara/aka_act1_q4_successful.ogg"
+     },
+     "after_scroll": {
+      "text": "Tristán está  muy lejos para ir a pie... Lo más probable es que Caín esté muerto cuando llegues, pero hay un portal mágico que te trasladará allí en un instante.\nPara abrirlo hay que estar dentro del círculo de las piedras de Cairn y tocarlas en un determinado orden. El orden correcto lo encontrarás en las runas escritas en la corteza del Árbol de Inifuss.\nDebes encontrar el Árbol de Inifuss sagrado y traer su corteza. Traduciré las runas para desentrañar el patrón místico de las piedras.",
+      "voice": "akara/aka_act1_q4_after_scroll.ogg"
+     },
+     "instructions": {
+      "text": "Muy bien, he traducido las runas que aparecen en el pergamino. Debes encontrar las piedras Cairn y tocarlas en el orden que he descrito.",
+      "voice": "akara/aka_act1_q4_instructions.ogg"
+     }
+    },
+    "3": {
+     "early": {
+      "text": "Si no puedes llevar a cabo esta empresa, ¿cómo vas a enfrentarte a las perversidades aún mayores que te esperan?",
+      "voice": "akara/aka_act1_q3_early.ogg"
+     },
+     "after": {
+      "text": "La recuperación del Malaise horádrico tiene sus riesgos, nuestro monasterio está lleno de voraces engendros del infierno, más vale que tengas cuidado.",
+      "voice": "akara/aka_act1_q3_after.ogg"
+     },
+     "success": {
+      "text": "Bien hecho, pero recuerda que recuperar el Malaise horádrico sólo es uno de los pasos para recobrar el monasterio.",
+      "voice": "akara/aka_act1_q3_successful.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "Tu tarea no se habrá terminado hasta que hayas acabado con todos los demonios de la cueva.",
+      "voice": "akara/aka_act1_q1_early.ogg"
+     },
+     "success": {
+      "text": "Has limpiado el cubil del mal. Te has ganado mi confianza y tal vez me devuelvas la fe en la humanidad.\nTu recompensa es un entrenamiento en la especialidad que elijas.",
+      "voice": "akara/aka_act1_q1_successful.ogg"
+     },
+     "after": {
+      "text": "Tengo que añadir que muchas exploradoras arpías han muerto en ese horrible lugar. No puedo perder a nadie más. Si decides entrar en ese cubil del demonio, tendrás que hacerlo sin compañía.",
+      "voice": "akara/aka_act1_q1_after.ogg"
+     },
+     "init": {
+      "text": "La maldad se extiende por la espesura. Las exploradoras arpías de Kashya me han informado de que una cueva cercana está llena de criaturas de la oscuridad y de otros horrores del más allá.\nMe temo que esas criaturas están agrupándose para atacar nuestro campamento. Si de verdad quieres ayudarnos, encuentra el laberinto oscuro y destruye a esas bestias inmundas.\n¡Qué el Gran Ojo te proteja!",
+      "voice": "akara/aka_act1_q1_init.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "sor": {
+     "text": "Bienvenida, joven hechicera. Es agradable ver a alguien como tú por el mundo en estos oscuros días. En mi opinión, el mundo necesita más mujeres que luchen contra la gran sombra. Pero estoy olvidando los buenos modales...\nSoy Akara, suma sacerdotisa de la Hermandad del Ojo Ciego. Te doy la bienvenida a nuestro campamento, viajera, pero me temo que poco refugio puedo ofrecerte dentro de estos desvencijados muros.\nVerás, nuestra antigua hermandad ha caído bajo una extraña maldición. La ciudadela desde la que hemos guardado las puertas del Este durante generaciones ha sido profanada por la malvada diablesa Andariel.\nAún no puedo creérmelo... pero ha vuelto en contra nuestra a muchas de nuestras hermanas arpías y nos ha expulsado de nuestro hogar ancestral. Ahora las últimas defensoras de la Hermandad están muertas o dispersas en la espesura.\nTe lo imploro, extranjera, ayúdanos. Encuentra la forma de levantar esta terrible maldición y te seremos leales para siempre.",
+     "voice": "akara/aka_act1_intro_sor.ogg"
+    }
+   },
+   "intro": {
+    "text": "Soy Akara, suma sacerdotisa de la Hermandad del Ojo Ciego. Te doy la bienvenida a nuestro campamento, caminante, pero me temo que poco refugio puedo ofrecerte entre estos desvencijados muros.\nVerás, nuestra antigua hermandad ha caído bajo una extraña maldición. La poderosa ciudadela desde la que hemos guardado las puertas del Este durante generaciones ha sido profanada por la malvada diablesa Andariel.\nAún no puedo creérmelo... pero ha vuelto en contra nuestra a muchas de nuestras hermanas arpías y nos ha expulsado de nuestro hogar ancestral. Ahora las últimas defensoras de la Hermandad están muertas o dispersas en la espesura.\nTe lo suplico, ayúdanos. Encuentra la forma de levantar esta terrible maldición y te seremos leales para siempre.",
+    "voice": "akara/aka_act1_intro.ogg"
+   }
+  },
+  "kashya": {
+   "name": "Kashya",
+   "greet": [
+    "kashya/kas_greetings.ogg",
+    "kashya/kas_hello.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Cuando era pequeña, Akara me contaba historias sobre la audacia de las amazonas en la batalla y su destreza con la lanza y el arco. Me gusta pensar que las arpías tenemos mucho en común con vosotras las amazonas.",
+     "voice": "kashya/kas_act1_gossip_01.ogg"
+    },
+    {
+     "text": "Algunas de mis arpías me han hablado de Deckard Caín. Dicen que es un hombre de gran sabiduría. Personalmente, no sé lo sabio que será si nunca ha aprendido a luchar por sí mismo.",
+     "voice": "kashya/kas_act1_gossip_02.ogg"
+    },
+    {
+     "text": "Desde que tengo memoria, Akara ha sido como una madre para mi. Es sabia y buena, pero no creo que tenga acero suficiente para recobrar nuestro monasterio por la fuerza.",
+     "voice": "kashya/kas_act1_gossip_03.ogg"
+    },
+    {
+     "text": "No confío mucho en los extranjeros, pero Warriv no está mal. Aunque nunca habla mucho conmigo.",
+     "voice": "kashya/kas_act1_gossip_04.ogg"
+    },
+    {
+     "text": "Antes de nuestro exilio, Charsi, nuestra herrera, podía fabricar cualquier instrumento para la guerra.\nAquí en el campamento apenas tiene medios. Sus mejores herramientas se conservan en el monasterio.",
+     "voice": "kashya/kas_act1_gossip_05.ogg"
+    },
+    {
+     "text": "Gheed es un cerdo. He intentado echarlo del campamento varias veces, pero Charsi parece pensar que es buena compañía. No confío en ese hombre, pero si a ella la reconforta, desistiré.",
+     "voice": "kashya/kas_act1_gossip_06.ogg"
+    },
+    {
+     "text": "Si descubriéramos como ha conseguido Andariel corromper a nuestras hermanas, tal vez podríamos expulsar el poder maligno que nubla sus mentes.",
+     "voice": "kashya/kas_act1_gossip_07.ogg"
+    },
+    {
+     "text": "En este campamento, aquellas que hemos sido leales a nuestra orden nos hemos visto forzadas a vivir con simples mercaderes y animales de granja.\nTe doy la bienvenida a nuestro círculo de sufrimiento.",
+     "voice": "kashya/kas_act1_gossip_08.ogg"
+    },
+    {
+     "text": "Quizás Tristán merezca su destino... Por liberar el mal sobre la tierra. Sólo espero que nosotros no pasemos por lo mismo.",
+     "voice": "kashya/kas_act1_gossip_09.ogg"
+    },
+    {
+     "text": "Algunas tardes nos reunimos en torno a la hoguera a contar historias épicas... E intentar olvidar los terribles sucesos que nos han hecho perder el monasterio.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "5": {
+     "early": {
+      "text": "De repente has perdido toda tu ambición de riqueza.",
+      "voice": "kashya/kas_act1_q5_early.ogg"
+     },
+     "success": {
+      "text": "Te has ganado tu recompensa. Para nosotras la torre no era más que una lápida amenazante sobre una tumba olvidada desde hace mucho.",
+      "voice": "kashya/kas_act1_q5_successful.ogg"
+     },
+     "after": {
+      "text": "Las lenguas hablan de un tesoro, aunque todo lo que hemos encontrado ha sido muerte, delirio y desilusión.",
+      "voice": "kashya/kas_act1_q5_after.ogg"
+     }
+    },
+    "1": {
+     "after": {
+      "text": "Los demonios que están en la cueva se han cobrado a algunas de mis mejores arqueras. Me pregunto como te irá.",
+      "voice": "kashya/kas_act1_q1_after.ogg"
+     },
+     "success": {
+      "text": "Mmm. Me sorprende que hayas sobrevivido a esa prueba. Ve a ver a Akara. Tal vez te recompense.",
+      "voice": "kashya/kas_act1_q1_successful.ogg"
+     },
+     "early": {
+      "text": "Más vale que salgas de ésta. Tu reputación depende de ello.",
+      "voice": "kashya/kas_act1_q1_early.ogg"
+     }
+    },
+    "2": {
+     "success": {
+      "text": "No puedo creer que hayas vencido a Cuervo Sangriento.\nAunque era mi mejor amiga, rezo por que su espíritu atormentado se desvanezca para siempre.\nTe has ganado mi respeto... Y la lealtad de las arpías. He puesto a varias de mis mejores guerreras a tu disposición.",
+      "voice": "kashya/kas_act1_q2_successful.ogg"
+     },
+     "init": {
+      "text": "Las exploradoras arpías me acaban de informar de una abominación que tiene lugar en el cementerio del monasterio.\nPor lo visto, Andariel no se conforma con apoderarse de los vivos. Cuervo Sangriento, una de nuestras mejores capitanas en la batalla contra Diablo en Tristán, fue también una de las primeras en caer presa de la corrupción de Andariel.\nAhora la encontrarás en el cementerio del monasterio convirtiendo en zombis a nuestras difuntas.\n¡No podemos tolerar esa profanación! Si en verdad estás con nosotras, nos ayudarás a destruirla.",
+      "voice": "kashya/kas_act1_q2_init.ogg"
+     },
+     "after": {
+      "text": "La muerte no ha conseguido debilitar las habilidades de combate de Cuervo Sangriento; ahora es más mortífera que nunca.",
+      "voice": "kashya/kas_act1_q2_after.ogg"
+     },
+     "early": {
+      "text": "Cada minuto de retraso añade otra de nuestras hermanas al ejército de muertos vivientes de Cuervo Sangriento.",
+      "voice": "kashya/kas_act1_q2_early.ogg"
+     }
+    },
+    "4": {
+     "early": {
+      "text": "Deckard Caín sabe cosas importantísimas sobre los poderes malignos a los que nos enfrentamos. Debes encontrarlo.",
+      "voice": "kashya/kas_act1_q4_early.ogg"
+     },
+     "success": {
+      "text": "Vuelves a sorprenderme. La hermandad te agradece que nos hayas devuelto a Caín. Creo que Akara tiene algo que decirte.",
+      "voice": "kashya/kas_act1_q4_successful.ogg"
+     },
+     "early_scroll": {
+      "text": "El Árbol de Inifuss es difícil de encontrar pero cuando lo veas lo reconocerás.",
+      "voice": "kashya/kas_act1_q4_early_scroll.ogg"
+     },
+     "success_scroll": {
+      "text": "Con este pergamino puedes abrir un portal a Tristán, pero sólo Akara puede descifrar su lógica.",
+      "voice": "kashya/kas_act1_q4_successful_scroll.ogg"
+     },
+     "after_scroll": {
+      "text": "La corteza de Inifuss tiene runas místicas.\nAkara puede traducirlas... ¡En nuestra venganza!",
+      "voice": "kashya/kas_act1_q4_after_scroll.ogg"
+     }
+    },
+    "3": {
+     "after": {
+      "text": "Charsi está derrochando tiempo y talento con un martillo tan malo. Si tuviera el Malaise horádrico podría hacer cantar el acero y hacerte una armadura impenetrable hasta para el Gran Ojo.",
+      "voice": "kashya/kas_act1_q3_after.ogg"
+     },
+     "success": {
+      "text": "Ahora que tenemos en nuestro poder nuevamente el Malaise horádrico, lo utilizaremos para dar un duro golpe al mal que atormenta esta tierra.",
+      "voice": "kashya/kas_act1_q3_successful.ogg"
+     },
+     "early": {
+      "text": "Para luchar contra Andariel no basta con un cuerpo firme y una voluntad férrea. Necesitas armaduras y armas forjadas con los hechizos del martillo.",
+      "voice": "kashya/kas_act1_q3_early.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "La muerte de Andariel nos ha devuelto a la vida. Lamentaremos la pérdida de nuestras queridas hermanas, pero al menos podemos seguir adelante. Puede que te haya infravalorado. Eres valiente de verdad, y llevas en la sangre el noble espíritu que ha inspirado a nuestra orden durante generaciones. Hasta siempre, amiga.",
+      "voice": "kashya/kas_act1_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Puedo imaginarme miles de formas de matar a Andariel. Sólo tienes que elegir una.",
+      "voice": "kashya/kas_act1_q6_after.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "ama": {
+     "text": "Bueno, bueno, no esperaba ver una amazona por estas tierras. Eres muy valiente al venir por aquí. Casi todas mis hermanas han caído bajo un oscuro hechizo, y si no eres cuidadosa, tú también puedes caer.",
+     "voice": "kashya/kas_act1_intro_ama.ogg"
+    }
+   },
+   "intro": {
+    "text": "Te doy la bienvenida a nuestro glorioso refugio. Sé que habéis venido a enfrentaros al poder maligno que nos ha expulsado de nuestro hogar ancestral.\nPero ten en cuenta que, aunque Akara sea nuestra directora espiritual, soy yo la que dirige a las arpías en combate. Para ganar mi confianza tendrás que hacer algo más que matar a unas cuantas bestias salvajes.",
+    "voice": "kashya/kas_act1_intro.ogg"
+   }
+  },
+  "charsi": {
+   "name": "Charsi",
+   "greet": [
+    "charsi/cha_greetings.ogg",
+    "charsi/cha_goodtoseeyou.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "¿Sabes? Desde que tengo memoria he estado con las hermanas. Pero Akara me dijo que mis verdaderos padres eran bárbaros de las tribus del norte, que fueron asesinados cuando yo era muy pequeña.\nA veces me pregunto qué habría sido de mi vida si hubiera sido criada como una bárbara.\nNo lo sé. Me encanta ser herrera... pero, ¿sabes?, a veces me gustaría salir y explorar el mundo.",
+     "voice": "charsi/cha_act1_gossip_01.ogg"
+    },
+    {
+     "text": "Realmente no sé nada sobre Caín. Parece que tiene muchos secretos... Eso me pone nerviosa.",
+     "voice": "charsi/cha_act1_gossip_02.ogg"
+    },
+    {
+     "text": "Kashya es fantástica. Claro que es un poco dura con los forasteros, pero ¿quién puede culparla? Sólo quiere proteger nuestra orden. Pero ahora que nuestras hermanas se han vuelto contra nosotras... Creo que todo este desastre ha endurecido su corazón.",
+     "voice": "charsi/cha_act1_gossip_03.ogg"
+    },
+    {
+     "text": "Akara, nuestra sacerdotisa y pitonisa, está muy preocupada por la corrupción de nuestras hermanas. Creo que se considera culpable.",
+     "voice": "charsi/cha_act1_gossip_04.ogg"
+    },
+    {
+     "text": "Supongo que Warriv está bien. Casi siempre está demasiado serio. En realidad no he hablado mucho con él.",
+     "voice": "charsi/cha_act1_gossip_05.ogg"
+    },
+    {
+     "text": "Oh, me cae bien Gheed. Es muy divertido. Cuenta muchas anécdotas interesantes de los lugares en los que ha estado. ¡Ojalá pudiera ver los sitios que él ha visto!",
+     "voice": "charsi/cha_act1_gossip_06.ogg"
+    },
+    {
+     "text": "No sé por qué algunas de mis hermanas han elegido seguir a Andariel. Las que se han descarriado eran de nuestras mejores guerreras.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "4": {
+     "success_scroll": {
+      "text": "Lleva esto a Akara, sólo ella puede entenderlo.",
+      "voice": "charsi/cha_act1_q4_successful_scroll.ogg"
+     },
+     "after_scroll": {
+      "text": "Si traes la corteza del Inifuss, Akara te dirá cómo llegar a Tristán.",
+      "voice": "charsi/cha_act1_q4_after_scroll.ogg"
+     },
+     "success": {
+      "text": "Akara quiere recompensarte por tu valentía por traer de vuelta a Deckard Caín.",
+      "voice": "charsi/cha_act1_q4_successful.ogg"
+     },
+     "early": {
+      "text": "He oído que Tristán está en ruinas. ¡Sin Caín temo nuestra perdición!",
+      "voice": "charsi/cha_act1_q4_early.ogg"
+     }
+    },
+    "2": {
+     "early": {
+      "text": "Akara presentía que algo iba mal incluso antes de que Andariel descendiera sobre nosotros. Temía que Cuervo Sangriento hubiese tropezado con alguna fuerza demoníaca bajo Tristán.\n¡Ojalá hubiéramos hecho algo entonces...!",
+      "voice": "charsi/cha_act1_q2_early.ogg"
+     },
+     "success": {
+      "text": "Kashya quiere recompensarte por derrotar a Cuervo Sangriento. También yo te doy las gracias, a pesar de que Cuervo Sangriento fue amiga mía.",
+      "voice": "charsi/cha_act1_q2_successful.ogg"
+     },
+     "after": {
+      "text": "Cuervo Sangriento encabezó la banda de arpías que luchó contra Diablo en Tristán hace tiempo.",
+      "voice": "charsi/cha_act1_q2_after.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "Esas riquezas te vendrán bien en el largo camino que te espera.",
+      "voice": "charsi/cha_act1_q5_successful.ogg"
+     },
+     "early": {
+      "text": "No estarás pensando en abandonar, ¿eh?",
+      "voice": "charsi/cha_act1_q5_early.ogg"
+     },
+     "after": {
+      "text": "Esa vieja torre está tan podrida por dentro como por fuera. He oído que algunas hermanas murieron de forma horrible cuando la escalera se derrumbó sobre ellas.",
+      "voice": "charsi/cha_act1_q5_after.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "Probablemente te dirigirás ahora hacia el este. Me alegro de haberte conocido. Espero que vuelvas si necesitas algo.",
+      "voice": "charsi/cha_act1_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Envía a Andariel de vuelta al infierno del que salió.",
+      "voice": "charsi/cha_act1_q6_after.ogg"
+     },
+     "early": {
+      "text": "Es hora de que demuestres si eres tan valiente como pareces.",
+      "voice": "charsi/cha_act1_q6_early.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "Eres valiente y tienes muchas habilidades... Akara estaba preocupada por ti.",
+      "voice": "charsi/cha_act1_q1_successful.ogg"
+     },
+     "after": {
+      "text": "Las bestias de la cueva han empezado a vagar por los campos. Más vale que tengas cuidado ahí fuera.",
+      "voice": "charsi/cha_act1_q1_after_main.ogg"
+     },
+     "early": {
+      "text": "¿Todavía no has limpiado la cueva? ¿Necesitas algo?",
+      "voice": "charsi/cha_act1_q1_early.ogg"
+     }
+    },
+    "3": {
+     "after": {
+      "text": "El monasterio puede ser confuso incluso para los que lo conocen bien, mantente alerta.",
+      "voice": "charsi/cha_act1_q3_after.ogg"
+     },
+     "init": {
+      "text": "Cuando huí del monasterio dejé el Malaise horádrico, mi martillo de herrero hechizado. Si me lo traes, utilizaré mi magia para reforzar tu equipo.",
+      "voice": "charsi/cha_act1_q3_init.ogg"
+     },
+     "early": {
+      "text": "El Malaise es una reliquia horádrica de gran poder. Por favor, recupéralo.",
+      "voice": "charsi/cha_act1_q3_early.ogg"
+     },
+     "success": {
+      "text": "Muchísimas gracias por devolverme el Malaise horádrico. Dotaré uno de tus objetos con poderes mágicos.",
+      "voice": "charsi/cha_act1_q3_successful.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "bar": {
+     "text": "¡Vaya! Eres un bárbaro, ¿eh? Me alegro mucho de conocerte. He visto a varios de los tuyos por aquí últimamente. Me das un poco de envidia... ¡Ojalá pudiera acompañarte en tus aventuras!\n¡Ah! Esto... Soy Charsi, la herrera del campamento.",
+     "voice": "charsi/cha_act1_intro_bar.ogg"
+    }
+   },
+   "intro": {
+    "text": "Hola. Soy Charsi, la herrera del campamento. Me alegro de ver fuertes aventureros por los alrededores.\nMuchas de nuestras hermanas lucharon valientemente contra Diablo cuando atacó la ciudad de Tristán. Volvieron como verdaderas veteranas, con objetos muy poderosos. Pero parece que su victoria fue corta... Casi todas ellas han sido corrompidas por Andariel.",
+    "voice": "charsi/cha_act1_intro.ogg"
+   }
+  },
+  "gheed": {
+   "name": "Gheed",
+   "greet": [
+    "gheed/ghe_greetings.ogg",
+    "gheed/ghe_hello.ogg",
+    "gheed/ghe_letsdeal.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "No creas que puedes engañarme, nigromante. He visto lo que los de tu clase pueden hacer. Si tienes algo que ver con los poderes malignos que están ahí fuera, no quiero saberlo. ¡Hagamos el negocio rápidamente y vuelve a lo tuyo!",
+     "voice": "gheed/ghe_act1_gossip_01.ogg"
+    },
+    {
+     "text": "El viejo Caín está como una cabra. He oído decir que sobrevivió a lo que fuera que ocurrió en Tristán. Personalmente yo no creería una palabra de lo que dice.",
+     "voice": "gheed/ghe_act1_gossip_02.ogg"
+    },
+    {
+     "text": "Akara y Kashya son hermanas de la Orden del Ojo Ciego, pero son dos mundos diferentes. Akara es una corriente tranquila de magia y Kashya una víbora de la guerra. Ambas son profundamente devotas a su orden religiosa aunque la corrupción de sus hermanas les duele mucho.",
+     "voice": "gheed/ghe_act1_gossip_03.ogg"
+    },
+    {
+     "text": "Charsi es una buena chica... ¡pero no entiende de negocios! Sé que lo intenta de verdad, pero los precios que cobra por las armas y las armaduras no le harán ganar nada.\nMientras le llene la cabeza con historias de aventuras, no se dará cuenta de que tengo los bolsillos llenos de oro.",
+     "voice": "gheed/ghe_act1_gossip_04.ogg"
+    },
+    {
+     "text": "Warriv ha tenido la amabilidad de dejarme viajar en su caravana, pero no dejes que te arrastre en la búsqueda de una nueva ruta hacia el este.\nEstoy reuniendo mi fortuna aquí mismo... a costa de las arpías, claro. ¡Pero tú, sin embargo, siempre consigues los mejores precios!",
+     "voice": "gheed/ghe_act1_gossip_05.ogg"
+    },
+    {
+     "text": "Las fuerzas demoníacas de Andariel resisten en los bosques y en el monasterio. Yo no me aventuraría fuera del campamento. Si necesitas algo estaré aquí.",
+     "voice": "gheed/ghe_act1_gossip_06.ogg"
+    },
+    {
+     "text": "Cuando llegue, si es que llego, a Lut Gholein, voy a buscar el cuenco más grande de algas Narlant y me las voy a fumar hasta que los sentidos terrenales desaparezcan de mi cuerpo.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "4": {
+     "success": {
+      "text": "¡Ah! Caín está aquí. ¡Ja, ja! Otro cliente. No he estado más satisfecho desde que una doncella hambrienta de amor dejó caer algo más que un mechón de pelo.",
+      "voice": "gheed/ghe_act1_q4_successful.ogg"
+     },
+     "after_scroll": {
+      "text": "¡Antes de viajar a Tristán mearía en mi propia jarra de cerveza!",
+      "voice": "gheed/ghe_act1_q4_after_scroll.ogg"
+     },
+     "success_scroll": {
+      "text": "Mira, comercio con muchos objetos extraños, pero no pienso  empezar a tratar con cortezas, ¿vale?",
+      "voice": "gheed/ghe_act1_q4_successful_scroll.ogg"
+     },
+     "early": {
+      "text": "Me han dicho que Tristán parece un comedor después de una boda de bárbaros. Esperaré aquí a tu gloriosa vuelta.",
+      "voice": "gheed/ghe_act1_q4_early.ogg"
+     },
+     "early_scroll": {
+      "text": "Quitándole la corteza al árbol equivocado, ¿eh? Lo encontrarás, sigue buscando.",
+      "voice": "gheed/ghe_act1_q4_early_scroll.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "¡Supongo que es demasiado tarde para retirar algunas de las cosas que te he dicho!",
+      "voice": "gheed/ghe_act1_q3_successful.ogg"
+     },
+     "after": {
+      "text": "Charsi no habla de otra cosa que no sea su Malaise horádrico. Entre ella y tú necesito un respiro. Encuéntralo ya y devuélveselo de una vez.",
+      "voice": "gheed/ghe_act1_q3_after.ogg"
+     },
+     "early": {
+      "text": "He oído que te has ido a buscar la Malaise a Malasia.",
+      "voice": "gheed/ghe_act1_q3_early.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "¡Voy a celebrar la fiesta como si fuera el 999!",
+      "voice": "gheed/ghe_act1_q6_successful.ogg"
+     },
+     "early": {
+      "text": "¿No te has tropezado todavía con esa reina de los demonios? He oído que es bastante guapa, dentro de su estilo, claro.",
+      "voice": "gheed/ghe_act1_q6_early.ogg"
+     },
+     "after": {
+      "text": "¡Vas tras Andariel! Esto... tengo que reparar una rueda de mi carromato. Estaré bajo el carro si me necesitas.",
+      "voice": "gheed/ghe_act1_q6_after.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "El único demonio bueno es el que está muerto.\nAhora que lo pienso, ¿encontraste algo en la cueva que quieras vender?",
+      "voice": "gheed/ghe_act1_q1_successful.ogg"
+     },
+     "after": {
+      "text": "¡Eres un alma valiente! Antes confiaría mi cetro sagrado al putón verbenero más obsceno que poner un pie en esa cueva.",
+      "voice": "gheed/ghe_act1_q1_after.ogg"
+     },
+     "early": {
+      "text": "Los demonios todavía siguen contaminando esa cueva, ¿eh? Creo que necesitas un arma nueva.",
+      "voice": "gheed/ghe_act1_q1_early.ogg"
+     }
+    },
+    "2": {
+     "after": {
+      "text": "Lo siento... Los muertos vivientes son malos para el negocio. Aquí no se aceptan devoluciones.",
+      "voice": "gheed/ghe_act1_q2_after.ogg"
+     },
+     "success": {
+      "text": "Algunas de esas chicas no eran tan simpáticas la primera vez que pasé por aquí.",
+      "voice": "gheed/ghe_act1_q2_successful.ogg"
+     },
+     "early": {
+      "text": "Me pregunto si esa vieja cotilla de Melra estará entre los muertes vivientes. Hablaba mal de todo el mundo.",
+      "voice": "gheed/ghe_act1_q2_early.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "¿A qué no sabes en qué te pareces a un furúnculo que me ha salido en el culo? En que los dos me molestáis cada vez que me siento.",
+      "voice": "gheed/ghe_act1_q5_early.ogg"
+     },
+     "after": {
+      "text": "¡Bah! Lo único que puedes encontrar allí es un nido de sabandijas.",
+      "voice": "gheed/ghe_act1_q5_after.ogg"
+     },
+     "success": {
+      "text": "Los consejos de Warriv son como los gases de los muertos; enturbian el aire un momento y después desaparecen.",
+      "voice": "gheed/ghe_act1_q5_successful.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "nec": {
+     "text": "¡Un nigromante! Espero no volver a ver nunca más a uno de los tuyos... Veo que los últimos problemas de la zona han traído a gente de toda clase. De todas formas, tu dinero es bueno...\nUna arma de sobra, algo de oro o una pequeña gema es todo lo que quiero por el equipo que necesites para cualquier ocasión.\nBueno, bueno, bueno... No seas tímido, ¡todos mis objetos están garantizados de por vida y respondo personalmente por ellos durante dos días!",
+     "voice": "gheed/ghe_act1_intro_nec.ogg"
+    }
+   },
+   "intro": {
+    "text": "¡Buenos días! Soy Gheed y puedo asegurarte que seré tu mejor amigo en este campamento abandonado.\nUn arma de sobra, algo de oro o una pequeña gema es todo lo que quiero por el equipo que necesites para cualquier cosa que decidas emprender.\nBueno, bueno, bueno... No hay que ser tímidos, ¡todos mis objetos están garantizados de por vida y respondo personalmente por ellos durante dos días!",
+    "voice": "gheed/ghe_act1_intro.ogg"
+   }
+  },
+  "warriv": {
+   "name": "Warriv",
+   "greet": [],
+   "gossip": [
+    {
+     "text": "He atravesado el desierto del Este con mi caravana durante más de veinte años. He sido atacado por bandidos y malhechores más veces de las que puedo recordar, pero nunca mientras me acompañaba un paladín. Tu orden me ha salvado de perder una pequeña fortuna con los años. Espero que puedas descubrir lo que está pasando aquí y que consigas abrir pronto las puertas al Este.",
+     "voice": "warriv/war_act1_gossip_01.ogg"
+    },
+    {
+     "text": "Caín parece saber mucho sobre lo sobrenatural. Espero no llegar a ser tan sabio como él...",
+     "voice": "warriv/war_act1_gossip_02.ogg"
+    },
+    {
+     "text": "Akara es la Gran Sacerdotisa de las arpías. Vende los pocos objetos mágicos que posee e incluso puede curar tus heridas. Es muy sabia y te ayudará si puede.",
+     "voice": "warriv/war_act1_gossip_03.ogg"
+    },
+    {
+     "text": "La fiera Kashya dirige a las arqueras arpías en combate. Sólo he hablado con ella unas cuantas veces. Me da la sensación de que los extranjeros no le gustamos mucho.",
+     "voice": "warriv/war_act1_gossip_04.ogg"
+    },
+    {
+     "text": "Charsi parece una chica muy dulce. Es la herrera, y puedes comerciar con armas y armaduras con ella.",
+     "voice": "warriv/war_act1_gossip_05.ogg"
+    },
+    {
+     "text": "Gheed es un mercader ambulante algo cuestionable que viaja con mi caravana hacia el Este. Vende y compra casi de todo.\nEs ambicioso pero sus mercancías son buenas. Te sugiero que tengas los ojos bien abiertos mientras comercias con él.",
+     "voice": "warriv/war_act1_gossip_06.ogg"
+    },
+    {
+     "text": "Hacia el Este hay tierras de grandes misterios... Y la joya del desierto, Lut Gholein.",
+     "voice": "warriv/war_act1_gossip_07.ogg"
+    },
+    {
+     "text": "Si puedes expulsar al mal del monasterio, te llevaré de buena gana al Este, y las arpías podrán abrir de nuevo el paso a través de las montañas.",
+     "voice": "warriv/war_act1_gossip_08.ogg"
+    },
+    {
+     "text": "Es fácil perderse en la espesura camino de la ciudadela. Cuando vengas con las piedras de Cairn tendrás que recordar que el camino sigue a través de las cuevas.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "5": {
+     "success": {
+      "text": "Recuerda, la riqueza es tan insustancial como una nube y pasa igual de deprisa. No prestes oídos a Gheed, ¡no todos los charlatanes son malos!",
+      "voice": "warriv/war_act1_q5_successful.ogg"
+     },
+     "early": {
+      "text": "Más vale tener los bolsillos vacíos que la tumba llena.",
+      "voice": "warriv/war_act1_q5_early.ogg"
+     },
+     "after": {
+      "text": "Los rumores sobre tesoros no son diferentes de otros rumores. Dan falsas esperanzas a los que deberían saber la verdad.",
+      "voice": "warriv/war_act1_q5_after.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "La caravana está preparada, ahora podemos viajar al Este, hacia Lut Gholein.",
+      "voice": "warriv/war_act1_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Las marcas del mapa indican que la distancia más corta entre dos puntos es la línea recta. Nuestro camino hacia el este recorre un línea que pasa a través de la fortaleza de Andariel, el monasterio.",
+      "voice": "warriv/war_act1_q6_after.ogg"
+     },
+     "early": {
+      "text": "Te recuerdo que mi caravana sólo se dirigirá al Este si el monasterio queda limpio.",
+      "voice": "warriv/war_act1_q6_early.ogg"
+     }
+    },
+    "4": {
+     "after_scroll": {
+      "text": "Hace meses, me crucé con unos supervivientes de Tristán. Dijeron que Caín se había vuelto medio loco y que no podía distinguir la realidad de la fantasía.",
+      "voice": "warriv/war_act1_q4_after_scroll.ogg"
+     },
+     "early": {
+      "text": "Es muy peligroso viajar a Tristán. No me iré hasta que el camino sea seguro.",
+      "voice": "warriv/war_act1_q4_early.ogg"
+     },
+     "early_scroll": {
+      "text": "El que busca algo que no puede encontrar debe guiarse por su interior... o buscar más.",
+      "voice": "warriv/war_act1_q4_early_scroll.ogg"
+     },
+     "success_scroll": {
+      "text": "Esto es un galimatías para mí. Akara debe saber qué hacer con esto.",
+      "voice": "warriv/war_act1_q4_successful_scroll.ogg"
+     },
+     "success": {
+      "text": "Sólo un valiente podía volver con Deckard Caín. Akara te recompensará por tu valor.",
+      "voice": "warriv/war_act1_q4_successful.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "Me alegro de que el martillo esté de vuelta y tú con él.",
+      "voice": "warriv/war_act1_q3_successful.ogg"
+     },
+     "early": {
+      "text": "Una buena oportunidad para mostrar tu... metal.",
+      "voice": "warriv/war_act1_q3_early.ogg"
+     },
+     "after": {
+      "text": "Como un arquero necesita arco y flechas y un dibujante papel y lápiz, Charsi necesita el Malaise horádrico para realizar su trabajo.",
+      "voice": "warriv/war_act1_q3_after.ogg"
+     }
+    },
+    "1": {
+     "after": {
+      "text": "El que busca esa cueva busca la muerte.",
+      "voice": "warriv/war_act1_q1_after.ogg"
+     },
+     "success": {
+      "text": "...¡Ajá!... Lo que no mata engorda.",
+      "voice": "warriv/war_act1_q1_successful.ogg"
+     },
+     "early": {
+      "text": "Cuando alguien duda... Lo hace por alguna buena razón.",
+      "voice": "warriv/war_act1_q1_early.ogg"
+     }
+    },
+    "2": {
+     "early": {
+      "text": "Cuando la muerte regresa para cazar a los vivos, el terror está más allá de toda comprensión.",
+      "voice": "warriv/war_act1_q2_early.ogg"
+     },
+     "after": {
+      "text": "Mmm...\n¿Cómo se puede matar lo que ya está muerto?",
+      "voice": "warriv/war_act1_q2_after.ogg"
+     },
+     "success": {
+      "text": "Lo has hecho muy bien. Espero que tus esfuerzos hayan merecido la pena.",
+      "voice": "warriv/war_act1_q2_successful.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "pal": {
+     "text": "Me alegro de conocerte, paladín. Hacía mucho que no veía a uno de los tuyos por el Oeste. Será un honor para mí ayudarte. No hay duda de que habrás oído comentarios sobre la tragedia que aconteció a la ciudad de Tristán. Algunos dicen que Diablo, Señor del Terror, anda de nuevo en el mundo. No sé si creerlo, pero el oscuro vagabundo hizo esta ruta hace unas semanas. Se dirigía al Este hacia el paso de las montañas guardado por el monasterio de las arpías. Quizás no signifique nada, pero la maldad parece haber seguido su rastro. Poco después de que el vagabundo pasara las puertas del monasterio, éstas se cerraron y extrañas criaturas empezaron a saquear el campamento. Hasta que no se esté más seguro fuera del campamento y no se abran las puertas, me quedaré aquí con mi caravana. Espero marcharme camino a Lut Gholein antes de que la sombra que cayó sobre Tristán nos consuma a todos. Si todavía sigues vivo te llevaré conmigo. Deberías hablar con Akara también. Parece ser la líder del campamento. Quizás pueda decirte algo más.",
+     "voice": "warriv/war_act1_intro_pal.ogg"
+    }
+   },
+   "intro": {
+    "text": "Saludos. No me sorprende ver a tu gente por aquí. Muchos aventureros han viajado por aquí desde que empezaron los problemas.\nNo hay duda de que habrás oído comentarios sobre la tragedia que aconteció a la ciudad de Tristán. Algunos dicen que Diablo, Señor del Terror, vaga de nuevo por el mundo.\nNo sé si creerlo, pero el oscuro vagabundo recorrió esta ruta hace unas semanas. Se dirigía al este, hacia el paso de las montañas custodiado por el monasterio de las arpías.\nQuizás no signifique nada, pero la maldad parece haber seguido su rastro. Poco después de que el vagabundo pasara las puertas del monasterio, éstas se cerraron y extrañas criaturas empezaron a saquear los alrededores.\nMientras no reine la seguridad fuera del campamento y hasta que se abran las puertas, me quedaré aquí con mi caravana. Espero marcharme camino a Lut Gholein antes de que la sombra que cayó sobre Tristán nos consuma a todos. Si todavía sigues con vida te llevaré conmigo.\nDeberías hablar con Akara también. Parece ser la jefa del campamento. Quizás pueda decirte algo más.",
+    "voice": "warriv/war_act1_intro.ogg"
+   }
+  },
+  "cain": {
+   "name": "Deckard Caín",
+   "greet": [
+    "cain/cain_greetings.ogg",
+    "cain/cain_hello.ogg",
+    "cain/cain_goodtoseeyou.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Hace mucho, el arcángel Tyrael dio a los Horadrim las piedras del alma. Se utilizaron para encadenar a los tres demonios mayores. Ahora sé que ni esas reliquias sagradas podían competir con el poder del Diablo.\nEspero que sus dos hermanos sigan retenidos... pero me temo lo peor.",
+     "voice": "cain/cain_act1_gossip_01.ogg"
+    },
+    {
+     "text": "Lleva tiempo dominar las nuevas habilidades... Poniéndolas en práctica pulirás tu técnica. Pero utilízalas sabiamente.",
+     "voice": "cain/cain_act1_gossip_02.ogg"
+    },
+    {
+     "text": "Puedes conseguir objetos misteriosos de los demonios que matas. Algunos pueden serte de utilidad... ¡Otros, muy peligrosos! Tráemelos y te revelaré sus secretos.",
+     "voice": "cain/cain_act1_gossip_03.ogg"
+    },
+    {
+     "text": "¿Te he hablado de los Horadrim? Era una antigua confederación de clanes magos que pretendía encadenar a los tres diablos mayores para toda la eternidad. Los Horadrim han sido olvidados casi del todo... Y parece que esas cadenas que forjaron están rompiéndose.\nComo el último Horadrim, espero que puedas remediar su fracaso.",
+     "voice": "cain/cain_act1_gossip_04.ogg"
+    },
+    {
+     "text": "Hace mucho, Diablo y sus hermanos fueron expulsados del Infierno por los diablos menores. Parece que la balanza ha cambiado y Andariel se ha aliado con el Señor del Terror. Su presencia aquí, en el mundo de los mortales, no presagia nada bueno para nosotros.",
+     "voice": "cain/cain_act1_gossip_aftera1q6init.ogg"
+    }
+   ],
+   "q": {
+    "3": {
+     "success": {
+      "text": "El efecto mágico imbuido en el Malaise es imposible de predecir pero siempre trae algo bueno.",
+      "voice": "cain/cain_act1_q3_successful.ogg"
+     },
+     "after": {
+      "text": "El Malaise fue fraguado y hechizado por los comandantes horádricos durante las guerras de los pecados. Cuando su unión se disolvió, el Malaise quedó en poder de la hermandad que custodia el paso hacia el Este.",
+      "voice": "cain/cain_act1_q3_after.ogg"
+     },
+     "early": {
+      "text": "Mmm, el Malaise te ha eludido hasta ahora. Bueno, busquemos a fondo en los barracones... Allí está la fragua de las arpías.",
+      "voice": "cain/cain_act1_q3_early.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "¡Ésta es, en verdad, una gran victoria! Pero nos aguardan más batallas. Te acompañaré en tu viaje y te prestaré la ayuda que pueda. Ten en cuenta que Diablo sigue ahí fuera, buscando algo en el desierto. Me temo que esta pesadilla no terminará hasta que encuentres lo que estás buscando.",
+      "voice": "cain/cain_act1_q6_successful.ogg"
+     },
+     "init": {
+      "text": "Es cierto que nos enfrentamos a la reina de los demonios, Andariel, que ha corrompido la hermandad de las arpías y ha profanado su monasterio ancestral. Eso no presagia nada bueno para nosotros. Antiguos textos horádricos señalan que Andariel y otros demonios menores destronaron hace tiempo a los tres demonios mayores, Diablo, Mefisto y Baal, expulsándolos a nuestro mundo. Causaron a la humanidad incontables angustias y sufrimientos hasta que fueron encadenados en las piedras del alma. La presencia de Andariel puede significar que las fuerzas del Infierno se han aliado una vez más con Diablo y sus hermanos. Si esto es cierto temo por todos nosotros. Debes matarla antes de que el monasterio se convierta en un puesto fronterizo permanente del Infierno y el camino hacia el Este se pierda para siempre.",
+      "voice": "cain/cain_act1_q6_init.ogg"
+     },
+     "early": {
+      "text": "Está claro que Andariel está confabulada con Diablo e intenta evitar que lo sigan hacia el Este. Si la derrotas podrás continuar la persecución. Las antiguas tradiciones dicen que aunque Andariel fue engendrada en las llamas del Infierno no tiene mucho aprecio al fuego.",
+      "voice": "cain/cain_act1_q6_early.ogg"
+     },
+     "after": {
+      "text": "Diablo se dirige al Este con algún malvado propósito. Y para dirigirse al Este no hay más remedio que atravesar las puertas del monasterio. Es obvio que Diablo llamó a Andariel para evitar que lo siguieran. Andariel, por su parte, espera ganarse el favor de Diablo... los demonios menores compiten siempre por la posición de poder dentro de su jerarquía pecaminosa.",
+      "voice": "cain/cain_act1_q6_after.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "Bien hecho. El coraje y la oportunidad se han unido en un nuevo tipo de alquimia.",
+      "voice": "cain/cain_act1_q5_successful.ogg"
+     },
+     "early": {
+      "text": "Todo lo que puedo aconsejarte es que entres y salgas deprisa.",
+      "voice": "cain/cain_act1_q5_early.ogg"
+     },
+     "after": {
+      "text": "La torre marca un lugar peligroso. Hay un poema épico sobre eso... Allí se probó cuánto dolor puede soportarse.",
+      "voice": "cain/cain_act1_q5_after.ogg"
+     }
+    },
+    "4": {
+     "success": {
+      "text": "Como muestra de mi gratitud, te identificaré los objetos sin cobrarte nada.",
+      "voice": "cain/cain_act1_q4_successful.ogg"
+     },
+     "tragedy": {
+      "text": "Lamentablemente no pude hacer nada para prevenir el desastre que devastó Tristán. Es como si nuestros mayores temores se hubieran convertido en realidad. Diablo, el Señor del Terror, anda de nuevo suelto por el mundo. Como sabes, hace tiempo Diablo fue derrotado bajo Tristán. Cuando nuestro héroe emergió triunfante del laberinto que se halla bajo la ciudad celebramos una gran fiesta que duró varios días. Pero con el paso de las semanas nuestro héroe se fue volviendo cada vez más reservado. Se apartaba de la gente y cayó en una oscura depresión. Pensé que la prueba había sido tan dura que no podía quitársela de la cabeza. Cada día que pasaba parecía más atormentado. Recuerdo que se despertaba muchas veces durante la noche gritando algo relacionado con el Este. Un día se marchó y poco después Tristán fue atacada por legiones de inmundos demonios. Muchos fueron asesinados y a mi me dejaron para que muriera en esta jaula maldita. Ahora creo que nuestro héroe era ese misterioso nómada que pasó por aquí antes de la caída del monasterio. Incluso temo algo peor. Temo que Diablo haya poseído al héroe que intentó acabar con él. Si estoy en lo cierto, Diablo será más poderoso que antes. Debes detenerlo o estaremos perdidos.",
+      "voice": "cain/cain_act1_q4_tragedyoftristram.ogg"
+     }
+    }
+   },
+   "introCls": {}
+  }
+ }
+}

@@ -1,5 +1,5 @@
-0.83 completa: dificultades Pesadilla e Infierno como en D2. Al vencer a Baal la partida sigue en Pesadilla (Acto I) con tu nivel y tu equipo, y después en Infierno.
-Resistencias −40 % en Pesadilla y −100 % en Infierno; monstruos de más nivel, con más resistencias e inmunidades en Infierno, y mejor botín.
-Al entrar con un personaje que ya venció a Baal puedes elegir la dificultad desbloqueada (o seguir su partida guardada).
-Balance de los Actos II–V: los monstruos de los actos altos pegan menos fuerte.
-Rendimiento: las sombras y las barras de vida de las hordas se dibujan de una vez.
+0.85 (parte 1): ¡modo Historia! Al entrar con un personaje eliges Historia o Survivor.
+El Campamento de las Pícaras con el mapa real de D2: empalizada, tiendas, carros, el río y el puente, y sus muros no se atraviesan.
+Akara, Kashya, Charsi, Gheed y Warriv en sus puestos: acércate y habla con ellos. Se presentan (algunos de forma especial según tu clase) y cuentan sus chismes con su voz original en español.
+Akara, Charsi y Gheed comercian. El minimapa muestra el campamento.
+Las misiones del Acto I llegan en la siguiente parte.

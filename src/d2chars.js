@@ -131,7 +131,8 @@ export function snapshotRun(game) {
         bossWarnedAt: [...(game._bossWarnedAt || [])],
         player: { level: p.level, exp: p.exp, expToNext: p.expToNext, hp: p.hp, mana: p.mana, x: p.x, y: p.y },
         rpg: plain(game.rpg, RPG_SKIP),
-        act1: game.act1 ? plain(game.act1, ACT1_SKIP) : null
+        act1: game.act1 ? plain(game.act1, ACT1_SKIP) : null,
+        mode: game.story ? 'story' : 'survivor'
     };
 }
 
@@ -158,6 +159,7 @@ export function applyRun(game, snap) {
     p.hp = Math.min(p.maxHp, sp.hp || p.maxHp);
     if (sp.mana !== undefined) p.mana = Math.min(p.maxMana ?? sp.mana, sp.mana);
     if (Number.isFinite(sp.x)) p.x = sp.x;
+    game._restoredPos = Number.isFinite(sp.x) && snap.mode === 'story';
     if (Number.isFinite(sp.y)) p.y = sp.y;
     return true;
 }

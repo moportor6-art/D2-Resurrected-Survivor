@@ -494,6 +494,10 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ✅ Balance inicial de los Actos II–V (daño recortado en los actos altos; afinar con lo que se vea jugando) y rendimiento: sombras y barras de vida en una sola pasada, sin relleno de fondo de más
 - Pulido (después): sprites HD con IA de los monstruos de los Actos II–V (ahora usan los originales también en HD)
 
+### 0.85 · Historia del Acto I (en curso)
+- ✅ Parte 1: modo Historia (se elige al entrar con el personaje: Historia o Survivor). Campamento de las Pícaras con el mapa real de D2 (DS1 + DT1: empalizada, tiendas, carros, río y puente), colisión con muros y tiendas, minimapa con el dibujo del mapa, música del campamento. Akara, Kashya, Charsi, Gheed y Warriv en sus puestos: menú del PNJ (Hablar, Comerciar, Cancelar), presentación (la propia de tu clase si la tiene) y chismes con su voz original en español y el texto subiendo al ritmo de la voz; lo ya oído se guarda en el personaje
+- ❌ Parte 2: misiones del Acto I (Guarida del Mal, Cementerio, Piedras de Cairn y Tristram, Torre Olvidada, Herramientas del Oficio, Catacumbas) con sus diálogos de misión, registro de misiones, Deckard Caín en el campamento, mercenaria de Kashya y cinemática del final del Acto I
+
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo

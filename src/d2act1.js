@@ -476,6 +476,7 @@ export class Act1 {
 
     // --------------------------------------------------------------- dibujo
     drawGround(ctx) {
+        if (this.game.story) return this.game.story.drawGround(ctx);
         const cam = this.game.camera;
         const K = this.game.pixelScale || 1;
         const t = this.tiles;
@@ -503,7 +504,7 @@ export class Act1 {
 
     /** Árboles como actores (se ordenan por profundidad con los monstruos). */
     actors() {
-        if (!this.tiles?.treesReady || !GFX.get().trees) return [];
+        if (this.game.story || !this.tiles?.treesReady || !GFX.get().trees) return [];
         const z = this.zones[Math.max(0, this.zoneIdx)];
         // 0.79.1: solo los árboles que se ven (antes se dibujaban todos en cada fotograma)
         const cam = this.game.camera;
@@ -864,6 +865,7 @@ export class Act1 {
         const g = this.game;
         const T = g.gameTime;
         this._status(dt);
+        if (g.story) return; // 0.85: en el modo Historia los monstruos los pone el mapa de cada misión
         // 0.83: entre actos no aparece nada hasta que el siguiente está cargado
         if (this.transition > 0) {
             this.transition -= dt;

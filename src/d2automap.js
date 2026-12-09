@@ -51,6 +51,37 @@ export function drawAutomap(ctx, game, viewW, viewH) {
     ctx.strokeStyle = '#7a6a48';
     ctx.lineWidth = 2;
     ctx.strokeRect(x0 - 1, y0 - 1, w + 2, h + 2);
+    // 0.85: modo Historia: el mapa real (edificios, empalizada, caminos) alrededor del héroe, con los PNJ
+    const st = game.story;
+    if (st?.mini) {
+        const mk = 1 / (st.k * 8); // píxeles del minimapa por unidad de mundo
+        const view = 3200; // ancho de mundo que se ve en la esquina
+        const sw = view * mk;
+        const sh = (view * h) / w * mk;
+        const cx = game.player.x * mk;
+        const cy = game.player.y * mk;
+        ctx.drawImage(st.mini, cx - sw / 2, cy - sh / 2, sw, sh, x0, y0, w, h);
+        const s = w / view;
+        for (const n of st.npcs) {
+            if (!n.name || n.def.guard) continue;
+            const nx = x0 + w / 2 + (n.x - game.player.x) * s;
+            const ny = y0 + h / 2 + (n.y - game.player.y) * s;
+            if (nx < x0 || ny < y0 || nx > x0 + w || ny > y0 + h) continue;
+            ctx.fillStyle = '#e0c060';
+            ctx.fillRect(nx - 2, ny - 2, 4, 4);
+        }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x0 + w / 2 - 4, y0 + h / 2);
+        ctx.lineTo(x0 + w / 2 + 4, y0 + h / 2);
+        ctx.moveTo(x0 + w / 2, y0 + h / 2 - 4);
+        ctx.lineTo(x0 + w / 2, y0 + h / 2 + 4);
+        ctx.stroke();
+        ctx.restore();
+        return;
+    }
     // lo que ve la cámara
     const cam = game.camera;
     if (cam) {
