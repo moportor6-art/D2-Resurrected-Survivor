@@ -1,3 +1,5 @@
-0.97.5 completa: el mundo de cada acto se recorre de seguido.
-El pueblo y los campos están cosidos por sus pasos: al otro lado del borde ya se ve el área siguiente y se cruza andando, sin corte ni pantalla negra.
-Lut Gholein y Harrogath salen por el oeste, así que en los Actos II y V los campos avanzan hacia el oeste, como en D2.
+0.98: botín fiel al D2 original.
+Cada monstruo suelta según sus tablas originales de D2: un zombi no es lo mismo que un campeón, un único, la Condesa, Andariel, Mefisto o Baal.
+Calidad (mágico, raro, de conjunto, único) con la fórmula de D2 y el Hallazgo mágico; los únicos y conjuntos son los de esa base.
+Historia: tal cual D2, y la primera muerte de cada jefe de misión suelta su botín de misión.
+Survivor: la misma esencia ajustada a las hordas, solo con equipo que tu personaje puede usar.

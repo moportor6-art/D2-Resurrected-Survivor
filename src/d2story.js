@@ -1662,6 +1662,16 @@ export class StoryWorld {
         return Object.keys(AREAS).find((k) => AREAS[k] === def);
     }
 
+    /** 0.98: ¿primera muerte de este jefe en la partida? (en D2 suelta su botín de misión, mejor) */
+    firstQuestKill(id) {
+        if (!id) return false;
+        const seen = this.story.qdrops || [];
+        if (seen.includes(id)) return false;
+        const cid = currentCharId();
+        if (cid) updateChar(cid, { story: { ...this.story, qdrops: [...seen, id] } });
+        return true;
+    }
+
     /** Muertes de jefes de misión. */
     onKilled(e) {
         // El pájaro dorado: el primer único del Acto III suelta la estatuilla de jade

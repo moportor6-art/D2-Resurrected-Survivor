@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ✅ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ✅ 0.975 Modos de cámara · ✅ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ✅ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ✅ 0.975 Modos de cámara · ✅ 0.97.5 Transiciones sin pantalla negra · ✅ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -664,23 +664,18 @@ se pase de un área a otra como en D2, andando y sin corte.
   Así el mundo de cada acto se recorre de seguido, con las hordas del survivor.
 - Los calabozos (cuevas, criptas, tumbas) siguen con su entrada, como en el D2 original.
 
-## 0.98 — Botín fiel a D2 (para el grindeo)
+## 0.98 — Botín fiel a D2 (para el grindeo) ✅
 
-Drops según las tablas originales de D2 (TreasureClassEx, MonStats, ItemRatio, UniqueItems/SetItems):
-
-- Cada monstruo suelta según su clase de tesoro: un zombi normal no es lo mismo que un campeón,
-  un único, Cuervo Sangriento, la Condesa (runas), Andariel, Mefisto, Diablo o Baal.
-- Primera muerte de jefe de misión con botín mejorado (como el «quest drop» de D2).
-- Nivel del objeto = nivel del monstruo; la calidad (mágico, raro, conjunto, único) depende del
-  monstruo, la dificultad y el Hallazgo de objetos mágicos.
-- Número de objetos por muerte y probabilidad de «nada» como en D2; las runas altas y los únicos
-  de élite solo caen de quien debe y en la dificultad adecuada (Pesadilla/Infierno).
-- Se aplica en la Historia y en el Survivor (en el Survivor se ajusta la cantidad para no inundar
-  el suelo con hordas grandes).
-- **Puntos dulces de afinamiento para el grindeo:** el Survivor usa la misma esencia de las tablas de D2 (clases de tesoro,
-  calidad por nivel, Hallazgo mágico), escalada a la densidad de las hordas, para que valga la pena repetir mapas y jefes
-  (Cuervo Sangriento, la Condesa, Andariel, Mefisto, Pindleskin, Baal…) como en D2. Se ajusta probando: cuántos objetos por
-  minuto, cada cuánto un único o una runa alta, y que cada dificultad mejore el botín de forma notable.
+- Tablas originales de D2 sacadas de los MPQ: TreasureClassEx, ItemRatio, monstats y SuperUniques (tools/d2/extract_drops.py).
+- Cada monstruo tira su clase de tesoro: normal, campeón, único o jefe (Cuervo de Sangre, la Condesa, Andariel, Mefisto,
+  Diablo, Baal… con la suya), subida según el nivel del monstruo como en D2 1.10+. Clases anidadas, «nada», picks negativos
+  (los campeones y únicos siempre dejan pociones), clases automáticas por tipo y nivel, hasta 6 objetos por muerte.
+- Calidad con la fórmula de ItemRatio (base normal, excepcional o élite, de clase) y el Hallazgo mágico con rendimientos
+  decrecientes; los únicos y conjuntos son los de esa base y su nivel (un único fallido sale raro, como en D2).
+- Historia: tal cual D2; la primera muerte de cada jefe de misión suelta su botín de misión.
+- Survivor (puntos dulces para el grindeo): la misma esencia escalada a las hordas: un monstruo normal tira su tesoro el
+  15 % de las veces, los campeones el 60 %, únicos y jefes siempre; solo cae equipo que tu personaje puede usar y se
+  conservan los hechizos únicos (Antorcha, Annihilus, Fortuna de Gheed). Se ajustará probando.
 
 ## 0.99 — Historia fiel al D2 original
 

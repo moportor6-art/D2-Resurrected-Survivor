@@ -346,6 +346,18 @@ export function generateItem(opts = {}) {
         rarity = 'unique';
         opts = { ...opts, _uniq: D2DB.uniques.find((x) => x.id === opts.d2unique) };
     }
+    // 0.98: base concreta (botín de D2): el único o el conjunto ha de ser de esa base y de su nivel; si no hay, como D2:
+    // un único fallido sale raro y un conjunto fallido, mágico
+    if (opts.code && !opts._uniq && rarity === 'unique') {
+        const pool = D2DB.uniques.filter((u) => u.c === opts.code && (u.q || 1) <= ilvl && !UNIQUE_CHARMS.includes(u.id));
+        if (pool.length) opts = { ...opts, _uniq: pickWeighted(pool, (x) => Math.max(1, x.rar || 1), rng) };
+        else rarity = 'rare';
+    }
+    if (opts.code && !opts._piece && rarity === 'set') {
+        const pool = D2DB.setitems.filter((u) => u.c === opts.code && (u.q || 1) <= ilvl);
+        if (pool.length) opts = { ...opts, _piece: pool[Math.floor(rng() * pool.length)] };
+        else rarity = 'magic';
+    }
     if (rarity === 'unique') {
         const pool = opts._uniq ? [opts._uniq] : uniquePool(ilvl, allowBase, opts.slot);
         if (pool.length) {
@@ -377,9 +389,10 @@ export function generateItem(opts = {}) {
         rarity = 'rare';
     }
 
-    const slot = opts.slot || pickWeighted(Object.keys(SLOT_WEIGHTS), (k) => SLOT_WEIGHTS[k], rng);
+    const forced = opts.code ? baseByCode(opts.code) : null;
+    const slot = forced?.slot || opts.slot || pickWeighted(Object.keys(SLOT_WEIGHTS), (k) => SLOT_WEIGHTS[k], rng);
     // botín de tu personaje: solo bases que puede usar (0.6)
-    const base = pickBase(slot, ilvl, rng, opts.allow) || pickBase(slot, ilvl, rng);
+    const base = forced || pickBase(slot, ilvl, rng, opts.allow) || pickBase(slot, ilvl, rng);
     if (slot === 'charm' && (rarity === 'normal' || rarity === 'rare')) rarity = 'magic';
     if (slot === 'jewel' && rarity === 'normal') rarity = 'magic';
     const item = baseItem(slot, base, rarity, ilvl);
@@ -443,6 +456,44 @@ export function generateUniqueCharm(ilvl, rng = Math.random, classId = null, id 
     // la Antorcha da +3 a las habilidades de una clase: aquí, de la tuya
     it.props = (it.props || []).map((p) => (p[0] === 'randclassskill' ? [CLS_CODE[baseClass(classId)] || 'ama', '', 3] : p));
     return it;
+}
+
+const D2_POTION = { hp1: 'hp1', hp2: 'hp2', hp3: 'hp3', hp4: 'hp4', hp5: 'hp5', mp1: 'mp1', mp2: 'mp2', mp3: 'mp3', mp4: 'mp4', mp5: 'mp5', rvs: 'rv1', rvl: 'rv2', yps: 'an1', wms: 'th1' };
+
+/**
+ * 0.98: convierte lo que salió de las clases de tesoro de D2 (d2drop.js) en objetos del juego.
+ * Lo que aquí no existe (llaves, flechas, pergaminos, orejas, pociones de gas) no cae.
+ */
+export function d2DropItems(list, { ilvl, gf = 0, classId = null, rng = Math.random, allow = null }) {
+    const out = [];
+    for (const d of list) {
+        if (d.gold) {
+            const amount = Math.round((3 + ilvl * 1.6) * (0.6 + rng() * 0.8) * (1 + gf) * (d.gold / 256));
+            out.push({ kind: 'gold', amount: Math.max(1, amount) });
+            continue;
+        }
+        const c = d.code;
+        if (D2_POTION[c]) {
+            if (POTIONS[D2_POTION[c]]) out.push(generatePotion(ilvl, rng, D2_POTION[c]));
+            continue;
+        }
+        const rm = /^r(\d\d)$/.exec(c);
+        if (rm) {
+            const idx = Number(rm[1]) - 1;
+            if (RUNES[idx]) out.push({ uid: newUid(), kind: 'rune', idx, name: RUNES[idx].name, rarity: 'rune' });
+            continue;
+        }
+        const gem = GEM_BY_CODE.get(c);
+        if (gem) {
+            out.push({ uid: newUid(), kind: 'gem', code: gem.c, name: gem.n, gem: gem.k, grade: gem.g, rarity: 'gem' });
+            continue;
+        }
+        const base = baseByCode(c);
+        if (!base) continue;
+        if (allow && !allow(base, base.slot)) continue; // Survivor: solo lo que tu personaje puede usar
+        out.push(generateItem({ ilvl, code: c, rarity: d.q || 'normal', classId, rng }));
+    }
+    return out;
 }
 
 export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, elite = false, classId = null, rng = Math.random, allow = null }) {

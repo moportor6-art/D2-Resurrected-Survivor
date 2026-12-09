@@ -30,7 +30,7 @@ import { villainOf } from './d2villains.js';
 import { CLASS_TOKENS, Corpse, drawShadow, preloadAll, resetTintBudget, setExtraPreload, setSpriteSet, swapSpriteSet } from './d2sprites.js';
 import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
 import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
-import { monsterHits, monsterLevel, ACT_TIME } from './d2rules.js';
+import { monsterHits, monsterLevel, ACT_TIME, MLVL } from './d2rules.js';
 import { baseOf, loadItemAtlas, lootFilter } from './d2items.js';
 
 // Juego de sprites según la calidad elegida (originales de D2 o mejorados con IA)
@@ -58,7 +58,10 @@ import { SkillMissile, drawCharges, loadTree, skillInfo, tickAura, treeFor } fro
 import { SKILL_DB } from './d2skilldb.js';
 import { D2TreeUI } from './d2tree.js';
 import { CLASSES, RPG } from './rpg-data.js';
-import { rollDrops } from './rpg-items.js';
+import { d2DropItems, generateUniqueCharm, rollDrops } from './rpg-items.js';
+import { dropsReady, loadDrops, monKey, rollTC } from './d2drop.js';
+/** 0.98: Survivor: probabilidad de que un monstruo tire su clase de tesoro de D2 (las hordas son enormes). */
+const SURV_TC = { normal: 0.15, champion: 0.6, unique: 1 };
 import { LootDrop, RpgState, loadClassPref, renderLootLabels } from './rpg.js';
 import { loadFlippy, loadLootPrefs, saveLootPrefs } from './d2loot.js';
 import { RpgUI } from './rpg-ui.js';
@@ -1062,6 +1065,7 @@ export class Game {
             }
             setExtraPreload([...fx]);
             preloadAll(cid);
+            loadDrops(); // 0.98: tablas de botín de D2
         }
         // 0.8: continuar la partida guardada del personaje elegido («Guardar y salir»)
         this.charId = this.rpg ? currentCharId() : null;
@@ -2004,7 +2008,7 @@ export class Game {
         if (m.lifeOnKill) this.player.heal(m.lifeOnKill);
         if (m.manaOnKill && this.player.maxMana > 0) this.player.mana = Math.min(this.player.maxMana, this.player.mana + m.manaOnKill);
         itemProc(this, 'kill', e);
-        const drops = rollDrops({
+        const drops = this._d2Drops(e) || rollDrops({
             ilvl: Math.max(this.rpgIlvl(), monsterLevel(e, this.gameTime)), // 0.83: como D2, el nivel del monstruo manda
             mf: this.rpg.mods.magicFind || 0,
             gf: this.rpg.mods.goldFind || 0,
@@ -2018,6 +2022,40 @@ export class Game {
             if (this.lootDrops.length >= 120) this.lootDrops.shift();
             this.lootDrops.push(new LootDrop(e.x, e.y, payload, { scatter: e.boss ? 80 : 26 }));
         }
+    }
+
+    /**
+     * 0.98: botín de D2 (clases de tesoro originales). Historia: como D2 (la primera muerte de un jefe de misión usa su
+     * botín de misión). Survivor: la misma esencia escalada a las hordas: los monstruos normales tiran su tesoro una de
+     * cada SURV_TC veces (campeones y únicos más, jefes siempre) y solo cae equipo que tu personaje puede usar.
+     */
+    _d2Drops(e) {
+        if (!dropsReady()) return null;
+        const story = !!this.world;
+        const elite = e._elite && e._elite !== 'minion' ? e._elite : null;
+        const boss = !!e.boss;
+        if (!story) {
+            const p = boss ? 1 : elite === 'unique' ? SURV_TC.unique : elite === 'champion' ? SURV_TC.champion : SURV_TC.normal;
+            if (Math.random() >= p) return [];
+        }
+        const mlvl = monsterLevel(e, this.gameTime);
+        const mf = this.rpg.mods.magicFind || 0;
+        const list = rollTC({
+            key: monKey(e),
+            base: e._boss?.base,
+            elite,
+            boss,
+            quest: story && boss && this.world.firstQuestKill?.(e._boss?.id),
+            diff: MLVL.diff || 0,
+            mlvl,
+            mf: Math.round(mf * 100) // magicFind va en fracción (0.5 = 50 %)
+        });
+        if (!list) return null;
+        const out = d2DropItems(list, { ilvl: mlvl, gf: this.rpg.mods.goldFind || 0, classId: this.rpg.classId, allow: story ? null : lootFilter(this.rpg) });
+        // Survivor: los hechizos únicos de siempre (Antorcha, Annihilus, Fortuna de Gheed), muy raros (en D2 son de eventos)
+        const uc = story ? 0 : (boss ? 0.02 : elite ? 0.004 : 0) * (1 + Math.min(2, mf) * 0.25);
+        if (uc && Math.random() < uc) out.push(generateUniqueCharm(mlvl, Math.random, this.rpg.classId));
+        return out;
     }
 
     /** Objeto cuya etiqueta está bajo el punto (coordenadas del lienzo). */
