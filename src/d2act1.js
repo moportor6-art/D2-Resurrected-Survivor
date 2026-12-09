@@ -17,6 +17,8 @@ import { monsterHits, playerRes, MLVL, DIFFS } from './d2rules.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
 import { ZONE_MUSIC, BOSS_MUSIC } from './d2music.js';
 import { ACTS, ACT_MONSTERS, ACT_SPRITES, SPRITE_TINT, EXTRA_BOSSES } from './d2acts.js';
+import { unlockForAct } from './d2unlocks.js';
+import { CLASSES } from './rpg-data.js';
 
 // ------------------------------------------------------------------ sprites
 Object.assign(ENEMY_SPRITES, {
@@ -951,6 +953,9 @@ export class Act1 {
     _nextAct() {
         const g = this.game;
         const old = actTokens(this.actData);
+        // 0.93: completar un mapa del Survivor desbloquea una clase nueva para crear personajes
+        const cls = unlockForAct(g.save, this.act);
+        if (cls) setTimeout(() => g.hud?.showBanner('NUEVO PERSONAJE DESBLOQUEADO: ' + (CLASSES[cls]?.name || cls).toUpperCase(), '#ffd060', 4), 4500);
         if (this.act === ACT_LIST.length - 1) {
             this.act = 0;
             this.diff++;

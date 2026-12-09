@@ -1,7 +1,3 @@
-0.93: la Historia con la dificultad del D2 original (el Survivor no cambia).
-Monstruos con sus valores de D2 según el nivel de cada área y la dificultad: vida, daño, defensa, índice de ataque y experiencia.
-Jefes con sus valores reales (Andariel, Duriel, Mefisto, Radament, el Invocador…).
-Tu héroe tiene la vida de D2 tal cual (sin el ×2 del Survivor) y la tabla de experiencia original.
-Los campos tienen menos hordas, pero más peligrosas.
-Al morir pierdes el 10 % del oro y, en Pesadilla e Infierno, experiencia del nivel.
-Se mantienen todas las automatizaciones: auto ataque, varias habilidades, pociones, botín y equipo automáticos y la guía.
+Roster bloqueado: al empezar solo puedes crear Bárbaro y Hechicera. Cada mapa (acto) del Survivor que completas desbloquea una clase: Amazona (Acto I), Nigromante (II), Paladín (III), Druida (IV) y Asesina (V). Los personajes que ya tenías se siguen pudiendo jugar.
+Al minimizar el juego en Android (o cambiar de app) la música y las voces se paran, también en los menús, y vuelven al regresar.
+Textos más grandes y legibles: botones del menú con letra más grande y oscura, selector de personajes, nombres de los PNJ, seguimiento de misiones y rótulos de la Historia.

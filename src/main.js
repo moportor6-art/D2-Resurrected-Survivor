@@ -1489,6 +1489,17 @@ export class Game {
 
     _onVisibilityChange() {
         if (typeof document === 'undefined') return;
+        // 0.93: al minimizar (Android) o cambiar de pestaña se calla la música (también en los menús) y las voces
+        if (document.hidden) {
+            if (this.music && !this.music.paused) {
+                this._musicHidden = true;
+                this.music.pause();
+            }
+            this.talk?.audio?.pause();
+        } else if (this._musicHidden) {
+            this._musicHidden = false;
+            this.music?.resume();
+        }
         if (document.hidden) {
             if (this.state === GameState.PLAYING) {
                 this._hiddenPaused = true;

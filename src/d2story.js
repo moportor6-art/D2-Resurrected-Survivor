@@ -246,7 +246,7 @@ export class StoryMap {
         for (const n of this.npcs) {
             if (!n.name || n.def.guard) continue;
             if (pl && Math.hypot(pl.x - n.x, pl.y - n.y) > 380) continue;
-            hud.text(ctx, n.name, n.x, n.y - 120, { align: 'center', color: '#e0e0e0', scale: 0.95 });
+            hud.text(ctx, n.name, n.x, n.y - 124, { align: 'center', color: '#f0f0f0', scale: 1.15 });
         }
     }
 
@@ -1420,7 +1420,7 @@ export class StoryWorld {
                 ctx.fill();
                 ctx.restore();
             }
-            if (mk.label) hud.text(ctx, mk.label, x, y - (mk.img ? 150 : 60), { align: 'center', color: '#c7b377', scale: 0.85 });
+            if (mk.label) hud.text(ctx, mk.label, x, y - (mk.img ? 150 : 60), { align: 'center', color: '#e0c060', scale: 1.05 });
         }
         this.guide?.render(ctx);
         for (const o of this.objs) {
@@ -1428,7 +1428,7 @@ export class StoryWorld {
             // encima del objeto (el árbol de Inifuss es mucho más alto que una piedra)
             const f = o.anim.sprite?.data.anims[o.anim.mode]?.frames[0]?.[0];
             const top = f ? -f[6] * D2_PX : 140;
-            hud.text(ctx, o.label, o.x, o.y - top - 16, { align: 'center', color: o.to ? '#ff9050' : '#c7b377', scale: 0.85 });
+            hud.text(ctx, o.label, o.x, o.y - top - 16, { align: 'center', color: o.to ? '#ff9050' : '#e0c060', scale: 1.05 });
         }
     }
 
@@ -1446,11 +1446,11 @@ export class StoryWorld {
             if (n === '1' && s === 'den' && this.area === 'den') txt = 'Monstruos restantes: ' + this.left;
             if (n === '14' && s === 'parts') txt = Object.keys(KHALIM).map((k) => (this.parts[k] ? '✓ ' : '· ') + KHALIM[k].toLowerCase().replace(' de khalim', '')).join('   ');
             if (n === '8' && s === 'parts') txt = Object.keys(PARTS).map((k) => (this.parts[k] ? '✓ ' : '· ') + PARTS[k].toLowerCase()).join('   ');
-            rows.push({ q: n, x0: 0, x1: 360, y0: y - 16, y1: y + 26 });
-            hud.text(ctx, (gq === n && this.guide.on ? '» ' : '') + QUESTS[n].name, 18, y, { color: gq === n ? '#ffe08a' : '#c7b377', scale: 0.8 });
-            hud.text(ctx, txt.length > 70 ? txt.slice(0, 68) + '…' : txt, 18, y + 18, { color: '#e0e0e0', scale: 0.62 });
-            y += 44;
-            if (y > 340) break;
+            rows.push({ q: n, x0: 0, x1: 420, y0: y - 16, y1: y + 36 });
+            hud.text(ctx, (gq === n && this.guide.on ? '» ' : '') + QUESTS[n].name, 18, y, { color: gq === n ? '#ffe08a' : '#c7b377', scale: 1 });
+            hud.text(ctx, txt.length > 60 ? txt.slice(0, 58) + '…' : txt, 18, y + 22, { color: '#f0f0f0', scale: 0.8 });
+            y += 54;
+            if (y > 360) break;
         }
     }
 

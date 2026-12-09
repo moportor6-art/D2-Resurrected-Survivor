@@ -17,6 +17,7 @@ import { NAME_MAX, createChar, currentCharId, deleteChar, loadChars, nameError, 
 import { confirmD2, safeTap } from './d2confirm.js';
 import { CINEMATICS, playCinematics } from './d2cine.js';
 import { DIFFS } from './d2rules.js';
+import { ACT_NAMES, isUnlocked, unlockAct } from './d2unlocks.js';
 
 const DIR = './assets/d2/front/';
 const W = 800;
@@ -543,6 +544,12 @@ export class D2Front {
     // ---------------------------------------------------------- crear: clases
     _pickClass(cls) {
         if (cls === this.cls) return;
+        // 0.93: roster bloqueado: cada mapa del Survivor completado desbloquea una clase
+        if (!isUnlocked(this.game.save, cls)) {
+            this.lockMsg = { cls, t: 2.5 };
+            this.game.sfx?.play?.('cantdo', 0.4);
+            return;
+        }
         const prev = this.cls;
         if (prev) this.st[prev] = { a: 'bw', t: 0, once: true, next: 'nu1' };
         this.cls = cls;
@@ -626,6 +633,7 @@ export class D2Front {
     }
 
     _tick(dt) {
+        if (this.lockMsg) this.lockMsg.t -= dt;
         for (const [cls, s] of Object.entries(this.st)) {
             s.t += dt;
             if (s.once && s.t * FPS >= frameCount(`${cls}_${s.a}`)) this.st[cls] = { a: s.next, t: 0 };
@@ -670,13 +678,18 @@ export class D2Front {
         if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h);
         ctx.filter = 'none';
         const lines = b.kind === 'tall' ? this._wrap(b.label, 16) : [b.label];
-        const sc = b.kind === 'cancel' ? 0.34 : 0.5;
-        const lh = 17;
+        // 0.93: letra más grande y legible en móvil (se encoge solo si no cabe en el botón)
+        const want = b.kind === 'cancel' ? 0.46 : 0.66;
+        const hud = this.game.hud;
+        const sc = Math.min(want, ...lines.map((ln) => (b.w - 26) / Math.max(1, hud?.textWidth?.(ln, 'font30', 1) || 1)));
+        const lh = 22 * (sc / 0.66);
         const y0 = b.y + b.h / 2 - (lines.length * lh) / 2 + (down ? 2 : 0) - 1;
         ctx.globalAlpha = b.enabled ? 1 : 0.45;
-        lines.forEach((ln, i) =>
-            this._txt(ln, b.x + b.w / 2 + (down ? -1 : 0), y0 + i * lh, { align: 'center', font: 'font30', scale: sc, color: hov ? '#4a1200' : '#050505', shadow: false })
-        );
+        // dos pasadas desplazadas: trazo más grueso y oscuro, legible en pantallas pequeñas
+        for (const dx of [0, 0.8])
+            lines.forEach((ln, i) =>
+                this._txt(ln, b.x + b.w / 2 + dx + (down ? -1 : 0), y0 + i * lh, { align: 'center', font: 'font30', scale: sc, color: hov ? '#4a1200' : '#000000', shadow: false })
+            );
         ctx.globalAlpha = 1;
     }
 
@@ -698,7 +711,7 @@ export class D2Front {
         const per = ROWS * 2;
         const cur = list[this.sel];
         if (cur) {
-            this._txt(cur.name, 318, 26, { align: 'center', font: 'font30', scale: 0.85, color: '#c7b377' });
+            this._txt(cur.name, 318, 22, { align: 'center', font: 'font30', scale: 1.05, color: '#e0c060' });
         }
         list.slice(this.page * per, this.page * per + per).forEach((c, j) => {
             const i = this.page * per + j;
@@ -708,18 +721,23 @@ export class D2Front {
                 if (sb) ctx.drawImage(sb, x, y, 272, 93);
             }
             // la clase en miniatura (la marcada se mueve)
-            drawAnim(ctx, c.classId + '_nu1', i === this.sel ? f : 0, x + 42, y + 78, { scale: 0.38 });
-            this._txt(c.name, x + 84, y + 12, { font: 'font16', scale: 0.8, color: '#c7b377' });
-            this._txt(CLASSES[c.classId].name, x + 84, y + 38, { font: 'font16', scale: 0.68, color: '#e0e0e0' });
-            this._txt(runLabel(c), x + 84, y + 62, { font: 'font16', scale: 0.68, color: c.run ? '#4fa04f' : '#8a8070' });
+            // 0.93: textos y figura más grandes (se ajustan al ancho del recuadro)
+            drawAnim(ctx, c.classId + '_nu1', i === this.sel ? f : 0, x + 40, y + 86, { scale: 0.48 });
+            const fit = (t, s) => Math.min(s, 180 / Math.max(1, this.game.hud?.textWidth?.(t, 'font16', 1) || 1));
+            this._txt(c.name, x + 80, y + 6, { font: 'font16', scale: fit(c.name, 1.1), color: '#e0c060' });
+            this._txt(CLASSES[c.classId].name, x + 80, y + 36, { font: 'font16', scale: fit(CLASSES[c.classId].name, 0.92), color: '#f0f0f0' });
+            this._txt(runLabel(c), x + 80, y + 63, { font: 'font16', scale: fit(runLabel(c), 0.86), color: c.run ? '#5fc05f' : '#a89880' });
         });
     }
 
     _renderCreate(ctx, f) {
         const info = this.cls ? CLASSES[this.cls] : null;
         this._txt(info ? info.name.toUpperCase() : 'SELECCIONA UNA CLASE', W / 2, 18, { align: 'center', font: 'font30', scale: 0.85, color: '#c7b377' });
-        if (info?.desc) this._txt(info.desc, W / 2, 58, { align: 'center', font: 'font16', scale: 0.6, color: '#e0e0e0' });
-        else if (this.hover) this._txt(CLASSES[this.hover].name, W / 2, 58, { align: 'center', font: 'font16', scale: 0.6, color: '#e0e0e0' });
+        if (this.lockMsg?.t > 0) {
+            const n = unlockAct(this.lockMsg.cls);
+            this._txt(`${CLASSES[this.lockMsg.cls].name}: completa el Acto ${ACT_NAMES[n]} del Survivor para desbloquearla`, W / 2, 58, { align: 'center', font: 'font16', scale: 0.74, color: '#e05040' });
+        } else if (info?.desc) this._txt(info.desc, W / 2, 58, { align: 'center', font: 'font16', scale: 0.78, color: '#f0f0f0' });
+        else if (this.hover) this._txt(CLASSES[this.hover].name, W / 2, 58, { align: 'center', font: 'font16', scale: 0.78, color: '#f0f0f0' });
         // de atrás adelante; la elegida (o la que se mueve) por delante de la hoguera
         const order = Object.keys(POS).sort((a, b) => POS[a][1] - POS[b][1]);
         const front = order.filter((c) => this.st[c] && this.st[c].a !== 'nu1');
@@ -727,10 +745,10 @@ export class D2Front {
         drawAnim(ctx, 'fire', f, FIRE[0], FIRE[1]);
         for (const c of front) this._drawClass(ctx, c, f);
         if (this.cls) {
-            this._txt('Nombre del personaje', 400, 494, { align: 'center', font: 'font16', scale: 0.55, color: '#c7b377' });
+            this._txt('Nombre del personaje', 400, 490, { align: 'center', font: 'font16', scale: 0.72, color: '#e0c060' });
             const tb = ASSETS.img[ASSETS.meta.buttons.textbox?.[0]];
             if (tb) ctx.drawImage(tb, 316, 510, 169, 26);
-            if (this.nameErr) this._txt(this.nameErr, 400, 542, { align: 'center', font: 'font16', scale: 0.5, color: '#d04030' });
+            if (this.nameErr) this._txt(this.nameErr, 400, 542, { align: 'center', font: 'font16', scale: 0.66, color: '#e05040' });
         }
     }
 
@@ -739,9 +757,15 @@ export class D2Front {
         const s = this.st[cls] || { a: 'nu1', t: 0 };
         const a = s.a === 'nu1' && this.hover === cls && !this.cls ? 'nu2' : s.a;
         const fi = s.once || s.a !== 'nu1' ? Math.floor(s.t * FPS) : f;
-        if (animState.get(`${cls}_${a}`) !== 'ready') return drawAnim(ctx, `${cls}_nu1`, f, x, y); // mientras carga, quieta
-        drawAnim(ctx, `${cls}_${a}`, fi, x, y);
-        if (anim(`${cls}_${a}s`)) drawAnim(ctx, `${cls}_${a}s`, fi, x, y);
+        const locked = !isUnlocked(this.game.save, cls);
+        if (locked) ctx.filter = 'grayscale(1) brightness(0.35)'; // bloqueada: en sombra junto a la hoguera
+        if (animState.get(`${cls}_${a}`) !== 'ready') drawAnim(ctx, `${cls}_nu1`, f, x, y); // mientras carga, quieta
+        else {
+            drawAnim(ctx, `${cls}_${a}`, fi, x, y);
+            if (anim(`${cls}_${a}s`)) drawAnim(ctx, `${cls}_${a}s`, fi, x, y);
+        }
+        ctx.filter = 'none';
+        if (locked && (this.hover === cls || this.lockMsg?.cls === cls)) this._txt('BLOQUEADO', x, y + 6, { align: 'center', font: 'font16', scale: 0.8, color: '#d04030' });
     }
 }
 
