@@ -839,7 +839,7 @@ export class Enemy {
         }
         this.hp -= dmg;
         this.flashTimer = 0.08;
-        Enemy.onDamaged?.(dmg);
+        Enemy.onDamaged?.(dmg, opts);
         // Golpe Devastador: parte del golpe salpica en área (ver main.js).
         if (!Enemy.splashLock && !opts?.noSplash) Enemy.onHitSplash?.(this, dmg);
     }

@@ -1,5 +1,5 @@
-0.99.7 — Cubo Horádrico de la Historia
-- El cubo que encuentras en las Salas de la Muerte ahora es tu Cubo Horádrico (si ya lo encontraste antes, también).
-- Como en D2, el bastón horádrico y la Voluntad de Khalim se forjan en el cubo: con todas las piezas, abre el recetario y toca «Combinar» en «Misiones».
-- Recetario como en el Survivor con las recetas oficiales de D2 (cubemain.txt).
-- En la Historia, vaciar ranuras con la runa Hel gasta además un pergamino de portal, como en D2.
+0.99.8 — Durabilidad y reparar (Historia)
+- Armas y armaduras tienen la durabilidad de D2, pero 5 veces mayor y se gasta mucho más despacio: el arma al golpear y la armadura al recibir golpes.
+- Aviso cuando a una pieza le queda el 10 %; si se rompe deja de dar sus propiedades hasta repararla.
+- «Reparar todo» en la tienda de los herreros (Charsi, Fara, Hratli, Halbu, Larzuk y Asheara) y las recetas de reparar del Cubo.
+- La durabilidad se ve en el detalle del objeto. En el Survivor no hay desgaste.

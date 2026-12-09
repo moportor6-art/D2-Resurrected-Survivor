@@ -1004,7 +1004,10 @@ export class Game {
             const classId = loadClassPref();
             this.rpg = new RpgState({ classId });
             this.rpg.attach(this.player, this);
-            Enemy.onDamaged = (d) => this.rpg?.onDamageDealt(d);
+            Enemy.onDamaged = (d, o) => {
+                this.rpg?.onDamageDealt(d);
+                if ((!o?.el || o.el === 'phys') && !o?.noSplash) this.rpg?.wear('weapon'); // 0.99.8: desgaste del arma (Historia)
+            };
             Enemy.onHitSplash = (e, d) => this._devastate(e, d);
             Enemy.onLifeTap = (h) => this.player?.heal(h);
             // Esencia de la clase de D2: su ataque físico o hechizo inicial.
@@ -2505,6 +2508,7 @@ export class Game {
 
     // called by Player via takeDamage
     onPlayerHurt(_amount) {
+        this.rpg?.wear('armor'); // 0.99.8: desgaste de la armadura (Historia)
         this.audio.damage();
         this.shake(0.25);
         // iter-19: short single-pulse vibration. No-ops on platforms without

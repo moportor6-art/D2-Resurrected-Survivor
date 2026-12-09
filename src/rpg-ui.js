@@ -35,7 +35,7 @@ import {
     TXT
 } from './rpg-data.js';
 import { canSocket, describeItem, gamblePrice, itemColor, sellPrice } from './rpg-items.js';
-import { GAMBLE, SUPPLY, TOME_MAX, buyPrice } from './d2shop.js';
+import { GAMBLE, SUPPLY, TOME_MAX, VENDOR, buyPrice } from './d2shop.js';
 import { CUBE_QUESTS } from './d2story.js';
 import { loadClassPref, loadEquipPrefs, saveClassPref, saveEquipPrefs } from './rpg.js';
 import { canUseItem, hasAtlas, iconStyle, itemSize, loadItemAtlas } from './d2items.js';
@@ -433,6 +433,10 @@ export class RpgUI {
             case 'socket-cancel':
                 this.socketFrom = null;
                 return this._afterChange('');
+            case 'repair': {
+                const r = rpg.repairAll();
+                return this._afterChange(r.ok ? 'Todo reparado' : r.reason);
+            }
             case 'qcraft': {
                 const r = this.game.world?.cubeQuest?.(el.dataset.k) || { ok: false, msg: '—' };
                 return this._afterChange(r.msg);
@@ -996,6 +1000,7 @@ export class RpgUI {
         return `${vend}<div class="rpg-cols three"><section><h3>Pociones</h3>${potions}${sup}</section>
             ${gamble ? `<section><h3>Apuesta (mágico o mejor)</h3>${slots}<p class="rpg-hint">Nivel de objeto: ${ilvl}</p></section>` : ''}
             <section><h3>Herrero</h3>
+            ${this.game.world && VENDOR[this.vendor] === 'smith' ? `<button type="button" class="rpg-shop-btn" data-act="repair" ${rpg.repairCost() && rpg.gold >= rpg.repairCost() ? '' : 'disabled'}>🔨 Reparar todo <b>${rpg.repairCost()}💰</b></button>` : ''}
             <button type="button" class="rpg-shop-btn" data-act="addsocket" ${rpg.gold >= RPG.ADD_SOCKET_COST ? '' : 'disabled'}>🔩 Añadir ranura al objeto seleccionado <b>${RPG.ADD_SOCKET_COST}💰</b></button>
             <p class="rpg-hint">${sel ? `Seleccionado: ${esc(sel.name)}` : 'Selecciona un objeto Normal en el Inventario.'}</p>
             <h3>Vender</h3>

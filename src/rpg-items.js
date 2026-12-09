@@ -730,6 +730,7 @@ export function describeItem(item, ctx = {}) {
         }
     }
     const lvlOk = (ctx.level || 1) >= item.req;
+    if (item.maxDur) lines.push({ t: `Durabilidad: ${item.dur} de ${item.maxDur}${item.dur <= 0 ? ' (roto)' : ''}`, c: item.dur <= item.maxDur * 0.1 ? 'bad' : 'hint' });
     lines.push({ t: `Nivel requerido: ${item.req}`, c: lvlOk ? 'hint' : 'bad' });
     const sub =
         item.slot === 'charm'

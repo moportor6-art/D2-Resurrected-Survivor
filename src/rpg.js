@@ -47,6 +47,7 @@ import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
 import { D2DB } from './d2itemdb-data.js';
 import { d2ItemProcs } from './d2gen.js';
 import { applyProp, setPropCtx } from './d2props.js';
+import { D2DUR } from './d2dur-data.js';
 import { RECIPES, craft, findIngredients, matchRecipe, transmute } from './d2cube.js';
 import { gearLook } from './d2hero.js';
 import { SKILL_DB } from './d2skilldb.js';
@@ -168,6 +169,16 @@ function storage() {
 }
 
 const ITEM_KINDS = new Set(['gear', 'rune', 'potion', 'gem']);
+/** 0.99.8: durabilidad: la de D2 ×5, y se gasta 1 de cada 120 golpes dados (arma) o 1 de cada 25 recibidos (armadura). */
+export const DUR_MULT = 5;
+const DUR_WEAPON = 1 / 120;
+const DUR_ARMOR = 1 / 25;
+export function ensureDur(it) {
+    if (it?.kind !== 'gear' || it.maxDur !== undefined) return;
+    it.maxDur = (D2DUR[it.code] || 0) * DUR_MULT;
+    if (it.maxDur) it.dur = it.maxDur;
+}
+
 export function sanitizeItem(it) {
     if (!it || typeof it !== 'object' || !ITEM_KINDS.has(it.kind)) return null;
     if (typeof it.name !== 'string' || !RARITY[it.rarity]) return null;
@@ -455,7 +466,46 @@ export class RpgState {
     // --- derived stats ------------------------------------------------------
     /** Un objeto equipado funciona si tienes su nivel y es para tu personaje. */
     isActive(it) {
-        return !!it && this.level >= (it.req || 1) && canUseItem(this, it);
+        return !!it && this.level >= (it.req || 1) && canUseItem(this, it) && !(it.maxDur && it.dur <= 0); // roto: no da nada
+    }
+
+    /**
+     * 0.99.8: durabilidad de D2 en la Historia, pero mucho más larga (×DUR_MULT y menos probable):
+     * el arma se gasta al golpear y la armadura al recibir golpes; rota no da nada hasta repararla.
+     */
+    wear(kind) {
+        if (!this.game?.world) return;
+        if (Math.random() >= (kind === 'weapon' ? DUR_WEAPON : DUR_ARMOR)) return;
+        const slots = kind === 'weapon' ? ['weapon'] : ['armor', 'helm', 'shield', 'gloves', 'boots', 'belt'];
+        const list = slots.map((s) => this.equip[s]).filter((it) => (ensureDur(it), it?.maxDur && it.dur > 0));
+        if (!list.length) return;
+        const it = list[Math.floor(Math.random() * list.length)];
+        it.dur--;
+        const hud = this.game.hud;
+        if (it.dur <= 0) {
+            hud?.showBanner('SE HA ROTO: ' + it.name.toUpperCase() + ' - REPÁRALO CON UN HERRERO', '#c03020', 3.5);
+            this.recompute();
+        } else if (it.dur === Math.ceil(it.maxDur * 0.1)) hud?.showBanner(it.name.toUpperCase() + ' ESTÁ A PUNTO DE ROMPERSE', '#e0a040', 3);
+    }
+    /** Precio de reparar todo (equipo, mochila y alijo no; como D2: lo que llevas). */
+    repairCost() {
+        let c = 0;
+        for (const it of [...Object.values(this.equip), ...this.bag]) {
+            if (it?.kind !== 'gear') continue;
+            ensureDur(it);
+            if (!it.maxDur || it.dur >= it.maxDur) continue;
+            c += Math.ceil(((it.maxDur - it.dur) / it.maxDur) * Math.max(20, sellPrice(it)));
+        }
+        return c ? this.priceOf(c) : 0;
+    }
+    repairAll() {
+        const c = this.repairCost();
+        if (!c) return { ok: false, reason: 'No hay nada que reparar' };
+        if (this.gold < c) return { ok: false, reason: 'Oro insuficiente' };
+        this.gold -= c;
+        for (const it of [...Object.values(this.equip), ...this.bag]) if (it?.maxDur) it.dur = it.maxDur;
+        this.recompute();
+        return { ok: true };
     }
 
     _rememberEquip() {

@@ -154,6 +154,7 @@ export function craft(rec, pick, ctx = {}) {
             return { ok: true, msg: `${it.name}: ahora es ${nb.name}`, out: [it], keep: it };
         }
         if (flags.has('rch') || rec.out.includes('rch')) {
+            if (it.maxDur) it.dur = it.maxDur; // 0.99.8: la receta de D2 también repara
             if (it.charges) for (const k in it.charges) delete it.charges[k];
             delete it.charges;
             return { ok: true, msg: `${it.name}: cargas recargadas`, out: [it], keep: it };
@@ -285,7 +286,7 @@ export function recipeText(rec) {
     if (o.includes('uns')) out = 'vacía las ranuras';
     else if (o.includes('exc')) out = 'pasa a excepcional';
     else if (o.includes('eli')) out = 'pasa a élite';
-    else if (o.includes('rch')) out = 'recarga sus cargas';
+    else if (o.includes('rch')) out = 'lo repara y recarga sus cargas';
     else if (tok === 'useitem') out = o.includes('sock=1') ? '+1 ranura' : 'le añade ranuras';
     else if (o.includes('crf')) out = `objeto artesanal ${CRAFT[rec.in.find((x) => CRAFT[x])] ? 'de ' + CRAFT[rec.in.find((x) => CRAFT[x])] : ''} (mismo tipo)`;
     else if (tok === 'usetype') out = `nuevo objeto ${o.includes('rar') ? 'raro' : 'mágico'} del mismo tipo${rec.mods.some((m) => m[0] === 'sock') ? ' con ranuras' : ''}`;

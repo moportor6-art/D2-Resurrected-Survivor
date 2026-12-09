@@ -691,6 +691,8 @@ son los pergaminos de identificación (los objetos ya salen identificados); en s
   inventario que se renueva al volver al pueblo; Gheed, Elzix, Alkor, Jamella y Anya para apostar.
 - ✅ (0.99.4) Charsi imbuye la pieza normal que elijas (recompensa del Malaise) y Larzuk abre huecos en la pieza que elijas
   (recompensa del Asedio: normal, los de su base; mágica 1–2; rara, única o de conjunto 1), desde su tienda.
+- ✅ (0.99.8) **Durabilidad y reparar** (Historia): la de D2 ×5 y se gasta mucho menos (arma al golpear, armadura al recibir
+  golpes); aviso al 10 %; roto no da nada; «Reparar todo» en los herreros y las recetas de reparar del Cubo.
 - **Herrero como el original, con mejoras:** reparar (una pieza o todo), y las del juego (mejoras, huecos, recetas);
   Charsi imbuye (recompensa del Malaise) y Larzuk abre huecos al elegir la pieza.
 - ✅ (0.99.5) **Mercenarios por acto:** Kashya (pícara: flecha de fuego o de frío, tras su misión), Greiz (guardia del
