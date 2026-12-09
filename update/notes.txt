@@ -1,5 +1,3 @@
-0.975: modos de cámara.
-Zoom cerca, normal o lejos (Opciones → Cámara, tecla Z o pellizco con dos dedos en móvil).
-Vista adelantada o centrada, seguimiento suave o rígido y temblor normal, reducido o sin temblor.
-Automapa grande superpuesto como el Tab de D2: tecla Tab o toca el minimapa.
-Se guarda aparte para la Historia y el Survivor.
+0.97.5 (paso 1): transiciones sin pantalla negra en la Historia.
+El área a la que vas se precarga al acercarte a su salida: cuevas, puertas, bordes del pueblo y de los campos.
+Al cruzar se entra al instante; si aún no estaba lista, se sigue viendo la actual (sin negro) hasta que lo está.

@@ -641,8 +641,8 @@ lugar (Andariel, Duriel, Mefisto, Diablo, Baal) y hay que vencerlo para pasar al
 Hoy, al salir del campamento o de Lut Gholein, la pantalla se queda en negro mientras carga el área siguiente. Objetivo: que
 se pase de un área a otra como en D2, andando y sin corte.
 
-- Paso 1 (sencillo): precargar el área vecina mientras te acercas al borde y cambiar de área sin fundido a negro; el héroe
-  sigue andando en la misma dirección.
+- ✅ Paso 1 (0.97.5.1): el área a la que vas se precarga al acercarte a su salida (cueva, puerta, borde del pueblo o del
+  campo) y se entra sin fundido a negro; si aún no estaba lista, se sigue viendo la actual hasta que lo está.
 - Paso 2 (como D2, elegido): los campos abiertos como mapas reales de exterior (losetas y planos DS1 del Páramo de Sangre, Campo Frío…,
   como el pueblo), cosidos por sus bordes al pueblo y entre sí, que se van cargando por trozos alrededor del héroe.
   Así el mundo de cada acto se recorre de seguido, con las hordas del survivor.

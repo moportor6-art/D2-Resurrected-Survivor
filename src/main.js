@@ -1559,8 +1559,8 @@ export class Game {
         // are fresh by the time update() reads `getMoveVector`. Safe no-op
         // when no pad is attached.
         this.input.pollGamepad?.();
-        if (this.state === GameState.PLAYING) {
-            this.update(dt);
+        if (this.state === GameState.PLAYING && !this._areaLoading) {
+            this.update(dt); // 0.97.5: quieto mientras se prepara el área siguiente (se sigue viendo la actual)
         }
         // iter-20: pass the canvas viewport so EffectLayer can recycle
         // off-screen emoji rain drops without reaching back into the DOM.
@@ -2497,6 +2497,7 @@ export class Game {
 
     // --- Rendering --------------------------------------------------------
     render(_dt) {
+        if (this._holdFrame) return; // 0.97.5: se queda el último fotograma mientras llega el suelo del área nueva
         const ctx = this.ctx;
         const k = this.pixelScale || 1;
         ctx.setTransform(k, 0, 0, k, 0, 0);

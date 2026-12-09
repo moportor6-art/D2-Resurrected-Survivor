@@ -113,6 +113,37 @@ export class StoryMap {
 
     /** Carga el mapa y coloca al héroe. Devuelve una promesa. */
     async load() {
+        await this.prepare();
+        this.activate();
+    }
+
+    /** 0.97.5: descarga y prepara el mapa sin tocar la partida (se puede precargar mientras te acercas a la salida). */
+    prepare() {
+        return (this._prep ||= this._prepare());
+    }
+
+    /** 0.97.5: lo pone en juego (tamaño de la arena y héroe); síncrono, sin fotogramas vacíos. */
+    activate() {
+        CONFIG.ARENA_WIDTH = this.meta.w * this.k;
+        CONFIG.ARENA_HEIGHT = this.meta.h * this.k;
+        this.ready = true;
+        this.placePlayer();
+    }
+
+    /** 0.97.5: carga los trozos de suelo que se ven desde la cámara (para no enseñar huecos negros al llegar). */
+    warm() {
+        const [x0, y0, x1, y1] = this._view();
+        const jobs = [];
+        for (const c of this.meta.chunks) {
+            if (c.x > x1 || c.y > y1 || c.x + c.w < x0 || c.y + c.h < y0 || this.chunks.has(c.file)) continue;
+            const pr = loadBitmap(BASE + c.file).then((b) => this.chunks.set(c.file, b));
+            this.chunks.set(c.file, null);
+            jobs.push(pr);
+        }
+        return Promise.allSettled(jobs);
+    }
+
+    async _prepare() {
         const meta = await fetch(BASE + this.name + '.json').then((r) => r.json());
         this.meta = meta;
         this.coll = meta.coll.rows.map((r) => Uint8Array.from(r, (c) => (c === '1' ? 1 : 0)));
@@ -121,8 +152,6 @@ export class StoryMap {
         const k = this.k;
         // piezas en coordenadas de mundo; `y` = base de la celda (orden en profundidad con los actores)
         this.pieces = meta.pieces.map((p) => ({ piece: true, s: p.s, sx: p.sx, sy: p.sy, w: p.w, h: p.h, dx: p.x * k, dy: p.y * k, dw: p.w * k, dh: p.h * k, x: (p.x + p.w / 2) * k, y: p.base * k, a: 1 }));
-        CONFIG.ARENA_WIDTH = meta.w * this.k;
-        CONFIG.ARENA_HEIGHT = meta.h * this.k;
         // PNJ en sus puestos del DS1
         const toks = new Set();
         for (const o of meta.objects) {
@@ -172,8 +201,6 @@ export class StoryMap {
             toks.add('HR');
         }
         await Promise.allSettled([...toks].map((t) => loadSprite('monsters', t)));
-        this.ready = true;
-        this.placePlayer();
     }
 
     _free(x, y) {
@@ -285,6 +312,11 @@ export class StoryMap {
     dispose() {
         CONFIG.ARENA_WIDTH = ARENA0.w;
         CONFIG.ARENA_HEIGHT = ARENA0.h;
+        this.release();
+    }
+
+    /** Libera las imágenes (un mapa precargado que al final no se usó). */
+    release() {
         for (const b of this.chunks.values()) b?.close?.();
         for (const b of this.sheets) b?.close?.();
     }
@@ -940,6 +972,18 @@ export class StoryWorld {
         if (this.busy) return;
         this.busy = true;
         const prev = this.area;
+        // 0.97.5: el área nueva se prepara con la vieja aún en pantalla (antes: fundido a negro mientras cargaba)
+        let next = null;
+        if (AREAS[area]?.kind === 'map') {
+            next = this._mapFor(area);
+            g._areaLoading = true; // todo quieto mientras carga
+            try {
+                await next.prepare();
+            } finally {
+                g._areaLoading = false;
+            }
+        }
+        this._dropPrefetch(next);
         g.talk?.closeSpeech?.();
         this.map?.dispose();
         this.map = null;
@@ -955,11 +999,10 @@ export class StoryWorld {
         const p = g.player;
         const st = (this.state[area] = this.state[area] || {});
         if (def.kind === 'map') {
-            st.variant = st.variant || def.maps[Math.floor(Math.random() * def.maps.length)];
             this._syncAct(def.act);
-            const m = new StoryMap(g, st.variant, { act: def.act, cain: def.town && this.qIs(4, 'cleared'), anya: def.town && this.qIs(27, 'cleared') });
+            const m = next;
             g._restoredPos = !def.town || !!from;
-            await m.load();
+            m.activate();
             this.map = m;
             if (def.town) {
                 // trampillas del pueblo (Cloacas de Lut Gholein)
@@ -1012,6 +1055,12 @@ export class StoryWorld {
         g.hud?.showBanner(def.name, '#c8b890', 2.4);
         if (this.portalBtn) this.portalBtn.style.display = def.town ? 'none' : '';
         g._updateCamera?.();
+        // 0.97.5: se mantiene el último fotograma (sin negro) hasta tener el suelo que se ve al llegar
+        if (this.map) {
+            g._holdFrame = true;
+            await Promise.race([this.map.warm(), new Promise((r) => setTimeout(r, 2500))]);
+            g._holdFrame = false;
+        }
         // al entrar: misiones que se activan solas
         if (area === 'den') this.quest(1, 'den');
         if (area === 'catacombs' && !this.qstate[6]) this.quest(6, 'active');
@@ -1030,6 +1079,30 @@ export class StoryWorld {
         }
         void prev;
         this.busy = false;
+    }
+
+    /** 0.97.5: el mapa de un área (el precargado si ya está). */
+    _mapFor(area) {
+        const def = AREAS[area];
+        const st = (this.state[area] = this.state[area] || {});
+        st.variant = st.variant || def.maps[Math.floor(Math.random() * def.maps.length)];
+        const pre = this._pre;
+        if (pre && pre.area === area && pre.m.name === st.variant) return pre.m;
+        return new StoryMap(this.game, st.variant, { act: def.act, cain: def.town && this.qIs(4, 'cleared'), anya: def.town && this.qIs(27, 'cleared') });
+    }
+
+    /** 0.97.5: precarga el área a la que vas cuando te acercas a su salida. */
+    _prefetch(area) {
+        if (!area || AREAS[area]?.kind !== 'map' || this._pre?.area === area) return;
+        this._dropPrefetch(null);
+        const m = this._mapFor(area);
+        this._pre = { area, m };
+        m.prepare().catch(() => this._pre?.m === m && (this._pre = null));
+    }
+
+    _dropPrefetch(keep) {
+        if (this._pre && this._pre.m !== keep) this._pre.m.release();
+        this._pre = null;
     }
 
     /** Entrada a un mapa (calabozo o mapa único): posición, salida de vuelta, grupos, jefe y salida siguiente. */
@@ -1640,6 +1713,7 @@ export class StoryWorld {
             const d = Math.hypot(o.x - p.x, o.y - p.y);
             if (o.act && d < 110) this._activate(o);
             if (o.to && d > NEAR_EXIT * 2) o.armed = true;
+            if (o.to && d < NEAR_EXIT * 5) this._prefetch(o.to); // 0.97.5
             if (o.to && o.armed && d < NEAR_EXIT * 0.8) {
                 if (o.portal) return this.go(o.to, 'portal');
                 return this.go(o.to, this.area);
@@ -1659,12 +1733,15 @@ export class StoryWorld {
             const far = e && { E: sx < W - 10, W: sx > 10, N: sy > 10, S: sy < H - 10 }[e.edge];
             const out = e && { E: sx > W - 6, W: sx < 6, N: sy < 6, S: sy > H - 6 }[e.edge];
             if (far) this.armed = true;
+            if (e && { E: sx > W - 40, W: sx < 40, N: sy < 40, S: sy > H - 40 }[e.edge]) this._prefetch(e.to); // 0.97.5
             if (e && this.armed && out) return this.go(e.to, this.area);
         }
         if (def.kind === 'field') {
             const a1 = g.act1;
             if (a1) a1.actT0 = g.gameTime - (a1.zones[def.zone]?.from || 0) * ACT_TIME - 1; // la zona del acto de este campo
             if (p.x > 160 && p.x < FIELD_W - 160) this.armed = true;
+            if (p.x < 700) this._prefetch(def.prev); // 0.97.5
+            else if (p.x > FIELD_W - 700) this._prefetch(def.next);
             if (this.armed && p.x < 40 && def.prev) return this.go(def.prev, this.area);
             if (this.armed && p.x > FIELD_W - 40 && def.next) return this.go(def.next, this.area);
         }
@@ -1674,6 +1751,7 @@ export class StoryWorld {
             const y = mk.ty ?? mk.y;
             const d = Math.hypot(p.x - x, p.y - y);
             if (d > NEAR_EXIT * 2.2) mk.armed = true;
+            if (d < NEAR_EXIT * 5) this._prefetch(mk.to); // 0.97.5
             if (mk.armed && d < NEAR_EXIT) return this.go(mk.to, this.area);
         }
         // grupos de los mapas y misión de «limpiar»
@@ -1798,9 +1876,11 @@ export class StoryWorld {
     }
 
     dispose() {
+        this._dropPrefetch(null);
         this.map?.dispose();
         this.map = null;
         this.game.story = null;
+        this.game._holdFrame = this.game._areaLoading = false;
         this.portalBtn?.remove();
         this.game.canvas?.removeEventListener('pointerdown', this._tap, true);
         if (this._key) window.removeEventListener('keydown', this._key);
