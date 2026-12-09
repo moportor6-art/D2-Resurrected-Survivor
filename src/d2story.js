@@ -15,7 +15,7 @@ import { QuestGuide } from './d2guide.js';
 import { loadStoryStats, storyStatsReady, d2Monster, d2ExpFor } from './d2storystats.js';
 import { saveSave } from './storage.js';
 import { d2Label } from './d2menu.js';
-import { safeTap } from './d2confirm.js';
+import { confirmD2, safeTap } from './d2confirm.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
 
 const BASE = './assets/d2sd/maps/';
@@ -709,6 +709,17 @@ const BOSS_LVL_PACK = 6; // cuenta del grupo del jefe en «monstruos restantes»
 const subToWorld = (m, sx, sy) => [(m.meta.origin[0] + (sx - sy) * 16) * m.k, (m.meta.origin[1] + (sx + sy) * 8) * m.k];
 const cellToWorld = (m, cx, cy) => [(m.meta.origin[0] + (cx - cy) * 80) * m.k, (m.meta.origin[1] + (cx + cy) * 40 + 40) * m.k];
 
+/** 0.99: puntos de viaje de D2 por acto (las áreas de cada uno que existen en el juego) y su sprite. */
+const WAYPOINTS = [
+    ['town', 'coldplains', 'stony', 'darkwood', 'marsh', 'catacombs'],
+    ['town2', 'sewers', 'dryhills', 'halls', 'faroasis', 'lostcity', 'cellar', 'sanctuary', 'canyon'],
+    ['town3', 'spiderforest', 'greatmarsh', 'flayerjungle', 'lowerkurast', 'bazaar', 'upperkurast', 'travincal', 'durance'],
+    ['town4', 'damned', 'river'],
+    ['town5', 'highlands', 'plateau', 'anya', 'nihl', 'tundra', 'ancients', 'wstone']
+];
+const WP_TOK = ['wn', 'wm', 'wz', 'yg', 'yy'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+
 /** Objeto de D2 dibujado en el mundo (piedras, árbol, jaula, portal…). */
 class WorldObj {
     constructor(tok, x, y, o = {}) {
@@ -1113,6 +1124,18 @@ export class StoryWorld {
         }
         if (from === 'portal' && this.portal && def.kind === 'map' && !def.town) [p.x, p.y] = [this.portal.x, this.portal.y];
         if (from === 'portal' && !def.town) this.portal = null; // el portal se cierra al volver por él
+        // 0.99: punto de viaje del área (y llegada junto a él si se viene por uno)
+        if (this.map && this._wpAct(area) >= 0) {
+            if (def.town) this._wpLearn(area); // el del pueblo se conoce al llegar
+            const w = this._wpPos(area, def, this.map);
+            if (w) {
+                const o = new WorldObj(area === 'town' ? 'wp' : WP_TOK[this._wpAct(area)] || 'wp', w[0], w[1], { act: 'waypoint', label: 'PUNTO DE VIAJE' });
+                o.set(this._wpKnown().includes(area) ? 'on' : 'nu');
+                o.armed = from !== 'wp';
+                this.objs.push(o);
+                if (from === 'wp') this._placeNear(this.map, w[0] + 110, w[1] + 70);
+            }
+        }
         // 0.97.5: cruce por un borde cosido: el héroe sigue donde estaba (en las coordenadas del área nueva)
         if (cross && cross.area === area && this.map) {
             [p.x, p.y] = [cross.x - cross.dx, cross.y - cross.dy];
@@ -1662,6 +1685,68 @@ export class StoryWorld {
         return Object.keys(AREAS).find((k) => AREAS[k] === def);
     }
 
+    // ------------------------------------------------------------ 0.99: puntos de viaje
+    _wpAct(area) {
+        return WAYPOINTS.findIndex((l) => l.includes(area));
+    }
+    /** Puntos de viaje descubiertos (los pueblos ya visitados cuentan). */
+    _wpKnown() {
+        return this.story.wps || [];
+    }
+    _wpLearn(area) {
+        const k = this._wpKnown();
+        if (k.includes(area)) return;
+        const cid = currentCharId();
+        if (cid) updateChar(cid, { story: { ...this.story, wps: [...k, area] } });
+    }
+    /** Dónde está el punto de viaje de un área (se calcula una vez y se recuerda). */
+    _wpPos(area, def, m) {
+        const st = (this.state[area] = this.state[area] || {});
+        if (st.wp) return st.wp;
+        let at;
+        if (def.town) {
+            const named = m.npcs.filter((n) => n.name && !n.def.guard);
+            const cx = named.reduce((s, n) => s + n.x, 0) / Math.max(1, named.length);
+            const cy = named.reduce((s, n) => s + n.y, 0) / Math.max(1, named.length);
+            at = [cx + 260, cy + 140];
+        } else if (def.kind === 'field') {
+            const e = this._edgeOf(def, 'prev');
+            const g = this._gap(m, e) || [CONFIG.ARENA_WIDTH / 2, CONFIG.ARENA_HEIGHT / 2];
+            const d = e === 'W' ? 1 : -1;
+            at = [g[0] + d * 520, g[1] + d * 260];
+        } else at = st.start ? [st.start.x + 200, st.start.y + 60] : [this.game.player.x + 200, this.game.player.y];
+        st.wp = this._nearestFree(m, at[0], at[1]);
+        return st.wp;
+    }
+    /** Menú del punto de viaje: los descubiertos del acto, con pestañas de acto como en D2. */
+    _wpMenu(act) {
+        const g = this.game;
+        const known = this._wpKnown();
+        const acts = WAYPOINTS.map((l, i) => i).filter((i) => WAYPOINTS[i].some((a) => known.includes(a)));
+        const list = WAYPOINTS[act] || [];
+        g._areaLoading = true; // todo quieto mientras eliges
+        const done = () => (g._areaLoading = false);
+        const choices = list.map((a) => ({
+            label: AREAS[a].name,
+            enabled: known.includes(a) && a !== this.area,
+            note: !known.includes(a) ? 'Sin descubrir' : a === this.area ? 'Estás aquí' : '',
+            fn: () => {
+                done();
+                this.portal = null;
+                if (this._wpAct(a) !== this.act) this._syncStoryAct(this._wpAct(a));
+                this.go(a, 'wp');
+            }
+        }));
+        for (const i of acts) if (i !== act) choices.push({ label: 'Acto ' + ROMAN[i] + ' »', fn: () => setTimeout(() => this._wpMenu(i), 0) });
+        confirmD2({ title: 'PUNTOS DE VIAJE - ACTO ' + ROMAN[act], no: 'Cerrar', onNo: done, sfx: g.sfx, choices });
+    }
+    /** Cambia el acto guardado de la partida (al viajar a otro pueblo por un punto de viaje). */
+    _syncStoryAct(n) {
+        const id = currentCharId();
+        const c = id && getChar(id);
+        if (c) updateChar(id, { story: { ...(c.story || {}), act: n } });
+    }
+
     /** 0.98: ¿primera muerte de este jefe en la partida? (en D2 suelta su botín de misión, mejor) */
     firstQuestKill(id) {
         if (!id) return false;
@@ -1748,6 +1833,18 @@ export class StoryWorld {
 
     /** Usar un objeto de misión al acercarse. */
     _activate(o) {
+        if (o.act === 'waypoint') {
+            if (!o.armed) return;
+            o.armed = false;
+            const first = !this._wpKnown().includes(this.area);
+            this._wpLearn(this.area);
+            if (first) {
+                o.set('op');
+                this.game.sfx?.play('portal', 0.4);
+                this.game.hud?.showBanner('PUNTO DE VIAJE ACTIVADO', '#8fd0ff', 2.2);
+            }
+            return this._wpMenu(this._wpAct(this.area));
+        }
         if (o.act === 'inifuss' && this.qstate[4] === 'active') {
             o.set('op');
             this.quest(4, 'scroll');
@@ -1897,7 +1994,7 @@ export class StoryWorld {
             o.update(dt);
             const d = Math.hypot(o.x - p.x, o.y - p.y);
             if (o.act && d < 110) this._activate(o);
-            if (o.to && d > NEAR_EXIT * 2) o.armed = true;
+            if ((o.to || o.act === 'waypoint') && d > NEAR_EXIT * 2) o.armed = true;
             if (o.to && d < NEAR_EXIT * 5) this._prefetch(o.to); // 0.97.5
             if (o.to && o.armed && d < NEAR_EXIT * 0.8) {
                 if (o.portal) return this.go(o.to, 'portal');

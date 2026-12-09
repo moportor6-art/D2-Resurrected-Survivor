@@ -689,7 +689,9 @@ son los pergaminos de identificación (los objetos ya salen identificados).
 - **Herrero como el original, con mejoras:** reparar (una pieza o todo), y las del juego (mejoras, huecos, recetas);
   Charsi imbuye (recompensa del Malaise) y Larzuk abre huecos al elegir la pieza.
 - **Mercenarios por acto:** contratar a Kashya, Greiz, Asheara y Qual-Kehk con sus tipos de D2; resucitarlos en el pueblo.
-- **Puntos de viaje (waypoints)** en cada acto, como en D2, con su menú.
+- ✅ **Puntos de viaje (waypoints)** en cada acto, como en D2, con su menú (0.99.1): los de D2 que existen en el juego
+  (38 en los cinco actos), con su sprite de cada acto; se activan al tocarlos, el del pueblo se conoce al llegar, y el menú
+  tiene pestañas por acto.
 - **Pergaminos y tomo de portal**, llaves y cofres cerrados, santuarios y pozos en campos y calabozos.
 - **Al morir:** el cadáver con tu equipo se queda donde caíste y lo recuperas, como en D2.
 - **Calabozos y niveles que faltan:** los tres niveles de la Prisión del Odio y de la Fortaleza de la Piedra del Mundo, el

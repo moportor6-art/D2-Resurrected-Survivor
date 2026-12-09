@@ -1,5 +1,3 @@
-0.98: botín fiel al D2 original.
-Cada monstruo suelta según sus tablas originales de D2: un zombi no es lo mismo que un campeón, un único, la Condesa, Andariel, Mefisto o Baal.
-Calidad (mágico, raro, de conjunto, único) con la fórmula de D2 y el Hallazgo mágico; los únicos y conjuntos son los de esa base.
-Historia: tal cual D2, y la primera muerte de cada jefe de misión suelta su botín de misión.
-Survivor: la misma esencia ajustada a las hordas, solo con equipo que tu personaje puede usar.
+0.99.1: puntos de viaje como en D2.
+Cada acto tiene sus puntos de viaje: el del pueblo y los de los campos y calabozos donde los tenía D2.
+Se activan al tocarlos y su menú permite viajar a cualquiera ya descubierto, con pestañas por acto.
