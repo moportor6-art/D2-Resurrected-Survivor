@@ -11,10 +11,11 @@
  */
 import { CONFIG } from './config.js';
 import { Enemy } from './entities.js';
-import { Animator, ENEMY_SPRITES, D2_PX, spriteSet, loadBitmap } from './d2sprites.js';
+import { Animator, ENEMY_SPRITES, D2_PX, spriteSet, loadBitmap, loadSprite, releaseSprite } from './d2sprites.js';
 import { GFX } from './gfx.js';
-import { monsterHits, playerRes } from './d2rules.js';
+import { monsterHits, playerRes, MLVL } from './d2rules.js';
 import { ZONE_MUSIC, BOSS_MUSIC } from './d2music.js';
+import { ACTS, ACT_MONSTERS, ACT_SPRITES, SPRITE_TINT, EXTRA_BOSSES } from './d2acts.js';
 
 // ------------------------------------------------------------------ sprites
 Object.assign(ENEMY_SPRITES, {
@@ -75,6 +76,32 @@ const ZONES = [
     { from: 600, name: 'EL MONASTERIO', pool: { hunter: 3, archer: 3, ghost: 2, goat: 2, brute: 2 }, camp: null, shade: 'rgba(30,20,20,0.3)', trees: 0.4 },
     { from: 750, name: 'LAS CATACUMBAS', pool: { ghost: 3, skeleton: 2, skarcher: 2, hunter: 3, archer: 2, brute: 1 }, camp: null, shade: 'rgba(0,0,0,0.5)', trees: 0 }
 ];
+
+// 0.83: Actos II–V
+Object.assign(M, ACT_MONSTERS);
+for (const [act, map] of Object.entries(ACT_SPRITES)) {
+    for (const [id, tok] of Object.entries(map)) ENEMY_SPRITES[id] = { tok, scale: 1, ...SPRITE_TINT[id], act: +act };
+}
+ZONES.forEach((z, i) => (z.music = ZONE_MUSIC[i]));
+const ACT_LIST = [{ n: 1, name: 'ACTO I', zones: ZONES, bosses: BOSSES, tiles: 'act1' }, ...ACTS.map((a) => ({ ...a, tiles: 'act' + a.n }))];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+
+/** Tokens de sprite que usa un acto (sus zonas, jefes, súbditos e invocaciones). */
+function actTokens(a) {
+    const keys = new Set();
+    for (const z of a.zones) for (const k in z.pool) keys.add(k);
+    const toks = new Set();
+    for (const b of a.bosses) {
+        for (const bb of [b, ...(b.also || []).map((id) => EXTRA_BOSSES[id])]) {
+            keys.add(bb.base);
+            if (bb.minions) keys.add(bb.minions[0]);
+            if (bb.summon) keys.add(bb.summon[0]);
+            if (ENEMY_SPRITES[bb.id]) toks.add(ENEMY_SPRITES[bb.id].tok);
+        }
+    }
+    for (const k of keys) if (M[k] && ENEMY_SPRITES[M[k].id]) toks.add(ENEMY_SPRITES[M[k].id].tok);
+    return toks;
+}
 
 const AFFIX_NAMES = {
     fast: 'Extra rápido',
@@ -229,7 +256,7 @@ function behave(e, dt, game, d, dx, dy) {
         case 'archer': {
             if (e._cd <= 0 && d < 560) {
                 const multi = e._affix?.includes('multishot');
-                shoot(game, e, { damage: e.type.damage * dmg, sprite: e.type.missile || 'arrow', count: multi ? 3 : 1, speed: 380 });
+                shoot(game, e, { damage: e.type.damage * dmg, sprite: e.type.missile || 'arrow', el: e.type.el, count: multi ? 3 : 1, speed: 380 });
                 e._cd = rnd(1.8, 2.6);
             }
             return rangedMove(e, dt, d, tx, ty, 300);
@@ -286,9 +313,58 @@ function behave(e, dt, game, d, dx, dy) {
             }
             return null; // persigue cuerpo a cuerpo
         }
+        // ---- 0.83: Actos II–V
+        case 'caster': {
+            if (e._cd <= 0 && d < 500) {
+                shoot(game, e, { damage: e.type.damage * dmg, sprite: e.type.missile, el: e.type.el, speed: 270, sfx: e.type.el === 'cold' ? 'icebolt' : 'firecast' });
+                e._cd = rnd(2.2, 3.2);
+            }
+            return rangedMove(e, dt, d, tx, ty, 260);
+        }
+        case 'leaper': {
+            // salta sobre el héroe desde media distancia (Saltadores de arena, Demonios rana)
+            if (e._leap > 0) {
+                e._leap -= dt;
+                return { vx: e._lx * e.speed * 3.2 * sm, vy: e._ly * e.speed * 3.2 * sm };
+            }
+            if (e._cd <= 0 && d < 260 && d > 90) {
+                e._leap = 0.28;
+                e._lx = tx;
+                e._ly = ty;
+                e._cd = rnd(2.5, 3.5);
+                e.anim?.play('a1', true, 1.2);
+            }
+            return null;
+        }
+        case 'lord':
+            return lordMove(e, dt, game, d, tx, ty, dmg);
         default:
             return null;
     }
+}
+
+/** Jefes de los Actos II–V: hechizos (`casts`, en abanico o nova), invocaciones (`summon`) y aura de frío. */
+function lordMove(e, dt, game, d, tx, ty, dmg) {
+    const b = e._boss || {};
+    e._casts = e._casts || (b.casts || []).map((c) => rnd(1, c.cd[1]));
+    (b.casts || []).forEach((c, i) => {
+        e._casts[i] -= dt * (e.slowTimer > 0 ? 0.5 : 1);
+        if (e._casts[i] > 0 || d > 640) return;
+        e._casts[i] = rnd(c.cd[0], c.cd[1]);
+        shoot(game, e, { damage: e.damage * c.dmg * dmg, sprite: c.sprite, el: c.el, count: c.count, spread: c.nova ? (Math.PI * 2) / c.count : c.spread, speed: c.speed, life: c.nova ? 1.6 : 2.4, sfx: c.el === 'cold' ? 'icebolt' : 'firecast' });
+    });
+    if (b.summon) {
+        const [key, n, every] = b.summon;
+        e._sum = (e._sum ?? every * 0.5) - dt;
+        if (e._sum <= 0) {
+            e._sum = every;
+            game.act1?.spawnAround(e, key, n, 90);
+        }
+    }
+    // Duriel: aura Congelación Sagrada (ralentiza al héroe cerca)
+    if (b.aura && d < b.aura.r) game.act1.chill = Math.max(game.act1.chill, 0.4);
+    if (b.speed === 0) return { vx: 0, vy: 0 }; // Coldworm no se mueve
+    return b.keep ? rangedMove(e, dt, d, tx, ty, b.keep) : null;
 }
 
 // ------------------------------------------------------- director del acto
@@ -297,6 +373,11 @@ export class Act1 {
         this.game = game;
         this.zoneIdx = -1;
         this._bossMusic = null;
+        this.act = 0; // 0.83: índice en ACT_LIST (0 = Acto I)
+        MLVL.act = 0;
+        this.actT0 = 0; // segundo de partida en que empezó el acto
+        this.transition = 0; // pausa entre actos
+        this.loadingAct = false;
         this.campT = 25;
         this.champT = 45;
         this.uniqueT = 80;
@@ -315,18 +396,30 @@ export class Act1 {
         this._load();
     }
 
+    get actData() {
+        return ACT_LIST[this.act];
+    }
+    get zones() {
+        return ACT_LIST[this.act].zones;
+    }
+
     // ------------------------------------------------------------- recursos
     _load() {
         if (typeof Image === 'undefined') return;
-        const base = spriteSet() === 'hd' ? './assets/d2/tiles/' : './assets/d2sd/tiles/';
-        fetch(base + 'act1.json')
-            .then((r) => r.json())
+        const name = this.actData.tiles + '.json';
+        let base = spriteSet() === 'hd' ? './assets/d2/tiles/' : './assets/d2sd/tiles/';
+        // 0.83: los suelos de los Actos II–V solo existen en SD por ahora
+        const get = () => fetch(base + name).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+        get()
+            .catch(() => ((base = './assets/d2sd/tiles/'), get()))
             .then((meta) => {
+                if (meta.ground.length === 0) return;
                 const g = new Image();
                 g.src = base + meta.ground[meta.ground.length > 1 ? 1 : 0].file;
                 this.tiles = { meta, ground: g, trees: null, groundCanvas: null, ds: D2_PX / (meta.scale || 2) };
                 g.onload = () => this._prescaleGround();
                 // 0.79.1: el atlas de árboles HD (2048×2796) se redecodificaba al dibujarse (tirón de ~0,1 s)
+                if (!meta.propsFile) return (this.trees = []);
                 loadBitmap(base + meta.propsFile).then((bm) => {
                     if (!bm || !this.tiles) return;
                     this.tiles.trees = bm;
@@ -409,7 +502,7 @@ export class Act1 {
     /** Árboles como actores (se ordenan por profundidad con los monstruos). */
     actors() {
         if (!this.tiles?.treesReady || !GFX.get().trees) return [];
-        const z = ZONES[Math.max(0, this.zoneIdx)];
+        const z = this.zones[Math.max(0, this.zoneIdx)];
         // 0.79.1: solo los árboles que se ven (antes se dibujaban todos en cada fotograma)
         const cam = this.game.camera;
         const x0 = cam.worldX - cam.x;
@@ -547,7 +640,7 @@ export class Act1 {
     }
 
     spawnChampions(hpMult, dmgMult) {
-        const z = ZONES[this.zoneIdx];
+        const z = this.zones[this.zoneIdx];
         const key = pickW(z.pool);
         const c = this._pos();
         const n = 3 + Math.floor(Math.random() * 2);
@@ -566,7 +659,7 @@ export class Act1 {
     }
 
     spawnUnique(hpMult, dmgMult) {
-        const z = ZONES[this.zoneIdx];
+        const z = this.zones[this.zoneIdx];
         const key = pickW(z.pool);
         const c = this._pos();
         const a1 = RANDOM_AFFIXES[Math.floor(Math.random() * RANDOM_AFFIXES.length)];
@@ -689,9 +782,13 @@ export class Act1 {
             g.hud.showBanner(`${b.name.toUpperCase()} HA CAÍDO`, '#c7b377', 2.6);
             if (b.final && !this.completed) {
                 this.completed = true;
-                setTimeout(() => g.hud.showBanner('ACTO I COMPLETADO', '#ffd060', 3.5), 2700);
+                const last = this.act === ACT_LIST.length - 1;
+                const msg = last ? '¡LA PIEDRA DEL MUNDO ESTÁ A SALVO!' : `ACTO ${ROMAN[this.act]} COMPLETADO`;
+                setTimeout(() => g.hud.showBanner(msg, '#ffd060', 3.5), 2700);
                 g.sfx?.play('levelup', 0.8);
                 g.ringFx?.(e.x, e.y, 220, '#ffd060');
+                // 0.83: tras el jefe final, el siguiente acto (tras Baal, el survivor sigue sin fin en su fortaleza)
+                if (!last) this.transition = 7;
             }
         }
     }
@@ -754,7 +851,17 @@ export class Act1 {
     // --------------------------------------------------------- bucle
     update(dt, hpMult, dmgMult, spawnMult) {
         const g = this.game;
-        const t = g.gameTime;
+        const T = g.gameTime;
+        this._status(dt);
+        // 0.83: entre actos no aparece nada hasta que el siguiente está cargado
+        if (this.transition > 0) {
+            this.transition -= dt;
+            if (this.transition <= 0) this._nextAct();
+            return;
+        }
+        if (this.loadingAct) return;
+        const t = T - this.actT0; // segundos dentro del acto
+        const ZONES = this.zones;
         // zona actual
         let zi = 0;
         for (let i = 0; i < ZONES.length; i++) if (t >= ZONES[i].from) zi = i;
@@ -765,14 +872,14 @@ export class Act1 {
             this.zoneIdx = zi;
             g.hud.showBanner(ZONES[zi].name, '#c8b890', 2.6);
             g.sfx?.play('portal', 0.4);
-            if (!this._bossMusic) g.music?.play(ZONE_MUSIC[zi]);
+            if (!this._bossMusic) g.music?.play(ZONES[zi].music);
         }
         if (this.shadeK < 1) this.shadeK = Math.min(1, this.shadeK + dt / 3);
         const z = ZONES[zi];
 
         // oleada continua
-        const maxEnemies = Math.min(CONFIG.MAX_ENEMIES, 22 + Math.floor(t / 9));
-        const interval = Math.max(0.22, 1.15 - t / 220) / (spawnMult || 1);
+        const maxEnemies = Math.min(CONFIG.MAX_ENEMIES, 22 + Math.floor(T / 9));
+        const interval = Math.max(0.22, 1.15 - T / 220) / (spawnMult || 1);
         this._acc = (this._acc || 0) + dt;
         while (this._acc >= interval && g.enemies.length < maxEnemies) {
             this._acc -= interval;
@@ -804,7 +911,7 @@ export class Act1 {
             this.spawnUnique(hpMult, dmgMult);
         }
         // jefes del acto
-        for (const b of BOSSES) {
+        for (const b of this.actData.bosses) {
             if (t >= b.at - 5 && !this.bossWarned.has(b.id)) {
                 this.bossWarned.add(b.id);
                 g.audio?.bossWarn?.();
@@ -813,9 +920,58 @@ export class Act1 {
             if (t >= b.at && !this.bossesDone.has(b.id)) {
                 this.bossesDone.add(b.id);
                 this.spawnBoss(b, hpMult, dmgMult);
+                for (const id of b.also || []) this.spawnBoss(EXTRA_BOSSES[id], hpMult, dmgMult);
             }
         }
-        // estados del héroe
+    }
+
+    /** 0.83: pasa al acto siguiente: suelo, música, monstruos (se cargan antes de aparecer) y jefes nuevos. */
+    _nextAct() {
+        const g = this.game;
+        const old = actTokens(this.actData);
+        this.act++;
+        const need = actTokens(this.actData);
+        this.actT0 = g.gameTime;
+        this.zoneIdx = -1;
+        this.bossesDone.clear();
+        this.bossWarned.clear();
+        this.completed = false;
+        this._bossMusic = null;
+        this.campT = 25;
+        this.champT = 45;
+        this.uniqueT = 80;
+        // los que quedan del acto anterior se desvanecen
+        for (const e of g.enemies) g.createParticles?.(e.x, e.y, '#c7b377', 6);
+        g.enemies.length = 0;
+        g.enemyProjectiles.length = 0;
+        g.corpses.length = 0;
+        g.hud.showBanner(this.actData.name, '#ffd060', 4);
+        g.sfx?.play('portal', 0.6);
+        this._enterAct(need, old);
+    }
+
+    /** Carga el suelo y los monstruos del acto actual; no aparece nada hasta que están listos. */
+    _enterAct(need = actTokens(this.actData), old = new Set()) {
+        MLVL.act = this.act;
+        this.tiles = null;
+        this.trees = [];
+        this._load();
+        this.loadingAct = true;
+        Promise.allSettled([...need].map((tok) => loadSprite('monsters', tok))).then(() => {
+            this.loadingAct = false;
+            for (const tok of old) if (!need.has(tok)) releaseSprite('monsters', tok);
+        });
+    }
+
+    /** Al continuar una partida guardada en el Acto II o más allá. */
+    resumeAct() {
+        this.zoneIdx = -1;
+        if (this.act > 0) this._enterAct();
+    }
+
+    /** Estados del héroe (frío, maldición, veneno); siguen también entre actos. */
+    _status(dt) {
+        const g = this.game;
         if (this.chill > 0) this.chill -= dt;
         if (this.cursed > 0) this.cursed -= dt;
         if (this.poison > 0) {

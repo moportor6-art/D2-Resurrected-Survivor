@@ -149,10 +149,15 @@ export function loadSprite(kind, tok) {
     const key = `${kind}/${tok}`;
     if (sprites.has(key)) return Promise.resolve(sprites.get(key));
     if (loading.has(key)) return loading.get(key);
-    const base = SETS.has(kind) ? BASE : './assets/d2/';
+    let base = SETS.has(kind) ? BASE : './assets/d2/';
     const p = (async () => {
-        const res = await fetch(`${base}${key}/sprite.json`);
-        if (!res.ok) throw new Error('sin sprite ' + key);
+        let res = await fetch(`${base}${key}/sprite.json`).catch(() => null);
+        // 0.83: los monstruos de los Actos II–V aún no tienen HD; se usan los originales
+        if (!res?.ok && base === './assets/d2/' && SETS.has(kind)) {
+            base = './assets/d2sd/';
+            res = await fetch(`${base}${key}/sprite.json`);
+        }
+        if (!res?.ok) throw new Error('sin sprite ' + key);
         const data = await res.json();
         const sp = { key, base, data, images: {}, pending: {} };
         // las animaciones habituales primero; el resto, al usarse
@@ -186,6 +191,15 @@ export function swapSpriteSet(set) {
     return Promise.allSettled(uniq.map((k) => loadSprite(...k.split('/'))));
 }
 
+/** 0.83: suelta un sprite que ya no se usa (monstruos del acto anterior) para no llenar la memoria. */
+export function releaseSprite(kind, tok) {
+    const key = `${kind}/${tok}`;
+    const sp = sprites.get(key);
+    sprites.delete(key);
+    loading.delete(key);
+    for (const imgs of Object.values(sp?.images || {})) for (const im of imgs) im?.close?.();
+}
+
 export function getSprite(kind, tok) {
     return sprites.get(`${kind}/${tok}`) || null;
 }
@@ -202,7 +216,7 @@ export function preloadAll(classId, onProgress) {
     const tok = CLASS_TOKENS[classId];
     if (tok) jobs.push(['chars', tok]);
     if (tok === 'dz') jobs.push(['monsters', '40'], ['monsters', 'TG']); // Hombre lobo y Hombre oso (caminos de la Druida)
-    const mons = new Set(Object.values(ENEMY_SPRITES).map((m) => m.tok));
+    const mons = new Set(Object.values(ENEMY_SPRITES).filter((m) => !m.act).map((m) => m.tok)); // 0.83: cada acto carga los suyos
     for (const m of mons) jobs.push(['monsters', m]);
     let done = 0;
     return Promise.allSettled(
@@ -335,7 +349,7 @@ export class Animator {
         let srcW = sw,
             srcH = sh;
         if (opts.filter) {
-            const tf = tintedFrame(src, sx, sy, sw, sh, opts.filter, `${sp.key}|${mode}|${si}|${sx}|${sy}|${opts.filter}`, !!opts.fullTint);
+            const tf = tintedFrame(src, sx, sy, sw, sh, opts.filter, `${sp.key}|${mode}|${si}|${sx}|${sy}|${opts.filter}`, !!opts.fullTint || sp.data.scale === 1); // 0.83: un sprite SD en modo HD no se reduce más
             if (tf) {
                 src = tf;
                 fx = fy = 0;

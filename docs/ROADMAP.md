@@ -488,6 +488,12 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ✅ Música original por zona del Acto I, del menú y de Andariel, con fundido
 - ✅ Letra de los menús de D2 más viva y tinte al pasar el ratón en PC
 
+### 0.83 · Survivor completo (en curso)
+- ✅ Parte 1: Actos II–V encadenados tras cada jefe final (Duriel, Mefisto, Diablo, Baal), seis zonas por acto con su suelo, vegetación, monstruos de levels.txt, únicos (Coldworm, Radament, El Invocador, Sszark, Endugu, Consejo, Izual, Hefasto, Shenk, Nihlathak, Ancestros) y música original; niveles de monstruo por acto; guardar y continuar en cualquier acto
+- ❌ Dificultades Normal / Pesadilla / Infierno (resistencias −40 % / −100 %)
+- ❌ Pasada de balance de los Actos II–V y rendimiento en móvil (hordas del final de partida)
+- Pulido (después): sprites HD con IA de los monstruos de los Actos II–V (ahora usan los originales también en HD)
+
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo

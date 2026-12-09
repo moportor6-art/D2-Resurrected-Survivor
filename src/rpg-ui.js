@@ -9,7 +9,7 @@
  * Dependencies: ./rpg-data.js, ./rpg-items.js, ./rpg.js
  */
 
-import { hitChance, playerAR, playerBlock, playerDefense, playerRes } from './d2rules.js';
+import { baseLevel, hitChance, playerAR, playerBlock, playerDefense, playerRes } from './d2rules.js';
 import { D2, D2CLASS, d2Pools, manaRegenRate } from './d2data.js';
 
 const MAX_LVL = 99;
@@ -565,7 +565,7 @@ export class RpgUI {
         const lvl = p.level;
         const g = rpg.game;
         const t = g?.gameTime || 0;
-        const ml = Math.min(14, 1 + Math.floor(t / 65));
+        const ml = baseLevel(t);
         const ar = playerAR(rpg, lvl);
         const def = playerDefense(rpg, lvl);
         const hitPct = hitChance(ar, 6 + ml * 6, lvl, ml);
@@ -677,7 +677,7 @@ export class RpgUI {
             }
             const ar = Math.round(playerAR(rpg, lvl));
             const def = Math.round(playerDefense(rpg, lvl));
-            const ml = Math.min(14, 1 + Math.floor((rpg.game?.gameTime || 0) / 65));
+            const ml = baseLevel(rpg.game?.gameTime || 0);
             const row = (y, label, val, split = null) => {
                 box(label, [160, y, split ? 230 : 260, y + 19], GOLD);
                 if (split) {

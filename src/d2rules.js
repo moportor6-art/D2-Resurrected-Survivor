@@ -46,13 +46,27 @@ export function playerRes(rpg, el) {
     return Math.max(-1, Math.min(RES_CAP, v));
 }
 
-/** Nivel de un monstruo del Acto I (crece con el tiempo de partida; élites +2/+3). */
+/** 0.83: niveles de monstruo de cada acto en Normal [mínimo, máximo] (como D2: I 1–14 … V 40–48). */
+export const ACT_MLVL = [
+    [1, 14],
+    [14, 24],
+    [24, 33],
+    [33, 40],
+    [40, 48]
+];
+export const MLVL = { act: 0 };
+export function baseLevel(gameTime) {
+    const [lo, hi] = ACT_MLVL[MLVL.act] || ACT_MLVL[0];
+    return Math.max(lo, Math.min(hi, 1 + Math.floor(gameTime / 65)));
+}
+
+/** Nivel de un monstruo (crece con el tiempo de partida dentro del rango del acto; élites +2/+3). */
 export function monsterLevel(e, gameTime) {
     if (e._mlvl === undefined) {
-        let l = Math.min(14, 1 + Math.floor(gameTime / 65));
+        let l = baseLevel(gameTime);
         if (e._elite === 'champion') l += 2;
         else if (e._elite === 'unique' || e._elite === 'minion') l += 3;
-        if (e.boss) l = Math.max(l, e._boss?.final ? 12 : l + 2);
+        if (e.boss) l = Math.max(l, e._boss?.final ? (MLVL.act ? ACT_MLVL[MLVL.act][1] : 12) : l + 2);
         e._mlvl = l;
     }
     return e._mlvl;
@@ -93,7 +107,7 @@ export function monsterHits(game, e) {
     const rpg = game.rpg;
     if (!p || !rpg) return 'hit';
     const t = game.gameTime || 0;
-    const ml = e ? monsterLevel(e, t) : Math.min(14, 1 + Math.floor(t / 65));
+    const ml = e ? monsterLevel(e, t) : baseLevel(t);
     const ar = e ? monsterAR(e, t) : 15 + ml * 12;
     if (Math.random() >= hitChance(ar, playerDefense(rpg, p.level), ml, p.level)) return 'miss';
     if (Math.random() < playerBlock(rpg, p.level)) return 'block';

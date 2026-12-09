@@ -1,4 +1,4 @@
-Cinemáticas originales: la intro de Diablo II y la de Lord of Destruction al abrir el juego. Se saltan con un toque o una tecla y se vuelven a ver en el menú CINEMÁTICAS.
-Música original de D2: tema del menú, una pista por zona del Acto I y la de Andariel, con fundido entre pistas.
-Menús más vivos: la letra dorada de los menús de D2 brilla más.
-En PC, la opción bajo el ratón cambia de tinte y el pentagrama la sigue.
+0.83 (parte 1): ¡los Actos II a V! Al caer el jefe final de cada acto empieza el siguiente: Duriel, Mefisto, Diablo y Baal.
+Cada acto tiene seis zonas con su suelo, vegetación, monstruos y música originales de D2, y sus únicos: Coldworm, Radament, El Invocador, Sszark, Endugu, el Alto Consejo, Izual, Hefasto, Shenk, Nihlathak y los Ancestros.
+Los monstruos suben de nivel según el acto, como en D2.
+Guardar y salir recuerda el acto en que vas.

@@ -6,7 +6,7 @@ frame de impacto).
 """
 import struct
 import numpy as np
-from dcc import read_dcc, read_cof, COMP
+from dcc import read_dcc, read_dc6, read_cof, COMP, Direction
 
 # Orden de direcciones D2 -> sentido horario empezando en Sur (abajo en pantalla)
 ORDER16 = [4, 8, 0, 9, 5, 10, 1, 11, 6, 12, 2, 13, 7, 14, 3, 15]
@@ -49,6 +49,10 @@ class Composer:
             return self._cache[name]
         raw = self.m.read(name)
         res = read_dcc(raw) if raw else None
+        if res is None:
+            # 0.83: algunas piezas vienen en DC6 (Mefisto); se pasan al mismo formato que DCC
+            raw = self.m.read(name[:-4] + '.dc6')
+            res = _dc6_dirs(read_dc6(raw)) if raw else None
         self._cache[name] = res
         return res
 
@@ -134,6 +138,25 @@ class Composer:
                     break
         return {'frames': out, 'w': W, 'h': H, 'ax': -minx, 'ay': -miny,
                 'fps': round(fps, 2), 'event': event, 'dirs': nd, 'n': fpd}
+
+
+def _dc6_dirs(dirs):
+    """Direcciones DC6 [(img, x, top)] → Direction con caja común y cuadros del tamaño de la caja."""
+    out = []
+    for frames in dirs:
+        x0 = min(x for _, x, _ in frames)
+        y0 = min(t for _, _, t in frames)
+        x1 = max(x + im.shape[1] for im, x, _ in frames)
+        y1 = max(t + im.shape[0] for im, _, t in frames)
+        d = Direction()
+        d.box = (x0, y0, x1 - x0, y1 - y0)
+        d.frames = []
+        for im, x, t in frames:
+            f = np.zeros((y1 - y0, x1 - x0), np.uint8)
+            f[t - y0:t - y0 + im.shape[0], x - x0:x - x0 + im.shape[1]] = im
+            d.frames.append(f)
+        out.append(d)
+    return out
 
 
 def _to8(img):

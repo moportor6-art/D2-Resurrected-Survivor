@@ -105,7 +105,7 @@ export function updateChar(id, patch) {
 const RPG_SKIP = new Set(['player', 'game', 'rng', 'stash', 'stashTabs', 'cube', 'cubeOwned', 'mods', 'attrs', 'armorReduction',
     'setCounts', 'version', 'potionCooldown', '_lsBudget', 'pools', 'auto', 'lastAutoLearned']);
 // zoneIdx fuera: al volver se «entra» de nuevo en la zona (su nombre y su tono de luz)
-const ACT1_SKIP = new Set(['game', 'tiles', 'trees', '_treeBuf', 'shade', 'shadeFrom', 'shadeK', 'zoneIdx']);
+const ACT1_SKIP = new Set(['game', 'tiles', 'trees', '_treeBuf', 'shade', 'shadeFrom', 'shadeK', 'zoneIdx', 'loadingAct', '_bossMusic']);
 
 function plain(obj, skip) {
     const out = {};
@@ -144,7 +144,10 @@ export function applyRun(game, snap) {
     game._bossesSpawned = new Set(snap.bossesSpawned || []);
     game._bossWarnedAt = new Set(snap.bossWarnedAt || []);
     Object.assign(game.rpg, fix(snap.rpg));
-    if (game.act1 && snap.act1) Object.assign(game.act1, fix(snap.act1));
+    if (game.act1 && snap.act1) {
+        Object.assign(game.act1, fix(snap.act1));
+        game.act1.resumeAct?.(); // 0.83: suelo y monstruos del acto guardado
+    }
     const p = game.player;
     const sp = snap.player;
     p.level = sp.level;
@@ -163,5 +166,6 @@ export function applyRun(game, snap) {
 export function runLabel(c) {
     if (!c?.run) return 'Partida nueva';
     const t = Math.floor(c.run.gameTime || 0);
-    return `Nivel ${c.run.player?.level || 1} - ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    const act = c.run.act1?.act ? `Acto ${['I', 'II', 'III', 'IV', 'V'][c.run.act1.act]} · ` : '';
+    return `${act}Nivel ${c.run.player?.level || 1} - ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 }
