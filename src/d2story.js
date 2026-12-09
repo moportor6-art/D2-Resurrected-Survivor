@@ -580,7 +580,8 @@ export const KHALIM = { eye: 'OJO DE KHALIM', brain: 'CEREBRO DE KHALIM', heart:
 /** 0.99.7: recetas de misión del Cubo Horádrico (como en cubemain.txt). */
 export const CUBE_QUESTS = [
     { id: 'staff', q: 8, name: 'Bastón horádrico', ins: 'Bastón de los Reyes + Amuleto de la Víbora', made: 'EL CUBO FORJA EL BASTÓN HORÁDRICO' },
-    { id: 'will', q: 14, name: 'Voluntad de Khalim', ins: 'Rompecabezas de Khalim + Ojo + Cerebro + Corazón de Khalim', made: 'EL CUBO FORJA LA VOLUNTAD DE KHALIM' }
+    { id: 'will', q: 14, name: 'Voluntad de Khalim', ins: 'Rompecabezas de Khalim + Ojo + Cerebro + Corazón de Khalim', made: 'EL CUBO FORJA LA VOLUNTAD DE KHALIM' },
+    { id: 'cow', name: 'Portal al nivel secreto de la vaca', ins: 'Pierna de Wirt + Tomo de portal', made: 'SE ABRE EL PORTAL AL NIVEL SECRETO DE LA VACA' }
 ];
 /** Piezas del bastón horádrico (cofres y altar). */
 export const PARTS = { cube: 'CUBO HORÁDRICO', shaft: 'BASTÓN DE LOS REYES', amulet: 'AMULETO DE LA VÍBORA' };
@@ -607,6 +608,37 @@ ENEMY_SPRITES.b_infector = { tok: 'DM', scale: 1.3, tint: 'hue-rotate(80deg) sat
 ENEMY_SPRITES.b_sarina = { tok: 'ZZ', scale: 1.3, tint: 'hue-rotate(200deg) saturate(1.6)' };
 ENEMY_SPRITES.b_bloodwitch = { tok: 'PW', scale: 1.3, tint: 'hue-rotate(-40deg) saturate(1.7)' };
 ENEMY_SPRITES.b_fangskin = { tok: 'SD', scale: 1.35, tint: 'hue-rotate(70deg) saturate(1.6) brightness(1.1)' };
+// 0.99.9: Gran Consejo (los tres), oleadas de Baal, Pindleskin y el Rey de las vacas
+Object.assign(STORY_BOSSES, {
+    b_geleb: { id: 'b_geleb', name: 'Geleb, Dedo ardiente', base: 'zealot', hp: 3200, speed: 110, damage: 50, exp: 2200, size: 20, minions: ['zealot', 4], affixes: ['fire'], quote: '', res: { fire: 75 } },
+    b_toorc: { id: 'b_toorc', name: 'Toorc, Puño de hielo', base: 'zealot', hp: 3200, speed: 110, damage: 50, exp: 2200, size: 20, minions: ['cantor', 4], affixes: ['cold'], quote: '', res: { cold: 75 } },
+    b_colenzo: { id: 'b_colenzo', name: 'Colenzo el Aniquilador', base: 'shaman', hp: 5500, speed: 100, damage: 60, exp: 4000, size: 20, minions: ['fallen', 8], affixes: ['fire', 'fast'], quote: '', res: { fire: 75 } },
+    b_achmel: { id: 'b_achmel', name: 'Achmel el Maldito', base: 'mummy', hp: 6500, speed: 90, damage: 70, exp: 4500, size: 22, minions: ['mummy', 6], affixes: ['cursed', 'strong'], quote: '', res: { pois: 75 } },
+    b_bartuc: { id: 'b_bartuc', name: 'Bartuc el Sanguinario', base: 'zealot', hp: 7000, speed: 110, damage: 80, exp: 5000, size: 22, minions: ['zealot', 6], affixes: ['ltng'], quote: '', res: { ltng: 75 } },
+    b_ventar: { id: 'b_ventar', name: 'Ventar el Impío', base: 'venom', hp: 8000, speed: 105, damage: 90, exp: 5500, size: 24, minions: ['venom', 4], affixes: ['fast', 'strong'], quote: '', res: { fire: 50 } },
+    b_lister: { id: 'b_lister', name: 'Lister el Atormentador', base: 'minion', hp: 9500, speed: 100, damage: 100, exp: 7000, size: 26, minions: ['minion', 6], affixes: ['strong', 'cursed'], quote: '', res: { fire: 50, cold: 50 } },
+    b_pindle: { id: 'b_pindle', name: 'Pindleskin', base: 'horde', hp: 6000, speed: 110, damage: 80, exp: 5000, size: 22, minions: ['horde', 6], affixes: ['fire', 'fast', 'cursed'], quote: '', res: { pois: 75, fire: 75 } },
+    b_cowking: { id: 'b_cowking', name: 'El Rey de las vacas', base: 'bovine', hp: 4000, speed: 110, damage: 60, exp: 3000, size: 22, minions: ['bovine', 6], affixes: ['ltng', 'cursed'], quote: '', res: { ltng: 75 } }
+});
+ENEMY_SPRITES.a1_bovine = { tok: 'EC', scale: 1 };
+ENEMY_SPRITES.b_cowking = { tok: 'EC', scale: 1.3, tint: 'brightness(1.25) saturate(1.4)' };
+ENEMY_SPRITES.b_geleb = { tok: 'ZZ', scale: 1.25, tint: 'hue-rotate(-30deg) saturate(1.8)', act: 3 };
+ENEMY_SPRITES.b_toorc = { tok: 'ZZ', scale: 1.25, tint: 'hue-rotate(180deg) saturate(1.6)', act: 3 };
+ENEMY_SPRITES.b_colenzo = { tok: 'fs', scale: 1.4, tint: 'hue-rotate(250deg) saturate(1.6)' };
+ENEMY_SPRITES.b_achmel = { tok: 'MM', scale: 1.3, tint: 'hue-rotate(90deg) saturate(1.4)', act: 2 };
+ENEMY_SPRITES.b_bartuc = { tok: 'ZZ', scale: 1.3, tint: 'hue-rotate(-50deg) saturate(2) brightness(0.9)', act: 3 };
+ENEMY_SPRITES.b_ventar = { tok: 'DM', scale: 1.3, tint: 'hue-rotate(40deg) saturate(1.6)', act: 4 };
+ENEMY_SPRITES.b_lister = { tok: 'xx', scale: 1.35, tint: 'hue-rotate(-20deg) saturate(1.7) brightness(1.1)', act: 5 };
+ENEMY_SPRITES.b_pindle = { tok: 're', scale: 1.3, tint: 'hue-rotate(160deg) saturate(1.5) brightness(1.2)', act: 5 };
+/** Las cinco oleadas del Trono de la Destrucción (como D2). */
+const BAAL_WAVES = [
+    ['b_colenzo', 'shaman', 6],
+    ['b_achmel', 'mummy', 6],
+    ['b_bartuc', 'zealot', 6],
+    ['b_ventar', 'venom', 4],
+    ['b_lister', 'minion', 6]
+];
+const COUNCIL = ['b_council', 'b_geleb', 'b_toorc'];
 ENEMY_SPRITES.b_countess = { tok: 'cr', scale: 1.3, tint: 'hue-rotate(-30deg) saturate(1.8) brightness(0.9)' };
 
 /** Áreas del Acto I. field = campo del survivor (zona del Acto I fija); map = mapa real de D2 (DS1). */
@@ -657,7 +689,7 @@ Object.assign(AREAS, {
     flayerdun: { act: 2, kind: 'map', maps: ['flayer1', 'flayer2'], name: 'MAZMORRA DE LOS DESOLLADORES', lvl: 360, music: 'kurastsewer', back: 'flayerjungle', pool: { fetish: 4, fshaman: 2, blow: 2 }, packs: 12, boss: { id: 'b_endugu', at: 'special:Next' }, chest: { part: 'brain', at: 'special:Next', set: 'khalim' } },
     ksewer: { act: 2, kind: 'map', maps: ['ksewer1', 'ksewer2'], name: 'CLOACAS DE KURAST', lvl: 500, music: 'kurastsewer', back: 'bazaar', pool: { thorn: 2, bonefetish: 2, mummy: 2 }, packs: 10, chest: { part: 'heart', at: 'special:Chest', set: 'khalim' } },
     temple: { act: 2, kind: 'map', maps: ['temple'], name: 'TEMPLO EN RUINAS', lvl: 520, music: 'kurast', back: 'bazaar', pool: { zealot: 3, cantor: 1 }, packs: 3, boss: { id: 'b_sarina', preset: 31 }, tome: true },
-    travincal: { act: 2, kind: 'map', maps: ['travincal'], name: 'TRAVINCAL', lvl: 640, music: 'kurast', back: 'causeway', pool: { zealot: 3, cantor: 2, bonefetish: 2 }, packs: 10, boss: { id: 'b_council', preset: 33 }, orb: 21 },
+    travincal: { act: 2, kind: 'map', maps: ['travincal'], name: 'TRAVINCAL', lvl: 640, music: 'kurast', back: 'causeway', pool: { zealot: 3, cantor: 2, bonefetish: 2 }, packs: 10, boss: { id: 'b_council', preset: 33 }, extra: [{ id: 'b_geleb', at: 'boss' }, { id: 'b_toorc', at: 'boss' }], orb: 21 },
     durance: { act: 2, kind: 'map', maps: ['durance1', 'durance2'], name: 'PRISIÓN DEL ODIO', lvl: 760, music: 'kurastsewer', back: 'travincal', pool: { bonefetish: 3, vampire: 2, blunder: 2, cantor: 2 }, packs: 12, next: { to: 'mephisto', at: 'special:Next', label: 'PRISIÓN DE MEFISTO' } },
     mephisto: { act: 2, kind: 'map', maps: ['mephisto'], name: 'PRISIÓN DE MEFISTO', lvl: 900, music: 'kurastsewer', back: 'durance', startWarp: 3, pool: { cantor: 2, zealot: 2 }, packs: 3, boss: { id: 'b_mephisto', preset: 22 } }
 });
@@ -676,9 +708,10 @@ Object.assign(AREAS, {
     tundra: { act: 4, kind: 'field', maps: ['o_tundra'], name: 'TUNDRA HELADA', zone: 3, lvl: 450, music: 'icecaves', prev: 'plateau', next: 'ancients', marks: [] },
     ancients: { act: 4, kind: 'field', maps: ['o_ancients'], name: 'CAMINO DE LOS ANTIGUOS', zone: 4, lvl: 600, music: 'icecaves', prev: 'tundra', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'summit', label: 'CIMA DEL ARREAT' }] },
     anya: { act: 4, kind: 'map', maps: ['anya'], name: 'RÍO HELADO', lvl: 380, music: 'icecaves', back: 'plateau', pool: { horror: 3, yeti: 2, succubus: 2 }, packs: 10, boss: { id: 'b_frozenstein', preset: 46 }, anya: 46 },
-    nihl: { act: 4, kind: 'map', maps: ['nihl'], name: 'SALONES DE VAUGHT', lvl: 520, music: 'xtemple', back: 'town5', pool: { horde: 3, defiler: 2, bloodlord: 2, witch: 1 }, packs: 12, boss: { id: 'b_nihlathak' } },
+    nihl: { act: 4, kind: 'map', maps: ['nihl'], name: 'SALONES DE VAUGHT', lvl: 520, music: 'xtemple', back: 'town5', pool: { horde: 3, defiler: 2, bloodlord: 2, witch: 1 }, packs: 12, boss: { id: 'b_nihlathak' }, extra: [{ id: 'b_pindle', at: 'start' }] },
     summit: { act: 4, kind: 'map', maps: ['summit'], name: 'CIMA DEL ARREAT', lvl: 700, music: 'icecaves', back: 'ancients', pool: { horde: 1 }, packs: 0, ancientsAltar: true, next: { to: 'throne', at: 'warp:1', label: 'FORTALEZA DE LA PIEDRA DEL MUNDO' } },
     throne: { act: 4, kind: 'map', maps: ['throne'], name: 'TRONO DE LA DESTRUCCIÓN', lvl: 800, music: 'baal', back: 'summit', pool: { bloodlord: 3, witch: 3, horde: 2, defiler: 2, imp: 2 }, packs: 12, baalWaves: true },
+    cow: { kind: 'map', maps: ['o_coldplains'], name: 'EL NIVEL SECRETO DE LA VACA', lvl: 900, music: 'wild', back: 'town', pool: { bovine: 1 }, packs: 26, boss: { id: 'b_cowking' } },
     wstone: { act: 4, kind: 'map', maps: ['wstone'], name: 'CÁMARA DE LA PIEDRA DEL MUNDO', lvl: 900, music: 'baal', back: 'throne', pool: { witch: 1 }, packs: 0, boss: { id: 'b_baal', preset: 33 } }
 });
 // las seis tumbas falsas del Cañón (comparten planos)
@@ -971,12 +1004,50 @@ export class StoryWorld {
         if (rpg && !rpg.cubeOwned && (this.parts.cube || this.qIs(8, 'cleared'))) ((rpg.cubeOwned = true), rpg.saveCube?.());
     }
     /** 0.99.7: recetas de misión del Cubo (cubemain.txt): bastón horádrico y Voluntad de Khalim. */
+    /** Estado de una receta de misión para el recetario: null = no se muestra; {ok, msg}. */
+    cubeQuestState(r) {
+        if (r.q) {
+            const st = this.qstate[r.q];
+            if (!st) return null;
+            return { ok: st === 'cube', msg: this.qIs(r.q, 'cleared') ? 'Hecho' : 'Faltan piezas' };
+        }
+        // nivel de la vaca: como D2, tras matar a Baal y en el campamento de las Pícaras
+        const leg = this._findLeg();
+        if (!leg && !this.qIs(30, 'done')) return null;
+        const why = !this.qIs(30, 'done') ? 'Tras vencer a Baal' : !leg ? 'Falta la pierna de Wirt' : this.supply('tp') <= 0 ? 'Falta el tomo de portal' : this.area !== 'town' ? 'En el campamento de las Pícaras' : this.cowOpen ? 'Ya está abierto' : null;
+        return { ok: !why, msg: why || '' };
+    }
+    _findLeg() {
+        const rpg = this.game.rpg;
+        if (!rpg) return null;
+        for (const loc of ['bag', 'cube', 'stash']) {
+            const i = rpg[loc]?.findIndex((it) => it?.code === 'leg') ?? -1;
+            if (i >= 0) return { loc, i };
+        }
+        return null;
+    }
     cubeQuest(id) {
         const r = CUBE_QUESTS.find((x) => x.id === id);
         if (!r) return { ok: false, msg: '—' };
         this._ensureCube();
         if (!this.game.rpg?.cubeOwned) return { ok: false, msg: 'Necesitas el Cubo Horádrico' };
-        if (this.qstate[r.q] !== 'cube') return { ok: false, msg: 'Te faltan piezas' };
+        const s = this.cubeQuestState(r);
+        if (!s?.ok) return { ok: false, msg: s?.msg || 'Te faltan piezas' };
+        if (!r.q) {
+            // la pierna y el tomo entero se gastan (como D2)
+            const rpg = this.game.rpg;
+            const l = this._findLeg();
+            rpg[l.loc][l.i] = null;
+            rpg.version++;
+            rpg.saveCube?.();
+            this._st({ tp: 0 });
+            this._tpLabel();
+            this.cowOpen = true;
+            this._cowPortal();
+            this.game.sfx?.play('portal', 0.6);
+            this.game.hud?.showBanner(r.made, '#ff6040', 3);
+            return { ok: true, msg: 'Portal abierto' };
+        }
         this.quest(r.q, 'cleared');
         this.game.sfx?.play('portal', 0.5);
         this.game.hud?.showBanner(r.made, '#ffd060', 3);
@@ -1210,6 +1281,9 @@ export class StoryWorld {
         if (from === 'portal' && !def.town) this.portal = null; // el portal se cierra al volver por él
         this._placeCorpses();
         this._ensureCube();
+        this._wirt(def);
+        this._cowPortal();
+        this._tyraelTomb();
         if (this.map && !def.town) this._placeExtras(area);
         // 0.99: punto de viaje del área (y llegada junto a él si se viene por uno)
         if (this.map && this._wpAct(area) >= 0) {
@@ -1438,6 +1512,13 @@ export class StoryWorld {
                 if (!bp) bp = free.reduce((a, q) => (Math.hypot(q[0] - st.start.x, q[1] - st.start.y) > Math.hypot(a[0] - st.start.x, a[1] - st.start.y) ? q : a), free[0]);
                 const q = this._nearestFree(m, bp[0], bp[1]);
                 st.packs.push({ x: q[0], y: q[1], boss: def.boss.id, done: false });
+                // 0.99.9: jefes que acompañan (el Gran Consejo junto a Ismail; Pindleskin a la entrada)
+                for (const [i, x] of (def.extra || []).entries()) {
+                    let r = q;
+                    if (x.at === 'start') r = free.reduce((a, c) => (Math.abs(Math.hypot(c[0] - st.start.x, c[1] - st.start.y) - 700) < Math.abs(Math.hypot(a[0] - st.start.x, a[1] - st.start.y) - 700) ? c : a), free[0]);
+                    else r = this._nearestFree(m, q[0] + (i ? -260 : 260), q[1] + 140);
+                    st.packs.push({ x: r[0], y: r[1], boss: x.id, done: false });
+                }
             }
         }
         // la jaula de Caín en Tristán (en el centro libre del pueblo)
@@ -2242,10 +2323,18 @@ export class StoryWorld {
         } else if (id === 'b_baal') {
             this.quest(30, 'done');
             this.reward(30);
-        } else if (id === 'b_council') {
-            // el Gran Consejo suelta el Rompecabezas de Khalim
-            this.quest(17, 'cleared');
-            this.takePart('flail');
+        } else if (COUNCIL.includes(id)) {
+            // 0.99.9: como D2, los tres del Gran Consejo; caídos todos, sueltan el Rompecabezas de Khalim
+            const st = this.state[this.area] || {};
+            st.council = [...new Set([...(st.council || []), id])];
+            if (COUNCIL.every((c) => st.council.includes(c)) && !this.qIs(17, 'cleared')) {
+                this.quest(17, 'cleared');
+                this.takePart('flail');
+            } else this.game.hud?.showBanner('QUEDAN ' + (COUNCIL.length - st.council.length) + ' DEL GRAN CONSEJO', '#ffd060', 2.2);
+        } else if (id === 'b_cowking') {
+            this.game.hud?.showBanner('EL REY DE LAS VACAS HA CAÍDO', '#ffd060', 2.5);
+        } else if (id === 'b_pindle') {
+            this.game.hud?.showBanner('PINDLESKIN HA CAÍDO', '#ffd060', 2.5);
         } else if (id === 'b_mephisto') {
             this.quest(18, 'done');
             this.reward(18);
@@ -2258,6 +2347,7 @@ export class StoryWorld {
         } else if (id === 'b_duriel') {
             this.quest(12, 'cleared');
             setTimeout(() => this.game.hud?.showBanner('TYRAEL: «MEFISTO HUYE AL ESTE, A KURAST». HABLA CON JERHYN', '#ffd060', 4.5), 1500);
+            setTimeout(() => this._tyraelTomb(), 2500);
         } else if (id === 'b_radament') {
             // como en D2: Radament suelta el Libro de Habilidad (+1 punto)
             this.quest(7, 'cleared');
@@ -2289,6 +2379,14 @@ export class StoryWorld {
     _activate(o) {
         if (o.act === 'corpse') return this._takeCorpse(o);
         if (o.rec) return this._useExtra(o);
+        if (o.act === 'wirt') {
+            if (this.wirtTaken) return;
+            this.wirtTaken = true;
+            o.label = null;
+            const leg = generateItem({ ilvl: 1, code: 'leg', rarity: 'normal' });
+            this.game.lootDrops.push(new LootDrop(o.x, o.y + 20, leg, { scatter: 30 }));
+            return this.game.sfx?.play('button', 0.5);
+        }
         if (o.act === 'waypoint') {
             if (!o.armed) return;
             o.armed = false;
@@ -2518,12 +2616,68 @@ export class StoryWorld {
                 this.quest(def.clearQuest, 'cleared');
             }
             // Víspera de destrucción: vencidos los esbirros del trono, Baal abre su portal
-            if (def.baalWaves && this.qstate[30] === 'active' && st.packs.every((q) => q.done) && !g.enemies.some((e) => e._area === this.area)) {
+            if (def.baalWaves && this.qstate[30] === 'active' && st.packs.every((q) => q.done) && !g.enemies.some((e) => e._area === this.area) && (st.wave || 0) < BAAL_WAVES.length) {
+                // 0.99.9: las cinco oleadas de esbirros de Baal, una tras otra (como D2)
+                if (!st.waveAt) {
+                    st.waveAt = g.gameTime + 3;
+                    if (!st.wave) g.hud?.showBanner('BAAL: «¡TUS ESFUERZOS SON INÚTILES!»', '#ff4020', 3);
+                } else if (g.gameTime >= st.waveAt) {
+                    st.waveAt = 0;
+                    st.wave = (st.wave || 0) + 1;
+                    this._baalWave(st, st.wave - 1);
+                }
+            } else if (def.baalWaves && this.qstate[30] === 'active' && st.packs.every((q) => q.done) && !g.enemies.some((e) => e._area === this.area)) {
                 this.quest(30, 'baal');
                 g.hud?.showBanner('«¡VEN, MORTAL! TE ESPERO EN LA PIEDRA DEL MUNDO»', '#ff4020', 3.5);
                 this._baalPortal();
             }
         }
+    }
+
+    _baalWave(st, n) {
+        const g = this.game;
+        const a1 = g.act1;
+        const p = g.player;
+        if (!a1 || !p) return;
+        const [bid, key, k] = BAAL_WAVES[n];
+        const { hpMult, dmgMult } = g._computeDifficultyMults();
+        const c = this._nearestFree(this.map, p.x + 320, p.y - 160);
+        a1.spawnBoss(STORY_BOSSES[bid], hpMult, dmgMult, { x: c[0], y: c[1] });
+        for (let i = 0; i < k; i++) {
+            const x = c[0] + (Math.random() - 0.5) * 220;
+            const y = c[1] + (Math.random() - 0.5) * 160;
+            if (!this.map?.blocked(x, y)) a1._make(key, x, y, hpMult, dmgMult);
+        }
+        for (const e of g.enemies) e._area = e._area || this.area;
+        g.sfx?.play('portal', 0.5);
+        g.hud?.showBanner(`OLEADA ${n + 1} DE 5: ${STORY_BOSSES[bid].name.toUpperCase()}`, '#ff6040', 2.5);
+    }
+    /** 0.99.9: Tyrael en la cámara de Tal Rasha tras vencer a Duriel, con su portal a Lut Gholein (como D2). */
+    _tyraelTomb() {
+        const m = this.map;
+        const p = this.game.player;
+        if (this.area !== 'duriel' || !m || !p || !this.qIs(12, 'cleared') || m.npcs.some((n) => n.def.id === 'tyrael')) return;
+        const [x, y] = this._nearestFree(m, p.x + 160, p.y - 60);
+        loadSprite('monsters', 'TY').then(() => m.npcs.push(new Npc({ tok: 'TY', name: 'Tyrael', id: 'tyrael' }, x, y)));
+        const q = this._nearestFree(m, x - 200, y + 120);
+        this.objs.push(new WorldObj('PP', q[0], q[1], { to: TOWNS[1], label: 'PORTAL A LUT GHOLEIN', blend: 'lighter' }));
+    }
+    /** 0.99.9: el cadáver de Wirt en Tristán (suelta su pierna una vez por partida). */
+    _wirt(def) {
+        const m = this.map;
+        if (!def.cage || !m) return;
+        const c = this._nearestFree(m, (m.meta.w * m.k) / 2 - 420, (m.meta.h * m.k) / 2 + 380);
+        const o = new WorldObj('BP', c[0], c[1], { act: 'wirt', label: this.wirtTaken ? null : 'CADÁVER DE WIRT' });
+        this.objs.push(o);
+    }
+    /** 0.99.9: portal rojo al nivel secreto de la vaca en el campamento (dura lo que la partida, como D2). */
+    _cowPortal() {
+        if (this.area !== 'town' || !this.cowOpen || !this.map || this.objs.some((o) => o.to === 'cow')) return;
+        const p = this.game.player;
+        const q = this._nearestFree(this.map, p.x + 220, p.y + 60);
+        const o = new WorldObj('PP', q[0], q[1], { to: 'cow', label: 'NIVEL SECRETO DE LA VACA', blend: 'lighter' });
+        o.armed = false;
+        this.objs.push(o);
     }
 
     _spawnPack(q, def) {

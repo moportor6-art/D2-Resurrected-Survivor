@@ -1041,14 +1041,13 @@ export class RpgUI {
         let quest = '';
         if (w?.cubeQuest)
             for (const r of CUBE_QUESTS) {
-                const st = w.qstate[r.q];
-                if (!st) continue;
-                const ok = st === 'cube';
-                const done = w.qIs(r.q, 'cleared');
+                const s = w.cubeQuestState(r);
+                if (!s) continue;
+                const ok = s.ok;
                 if (this.recipesOnlyCan && !ok) continue;
                 if (ok) can++;
                 quest += `<div class="d2rec${ok ? ' ok' : ''}"><span>${esc(r.ins)} → ${esc(r.name)}</span>${
-                    ok ? `<button type="button" class="rpg-act primary" data-act="qcraft" data-k="${r.id}">Combinar</button>` : `<i>${done ? 'Hecho' : 'Faltan piezas'}</i>`
+                    ok ? `<button type="button" class="rpg-act primary" data-act="qcraft" data-k="${r.id}">Combinar</button>` : `<i>${esc(s.msg)}</i>`
                 }</div>`;
             }
         if (quest) groups.set('Misiones', [quest]);

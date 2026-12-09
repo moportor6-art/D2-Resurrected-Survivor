@@ -712,8 +712,10 @@ son los pergaminos de identificación (los objetos ya salen identificados); en s
   y al tocarlo lo recuperas todo. Se guardan los 3 últimos.
 - **Calabozos y niveles que faltan:** los tres niveles de la Prisión del Odio y de la Fortaleza de la Piedra del Mundo, el
   templo de Nihlathak completo, los niveles intermedios de cuevas y criptas, los campos de los Actos IV y V como mapas reales.
-- **Detalles de misión:** Tyrael en la cámara de Tal Rasha, los tres miembros del Gran Consejo, las cinco oleadas de Baal,
-  el nivel de las vacas (Nivel Secreto) y Pindleskin.
+- ✅ (0.99.9) **Detalles de misión:** Tyrael en la cámara de Tal Rasha (con su voz y su portal a Lut Gholein), los tres
+  del Gran Consejo (Ismail, Geleb y Toorc), las cinco oleadas de Baal (Colenzo, Achmel, Bartuc, Ventar y Lister), el nivel
+  secreto de la vaca (cadáver de Wirt en Tristán, pierna + tomo de portal en el cubo tras vencer a Baal; Bovinos del
+  Infierno y el Rey de las vacas) y Pindleskin a la entrada del templo de Nihlathak.
 - ✅ (0.99.7) **Cubo Horádrico con las recetas originales** de la Historia, con el recetario del Survivor (130 recetas de
   cubemain.txt y botón Combinar): el cubo de las Salas de la Muerte es tu cubo; el bastón horádrico y la Voluntad de
   Khalim se combinan en el cubo (paso «Misiones» del recetario), y vaciar ranuras con Hel gasta un pergamino de portal.

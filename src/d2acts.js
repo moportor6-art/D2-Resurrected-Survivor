@@ -75,6 +75,7 @@ export const ACT_MONSTERS = {
     succubus: m('a5_succubus', 'Súcubo', 120, 110, 40, 120, 16, { tag: 'caster', missile: 'bonespirit', el: 'mag' }),
     bloodlord: m('a5_bloodlord', 'Señor de la sangre', 200, 100, 56, 150, 20, { res: { fire: 50 } }),
     yeti: m('a5_yeti', 'Yeti de nieve', 180, 90, 50, 130, 22, { res: { cold: 75 } }),
+    bovine: m('a1_bovine', 'Bovino del Infierno', 110, 105, 34, 70, 19), // 0.99.9: nivel secreto de la vaca
     horde: m('a5_horde', 'Horda reanimada', 150, 90, 48, 120, 18, { res: { pois: 50 } }),
     defiler: m('a5_defiler', 'Profanador pútrido', 200, 60, 40, 140, 24, { tag: 'caster', missile: 'poisonnova', el: 'pois', res: { pois: 75 } }),
     witch: m('a5_witch', 'Bruja súcubo', 130, 105, 42, 130, 16, { tag: 'caster', missile: 'mindblast_center', el: 'mag' })

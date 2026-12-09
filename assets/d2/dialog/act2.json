@@ -1280,6 +1280,17 @@
     }
    },
    "introCls": {}
+  },
+  "tyrael": {
+   "name": "Tyrael",
+   "greet": [],
+   "intro": {
+    "text": "Te doy las gracias, mortal, por haberme liberado. Pero te esperaba mucho antes. Soy el arcángel Tyrael. Vine para evitar que Diablo liberara a su hermano Baal, pero no lo he conseguido.\nAhora el terror y la destrucción andan sueltos por tu mundo.\n¡Ahora mismo se dirigen a la capital del Este, Kurast, al mismo corazón del templo de Zakarum! Esperan encontrar a su hermano mayor, Mefisto, el Señor del Odio que fue encerrado allí hace siglos.\nSi los tres demonios mayores se unen serán invencibles. Aunque todavía no se sabe con certeza cuáles son sus intenciones, no cabe duda de que es necesario detenerlos a toda costa.\nEstoy muy cansado y las energías que me unen a este mundo están desvaneciéndose rápidamente. Debes llevar a cabo esta empresa y evitar que los tres hermanos se reúnan.\n¡Debes cruzar el mar y buscar a Diablo y Baal en Kurast! Ahora apresúrate, mortal... ¡El tiempo se nos está acabando a todos!",
+    "voice": "tyrael/tyr_act2_intro.ogg"
+   },
+   "introCls": {},
+   "gossip": [],
+   "q": {}
   }
  }
 }

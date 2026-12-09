@@ -15,7 +15,8 @@ const CASTER = new Set(['orb', 'wand', 'staff']);
 export function buildD2Bases() {
     const out = [];
     for (const b of Object.values(D2DB.bases)) {
-        if (!b.q || b.t === 'tpot') continue; // objetos de misión y pociones arrojadizas fuera
+        const leg = b.c === 'leg'; // 0.99.9: la Pierna de Wirt (para el nivel de la vaca); nunca cae al azar ni se vende
+        if ((!b.q && !leg) || b.t === 'tpot') continue; // objetos de misión y pociones arrojadizas fuera
         const mods = {};
         if (b.s === 'weapon') {
             const avg = ((b.d?.[0] || 0) + (b.d?.[1] || 0)) / 2;
@@ -39,7 +40,8 @@ export function buildD2Bases() {
             reqStr: Math.round(b.str * S),
             reqDex: Math.round(b.dex * S),
             maxSock: b.so || 0,
-            mods
+            mods,
+            ...(leg ? { legacy: true } : {})
         });
     }
     return out;
