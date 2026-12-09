@@ -594,7 +594,8 @@ Un halo sobre la cabeza del héroe, con una flecha que apunta hacia el siguiente
 
 ## 0.95 — Survivor: actos de 30 minutos
 
-Cada acto del Survivor dura 30 minutos en vez de 15, para que sea un desafío:
+Como en Vampire Survivors: cada mapa (acto) del Survivor dura 30 minutos en vez de 15; al minuto 30 llega el jefe final de ese
+lugar (Andariel, Duriel, Mefisto, Diablo, Baal) y hay que vencerlo para pasar al siguiente mapa:
 
 - Las seis zonas de cada acto pasan de 2,5 a 5 minutos, con más oleadas, campeones y únicos.
 - Los jefes intermedios se reparten en esos 30 minutos y el jefe final del acto llega al minuto 30.
