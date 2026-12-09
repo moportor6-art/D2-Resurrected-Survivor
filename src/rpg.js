@@ -47,7 +47,7 @@ import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
 import { D2DB } from './d2itemdb-data.js';
 import { d2ItemProcs } from './d2gen.js';
 import { applyProp, setPropCtx } from './d2props.js';
-import { RECIPES, craft, findIngredients, transmute } from './d2cube.js';
+import { RECIPES, craft, findIngredients, matchRecipe, transmute } from './d2cube.js';
 import { gearLook } from './d2hero.js';
 import { SKILL_DB } from './d2skilldb.js';
 import { drawFlippy, isImportant, labelColor, labelText, loadLootPrefs, lootDecision, lootPrefsVersion, makeFlippy } from './d2loot.js';
@@ -891,8 +891,13 @@ export class RpgState {
     transmute() {
         if (!this.cubeOwned) return { ok: false, msg: 'No tienes el Cubo Horádrico' };
         const items = this.cube.filter(Boolean);
+        // 0.99.7: Historia: vaciar ranuras gasta también un pergamino de portal (del tomo), como en D2
+        const w = this.game?.world;
+        const scroll = w?.supply && matchRecipe(items)?.rec.out.includes('uns');
+        if (scroll && w.supply('tp') <= 0) return { ok: false, msg: 'Necesitas un pergamino de portal' };
         const r = transmute(items, { classId: this.classId, ilvl: this.level, clvl: this.level });
         if (!r.ok) return r;
+        if (scroll) w._st({ tp: w.supply('tp') - 1 });
         this.cube.fill(null);
         for (const it of r.out) this._put('cube', it);
         this.saveCube();
@@ -914,8 +919,13 @@ export class RpgState {
         const rec = RECIPES[i];
         const pick = this.recipeIngredients(i, prefer);
         if (!pick) return { ok: false, msg: 'Te faltan ingredientes' };
+        // 0.99.7: Historia: vaciar ranuras pide también un pergamino de portal (del tomo), como en D2
+        const w = this.game?.world;
+        const scroll = w?.supply && rec.out.includes('uns');
+        if (scroll && w.supply('tp') <= 0) return { ok: false, msg: 'Necesitas un pergamino de portal' };
         const r = craft(rec, pick, { classId: this.classId, ilvl: this.level, clvl: this.level });
         if (!r.ok) return r;
+        if (scroll) w._st({ tp: w.supply('tp') - 1 });
         // consumir ingredientes (las pilas de pociones restan su cantidad); el objeto que se modifica se queda donde está
         for (const p of pick) {
             if (r.keep && p.it === r.keep) continue;

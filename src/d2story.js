@@ -441,10 +441,11 @@ QUESTS[8] = {
     name: 'El bastón horádrico',
     giver: 'cain',
     rewarder: 'none', // se completa al poner el bastón en la Tumba de Tal Rasha
-    order: ['active', 'parts', 'cleared', 'done'],
+    order: ['active', 'parts', 'cube', 'cleared', 'done'],
     steps: {
         active: 'Enseña el pergamino a Caín en Lut Gholein.',
         parts: 'Busca el cubo en las Salas de la Muerte, bajo las Colinas Áridas. Busca la vara en el Cubil de Gusanos, bajo el Oasis Lejano. Busca el puño en el Templo de la Garra Viperina.',
+        cube: 'Abre el Cubo Horádrico y combina el Bastón de los Reyes con el Amuleto de la Víbora.',
         cleared: 'Lleva el bastón a la Tumba de Tal Rasha.'
     }
 };
@@ -493,10 +494,11 @@ QUESTS[14] = {
     name: 'Voluntad de Khalim',
     giver: 'cain',
     rewarder: 'none', // se completa al aplastar la orbe impositora
-    order: ['active', 'parts', 'cleared', 'done'],
+    order: ['active', 'parts', 'cube', 'cleared', 'done'],
     steps: {
         active: 'Encuentra las reliquias de Khalim. Busca su ojo en la caverna de arañas.',
         parts: 'Reliquias de Khalim: ojo, cerebro, corazón y Rompecabezas.',
+        cube: 'Abre el Cubo Horádrico y combina el Rompecabezas con el ojo, el cerebro y el corazón de Khalim.',
         cleared: 'Utiliza la voluntad de Khalim para aplastar a la orbe impositora.'
     }
 };
@@ -575,6 +577,11 @@ QUESTS[29] = {
 QUESTS[30] = { act: 4, local: 6, name: 'Víspera de destrucción', giver: null, after: 29, rewarder: 'none', order: ['active', 'baal', 'done'], steps: { active: 'Vence a los esbirros de Baal en el Trono de la Destrucción.', baal: 'Mata a Baal en la cámara de la Piedra del Mundo.' } };
 /** Reliquias de Khalim. */
 export const KHALIM = { eye: 'OJO DE KHALIM', brain: 'CEREBRO DE KHALIM', heart: 'CORAZÓN DE KHALIM', flail: 'ROMPECABEZAS DE KHALIM' };
+/** 0.99.7: recetas de misión del Cubo Horádrico (como en cubemain.txt). */
+export const CUBE_QUESTS = [
+    { id: 'staff', q: 8, name: 'Bastón horádrico', ins: 'Bastón de los Reyes + Amuleto de la Víbora', made: 'EL CUBO FORJA EL BASTÓN HORÁDRICO' },
+    { id: 'will', q: 14, name: 'Voluntad de Khalim', ins: 'Rompecabezas de Khalim + Ojo + Cerebro + Corazón de Khalim', made: 'EL CUBO FORJA LA VOLUNTAD DE KHALIM' }
+];
 /** Piezas del bastón horádrico (cofres y altar). */
 export const PARTS = { cube: 'CUBO HORÁDRICO', shaft: 'BASTÓN DE LOS REYES', amulet: 'AMULETO DE LA VÍBORA' };
 for (const q of Object.keys(QUESTS)) {
@@ -945,14 +952,35 @@ export class StoryWorld {
         const parts = { ...this.parts, [part]: true };
         updateChar(id, { story: { ...(c.story || {}), parts } });
         // bastón horádrico (8) o voluntad de Khalim (14)
-        const [set, q, made] = KHALIM[part] ? [KHALIM, 14, 'EL CUBO FORJA LA VOLUNTAD DE KHALIM'] : [PARTS, 8, null];
+        const [set, q] = KHALIM[part] ? [KHALIM, 14] : [PARTS, 8];
         this.game.hud?.showBanner(set[part], '#ffd060', 3);
+        // 0.99.7: el cubo que encuentras en las Salas de la Muerte es tu Cubo Horádrico
+        const rpg = this.game.rpg;
+        if (part === 'cube' && rpg && !rpg.cubeOwned) ((rpg.cubeOwned = true), rpg.saveCube?.());
         this.quest(q, 'parts', false);
+        // como D2: con todas las piezas, se combinan en el cubo (recetario: «Misiones»)
         if (Object.keys(set).every((k) => parts[k]))
             setTimeout(() => {
-                this.quest(q, 'cleared');
-                if (made) this.game.hud?.showBanner(made, '#ffd060', 3);
+                this.quest(q, 'cube');
+                this.game.hud?.showBanner('ABRE EL CUBO HORÁDRICO Y COMBINA LAS PIEZAS', '#ffd060', 3.5);
             }, 1800);
+    }
+    /** Partidas de antes de 0.99.7: si ya encontraste el cubo (o pasaste el bastón), es tuyo. */
+    _ensureCube() {
+        const rpg = this.game.rpg;
+        if (rpg && !rpg.cubeOwned && (this.parts.cube || this.qIs(8, 'cleared'))) ((rpg.cubeOwned = true), rpg.saveCube?.());
+    }
+    /** 0.99.7: recetas de misión del Cubo (cubemain.txt): bastón horádrico y Voluntad de Khalim. */
+    cubeQuest(id) {
+        const r = CUBE_QUESTS.find((x) => x.id === id);
+        if (!r) return { ok: false, msg: '—' };
+        this._ensureCube();
+        if (!this.game.rpg?.cubeOwned) return { ok: false, msg: 'Necesitas el Cubo Horádrico' };
+        if (this.qstate[r.q] !== 'cube') return { ok: false, msg: 'Te faltan piezas' };
+        this.quest(r.q, 'cleared');
+        this.game.sfx?.play('portal', 0.5);
+        this.game.hud?.showBanner(r.made, '#ffd060', 3);
+        return { ok: true, msg: 'Forjado: ' + r.name };
     }
 
     /** La guía sigue la misión n (al tocarla en el seguimiento). */
@@ -1181,6 +1209,7 @@ export class StoryWorld {
         if (from === 'portal' && this.portal && def.kind === 'map' && !def.town) [p.x, p.y] = [this.portal.x, this.portal.y];
         if (from === 'portal' && !def.town) this.portal = null; // el portal se cierra al volver por él
         this._placeCorpses();
+        this._ensureCube();
         if (this.map && !def.town) this._placeExtras(area);
         // 0.99: punto de viaje del área (y llegada junto a él si se viene por uno)
         if (this.map && this._wpAct(area) >= 0) {

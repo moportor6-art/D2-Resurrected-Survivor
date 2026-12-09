@@ -97,6 +97,7 @@ export class QuestGuide {
             case '7': return s === 'cleared' ? npc('atma') : { area: 'sewers', boss: 'b_radament' };
             case '8':
                 if (s === 'active') return npc('cain');
+                if (s === 'cube') return null; // se combina en el cubo
                 if (s === 'parts') return !P.cube ? { area: 'halls', obj: 'chest' } : !P.shaft ? { area: 'maggot', obj: 'chest' } : { area: 'viper', obj: 'altar' };
                 return { area: 'truetomb', obj: 'orifice' };
             case '9': return s === 'cleared' ? npc('drognan') : { area: 'viper', obj: 'altar' };
@@ -105,6 +106,7 @@ export class QuestGuide {
             case '12': return { active: { area: 'truetomb', obj: 'orifice' }, duriel: { area: 'duriel', boss: 'b_duriel' }, cleared: npc('jerhyn') }[s];
             case '13': return s === 'cleared' ? npc('alkor') : { area: 'temple', obj: 'lamesen' };
             case '14':
+                if (s === 'cube') return null;
                 if (s === 'cleared') return { area: 'travincal', obj: 'orb' };
                 return !P.eye ? { area: 'spidercav', obj: 'chest' } : !P.brain ? { area: 'flayerdun', obj: 'chest' } : !P.heart ? { area: 'ksewer', obj: 'chest' } : { area: 'travincal', boss: 'b_council' };
             case '15': return s === 'cleared' ? npc('ormus') : { area: 'flayerjungle', obj: 'gidbinn' };

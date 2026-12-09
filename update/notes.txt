@@ -1,6 +1,5 @@
-0.99.6 — Portales, cofres, santuarios y pozos
-- Tomo de portal de D2: 20 pergaminos; cada portal gasta uno (el botón muestra cuántos quedan). Se rellena en las tiendas.
-- Cofres en cada campo y calabozo con el botín de los cofres de D2; algunos están cerrados y necesitan una llave (se compran en las tiendas).
-- Santuarios de D2: recarga, armadura, combate, resistencia, habilidad, experiencia y maná, con su duración original.
-- Pozos que restauran vida y maná (3 usos).
-- Sprites originales de cada acto.
+0.99.7 — Cubo Horádrico de la Historia
+- El cubo que encuentras en las Salas de la Muerte ahora es tu Cubo Horádrico (si ya lo encontraste antes, también).
+- Como en D2, el bastón horádrico y la Voluntad de Khalim se forjan en el cubo: con todas las piezas, abre el recetario y toca «Combinar» en «Misiones».
+- Recetario como en el Survivor con las recetas oficiales de D2 (cubemain.txt).
+- En la Historia, vaciar ranuras con la runa Hel gasta además un pergamino de portal, como en D2.

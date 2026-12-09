@@ -712,7 +712,9 @@ son los pergaminos de identificación (los objetos ya salen identificados); en s
   templo de Nihlathak completo, los niveles intermedios de cuevas y criptas, los campos de los Actos IV y V como mapas reales.
 - **Detalles de misión:** Tyrael en la cámara de Tal Rasha, los tres miembros del Gran Consejo, las cinco oleadas de Baal,
   el nivel de las vacas (Nivel Secreto) y Pindleskin.
-- **Cubo Horádrico con las recetas originales** de la Historia.
+- ✅ (0.99.7) **Cubo Horádrico con las recetas originales** de la Historia, con el recetario del Survivor (130 recetas de
+  cubemain.txt y botón Combinar): el cubo de las Salas de la Muerte es tu cubo; el bastón horádrico y la Voluntad de
+  Khalim se combinan en el cubo (paso «Misiones» del recetario), y vaciar ranuras con Hel gasta un pergamino de portal.
 
 ## 0.965 — Legibilidad y pantallas de móvil ✅
 

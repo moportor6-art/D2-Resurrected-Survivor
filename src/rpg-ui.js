@@ -36,6 +36,7 @@ import {
 } from './rpg-data.js';
 import { canSocket, describeItem, gamblePrice, itemColor, sellPrice } from './rpg-items.js';
 import { GAMBLE, SUPPLY, TOME_MAX, buyPrice } from './d2shop.js';
+import { CUBE_QUESTS } from './d2story.js';
 import { loadClassPref, loadEquipPrefs, saveClassPref, saveEquipPrefs } from './rpg.js';
 import { canUseItem, hasAtlas, iconStyle, itemSize, loadItemAtlas } from './d2items.js';
 import { RECIPES, recipeCategory, recipeText } from './d2cube.js';
@@ -432,6 +433,10 @@ export class RpgUI {
             case 'socket-cancel':
                 this.socketFrom = null;
                 return this._afterChange('');
+            case 'qcraft': {
+                const r = this.game.world?.cubeQuest?.(el.dataset.k) || { ok: false, msg: '—' };
+                return this._afterChange(r.msg);
+            }
             case 'supply': {
                 const r = this.game.world?.buySupply?.(el.dataset.k) || { ok: false, reason: '—' };
                 return this._afterChange(r.ok ? 'Comprado' : r.reason);
@@ -1011,6 +1016,7 @@ export class RpgUI {
         const rpg = this.rpg;
         const prefer = this.sel ? rpg.getAt(this.sel.loc, this.sel.key) : null;
         const groups = new Map();
+        const w = this.game.world;
         let can = 0;
         RECIPES.forEach((rec) => {
             const pick = rpg.recipeIngredients(rec.i, prefer);
@@ -1019,13 +1025,29 @@ export class RpgUI {
             const cat = recipeCategory(rec);
             if (!groups.has(cat)) groups.set(cat, []);
             const main = pick?.find((p) => p.it.kind === 'gear');
+            const scroll = w?.supply && rec.out.includes('uns') ? ' (+ pergamino de portal)' : '';
             groups.get(cat).push(
-                `<div class="d2rec${pick ? ' ok' : ''}"><span>${esc(recipeText(rec))}${main ? `<br/><small>Usará: ${esc(main.it.name)}</small>` : ''}</span>${
+                `<div class="d2rec${pick ? ' ok' : ''}"><span>${esc(recipeText(rec) + scroll)}${main ? `<br/><small>Usará: ${esc(main.it.name)}</small>` : ''}</span>${
                     pick ? `<button type="button" class="rpg-act primary" data-act="craft" data-i="${rec.i}">Combinar</button>` : '<i>Faltan ingredientes</i>'
                 }</div>`
             );
         });
-        const list = [...groups].map(([cat, rows]) => `<div class="rpg-l set">${esc(cat)}</div>${rows.join('')}`).join('');
+        // 0.99.7: Historia: recetas de misión de D2 (bastón horádrico y Voluntad de Khalim), en cuanto tienes las piezas
+        let quest = '';
+        if (w?.cubeQuest)
+            for (const r of CUBE_QUESTS) {
+                const st = w.qstate[r.q];
+                if (!st) continue;
+                const ok = st === 'cube';
+                const done = w.qIs(r.q, 'cleared');
+                if (this.recipesOnlyCan && !ok) continue;
+                if (ok) can++;
+                quest += `<div class="d2rec${ok ? ' ok' : ''}"><span>${esc(r.ins)} → ${esc(r.name)}</span>${
+                    ok ? `<button type="button" class="rpg-act primary" data-act="qcraft" data-k="${r.id}">Combinar</button>` : `<i>${done ? 'Hecho' : 'Faltan piezas'}</i>`
+                }</div>`;
+            }
+        if (quest) groups.set('Misiones', [quest]);
+        const list = [...groups].sort(([a], [b]) => (b === 'Misiones') - (a === 'Misiones')).map(([cat, rows]) => `<div class="rpg-l set">${esc(cat)}</div>${rows.join('')}`).join('');
         return `<h3>Recetario del Cubo Horádrico</h3>
             <p class="rpg-hint">Puedes hacer ${can} de ${RECIPES.length} recetas. «Combinar» toma los ingredientes de la mochila, el cubo y el alijo (las armas y armaduras solo de la mochila o el cubo; si tienes un objeto seleccionado, usa ese).</p>
             <button type="button" class="rpg-act" data-act="recipefilter">${this.recipesOnlyCan ? 'Ver todas' : 'Ver solo las que puedo hacer'}</button>
