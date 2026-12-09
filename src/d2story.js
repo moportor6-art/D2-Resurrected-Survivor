@@ -292,6 +292,30 @@ QUESTS[7] = {
     order: ['active', 'cleared', 'done'],
     steps: { active: 'Encuentra el Cubil de Radament en las cloacas de Lut Gholein y mata a Radament.', cleared: 'Pide la recompensa a Atma.' }
 };
+QUESTS[8] = {
+    act: 1,
+    local: 2,
+    name: 'El bastón horádrico',
+    giver: 'cain',
+    rewarder: 'none', // se completa al poner el bastón en la Tumba de Tal Rasha
+    order: ['active', 'parts', 'cleared', 'done'],
+    steps: {
+        active: 'Enseña el pergamino a Caín en Lut Gholein.',
+        parts: 'Busca el cubo en las Salas de la Muerte, bajo las Colinas Áridas. Busca la vara en el Cubil de Gusanos, bajo el Oasis Lejano. Busca el puño en el Templo de la Garra Viperina.',
+        cleared: 'Lleva el bastón a la Tumba de Tal Rasha.'
+    }
+};
+QUESTS[9] = {
+    act: 1,
+    local: 3,
+    name: 'Sol mancillado',
+    giver: null,
+    rewarder: 'drognan',
+    order: ['active', 'cleared', 'done'],
+    steps: { active: 'Destruye el altar de la serpiente en el Templo de la Garra Viperina, bajo el valle de las serpientes.', cleared: 'Habla con la gente de Lut Gholein.' }
+};
+/** Piezas del bastón horádrico (cofres y altar). */
+export const PARTS = { cube: 'CUBO HORÁDRICO', shaft: 'BASTÓN DE LOS REYES', amulet: 'AMULETO DE LA VÍBORA' };
 for (const q of Object.keys(QUESTS)) {
     QUESTS[q].act = QUESTS[q].act || 0;
     QUESTS[q].local = QUESTS[q].local || Number(q);
@@ -299,8 +323,12 @@ for (const q of Object.keys(QUESTS)) {
 
 /** Jefes propios de la Historia (los demás vienen del Acto I del survivor). */
 export const STORY_BOSSES = {
-    b_countess: { id: 'b_countess', name: 'La Condesa', base: 'hunter', hp: 1700, speed: 105, damage: 30, exp: 900, size: 20, minions: ['ghost', 4], affixes: ['fire'], quote: '', res: { fire: 50, cold: 50 } }
+    b_countess: { id: 'b_countess', name: 'La Condesa', base: 'hunter', hp: 1700, speed: 105, damage: 30, exp: 900, size: 20, minions: ['ghost', 4], affixes: ['fire'], quote: '', res: { fire: 50, cold: 50 } },
+    b_bloodwitch: { id: 'b_bloodwitch', name: 'Bloodwitch la Salvaje', base: 'huntress', hp: 1900, speed: 120, damage: 34, exp: 1000, size: 20, minions: ['huntress', 4], affixes: ['fast'], quote: '', res: { pois: 30 } },
+    b_fangskin: { id: 'b_fangskin', name: 'Fangskin', base: 'viper', hp: 2600, speed: 110, damage: 42, exp: 1400, size: 22, minions: ['viper', 5], affixes: ['ltng'], quote: '', res: { ltng: 75, pois: 50 } }
 };
+ENEMY_SPRITES.b_bloodwitch = { tok: 'PW', scale: 1.3, tint: 'hue-rotate(-40deg) saturate(1.7)' };
+ENEMY_SPRITES.b_fangskin = { tok: 'SD', scale: 1.35, tint: 'hue-rotate(70deg) saturate(1.6) brightness(1.1)' };
 ENEMY_SPRITES.b_countess = { tok: 'cr', scale: 1.3, tint: 'hue-rotate(-30deg) saturate(1.8) brightness(0.9)' };
 
 /** Áreas del Acto I. field = campo del survivor (zona del Acto I fija); map = mapa real de D2 (DS1). */
@@ -320,9 +348,13 @@ export const AREAS = {
     // ---- Acto II (act: 1). exit = salida del pueblo andando por un borde; warps = trampillas del DS1 (losetas especiales)
     town2: { act: 1, kind: 'map', maps: ['lutW'], name: 'LUT GHOLEIN', music: 'town2', lvl: 0, town: true, exit: { edge: 'W', to: 'rockywaste' }, warps: [{ main: 2, to: 'sewers', label: 'CLOACAS' }, { main: 3, to: 'sewers', label: 'CLOACAS' }] },
     rockywaste: { act: 1, kind: 'field', name: 'ARENAS ROCOSAS', zone: 0, lvl: 0, music: 'desert', prev: 'town2', next: 'dryhills', marks: [] },
-    dryhills: { act: 1, kind: 'field', name: 'COLINAS ÁRIDAS', zone: 0, lvl: 150, music: 'desert', prev: 'rockywaste', next: 'faroasis', marks: [] },
-    faroasis: { act: 1, kind: 'field', name: 'OASIS LEJANO', zone: 1, lvl: 300, music: 'desert', prev: 'dryhills', next: 'lostcity', marks: [] },
-    lostcity: { act: 1, kind: 'field', name: 'CIUDAD PERDIDA', zone: 2, lvl: 420, music: 'valley', prev: 'faroasis', next: null, marks: [] },
+    dryhills: { act: 1, kind: 'field', name: 'COLINAS ÁRIDAS', zone: 0, lvl: 150, music: 'desert', prev: 'rockywaste', next: 'faroasis', marks: [{ hole: true, x: 1900, y: 600, to: 'halls', label: 'SALAS DE LA MUERTE' }] },
+    faroasis: { act: 1, kind: 'field', name: 'OASIS LEJANO', zone: 1, lvl: 300, music: 'desert', prev: 'dryhills', next: 'lostcity', marks: [{ hole: true, x: 1850, y: 720, to: 'maggot', label: 'CUBIL DE GUSANOS' }] },
+    lostcity: { act: 1, kind: 'field', name: 'CIUDAD PERDIDA', zone: 2, lvl: 420, music: 'valley', prev: 'faroasis', next: 'valley', marks: [] },
+    valley: { act: 1, kind: 'field', name: 'VALLE DE LAS SERPIENTES', zone: 4, lvl: 520, music: 'valley', prev: 'lostcity', next: null, marks: [{ hole: true, x: 1900, y: 650, to: 'viper', label: 'TEMPLO DE LA GARRA VIPERINA' }] },
+    halls: { act: 1, kind: 'map', maps: ['halls1', 'halls2'], name: 'SALAS DE LA MUERTE', lvl: 260, music: 'tombs', back: 'dryhills', pool: { mummy: 3, scarab: 2, bat: 2, raider: 1 }, packs: 12, boss: { id: 'b_bloodwitch', at: 'special:Cube' }, chest: { part: 'cube', at: 'special:Cube' } },
+    maggot: { act: 1, kind: 'map', maps: ['maggot1', 'maggot2'], name: 'CUBIL DE GUSANOS', lvl: 380, music: 'lair', back: 'faroasis', pool: { maggot: 4, swarm: 2, scarab: 2 }, packs: 10, boss: { id: 'b_coldworm', at: 'special:Tight Spot' }, chest: { part: 'shaft', at: 'special:Tight Spot' } },
+    viper: { act: 1, kind: 'map', maps: ['viper'], name: 'TEMPLO DE LA GARRA VIPERINA', lvl: 620, music: 'tombs', back: 'valley', pool: { viper: 4, mummy: 2, unraveler: 1 }, packs: 5, boss: { id: 'b_fangskin', preset: 47 }, altar: 23 },
     sewers: { act: 1, kind: 'map', maps: ['sewer3', 'sewer5'], name: 'CLOACAS DE LUT GHOLEIN', lvl: 200, music: 'sewer', back: 'town2', pool: { mummy: 3, raider: 2, bat: 2, scarab: 1 }, packs: 12, boss: { id: 'b_radament', preset: 18 } },
     lair: { kind: 'map', maps: ['lair'], name: 'CUBIL DE ANDARIEL', lvl: 900, music: 'monastery', back: 'catacombs', pool: { hunter: 3, archer: 2 }, packs: 4, boss: { id: 'b_andariel', preset: 9 } },
     tristram: { kind: 'map', maps: ['tristram'], name: 'TRISTÁN', lvl: 420, music: 'tristram', back: 'stony', pool: { zombie: 3, skeleton: 2, goat: 1, fallen: 2 }, packs: 10, boss: { id: 'b_griswold', at: 'far' }, cage: true }
@@ -378,7 +410,7 @@ export class StoryWorld {
         this.busy = false;
         this.imgs = {};
         for (const n of ['den_entrance', 'tower_entrance']) loadBitmap(BASE + n + '.webp').then((b) => (this.imgs[n] = b));
-        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP']) loadSprite('objects', t);
+        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP', 'xk', 'za']) loadSprite('objects', t);
         // portal al campamento (como el pergamino de D2): botón fuera del campamento y tecla B
         if (typeof document !== 'undefined') {
             const b = (this.portalBtn = document.createElement('button'));
@@ -459,6 +491,22 @@ export class StoryWorld {
         }
         this.game.sfx?.play('levelup', 0.35);
         return true;
+    }
+
+    /** Piezas del bastón que ya tienes. */
+    get parts() {
+        return this.story.parts || {};
+    }
+    /** Coges una pieza: con las tres, el Cubo une el bastón horádrico. */
+    takePart(part) {
+        const id = currentCharId();
+        const c = id && getChar(id);
+        if (!c || this.parts[part]) return;
+        const parts = { ...this.parts, [part]: true };
+        updateChar(id, { story: { ...(c.story || {}), parts } });
+        this.game.hud?.showBanner(PARTS[part], '#ffd060', 3);
+        this.quest(8, 'parts', false);
+        if (Object.keys(PARTS).every((k) => parts[k])) setTimeout(() => this.quest(8, 'cleared'), 1800);
     }
 
     /** Recompensas de D2 al entregar cada misión (las llama la conversación). */
@@ -564,6 +612,10 @@ export class StoryWorld {
         if (area === 'den') this.quest(1, 'den');
         if (area === 'catacombs' && !this.qstate[6]) this.quest(6, 'active');
         if (area === 'tristram' && this.qstate[4] === 'stones') this.quest(4, 'tristram');
+        if (area === 'lostcity' && !this.qstate[9]) {
+            this.quest(9, 'active');
+            setTimeout(() => g.hud?.showBanner('EL SOL SE OSCURECE…', '#a08060', 3), 2600);
+        }
         void prev;
         this.busy = false;
     }
@@ -635,6 +687,26 @@ export class StoryWorld {
             const o = new WorldObj('GI', c[0], c[1], { act: 'cage', label: open ? null : 'DECKARD CAÍN' });
             if (open) o.set('on');
             this.objs.push(o);
+        }
+        // cofres horádricos (Cubo, Bastón de los Reyes) junto al jefe que los guarda
+        if (def.chest) {
+            const c = meta.special?.[def.chest.at.slice(8)];
+            if (c) {
+                const [x, y] = cellToWorld(m, ...c);
+                const q = this._nearestFree(m, x + 110, y + 40);
+                const o = new WorldObj('xk', q[0], q[1], { act: 'chest', part: def.chest.part, label: 'COFRE HORÁDRICO' });
+                if (this.parts[def.chest.part]) (o.set('on'), (o.label = null));
+                this.objs.push(o);
+            }
+        }
+        // altar de la serpiente (Sol mancillado) con el Amuleto de la Víbora
+        if (def.altar !== undefined) {
+            const a = meta.objects.find((q) => q.type === 2 && q.id === def.altar);
+            if (a) {
+                const o = new WorldObj('za', a.x * m.k, a.y * m.k, { act: 'altar', label: 'ALTAR DE LA SERPIENTE' });
+                if (this.parts.amulet) (o.set('on'), (o.label = null));
+                this.objs.push(o);
+            }
         }
         // el Malaise donde cayó el Herrero
         if (st.malus && !this.qIs(3, 'cleared')) this.objs.push(new WorldObj('HM', st.malus.x, st.malus.y, { act: 'malus', label: 'MALAISE HORÁDRICO' }));
@@ -751,6 +823,7 @@ export class StoryWorld {
         else if (id === 'b_radament') {
             // como en D2: Radament suelta el Libro de Habilidad (+1 punto)
             this.quest(7, 'cleared');
+            if (!this.qstate[8]) setTimeout(() => this.quest(8, 'active'), 4200); // y el pergamino horádrico
             const rpg = this.game.rpg;
             if (rpg && !this.story.book7) {
                 rpg.skillPoints = (rpg.skillPoints || 0) + 1;
@@ -793,6 +866,16 @@ export class StoryWorld {
             o.set('op');
             o.label = null;
             this.quest(4, 'cleared');
+        } else if (o.act === 'chest' && o.state === 'nu') {
+            o.set('op');
+            o.label = null;
+            this.takePart(o.part);
+        } else if (o.act === 'altar' && o.state === 'nu') {
+            o.set('op');
+            o.label = null;
+            this.takePart('amulet');
+            this.quest(9, 'cleared');
+            setTimeout(() => this.game.hud?.showBanner('EL SOL VUELVE A BRILLAR', '#ffd060', 3), 3400);
         } else if (o.act === 'malus') {
             this.objs.splice(this.objs.indexOf(o), 1);
             this.state[this.area].malus = null;
@@ -943,6 +1026,7 @@ export class StoryWorld {
             if (!s || s === 'done') continue;
             let txt = QUESTS[n].steps[s] || '';
             if (n === '1' && s === 'den' && this.area === 'den') txt = 'Monstruos restantes: ' + this.left;
+            if (n === '8' && s === 'parts') txt = Object.keys(PARTS).map((k) => (this.parts[k] ? '✓ ' : '· ') + PARTS[k].toLowerCase()).join('   ');
             hud.text(ctx, QUESTS[n].name, 18, y, { color: '#c7b377', scale: 0.8 });
             hud.text(ctx, txt.length > 70 ? txt.slice(0, 68) + '…' : txt, 18, y + 18, { color: '#e0e0e0', scale: 0.62 });
             y += 44;

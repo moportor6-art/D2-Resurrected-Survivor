@@ -156,6 +156,16 @@ export class NpcTalk {
         if (!st || !lines) return null;
         const giver = Q.giver === id;
         const rewarder = (Q.rewarder || Q.giver) === id;
+        if (q === '8') {
+            // El bastón horádrico: Caín sigue cuánto llevas (pergamino, cubo, vara, puño)
+            if (id !== 'cain') return null;
+            if (st === 'active') return lines.early_scroll || null;
+            if (st === 'parts') {
+                const p = this.game.world?.parts || {};
+                return (!p.cube && lines.early_cube) || (!p.shaft && lines.early_stave) || lines.early_cap || null;
+            }
+            return lines.success || null;
+        }
         if (st === 'done') return rewarder ? lines.after || null : lines.success || lines.success_scroll || null;
         if (st === 'cleared') return rewarder ? lines.success || null : lines.after || lines.after_scroll || null;
         // en curso
@@ -174,6 +184,7 @@ export class NpcTalk {
             w?.quest(q, 'done', false);
             w?.reward(Number(q));
         } else if (q === '4' && Q.giver === id && st === 'scroll') w?.quest(4, 'stones');
+        else if (q === '8' && st === 'active') w?.quest(8, 'parts');
         this.say(this.data[id].name, e);
     }
 

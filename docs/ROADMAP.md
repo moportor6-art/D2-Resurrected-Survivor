@@ -503,13 +503,14 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 
 ### 0.9 · Historia de los Actos II y III (en curso)
 - ✅ Parte 1: Lut Gholein con el mapa real de D2 (palacio, muelle, murallas y desierto) y sus PNJ en sus puestos: Atma, Drognan, Fara, Greiz, Elzix, Lysander, Meshif, Geglash, Jerhyn (a la puerta del palacio), Warriv, Deckard Caín, guardias y vecinos. Diálogos del Acto II con su voz original (presentación, la de tu clase, chismes y cada misión). Tras Andariel, Warriv te lleva al este («Ir al este» / «Ir al oeste»). Salida al desierto por la puerta oeste: Arenas Rocosas, Colinas Áridas, Oasis Lejano y Ciudad Perdida con sus hordas. Trampillas a las Cloacas (laberinto real de salas de D2, dos variantes) con Radament en su cubil: misión Cubil de Radament completa (Atma la encarga, Radament suelta el Libro de Habilidad: +1 punto). Música de Lut Gholein. Arreglo: la Condesa ya se ve
-- ❌ Parte 2: Bastón de Horadric (Salas de la Muerte, Cubil de Gusanos, Templo de la Garra Viperina), Sol mancillado, Santuario Arcano (palacio y harén), el Invocador y las Siete Tumbas con Duriel
-- ❌ Parte 3: Acto III: Muelles de Kurast y sus seis misiones hasta Mefisto
+- ✅ Parte 2: El bastón horádrico y Sol mancillado. Radament suelta el pergamino; Caín te guía según las piezas que llevas (con su voz). Salas de la Muerte (laberinto real de tumbas, Bloodwitch la Salvaje y el cofre del Cubo), Cubil de Gusanos (túneles reales, Coldworm el Excavador y el cofre del Bastón de los Reyes) y Templo de la Garra Viperina (sala real del altar, Fangskin): al coger el Amuleto de la Víbora se destruye el altar y vuelve el sol; con las tres piezas el Cubo une el bastón. Al entrar en la Ciudad Perdida el sol se oscurece. Nuevo campo: Valle de las Serpientes. Las piezas se ven en el seguimiento de misiones
+- ❌ Parte 3: Santuario Arcano (palacio y harén), el Invocador y las Siete Tumbas con Duriel
+- ❌ Parte 4: Acto III: Muelles de Kurast y sus seis misiones hasta Mefisto
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · 🔶 0.9 Historia de los Actos II y III (parte 1) · ❌ 0.92–0.97 Historia · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · 🔶 0.9 Historia de los Actos II y III (partes 1 y 2) · ❌ 0.92–0.97 Historia · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 

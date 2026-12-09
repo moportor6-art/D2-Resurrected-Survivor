@@ -1,7 +1,7 @@
-0.9 parte 1: ¡empieza el Acto II de la Historia!
-Tras vencer a Andariel, Warriv te lleva al este: Lut Gholein con su mapa real de D2, sus PNJ y sus voces originales.
-Atma, Drognan, Fara, Greiz, Elzix, Lysander, Meshif, Geglash, Jerhyn, Warriv y Deckard Caín: presentación, chismes y misiones.
-Cubil de Radament: baja por las trampillas a las Cloacas (laberinto real de D2) y mata a Radament. Suelta el Libro de Habilidad.
-Sal por la puerta oeste al desierto: Arenas Rocosas, Colinas Áridas, Oasis Lejano y Ciudad Perdida.
-Warriv: «Ir al este» y «Ir al oeste» para viajar entre el campamento y Lut Gholein.
-Arreglo: la Condesa ya se ve en la Torre olvidada.
+0.9 parte 2: El bastón horádrico y Sol mancillado.
+Radament suelta el pergamino horádrico: enséñaselo a Caín, que te guía según las piezas que llevas.
+Salas de la Muerte (Colinas Áridas): laberinto real de tumbas, Bloodwitch la Salvaje y el cofre del Cubo Horádrico.
+Cubil de Gusanos (Oasis Lejano): Coldworm el Excavador guarda el Bastón de los Reyes.
+Al entrar en la Ciudad Perdida el sol se oscurece. Nuevo campo: el Valle de las Serpientes.
+Templo de la Garra Viperina: Fangskin y el altar de la serpiente. Coge el Amuleto de la Víbora y el sol vuelve a brillar (habla con Drognan).
+Con las tres piezas, el Cubo une el bastón horádrico.

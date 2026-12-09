@@ -28,6 +28,12 @@ KINDS = {
     'catacombs': dict(pre='Act 1 - Catacombs ', start='Prev ', ends=['Next '], step=(12, 12), start_multi=True),
     # 0.9: las Cloacas de Lut Gholein (las salas de entrada y especiales solo tienen salida E u O)
     'sewer': dict(pre='Act 2 - Sewer ', start='Prev ', ends=["Radament's Lair "], step=(12, 12), start_dirs='EW', end_dirs='EW', act=2),
+    # Salas de la Muerte (cofre del Cubo Horádrico) y Tumbas de Tal Rasha: la entrada es una sala normal
+    'tomb': dict(pre='Act 2 - Tomb ', start='Prev ', ends=['Cube '], step=(15, 15), act=2),
+    'talrasha': dict(pre='Act 2 - Tomb ', start='Prev ', ends=['Talrasha '], step=(15, 15), act=2),
+    'falsetomb': dict(pre='Act 2 - Tomb ', start='Prev ', ends=['Treasure '], step=(15, 15), act=2),
+    # Cubil de Gusanos: Coldworm el Excavador guarda el cofre del bastón (sala «Tight Spot», solo con salida S)
+    'maggot': dict(pre='Act 2 - Lair ', start='Prev ', ends=['Tight Spot '], step=(10, 10), end_dirs='S', act=2, close=2),
 }
 
 
@@ -62,6 +68,22 @@ def layout(n, rng, span=2, start_dirs='NSEW', ends=1, end_dirs='NSEW'):
     return rooms, leaves[:ends]
 
 
+def close_gaps(meta, n):
+    """Los túneles del Cubil de Gusanos quedan cortados por líneas de una subcelda en los giros: cierre morfológico
+    (dilata y erosiona lo libre n veces) para unirlos sin abrir las paredes gruesas."""
+    import numpy as np
+    F = np.array([[c == '0' for c in r] for r in meta['coll']['rows']])
+    D = F.copy()
+    for _ in range(n):
+        P = np.pad(D, 1)
+        D = P[1:-1, 1:-1] | P[:-2, 1:-1] | P[2:, 1:-1] | P[1:-1, :-2] | P[1:-1, 2:] | P[:-2, :-2] | P[2:, 2:] | P[:-2, 2:] | P[2:, :-2]
+    for _ in range(n):
+        P = np.pad(D, 1, constant_values=True)
+        D = P[1:-1, 1:-1] & P[:-2, 1:-1] & P[2:, 1:-1] & P[1:-1, :-2] & P[1:-1, 2:] & P[:-2, :-2] & P[2:, 2:] & P[:-2, 2:] & P[2:, :-2]
+    F = F | D
+    meta['coll']['rows'] = [''.join('0' if v else '1' for v in r) for r in F]
+
+
 def main():
     G, out, name, kind, n = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
     seed = int(sys.argv[6]) if len(sys.argv) > 6 else 1
@@ -85,11 +107,11 @@ def main():
             if K['start'] == 'Court Connect':  # el patio del Cuartel: un archivo por dirección de salida
                 files = [f for f in P[pre + 'Court Connect'] if f.split('/')[-1].startswith('Court' + code)]
             else:
-                files = P.get(pre + K['start'] + code) or P.get(pre + K['start'] + 'NSEW')
+                files = P.get(pre + K['start'] + code) or P.get(pre + K['start'] + 'NSEW') or P[pre + code]
         elif p in ends:
             tag = K['ends'][ends.index(p)].strip()
             special[tag] = p
-            files = P[pre + K['ends'][ends.index(p)] + code]
+            files = P.get(pre + K['ends'][ends.index(p)] + code) or P[pre + K['ends'][ends.index(p)] + K['end_code']]
         else:
             key = pre + ('Theme ' if rng.random() < 0.2 and (pre + 'Theme ' + code) in P else '') + code
             files = P[key]
@@ -103,6 +125,9 @@ def main():
                                                        'special': {k: cell(v) for k, v in special.items()}})
     # ¿se llega andando de la entrada a la sala especial?
     meta = json.load(open(os.path.join(out, name + '.json')))
+    if K.get('close'):
+        close_gaps(meta, K['close'])
+        json.dump(meta, open(os.path.join(out, name + '.json'), 'w'), separators=(',', ':'))
     rows = meta['coll']['rows']
     free = lambda x, y: 0 <= y < len(rows) and 0 <= x < len(rows[0]) and rows[y][x] == '0'
     near = lambda c: next(((c[0] * 5 + dx, c[1] * 5 + dy) for r in range(40) for dx in range(-r, r + 1) for dy in range(-r, r + 1) if free(c[0] * 5 + dx, c[1] * 5 + dy)), None)
