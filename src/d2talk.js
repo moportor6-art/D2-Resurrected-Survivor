@@ -130,7 +130,7 @@ export class NpcTalk {
             // tras Mefisto, Meshif no navega más: el portal al Pandemónium
             if (this.act === 2 && this.state.q?.[18] === 'done') opts.push(['Ir al Pandemónium', () => (this.close(), w.toAct(3))]);
         }
-        if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.rpgUI?.open('shop'))]);
+        if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.rpgUI?.open('shop', n.def.id))]);
         opts.push(['Cancelar', () => this.close()]);
         this.menu.textContent = '';
         const t = document.createElement('div');

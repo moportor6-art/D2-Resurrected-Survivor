@@ -1,3 +1,4 @@
-0.99.2: al morir, tu cadáver se queda con tu equipo, como en D2.
-Vuelves al pueblo sin el equipo puesto (la mochila y el cinturón se quedan contigo).
-Tu cadáver te espera donde caíste: tócalo para recuperarlo todo.
+0.99.3: tiendas de la Historia como en D2.
+Cada comerciante vende lo suyo en pestañas: los herreros, armas y armaduras; los magos, bastones, varitas, orbes, cetros y joyería mágica; los sanadores, pociones.
+La mercancía va con tu nivel y se renueva cada vez que vuelves al pueblo. Toca un objeto para verlo y otra vez para comprarlo.
+En la Historia solo apuestan Gheed, Elzix, Alkor, Jamella y Anya, como en D2.

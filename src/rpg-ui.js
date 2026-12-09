@@ -35,6 +35,7 @@ import {
     TXT
 } from './rpg-data.js';
 import { canSocket, describeItem, gamblePrice, itemColor, sellPrice } from './rpg-items.js';
+import { GAMBLE, buyPrice } from './d2shop.js';
 import { loadClassPref, loadEquipPrefs, saveClassPref, saveEquipPrefs } from './rpg.js';
 import { canUseItem, hasAtlas, iconStyle, itemSize, loadItemAtlas } from './d2items.js';
 import { RECIPES, recipeCategory, recipeText } from './d2cube.js';
@@ -170,9 +171,15 @@ export class RpgUI {
         if (this.hud) this.hud.style.display = on ? 'flex' : 'none';
     }
 
-    open(tab) {
+    open(tab, vendor) {
         if (!this.rpg || !this.root) return;
         this.tab = tab || this.tab;
+        // 0.99.3: tienda de un comerciante de la Historia (su mercancía); desde el menú del survivor, la general
+        if (tab === 'shop') {
+            this.vendor = vendor || null;
+            this.vsel = null;
+            this.vtab = null;
+        }
         this.open_ = true;
         this.root.style.display = 'flex';
         this.render();
@@ -428,6 +435,27 @@ export class RpgUI {
             case 'buy': {
                 const r = rpg.buyPotion(el.dataset.pid);
                 return this._afterChange(r.ok ? 'Comprado' : r.reason);
+            }
+            case 'vtab':
+                this.vtab = el.dataset.v;
+                this.vsel = null;
+                return this.render();
+            case 'vbuy': {
+                const list = this._vendorStock()?.[this.vtab] || [];
+                const i = Number(el.dataset.i);
+                const it = list[i];
+                if (!it) return;
+                if (this.vsel !== i) {
+                    this.vsel = i; // primer toque: ver el objeto; segundo: comprarlo
+                    return this.render();
+                }
+                const price = rpg.priceOf(buyPrice(it));
+                const r = rpg.buyItem(it, price);
+                if (r.ok) {
+                    list.splice(i, 1);
+                    this.vsel = null;
+                }
+                return this._afterChange(r.ok ? `Comprado: ${it.name}` : r.reason);
             }
             case 'gamble': {
                 const r = rpg.gamble(el.dataset.slot, this.game.rpgIlvl());
@@ -890,9 +918,41 @@ export class RpgUI {
             <section id="rpgDetail" class="rpg-detail"></section></div>`;
     }
 
+    _vendorStock() {
+        return this.vendor && this.game.world ? this.game.world.shopStock?.(this.vendor) : null;
+    }
+
+    /** 0.99.3: la mercancía del comerciante en pestañas (como D2): primer toque, ver; segundo, comprar. */
+    _vendorHtml() {
+        const stock = this._vendorStock();
+        if (!stock) return '';
+        const tabs = Object.keys(stock).filter((k) => stock[k]);
+        if (!tabs.length) return '';
+        if (!tabs.includes(this.vtab)) this.vtab = tabs[0];
+        const NAME = { weapons: 'Armas', armor: 'Armaduras', misc: 'Varios' };
+        const rpg = this.rpg;
+        const list = stock[this.vtab] || [];
+        const head = tabs.map((k) => `<button type="button" class="rpg-tab${k === this.vtab ? ' on' : ''}" data-act="vtab" data-v="${k}">${NAME[k]}</button>`).join('');
+        const items = list
+            .map((it, i) => {
+                const price = rpg.priceOf(buyPrice(it));
+                return `<button type="button" class="rpg-shop-btn${i === this.vsel ? ' warn' : ''}" data-act="vbuy" data-i="${i}" ${rpg.gold >= price ? '' : 'disabled'} style="color:${itemColor(it)}">${esc(it.name)} <b>${price}💰</b></button>`;
+            })
+            .join('');
+        let det = '';
+        const sel = list[this.vsel];
+        if (sel) {
+            const d = describeItem(sel, { level: rpg.level, setCount: 0, attrs: rpg.attrs });
+            det = `<div class="rpg-vdet"><div class="rpg-l" style="color:${itemColor(sel)}"><b>${esc(sel.name)}</b></div>${d.lines.map((l) => `<div class="rpg-l ${l.c}">${esc(l.t)}</div>`).join('')}<p class="rpg-hint">Toca otra vez para comprarlo.</p></div>`;
+        }
+        return `<section class="rpg-vendor"><div class="rpg-tabs">${head}</div><div class="rpg-vlist">${items || '<p class="rpg-hint">No queda nada; vuelve más tarde.</p>'}</div>${det}<p class="rpg-hint">La mercancía se renueva cada vez que vuelves al pueblo.</p></section>`;
+    }
+
     _shopHtml() {
         const rpg = this.rpg;
         const ilvl = this.game.rpgIlvl();
+        const vend = this._vendorHtml();
+        const gamble = !this.game.world || !this.vendor || GAMBLE.has(this.vendor); // como D2: en la Historia apuestan solo los suyos
         const potions = Object.values(POTIONS)
             .map(
                 (d) =>
@@ -906,8 +966,8 @@ export class RpgUI {
             })
             .join('');
         const sel = this.sel && this.sel.loc !== 'equip' ? rpg.getAt(this.sel.loc, this.sel.key) : null;
-        return `<div class="rpg-cols three"><section><h3>Pociones</h3>${potions}</section>
-            <section><h3>Apuesta (mágico o mejor)</h3>${slots}<p class="rpg-hint">Nivel de objeto: ${ilvl}</p></section>
+        return `${vend}<div class="rpg-cols three"><section><h3>Pociones</h3>${potions}</section>
+            ${gamble ? `<section><h3>Apuesta (mágico o mejor)</h3>${slots}<p class="rpg-hint">Nivel de objeto: ${ilvl}</p></section>` : ''}
             <section><h3>Herrero</h3>
             <button type="button" class="rpg-shop-btn" data-act="addsocket" ${rpg.gold >= RPG.ADD_SOCKET_COST ? '' : 'disabled'}>🔩 Añadir ranura al objeto seleccionado <b>${RPG.ADD_SOCKET_COST}💰</b></button>
             <p class="rpg-hint">${sel ? `Seleccionado: ${esc(sel.name)}` : 'Selecciona un objeto Normal en el Inventario.'}</p>

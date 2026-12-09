@@ -684,6 +684,9 @@ son los pergaminos de identificación (los objetos ya salen identificados).
 
 - **Interfaz como la original:** inventario, hoja de personaje, árbol de habilidades, cinturón, alijo y cubo con sus marcos y
   su disposición de D2 (adaptados al tacto en móvil).
+- ✅ (0.99.3, parte) cada comerciante con su mercancía en pestañas (herreros: armas y armaduras; magos: bastones, varitas,
+  orbes, cetros y joyería mágica; sanadores: pociones), al nivel del personaje +5, renovada al volver al pueblo; en la
+  Historia solo apuestan Gheed, Elzix, Alkor, Jamella y Anya. Falta: precios exactos de D2 y reparar (no hay durabilidad).
 - **Tiendas como las originales:** ventanas de compra y venta con sus pestañas (armas, armaduras, varios), precios de D2,
   inventario que se renueva al volver al pueblo; Gheed, Elzix, Alkor, Jamella y Anya para apostar.
 - **Herrero como el original, con mejoras:** reparar (una pieza o todo), y las del juego (mejoras, huecos, recetas);

@@ -1258,6 +1258,16 @@ export class RpgState {
         return { ok: true };
     }
 
+    /** 0.99.3: comprar un objeto de la tienda de un comerciante. */
+    buyItem(item, price) {
+        if (this.gold < price) return { ok: false, reason: 'Oro insuficiente' };
+        if (this._findFit('bag', item) < 0) return { ok: false, reason: 'Mochila llena' };
+        this.gold -= price;
+        this._put('bag', item);
+        this.recompute();
+        return { ok: true, item };
+    }
+
     gamble(slot, ilvl) {
         const price = this.priceOf(gamblePrice(slot, ilvl));
         if (this.gold < price) return { ok: false, reason: 'Oro insuficiente' };

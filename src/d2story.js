@@ -17,6 +17,7 @@ import { loadStoryStats, storyStatsReady, d2Monster, d2ExpFor } from './d2storys
 import { saveSave } from './storage.js';
 import { d2Label } from './d2menu.js';
 import { confirmD2, safeTap } from './d2confirm.js';
+import { vendorStock } from './d2shop.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
 
 const BASE = './assets/d2sd/maps/';
@@ -1075,6 +1076,7 @@ export class StoryWorld {
         g.enemies.length = 0;
         g.enemyProjectiles.length = 0;
         g.corpses.length = 0;
+        if (AREAS[area]?.town && !AREAS[prev]?.town) this.townVisit = (this.townVisit || 0) + 1; // 0.99.3: tiendas nuevas
         this.area = area;
         const def = (this.def = AREAS[area]);
         this.armed = false;
@@ -1815,6 +1817,16 @@ export class StoryWorld {
         const id = currentCharId();
         const c = id && getChar(id);
         if (c) updateChar(id, { story: { ...(c.story || {}), act: n } });
+    }
+
+    /** 0.99.3: mercancía de un comerciante (se renueva cada vez que vuelves al pueblo desde fuera). */
+    shopStock(npc) {
+        this._shops ||= {};
+        const s = this._shops[npc];
+        if (s && s.visit === this.townVisit) return s.stock;
+        const stock = vendorStock(npc, this.game.rpg?.level || this.game.player?.level || 1);
+        this._shops[npc] = { visit: this.townVisit, stock };
+        return stock;
     }
 
     /** 0.98: ¿primera muerte de este jefe en la partida? (en D2 suelta su botín de misión, mejor) */

@@ -2998,3 +2998,9 @@ canvas.d2pent {
         filter: brightness(1.6) sepia(0.6) saturate(2.4) hue-rotate(-12deg) drop-shadow(0 0 6px rgba(255, 140, 40, 0.65));
     }
 }
+
+/* 0.99.3: tienda de un comerciante de la Historia */
+.rpg-vendor { margin-bottom: 10px; }
+.rpg-vendor .rpg-tabs { display: flex; gap: 6px; margin-bottom: 6px; }
+.rpg-vlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px; max-height: 38vh; overflow-y: auto; }
+.rpg-vdet { margin-top: 6px; padding: 8px; background: rgba(0, 0, 0, 0.55); border: 1px solid #5a4a2a; }
