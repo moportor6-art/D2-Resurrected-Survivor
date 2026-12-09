@@ -2317,6 +2317,13 @@ export class StoryWorld {
         return stock;
     }
 
+    /** 0.99.11: lo que le vendes a un comerciante queda en su tienda (al precio de compra) hasta volver al pueblo, como D2. */
+    shopSold(npc, it) {
+        const s = this.shopStock(npc);
+        const tab = it.slot === 'weapon' ? 'weapons' : ['armor', 'helm', 'shield', 'gloves', 'boots', 'belt'].includes(it.slot) ? 'armor' : 'misc';
+        (s[tab] ||= []).unshift(it);
+    }
+
     /** 0.98: ¿primera muerte de este jefe en la partida? (en D2 suelta su botín de misión, mejor) */
     firstQuestKill(id) {
         if (!id) return false;

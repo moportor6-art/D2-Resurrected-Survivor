@@ -4,7 +4,7 @@
  * una parte mágica. La mercancía se renueva cada vez que vuelves al pueblo desde fuera. Precio de compra = 5 × el de venta.
  */
 import { BASES } from './rpg-data.js';
-import { generateItem, sellPrice } from './rpg-items.js';
+import { d2BuyPrice, generateItem } from './rpg-items.js';
 import { D2DB } from './d2itemdb-data.js';
 
 /** Tipo de cada comerciante de D2 (los que también apuestan, en GAMBLE). */
@@ -21,7 +21,8 @@ export const GAMBLE = new Set(['gheed', 'elzix', 'alkor', 'jamella', 'anya']);
 const MAGE_W = ['staff', 'wand', 'orb', 'scepter'];
 const ARMOR = ['armor', 'helm', 'shield', 'gloves', 'boots', 'belt'];
 
-export const buyPrice = (it) => Math.max(10, sellPrice(it) * 5);
+/** 0.99.11: los comerciantes de la Historia venden al precio de D2. */
+export const buyPrice = (it) => Math.max(10, d2BuyPrice(it));
 
 function stockOf(kind, slots, ilvl, n, magic, rng, filter) {
     const out = [];

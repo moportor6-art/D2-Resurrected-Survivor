@@ -25,6 +25,7 @@ import {
     UNIQUES
 } from './rpg-data.js';
 import { D2DB } from './d2itemdb-data.js';
+import { D2COST } from './d2cost-data.js';
 import { GEM_BY_CODE, UNIQUE_CHARMS, gemOf, gemSocketProps, baseByCode, d2ItemMods, makeAffixed, matchD2Runeword, rollProps, runeSocketProps, setPool, uniquePool } from './d2gen.js';
 import { applyProp, propText } from './d2props.js';
 import { baseClass } from './d2villains.js';
@@ -553,6 +554,36 @@ export function sellPrice(item) {
     if (item.kind === 'gem') return Math.round(10 * Math.pow(3, item.grade || 0));
     const mult = RARITY[item.rarity]?.sell || 2;
     return Math.max(1, Math.round(mult * (1 + item.ilvl * 0.5) + (item.sockets || 0) * 30));
+}
+
+/**
+ * 0.99.11: precios de D2 en la Historia. Coste de la base de D2 (weapons/armor/misc.txt) y, en únicos y conjuntos, su
+ * «cost mult/add» original. shortcut: mágicos y raros usan un multiplicador medio (no guardamos los afijos de D2).
+ * Se vende a 1/4 del precio de compra, como mucho 35 000, y la durabilidad gastada lo rebaja.
+ */
+export function d2BuyPrice(item) {
+    if (!item) return 0;
+    if (item.kind === 'potion' || item.kind === 'totem') return sellPrice(item) * 5;
+    const code = item.kind === 'rune' ? 'r' + String(item.idx + 1).padStart(2, '0') : item.code;
+    const b = D2COST.base[code];
+    if (!b) return Math.max(10, sellPrice(item) * 5);
+    if (item.kind !== 'gear') return b;
+    let p = b;
+    if (item.rarity === 'unique') {
+        const [m, a] = D2COST.uniq[item.d2u] || [5, 5000];
+        p = b * m + a;
+    } else if (item.rarity === 'set') {
+        const [m, a] = D2COST.set[item.setPiece] || [5, 2500];
+        p = b * m + a;
+    } else if (item.rarity === 'magic') p = b * 3 + 500;
+    else if (item.rarity === 'rare' || item.rarity === 'crafted') p = b * 5 + 2500;
+    p += (item.sockets || 0) * 100;
+    if (item.maxDur) p *= Math.max(0.1, item.dur / item.maxDur);
+    return Math.max(1, Math.round(p));
+}
+export function d2SellPrice(item) {
+    if (item?.kind === 'potion' || item?.kind === 'totem') return sellPrice(item);
+    return Math.min(35000, Math.max(1, Math.floor(d2BuyPrice(item) / 4)));
 }
 
 export function gamblePrice(slot, ilvl) {

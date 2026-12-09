@@ -37,7 +37,8 @@ import {
     insertRune,
     itemColor,
     itemMods,
-    sellPrice
+    sellPrice,
+    d2SellPrice
 } from './rpg-items.js';
 import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2data.js';
 import { autoLearn, castSkill, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
@@ -1041,7 +1042,7 @@ export class RpgState {
             if (keepSpecial) {
                 if (it.rarity === 'unique' || it.rarity === 'set' || it.kind === 'rune' || it.kind === 'gem' || it.slot === 'jewel' || it.slot === 'charm') return;
             }
-            gold += sellPrice(it);
+            gold += this.sellValue(it);
             this.bag[i] = null;
             n++;
         });
@@ -1071,11 +1072,16 @@ export class RpgState {
         return { ok: true, locked: !!it.locked };
     }
 
+    /** 0.99.11: en la Historia, lo que paga un comerciante de D2; en el Survivor, el precio de siempre. */
+    sellValue(it) {
+        return this.game?.world ? d2SellPrice(it) : sellPrice(it);
+    }
+
     sell(loc, key) {
         const it = this.getAt(loc, key);
         if (!it) return { ok: false, reason: 'Vacío' };
         if (it.locked) return { ok: false, reason: 'Tiene candado: quítaselo para venderlo' };
-        const price = sellPrice(it);
+        const price = this.sellValue(it);
         this.take(loc, key);
         this.gold += price;
         this.version++;
@@ -1577,7 +1583,7 @@ export class LootDrop {
 
     /** Auto-vender: lo que el filtro no quiere se convierte en oro. */
     sellNow(game) {
-        const g = Math.max(1, sellPrice(this.payload));
+        const g = Math.max(1, game.rpg.sellValue ? game.rpg.sellValue(this.payload) : sellPrice(this.payload));
         game.rpg.gold += g;
         game.rpg.version++;
         game.createFloatingText(`+${g} oro (vendido)`, game.player.x, game.player.y - 56, '#d8c38a');

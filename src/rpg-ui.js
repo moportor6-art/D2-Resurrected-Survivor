@@ -399,7 +399,9 @@ export class RpgUI {
                 return this._afterChange(r.ok ? (r.locked ? 'Con candado: «Vender todo» no lo venderá' : 'Candado quitado') : r.reason);
             }
             case 'sell': {
+                const sold = rpg.getAt(this.sel.loc, this.sel.key);
                 const r = rpg.sell(this.sel.loc, this.sel.key);
+                if (r.ok && this.vendor && sold?.kind === 'gear') this.game.world?.shopSold?.(this.vendor, sold); // como D2: queda a la venta
                 if (r.ok) this.sel = null;
                 return this._afterChange(r.ok ? `+${r.gold} oro` : r.reason);
             }
@@ -459,6 +461,18 @@ export class RpgUI {
                 this.vtab = el.dataset.v;
                 this.vsel = null;
                 return this.render();
+            case 'vsell': {
+                const i = Number(el.dataset.i);
+                if (this.vsell !== i) {
+                    this.vsell = i;
+                    return this.render();
+                }
+                this.vsell = null;
+                const sold = rpg.bag[i];
+                const r = rpg.sell('bag', i);
+                if (r.ok && sold?.kind === 'gear') this.game.world?.shopSold?.(this.vendor, sold);
+                return this._afterChange(r.ok ? `+${r.gold} oro` : r.reason);
+            }
             case 'vbuy': {
                 const list = this._vendorStock()?.[this.vtab] || [];
                 const i = Number(el.dataset.i);
@@ -969,7 +983,14 @@ export class RpgUI {
         let favor = '';
         if (this.vendor === 'charsi' && st.imbueOwed) favor = `<button type="button" class="rpg-shop-btn warn" data-act="smith" data-k="imbue">⚒ Imbuir la pieza normal seleccionada (gratis, una vez)</button>`;
         if (this.vendor === 'larzuk' && st.larzukOwed) favor = `<button type="button" class="rpg-shop-btn warn" data-act="smith" data-k="socket">🔩 Abrir huecos en la pieza seleccionada (gratis, una vez)</button>`;
-        return `<section class="rpg-vendor">${favor}<div class="rpg-tabs">${head}</div><div class="rpg-vlist">${items || '<p class="rpg-hint">No queda nada; vuelve más tarde.</p>'}</div>${det}<p class="rpg-hint">La mercancía se renueva cada vez que vuelves al pueblo.</p></section>`;
+        // 0.99.11: ventana de venta como D2: tu mochila junto a la tienda (toca para ver el precio; otra vez para vender)
+        const mine = rpg.bag
+            .map((it, i) => [it, i])
+            .filter(([it]) => it && it.kind !== 'potion' && it.kind !== 'cube' && !it.locked)
+            .map(([it, i]) => `<button type="button" class="rpg-shop-btn${i === this.vsell ? ' warn' : ''}" data-act="vsell" data-i="${i}" style="color:${itemColor(it)}">${esc(it.name)} <b>+${rpg.sellValue(it)}💰</b></button>`)
+            .join('');
+        const sellBox = `<h3>Vender</h3><div class="rpg-vlist">${mine || '<p class="rpg-hint">No llevas nada que vender.</p>'}</div><p class="rpg-hint">Toca un objeto y otra vez para venderlo; queda en la tienda hasta que vuelvas al pueblo.</p>`;
+        return `<section class="rpg-vendor">${favor}<div class="rpg-tabs">${head}</div><div class="rpg-vlist">${items || '<p class="rpg-hint">No queda nada; vuelve más tarde.</p>'}</div>${det}<p class="rpg-hint">La mercancía se renueva cada vez que vuelves al pueblo.</p>${sellBox}</section>`;
     }
 
     _shopHtml() {
@@ -1098,7 +1119,7 @@ export class RpgUI {
                     if (rpg.cubeOwned) buttons += b('tocube', 'Al cubo');
                 } else buttons += b('unstash', TXT.toBag, 'primary');
                 if (it.kind !== 'potion') buttons += b('lock', it.locked ? '🔓 Quitar candado' : '🔒 Candado');
-                if (s.loc !== 'belt' && !it.locked) buttons += b('sell', `${TXT.sell} (+${sellPrice(it)}💰)`);
+                if (s.loc !== 'belt' && !it.locked) buttons += b('sell', `${TXT.sell} (+${rpg.sellValue(it)}💰)`);
                 if (s.loc === 'bag') buttons += b('drop', TXT.drop);
             }
         }

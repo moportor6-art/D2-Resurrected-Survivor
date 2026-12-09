@@ -686,9 +686,10 @@ son los pergaminos de identificación (los objetos ya salen identificados); en s
   su disposición de D2 (adaptados al tacto en móvil).
 - ✅ (0.99.3, parte) cada comerciante con su mercancía en pestañas (herreros: armas y armaduras; magos: bastones, varitas,
   orbes, cetros y joyería mágica; sanadores: pociones), al nivel del personaje +5, renovada al volver al pueblo; en la
-  Historia solo apuestan Gheed, Elzix, Alkor, Jamella y Anya. Falta: precios exactos de D2 y reparar (no hay durabilidad).
-- **Tiendas como las originales:** ventanas de compra y venta con sus pestañas (armas, armaduras, varios), precios de D2,
-  inventario que se renueva al volver al pueblo; Gheed, Elzix, Alkor, Jamella y Anya para apostar.
+  Historia solo apuestan Gheed, Elzix, Alkor, Jamella y Anya. Precios de D2 y reparar: 0.99.11 y 0.99.8.
+- ✅ (0.99.11) **Tiendas como las originales:** precios de D2 en la Historia (coste de cada base de D2 y el «cost mult/add»
+  de únicos y conjuntos; mágicos y raros con un multiplicador medio), se vende a 1/4 (máx. 35 000) y la durabilidad gastada
+  lo rebaja; ventana de venta con tu mochila junto a la tienda, y lo que vendes queda a la venta hasta volver al pueblo.
 - ✅ (0.99.4) Charsi imbuye la pieza normal que elijas (recompensa del Malaise) y Larzuk abre huecos en la pieza que elijas
   (recompensa del Asedio: normal, los de su base; mágica 1–2; rara, única o de conjunto 1), desde su tienda.
 - ✅ (0.99.8) **Durabilidad y reparar** (Historia): la de D2 ×5 y se gasta mucho menos (arma al golpear, armadura al recibir
