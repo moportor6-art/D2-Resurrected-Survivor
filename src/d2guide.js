@@ -144,8 +144,8 @@ export class QuestGuide {
             if (!hop) return null;
             const def = w.def;
             if (def.kind === 'field' && w.map) {
-                if (hop === def.prev) return this._edge('W'); // 0.97.5: campo con mapa
-                if (hop === def.next) return this._edge('E');
+                if (hop === def.prev) return this._edge(w._edgeOf(def, 'prev')); // 0.97.5: campo con mapa
+                if (hop === def.next) return this._edge(w._edgeOf(def, 'next'));
             }
             if (def.kind === 'field') {
                 if (hop === def.prev) return [40, 800];

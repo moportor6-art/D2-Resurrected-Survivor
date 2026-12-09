@@ -163,7 +163,7 @@ export class StoryMap {
         this.meta = meta;
         this.coll = meta.coll.rows.map((r) => Uint8Array.from(r, (c) => (c === '1' ? 1 : 0)));
         // 0.97.5: los mapas grandes (selva, Kurast) cargan sus hojas de piezas al verse, como el suelo
-        this.lazy = meta.sheets.length > 6;
+        this.lazy = meta.sheets.length > 6 || !!meta.outdoor;
         this.sheets = this.lazy ? new Array(meta.sheets.length) : await Promise.all(meta.sheets.map((f) => loadBitmap(BASE + f)));
         if (meta.mini) loadBitmap(BASE + meta.mini).then((b) => (this.mini = b));
         const k = this.k;
@@ -262,10 +262,13 @@ export class StoryMap {
         for (const n of this.npcs) n.update(dt);
     }
 
-    _view() {
+    /** Vista de la cámara en píxeles de D2 del mapa (ox, oy: desplazamiento del mapa en el mundo, para los vecinos). */
+    _view(ox = 0, oy = 0) {
         const cam = this.game.camera;
         const k = this.k;
-        return [(cam.worldX - cam.x) / k, (cam.worldY - cam.y) / k, (cam.worldX - cam.x + CONFIG.VIEW_W) / k, (cam.worldY - cam.y + CONFIG.VIEW_H) / k];
+        const wx = cam.worldX - cam.x - ox;
+        const wy = cam.worldY - cam.y - oy;
+        return [wx / k, wy / k, (wx + CONFIG.VIEW_W) / k, (wy + CONFIG.VIEW_H) / k];
     }
 
     drawGround(ctx) {
@@ -273,7 +276,18 @@ export class StoryMap {
         const cam = this.game.camera;
         ctx.fillRect(cam.worldX - cam.x, cam.worldY - cam.y, CONFIG.VIEW_W, CONFIG.VIEW_H);
         if (!this.meta) return;
-        const [x0, y0, x1, y1] = this._view();
+        // 0.97.5: las áreas vecinas cosidas por su borde (se ven al otro lado de la salida, como en D2)
+        for (const nb of this.nbrs || []) {
+            ctx.save();
+            ctx.translate(nb.dx, nb.dy);
+            nb.m._ground(ctx, nb.dx, nb.dy);
+            ctx.restore();
+        }
+        this._ground(ctx, 0, 0);
+    }
+
+    _ground(ctx, ox, oy) {
+        const [x0, y0, x1, y1] = this._view(ox, oy);
         const k = this.k;
         for (const c of this.meta.chunks) {
             if (c.x > x1 || c.y > y1 || c.x + c.w < x0 || c.y + c.h < y0) continue;
@@ -302,11 +316,23 @@ export class StoryMap {
             out.push(p);
         }
         for (const n of this.npcs) if (n.x / k > x0 - 100 && n.x / k < x1 + 100 && n.y / k > y0 - 100 && n.y / k < y1 + 160) out.push(n);
+        // piezas de los vecinos cosidos, desplazadas a su sitio
+        for (const nb of this.nbrs || []) {
+            const m = nb.m;
+            const [a0, b0, a1, b1] = m._view(nb.dx, nb.dy);
+            for (const p of m.pieces) {
+                if (p.dx > a1 * k + 700 || p.dy > b1 * k + 700 || p.dx + p.dw < a0 * k - 700 || p.dy + p.dh < b0 * k - 700) continue;
+                if (m.sheets[p.s] === undefined) m._sheet(p.s);
+                if (p.dx > a1 * k || p.dy > b1 * k || p.dx + p.dw < a0 * k || p.dy + p.dh < b0 * k) continue;
+                const q = p._nb?.m === m && p._nb.dx === nb.dx ? p._nb : (p._nb = { ...p, _nb: null, m, dx: p.dx + nb.dx, dy: p.dy + nb.dy, x: p.x + nb.dx, y: p.y + nb.dy });
+                out.push(q);
+            }
+        }
         return out;
     }
 
     renderPiece(ctx, p) {
-        const im = this.sheets[p.s];
+        const im = (p.m || this).sheets[p.s];
         if (!im) return;
         const pl = this.game.player;
         // transparente si el héroe queda detrás (como los árboles)
@@ -337,6 +363,7 @@ export class StoryMap {
 
     /** Libera las imágenes (un mapa precargado que al final no se usó). */
     release() {
+        this.nbrs = null;
         for (const b of this.chunks.values()) b?.close?.();
         for (const b of this.sheets) b?.close?.();
     }
@@ -1005,7 +1032,12 @@ export class StoryWorld {
         }
         this._dropPrefetch(next);
         g.talk?.closeSpeech?.();
-        this.map?.dispose();
+        // 0.97.5: el mapa que dejas no se libera aún: puede quedar cosido como vecino del nuevo
+        const old = this.map;
+        const cross = this._cross;
+        this._cross = null;
+        if (!next) old?.dispose();
+        this._old = next && old ? { area: prev, m: old } : null;
         this.map = null;
         g.story = null;
         g.enemies.length = 0;
@@ -1065,9 +1097,9 @@ export class StoryWorld {
             this._fieldMarks(this._mapMarks(m, def));
             const back = from && this.marks.find((mk) => mk.to === from);
             if (from === 'portal' && this.portal) [p.x, p.y] = [this.portal.x, this.portal.y];
-            else if (from && from === def.next) this._placeAtEdge(m, 'E');
+            else if (from && from === def.next) this._placeAtEdge(m, this._edgeOf(def, 'next'));
             else if (back) this._placeNear(m, (back.tx ?? back.x) + 90, (back.ty ?? back.y) + 90);
-            else this._placeAtEdge(m, 'W');
+            else this._placeAtEdge(m, this._edgeOf(def, 'prev'));
         } else {
             this._syncAct(def.act);
             // campo del survivor (arena normal)
@@ -1081,6 +1113,14 @@ export class StoryWorld {
         }
         if (from === 'portal' && this.portal && def.kind === 'map' && !def.town) [p.x, p.y] = [this.portal.x, this.portal.y];
         if (from === 'portal' && !def.town) this.portal = null; // el portal se cierra al volver por él
+        // 0.97.5: cruce por un borde cosido: el héroe sigue donde estaba (en las coordenadas del área nueva)
+        if (cross && cross.area === area && this.map) {
+            [p.x, p.y] = [cross.x - cross.dx, cross.y - cross.dy];
+            if (this.map.blocked(p.x, p.y)) [p.x, p.y] = this._nearestFree(this.map, p.x, p.y); // los pasos no miden igual
+            const cs = g._camSt;
+            if (cs?.cx !== undefined) [cs.cx, cs.cy] = [cs.cx - cross.dx, cs.cy - cross.dy];
+            this.armed = false;
+        }
         g.story = this.map;
         for (const m of g.minions) [m.x, m.y] = [p.x + 40, p.y + 30];
         this.ensureMerc();
@@ -1088,8 +1128,9 @@ export class StoryWorld {
         g.hud?.showBanner(def.name, '#c8b890', 2.4);
         if (this.portalBtn) this.portalBtn.style.display = def.town ? 'none' : '';
         g._updateCamera?.();
+        this._stitch();
         // 0.97.5: se mantiene el último fotograma (sin negro) hasta tener el suelo que se ve al llegar
-        if (this.map) {
+        if (this.map && !cross) {
             g._holdFrame = true;
             await Promise.race([this.map.warm(), new Promise((r) => setTimeout(r, 2500))]);
             g._holdFrame = false;
@@ -1121,12 +1162,93 @@ export class StoryWorld {
         st.variant = st.variant || def.maps[Math.floor(Math.random() * def.maps.length)];
         const pre = this._pre;
         if (pre && pre.area === area && pre.m.name === st.variant) return pre.m;
+        const nb = this.map?.nbrs?.find((q) => q.area === area && q.m.name === st.variant);
+        if (nb) return nb.m;
+        if (this._old?.area === area && this._old.m.name === st.variant) return this._old.m;
         return new StoryMap(this.game, st.variant, { act: def.act, cain: def.town && this.qIs(4, 'cleared'), anya: def.town && this.qIs(27, 'cleared') });
+    }
+
+    /** 0.97.5: sale por un borde; si el área de al lado está cosida, el héroe sigue andando sin corte. */
+    _crossTo(to) {
+        const nb = this.map?.nbrs?.find((q) => q.area === to && q.dx !== undefined);
+        const p = this.game.player;
+        if (nb) this._cross = { area: to, x: p.x, y: p.y, dx: nb.dx, dy: nb.dy };
+        return this.go(to, this.area);
+    }
+
+    /** 0.97.5: borde de un campo hacia el área anterior o la siguiente. Los Actos II y V van hacia el oeste desde el
+     *  pueblo (Lut Gholein y Harrogath salen por el O), así que ahí el anterior queda al E. */
+    _edgeOf(def, which) {
+        const west = def.act === 1 || def.act === 4;
+        return (which === 'prev') !== west ? 'W' : 'E';
+    }
+
+    /** 0.97.5: punto del mundo en mitad del paso libre de un borde del mapa (subcelda del borde). */
+    _gap(m, edge) {
+        const rows = m.coll;
+        const W = m.meta.coll.w;
+        const H = rows.length;
+        const pts = [];
+        if (edge === 'W' || edge === 'E') {
+            const x = edge === 'W' ? 1 : W - 2;
+            for (let y = 0; y < H; y++) if (!rows[y][x]) pts.push(y);
+            if (!pts.length) return null;
+            const y = pts[Math.floor(pts.length / 2)];
+            return subToWorld(m, edge === 'W' ? 0 : W, y);
+        }
+        const y = edge === 'N' ? 1 : H - 2;
+        for (let x = 0; x < W; x++) if (!rows[y][x]) pts.push(x);
+        if (!pts.length) return null;
+        const x = pts[Math.floor(pts.length / 2)];
+        return subToWorld(m, x, edge === 'N' ? 0 : H);
+    }
+
+    /** 0.97.5: cose al mapa actual las áreas vecinas por sus bordes (se ven al otro lado y se cruza sin corte). */
+    async _stitch() {
+        const area = this.area;
+        const def = this.def;
+        const m = this.map;
+        const OPP = { W: 'E', E: 'W', N: 'S', S: 'N' };
+        const links = [];
+        const theirEdge = (to, rel) => (AREAS[to].town ? AREAS[to].exit?.edge : this._edgeOf(AREAS[to], rel));
+        if (m && def.town && def.exit && AREAS[def.exit.to]?.maps) links.push([def.exit.to, def.exit.edge, this._edgeOf(AREAS[def.exit.to], 'prev')]);
+        if (m && def.kind === 'field' && def.maps) {
+            if (def.prev && AREAS[def.prev]?.maps) links.push([def.prev, this._edgeOf(def, 'prev'), theirEdge(def.prev, 'next')]);
+            if (def.next && AREAS[def.next]?.maps) links.push([def.next, this._edgeOf(def, 'next'), theirEdge(def.next, 'prev')]);
+        }
+        const keep = new Set([m]);
+        const nbrs = [];
+        if (m) m.nbrs = [];
+        for (const [to, mine, theirs] of links) {
+            if (OPP[mine] !== theirs) continue; // orientaciones que no encajan (los Muelles de Kurast salen por el N)
+            const nm = this._mapFor(to);
+            keep.add(nm);
+            nbrs.push({ area: to, edge: mine, theirs, m: nm });
+        }
+        // lo que ya no hace falta se libera (el mapa que dejaste, si no es vecino; precargas viejas)
+        const drop = [this._old?.m, ...(this._oldNbrs || [])].filter((q) => q && !keep.has(q));
+        for (const q of new Set(drop)) q.release();
+        this._old = null;
+        this._oldNbrs = nbrs.map((q) => q.m);
+        for (const nb of nbrs) {
+            try {
+                await nb.m.prepare();
+            } catch {
+                continue;
+            }
+            if (this.area !== area || this.map !== m) return;
+            const a = this._gap(m, nb.edge);
+            const b = this._gap(nb.m, nb.theirs);
+            if (!a || !b) continue;
+            nb.dx = a[0] - b[0];
+            nb.dy = a[1] - b[1];
+            m.nbrs = [...(m.nbrs || []).filter((q) => q.area !== nb.area), nb];
+        }
     }
 
     /** 0.97.5: precarga el área a la que vas cuando te acercas a su salida. */
     _prefetch(area) {
-        if (!area || !AREAS[area]?.maps || this._pre?.area === area) return;
+        if (!area || !AREAS[area]?.maps || this._pre?.area === area || this.map?.nbrs?.some((q) => q.area === area)) return;
         this._dropPrefetch(null);
         const m = this._mapFor(area);
         this._pre = { area, m };
@@ -1787,7 +1909,7 @@ export class StoryWorld {
             const out = e && { E: sx > W - 6, W: sx < 6, N: sy < 6, S: sy > H - 6 }[e.edge];
             if (far) this.armed = true;
             if (e && { E: sx > W - 40, W: sx < 40, N: sy < 40, S: sy > H - 40 }[e.edge]) this._prefetch(e.to); // 0.97.5
-            if (e && this.armed && out) return this.go(e.to, this.area);
+            if (e && this.armed && out) return this._crossTo(e.to);
         }
         if (def.kind === 'field' && this.map?.ready) {
             // 0.97.5: campo con mapa: salidas por los bordes O (anterior) y E (siguiente), como el pueblo
@@ -1799,10 +1921,12 @@ export class StoryWorld {
             const py = p.y / m.k - m.meta.origin[1];
             const sx = (py / 8 + px / 16) / 2;
             if (sx > 12 && sx < W - 12) this.armed = true;
-            if (sx < 50) this._prefetch(def.prev);
-            else if (sx > W - 50) this._prefetch(def.next);
-            if (this.armed && sx < 4 && def.prev) return this.go(def.prev, this.area);
-            if (this.armed && sx > W - 4 && def.next) return this.go(def.next, this.area);
+            const toW = this._edgeOf(def, 'prev') === 'W' ? def.prev : def.next;
+            const toE = toW === def.prev ? def.next : def.prev;
+            if (sx < 50) this._prefetch(toW);
+            else if (sx > W - 50) this._prefetch(toE);
+            if (this.armed && sx < 4 && toW) return this._crossTo(toW);
+            if (this.armed && sx > W - 4 && toE) return this._crossTo(toE);
         } else if (def.kind === 'field') {
             const a1 = g.act1;
             if (a1) a1.actT0 = g.gameTime - (a1.zones[def.zone]?.from || 0) * ACT_TIME - 1; // la zona del acto de este campo
@@ -1890,7 +2014,7 @@ export class StoryWorld {
             if (mk.edge) {
                 if (this.map) {
                     // 0.97.5: campo con mapa: el rótulo en la salida del borde O o E
-                    const q = (mk._at ||= this.guide?._edge(mk.edge === 'left' ? 'W' : 'E'));
+                    const q = (mk._at ||= this.guide?._edge(this._edgeOf(this.def, mk.edge === 'left' ? 'prev' : 'next')));
                     if (q) hud.text(ctx, mk.label, q[0], q[1] - 80, { align: 'center', color: '#c7b377', scale: 1.1 });
                     continue;
                 }
@@ -1950,6 +2074,8 @@ export class StoryWorld {
 
     dispose() {
         this._dropPrefetch(null);
+        for (const q of this._oldNbrs || []) if (q !== this.map) q.release();
+        this._oldNbrs = null;
         this.map?.dispose();
         this.map = null;
         this.game.story = null;

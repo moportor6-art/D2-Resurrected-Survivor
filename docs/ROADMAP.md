@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ✅ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ✅ 0.975 Modos de cámara · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ✅ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ✅ 0.975 Modos de cámara · ✅ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -636,7 +636,7 @@ lugar (Andariel, Duriel, Mefisto, Diablo, Baal) y hay que vencerlo para pasar al
 - Pendiente para más adelante: pasivas únicas por villano (más runas de la Condesa, etc.) y modos que no existen en los
   archivos (Tyrael quedó fuera).
 
-## 0.97.5 — Transiciones sin pantalla negra (Historia)
+## 0.97.5 — Transiciones sin pantalla negra (Historia) ✅
 
 Hoy, al salir del campamento o de Lut Gholein, la pantalla se queda en negro mientras carga el área siguiente. Objetivo: que
 se pase de un área a otra como en D2, andando y sin corte.
@@ -655,7 +655,10 @@ se pase de un área a otra como en D2, andando y sin corte.
   Condenados), Río de Llamas (laberinto de lava con la Forja, Hefasto y el Santuario), Colinas Sangrientas (las tiras del
   asedio con sus trincheras y el barranco), Tierras Altas, Meseta de Arreat, Tundra Helada y Camino de los Antiguos (con
   acantilados, empalizadas, granjas, pinos y nieve). Todos los campos de la Historia son ya mapas de D2.
-- Paso 2d: coserlos al pueblo y entre sí para recorrerlos de seguido (sin el negro de los bordes).
+- ✅ Paso 2d (0.97.5.5): cosidos. Cada campo se dibuja junto a sus vecinos (el pueblo y los campos de al lado), unidos por
+  sus pasos: al otro lado del borde ya se ve el área siguiente y se cruza andando sin corte ni pantalla negra. Los Actos
+  II y V avanzan hacia el oeste (Lut Gholein y Harrogath salen por el O). Los Muelles de Kurast salen por el N y la
+  Fortaleza no tiene salida a pie: ahí el paso al primer campo es por precarga, también sin negro.
 - Paso 2 (como D2, elegido): los campos abiertos como mapas reales de exterior (losetas y planos DS1 del Páramo de Sangre, Campo Frío…,
   como el pueblo), cosidos por sus bordes al pueblo y entre sí, que se van cargando por trozos alrededor del héroe.
   Así el mundo de cada acto se recorre de seguido, con las hordas del survivor.

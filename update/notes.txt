@@ -1,4 +1,3 @@
-0.97.5 (paso 2c): campos de los Actos IV y V como en el D2 original.
-Acto IV: Estepas Exteriores, Llanuras de la Desesperación (Izual), Ciudad de los Condenados y Río de Llamas (la Forja, Hefasto y el Santuario del Caos).
-Acto V: Colinas Sangrientas (Shenk), Tierras Altas Glaciales (los presos), Meseta de Arreat, Tundra Helada y Camino de los Antiguos.
-Ya todos los campos de la Historia son mapas reales de D2.
+0.97.5 completa: el mundo de cada acto se recorre de seguido.
+El pueblo y los campos están cosidos por sus pasos: al otro lado del borde ya se ve el área siguiente y se cruza andando, sin corte ni pantalla negra.
+Lut Gholein y Harrogath salen por el oeste, así que en los Actos II y V los campos avanzan hacia el oeste, como en D2.
