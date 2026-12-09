@@ -701,7 +701,10 @@ son los pergaminos de identificación (los objetos ya salen identificados); en s
 - ✅ **Puntos de viaje (waypoints)** en cada acto, como en D2, con su menú (0.99.1): los de D2 que existen en el juego
   (38 en los cinco actos), con su sprite de cada acto; se activan al tocarlos, el del pueblo se conoce al llegar, y el menú
   tiene pestañas por acto.
-- **Pergaminos y tomo de portal**, llaves y cofres cerrados, santuarios y pozos en campos y calabozos.
+- ✅ (0.99.6) **Tomo de portal** (20 pergaminos; cada portal gasta uno; se rellena en las tiendas), **llaves** y cofres
+  (uno de cada cuatro cerrado; botín de las clases de tesoro «Chest» de D2), **santuarios** (recarga, armadura, combate,
+  resistencia, habilidad, experiencia, maná, con su duración de D2) y **pozos** (3 usos) en cada campo y calabozo, con
+  los sprites originales de cada acto.
 - ✅ **Al morir:** el cadáver con tu equipo se queda donde caíste y lo recuperas, como en D2 (0.99.2): vuelves al pueblo
   sin el equipo puesto (la mochila y el cinturón, contigo); tu cadáver tendido con su equipo espera en el área donde caíste
   y al tocarlo lo recuperas todo. Se guardan los 3 últimos.

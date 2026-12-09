@@ -10,14 +10,17 @@ import { generateItem, generateRune, addSocket, larzukSocket } from './rpg-items
 import { LootDrop, sanitizeItem } from './rpg.js';
 import { LayeredAnimator } from './d2hero.js';
 import { lootFilter } from './d2items.js';
-import { MLVL, ACT_TIME } from './d2rules.js';
+import { MLVL, ACT_TIME, monsterLevel } from './d2rules.js';
+const monsterLevelNow = (g) => monsterLevel({}, g.gameTime);
 import { actTokens } from './d2act1.js';
 import { QuestGuide } from './d2guide.js';
 import { loadStoryStats, storyStatsReady, d2Monster, d2ExpFor } from './d2storystats.js';
 import { saveSave } from './storage.js';
 import { d2Label } from './d2menu.js';
 import { confirmD2, safeTap } from './d2confirm.js';
-import { vendorStock } from './d2shop.js';
+import { vendorStock, SUPPLY, TOME_MAX } from './d2shop.js';
+import { rollTC } from './d2drop.js';
+import { d2DropItems } from './rpg-items.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
 
 const BASE = './assets/d2sd/maps/';
@@ -757,6 +760,25 @@ const WAYPOINTS = [
 const WP_TOK = ['wn', 'wm', 'wz', 'yg', 'yy'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
+/** 0.99.6: cofres, santuarios y pozos de D2 de cada acto (sprites originales). */
+const EXTRAS = [
+    { chest: ['q1', 'q3'], shrine: ['HS'], well: ['zw'] },
+    { chest: ['q7', 'q9'], shrine: ['zd', 'zs'], well: ['zl'] },
+    { chest: ['JC', 'jz'], shrine: ['jq', 'jy'], well: ['JH'] },
+    { chest: ['cy', 'cx'], shrine: ['ia', 'ht'], well: ['ho'] },
+    { chest: ['yp', '6a'], shrine: ['6r', '6s'], well: ['yv'] }
+];
+/** Santuarios de D2: efecto y duración (s) como el original. */
+export const SHRINES = [
+    { id: 'refill', name: 'de recarga' },
+    { id: 'armor', name: 'de armadura', t: 96 },
+    { id: 'combat', name: 'de combate', t: 96, mods: { damagePct: 2, arPct: 2 } },
+    { id: 'resist', name: 'de resistencia', t: 144, mods: { resAll: 0.5 } },
+    { id: 'skill', name: 'de habilidad', t: 96, mods: { allSkills: 2 } },
+    { id: 'exp', name: 'de experiencia', t: 144, mods: { expPct: 0.5 } },
+    { id: 'mana', name: 'de recarga de maná', t: 144, mods: { manaRegenPct: 4 } }
+];
+
 /** Objeto de D2 dibujado en el mundo (piedras, árbol, jaula, portal…). */
 class WorldObj {
     constructor(tok, x, y, o = {}) {
@@ -1159,6 +1181,7 @@ export class StoryWorld {
         if (from === 'portal' && this.portal && def.kind === 'map' && !def.town) [p.x, p.y] = [this.portal.x, this.portal.y];
         if (from === 'portal' && !def.town) this.portal = null; // el portal se cierra al volver por él
         this._placeCorpses();
+        if (this.map && !def.town) this._placeExtras(area);
         // 0.99: punto de viaje del área (y llegada junto a él si se viene por uno)
         if (this.map && this._wpAct(area) >= 0) {
             if (def.town) this._wpLearn(area); // el del pueblo se conoce al llegar
@@ -1185,6 +1208,7 @@ export class StoryWorld {
         g.music?.play(def.music);
         g.hud?.showBanner(def.name, '#c8b890', 2.4);
         if (this.portalBtn) this.portalBtn.style.display = def.town ? 'none' : '';
+        this._tpLabel();
         g._updateCamera?.();
         this._stitch();
         // 0.97.5: se mantiene el último fotograma (sin negro) hasta tener el suelo que se ve al llegar
@@ -1782,6 +1806,11 @@ export class StoryWorld {
     townPortal() {
         const g = this.game;
         if (this.busy || this.def?.town || !g.player) return;
+        // 0.99.6: como D2, cada portal gasta un pergamino del tomo
+        const tp = this.supply('tp');
+        if (tp <= 0) return g.hud?.showBanner('NO TE QUEDAN PERGAMINOS DE PORTAL', '#c03020', 2.2);
+        this._st({ tp: tp - 1 });
+        this._tpLabel();
         this.portal = { area: this.area, x: g.player.x, y: g.player.y };
         g.sfx?.play('portal', 0.6);
         this.go(TOWNS[this.act], 'portal');
@@ -1837,6 +1866,171 @@ export class StoryWorld {
         setTimeout(() => g.hud?.showBanner('TU EQUIPO SE QUEDÓ EN TU CADÁVER: ' + (AREAS[this.area]?.name || ''), '#c03020', 4), 2600);
     }
     /** Pone tus cadáveres del área actual. */
+    _st(patch) {
+        const id = currentCharId();
+        if (id) updateChar(id, { story: { ...this.story, ...patch } });
+    }
+    /** Pergaminos de portal del tomo ('tp', lleno al empezar) y llaves ('key'). */
+    supply(k) {
+        return this.story[k] ?? (k === 'tp' ? TOME_MAX : 0);
+    }
+    buySupply(k) {
+        const s = SUPPLY[k];
+        const rpg = this.game.rpg;
+        if (!s || !rpg) return { ok: false, reason: '—' };
+        const n = this.supply(k);
+        if (n >= s.max) return { ok: false, reason: k === 'tp' ? 'El tomo está lleno' : 'No caben más llaves' };
+        const price = rpg.priceOf ? rpg.priceOf(s.price) : s.price;
+        if (rpg.gold < price) return { ok: false, reason: 'Oro insuficiente' };
+        rpg.gold -= price;
+        rpg.version++;
+        this._st({ [k]: n + 1 });
+        this._tpLabel();
+        return { ok: true };
+    }
+    _tpLabel() {
+        const b = this.portalBtn;
+        const n = this.supply('tp');
+        if (!b || b._n === n) return;
+        b._n = n;
+        b.textContent = '';
+        b.appendChild(d2Label('Portal ' + n, 24));
+    }
+
+    /** Casillas transitables desde (x, y) del mapa (para no poner cofres fuera de los muros). */
+    _reach(m, x, y) {
+        const W = m.meta.coll.w;
+        const H = m.coll.length;
+        const k = m.k;
+        const px = x / k - m.meta.origin[0];
+        const py = y / k - m.meta.origin[1];
+        const s0 = Math.floor((py / 8 + px / 16) / 2) + Math.floor((py / 8 - px / 16) / 2) * W;
+        const seen = new Uint8Array(W * H);
+        const q = new Int32Array(W * H);
+        let h = 0;
+        let t = 0;
+        if (s0 >= 0 && s0 < W * H && !m.coll[(s0 / W) | 0][s0 % W]) ((seen[s0] = 1), (q[t++] = s0));
+        while (h < t) {
+            const c = q[h++];
+            const cx = c % W;
+            const cy = (c / W) | 0;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                const nx = cx + dx;
+                const ny = cy + dy;
+                const n = ny * W + nx;
+                if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen[n] || m.coll[ny][nx]) continue;
+                seen[n] = 1;
+                q[t++] = n;
+            }
+        }
+        return { cells: q.subarray(0, t), W };
+    }
+    /** 0.99.6: cofres (algunos cerrados con llave), santuarios y pozos repartidos por cada campo y calabozo. */
+    _placeExtras(area) {
+        const m = this.map;
+        const p = this.game.player;
+        this._extras = this._extras || {};
+        let list = this._extras[area];
+        if (!list) {
+            list = this._extras[area] = [];
+            const set = EXTRAS[this.act] || EXTRAS[0];
+            const { cells, W } = this._reach(m, p.x, p.y);
+            if (cells.length < 200) return;
+            const k = m.k;
+            const pick = (dist) => {
+                for (let i = 0; i < 60; i++) {
+                    const c = cells[Math.floor(Math.random() * cells.length)];
+                    const sx = c % W;
+                    const sy = (c / W) | 0;
+                    const x = (16 * (sx - sy) + m.meta.origin[0]) * k;
+                    const y = (8 * (sx + sy + 1) + m.meta.origin[1]) * k;
+                    if (m.blocked(x + 20, y) || m.blocked(x - 20, y) || m.blocked(x, y + 14) || m.blocked(x, y - 14)) continue;
+                    if (Math.hypot(x - p.x, y - p.y) < 500 || list.some((o) => Math.hypot(o.x - x, o.y - y) < dist)) continue;
+                    return [x, y];
+                }
+                return null;
+            };
+            const r = (a) => a[Math.floor(Math.random() * a.length)];
+            const add = (type, n, dist) => {
+                for (let i = 0; i < n; i++) {
+                    const q = pick(dist);
+                    if (!q) continue;
+                    const o = { type, x: q[0], y: q[1], tok: r(set[type]), state: 'nu' };
+                    if (type === 'chest') o.locked = Math.random() < 0.25;
+                    if (type === 'shrine') o.sh = r(SHRINES).id;
+                    if (type === 'well') o.uses = 3;
+                    list.push(o);
+                }
+            };
+            const big = cells.length > 20000;
+            add('chest', big ? 6 : 3, 300);
+            add('shrine', big ? 2 : 1, 900);
+            add('well', 1, 900);
+        }
+        for (const rec of list) {
+            const o = new WorldObj(rec.tok, rec.x, rec.y, { act: rec.type === 'chest' ? 'box' : rec.type, rec });
+            o.set(rec.state === 'nu' ? 'nu' : 'on');
+            o.label = rec.state !== 'nu' ? null : rec.type === 'chest' ? (rec.locked ? 'COFRE CERRADO' : 'COFRE') : rec.type === 'well' ? 'POZO' : ('SANTUARIO ' + SHRINES.find((s) => s.id === rec.sh).name).toUpperCase();
+            this.objs.push(o);
+        }
+    }
+    _useExtra(o) {
+        const g = this.game;
+        const rec = o.rec;
+        const p = g.player;
+        const rpg = g.rpg;
+        if (rec.state !== 'nu') return;
+        if (rec.type === 'chest') {
+            if (rec.locked) {
+                const keys = this.supply('key');
+                if (keys <= 0) {
+                    if ((o._warn || 0) < g.gameTime) g.hud?.showBanner('NECESITAS UNA LLAVE', '#c03020', 1.8);
+                    o._warn = g.gameTime + 4;
+                    return;
+                }
+                this._st({ key: keys - 1 });
+            }
+            rec.state = 'on';
+            o.set('op');
+            o.label = null;
+            g.sfx?.play('button', 0.5);
+            const diff = MLVL.diff || 0;
+            const tc = `Act ${this.act + 1}${diff ? (diff === 1 ? ' (N)' : ' (H)') : ''} Chest ${rec.locked ? 'C' : this.def.kind === 'map' ? 'B' : 'A'}`;
+            const mlvl = Math.max(1, monsterLevelNow(g));
+            const list = rollTC({ tc, mlvl, diff, mf: Math.round((rpg?.mods.magicFind || 0) * 100) }) || [];
+            const out = d2DropItems(list, { ilvl: mlvl, gf: rpg?.mods.goldFind || 0, classId: rpg?.classId, totem: true });
+            for (const it of out) g.lootDrops.push(new LootDrop(o.x, o.y + 10, it, { scatter: 50 }));
+            return;
+        }
+        if (rec.type === 'well') {
+            if (p.hp >= p.maxHp && (p.mana ?? 0) >= (p.maxMana ?? 0)) return;
+            p.hp = p.maxHp;
+            if (p.maxMana) p.mana = p.maxMana;
+            g.sfx?.play('portal', 0.3);
+            g.hud?.showBanner('EL POZO TE RESTAURA', '#8fd0ff', 1.6);
+            if (--rec.uses <= 0) ((rec.state = 'on'), o.set('op'), (o.label = null));
+            return;
+        }
+        // santuario: un efecto a la vez, como D2
+        const sh = SHRINES.find((s) => s.id === rec.sh);
+        rec.state = 'on';
+        o.set('op');
+        o.label = null;
+        g.sfx?.play('portal', 0.5);
+        g.hud?.showBanner(('SANTUARIO ' + sh.name).toUpperCase(), '#ffd060', 2.2);
+        if (sh.id === 'refill') {
+            p.hp = p.maxHp;
+            if (p.maxMana) p.mana = p.maxMana;
+            return;
+        }
+        if (!rpg) return;
+        rpg.buffs = rpg.buffs || {};
+        if (rpg.buffs.shrine) (delete rpg.buffs.shrine, rpg.recompute());
+        const mods = sh.id === 'armor' ? { armor: rpg.mods.armor || 0 } : sh.mods;
+        rpg.buffs.shrine = { mods, t: sh.t };
+        rpg.recompute();
+    }
+
     _placeCorpses() {
         const tok = this.game.player?.d2tok;
         for (const c of this.story.corpses || []) if (c.area === this.area && tok) this.objs.push(new HeroCorpse(c, tok));
@@ -2065,6 +2259,7 @@ export class StoryWorld {
     /** Usar un objeto de misión al acercarse. */
     _activate(o) {
         if (o.act === 'corpse') return this._takeCorpse(o);
+        if (o.rec) return this._useExtra(o);
         if (o.act === 'waypoint') {
             if (!o.armed) return;
             o.armed = false;

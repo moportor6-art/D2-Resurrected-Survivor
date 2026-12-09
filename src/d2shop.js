@@ -14,6 +14,9 @@ export const VENDOR = {
     drognan: 'mage', ormus: 'mage', jamella: 'mage', anya: 'mage',
     gheed: 'misc', elzix: 'misc', alkor: 'misc'
 };
+/** 0.99.6: Historia: tomo de portal (20 pergaminos) y llaves, como en D2. */
+export const TOME_MAX = 20;
+export const SUPPLY = { tp: { price: 100, max: TOME_MAX }, key: { price: 30, max: 36 } };
 export const GAMBLE = new Set(['gheed', 'elzix', 'alkor', 'jamella', 'anya']);
 const MAGE_W = ['staff', 'wand', 'orb', 'scepter'];
 const ARMOR = ['armor', 'helm', 'shield', 'gloves', 'boots', 'belt'];

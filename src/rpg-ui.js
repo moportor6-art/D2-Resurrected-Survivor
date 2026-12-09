@@ -35,7 +35,7 @@ import {
     TXT
 } from './rpg-data.js';
 import { canSocket, describeItem, gamblePrice, itemColor, sellPrice } from './rpg-items.js';
-import { GAMBLE, buyPrice } from './d2shop.js';
+import { GAMBLE, SUPPLY, TOME_MAX, buyPrice } from './d2shop.js';
 import { loadClassPref, loadEquipPrefs, saveClassPref, saveEquipPrefs } from './rpg.js';
 import { canUseItem, hasAtlas, iconStyle, itemSize, loadItemAtlas } from './d2items.js';
 import { RECIPES, recipeCategory, recipeText } from './d2cube.js';
@@ -432,6 +432,10 @@ export class RpgUI {
             case 'socket-cancel':
                 this.socketFrom = null;
                 return this._afterChange('');
+            case 'supply': {
+                const r = this.game.world?.buySupply?.(el.dataset.k) || { ok: false, reason: '—' };
+                return this._afterChange(r.ok ? 'Comprado' : r.reason);
+            }
             case 'buy': {
                 const r = rpg.buyPotion(el.dataset.pid);
                 return this._afterChange(r.ok ? 'Comprado' : r.reason);
@@ -977,7 +981,14 @@ export class RpgUI {
             })
             .join('');
         const sel = this.sel && this.sel.loc !== 'equip' ? rpg.getAt(this.sel.loc, this.sel.key) : null;
-        return `${vend}<div class="rpg-cols three"><section><h3>Pociones</h3>${potions}</section>
+        // 0.99.6: Historia: pergaminos de portal (al tomo) y llaves, como en D2
+        const w = this.game.world;
+        const sup = w?.buySupply
+            ? [['tp', '📜 Pergamino de portal', `${w.supply('tp')}/${TOME_MAX}`], ['key', '🗝 Llave', `${w.supply('key')}`]]
+                  .map(([k, n, c]) => `<button type="button" class="rpg-shop-btn" data-act="supply" data-k="${k}" ${rpg.gold >= rpg.priceOf(SUPPLY[k].price) ? '' : 'disabled'}>${n} (${c}) <b>${rpg.priceOf(SUPPLY[k].price)}💰</b></button>`)
+                  .join('')
+            : '';
+        return `${vend}<div class="rpg-cols three"><section><h3>Pociones</h3>${potions}${sup}</section>
             ${gamble ? `<section><h3>Apuesta (mágico o mejor)</h3>${slots}<p class="rpg-hint">Nivel de objeto: ${ilvl}</p></section>` : ''}
             <section><h3>Herrero</h3>
             <button type="button" class="rpg-shop-btn" data-act="addsocket" ${rpg.gold >= RPG.ADD_SOCKET_COST ? '' : 'disabled'}>🔩 Añadir ranura al objeto seleccionado <b>${RPG.ADD_SOCKET_COST}💰</b></button>

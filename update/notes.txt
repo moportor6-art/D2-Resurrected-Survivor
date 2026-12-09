@@ -1,5 +1,6 @@
-0.99.5 — Mercenarios y tótem de inmortalidad
-- Mercenarios de D2 en cada acto: Kashya (pícara, flecha de fuego o frío), Greiz (guardia del desierto con su aura), Asheara (lobo de hierro: fuego, frío o rayo) y Qual-Kehk (bárbaro). Contrátalos desde su menú; si mueren, resucítalos pagando.
-- Las auras del guardia (Poder, Desafío, Espinas, Puntería bendita, Oración, Helada sagrada) te afectan.
-- Nuevo Tótem de inmortalidad (sustituye al pergamino de identificación): al morir gasta uno y vuelves al pueblo con todo.
-- Sin tótem, la guía apunta primero a tu cadáver y luego a la misión.
+0.99.6 — Portales, cofres, santuarios y pozos
+- Tomo de portal de D2: 20 pergaminos; cada portal gasta uno (el botón muestra cuántos quedan). Se rellena en las tiendas.
+- Cofres en cada campo y calabozo con el botín de los cofres de D2; algunos están cerrados y necesitan una llave (se compran en las tiendas).
+- Santuarios de D2: recarga, armadura, combate, resistencia, habilidad, experiencia y maná, con su duración original.
+- Pozos que restauran vida y maná (3 usos).
+- Sprites originales de cada acto.

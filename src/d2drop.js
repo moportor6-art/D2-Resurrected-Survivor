@@ -53,6 +53,12 @@ function autoPool(name) {
 export function rollTC(o) {
     if (!DATA) return null;
     const rng = o.rng || Math.random;
+    // 0.99.6: un cofre empieza en su propia clase de tesoro («Act 1 Chest A»…)
+    if (o.tc) {
+        const out = [];
+        if (DATA.tc[o.tc]) walk(upgrade(o.tc, o.mlvl), 0, [0, 0, 0, 0], out, rng, o);
+        return out.slice(0, MAX_DROPS);
+    }
     const row = DATA.mon[o.key] || DATA.mon[o.base];
     if (!row) return null;
     const cols = row[o.diff || 0] || row[0];
