@@ -117,12 +117,13 @@ export class D2TreeUI {
         // --- árbol (derecha)
         const panel = el('div', 'd2tree-panel', wrap);
         const bg0 = el('img', 'd2tree-bg', panel);
-        bg0.src = `${BASE}${cls}_tree0.webp`;
+        bg0.src = `${BASE}${tree.bgCls || cls}_tree0.webp`;
         const bg = el('img', 'd2tree-bg', panel);
-        bg.src = `${BASE}${cls}_tree${this.page}.webp`;
+        bg.src = tree.villain ? `${BASE}villain_tree1.webp` : `${BASE}${cls}_tree${this.page}.webp`;
         // pestañas (la 1 abajo, la 3 arriba, como en D2)
         const tabY = { 3: 108, 2: 216, 1: 324 };
         for (const pg of [1, 2, 3]) {
+            if (!tree.tabs[pg - 1]) continue; // 0.96: los villanos tienen una sola pestaña
             const t = el('div', 'd2tree-tab' + (pg === this.page ? ' sel' : ''), panel);
             t.style.top = (tabY[pg] / 432) * 100 + '%';
             el('span', '', t, tree.tabs[pg - 1]);
@@ -143,7 +144,7 @@ export class D2TreeUI {
             const b = el('div', 'd2tree-skill', panel);
             b.style.left = ((15 + (s.col - 1) * 69) / 320) * 100 + '%';
             b.style.top = ((15 + (s.row - 1) * 68) / 432) * 100 + '%';
-            b.style.backgroundImage = `url(${BASE}${cls}_icons.webp)`;
+            b.style.backgroundImage = `url(${BASE}${s.iconCls || cls}_icons.webp)`;
             const rows = tree.iconRows || 6;
             const ix = s.icon % 10;
             const iy = Math.floor(s.icon / 10);

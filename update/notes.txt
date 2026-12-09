@@ -1,6 +1,5 @@
-0.965: textos legibles en móvil.
-Barra de vida de enemigos y jefes más alta, con el nombre centrado dentro y los afijos e inmunidades sobre una franja oscura.
-Avisos grandes con contorno y franja de fondo; los largos se parten en dos líneas y se ajustan a la pantalla.
-Diálogos de los PNJ rediseñados: panel más ancho con marco de D2, letra más grande y con contraste, nombre del PNJ destacado y «Toca para continuar».
-Menú de los PNJ y aviso «Hablar con…» más grandes y fáciles de tocar.
-Nombres de los PNJ y rótulos de la Historia más grandes; los textos centrados ya no quedan corridos.
+0.96: roster de villanos (Survivor).
+En crear personaje, la flecha VILLANOS > abre el roster de villanos: 30 jefes de D2 y 4 mercenarios jugables.
+Cada uno con su sprite, tamaño, animaciones de ataque y hechizo reales, sus habilidades de D2 y sus resistencias.
+Se desbloquean al vencer a ese jefe en el Survivor; los mercenarios, al jefe final de su acto.
+La Condesa, Bloodwitch, Fangskin, Sarina, los guardianes de los sellos y Frozenstein ahora también aparecen en el Survivor.

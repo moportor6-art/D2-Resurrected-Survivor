@@ -27,6 +27,7 @@ import {
 import { D2DB } from './d2itemdb-data.js';
 import { GEM_BY_CODE, UNIQUE_CHARMS, gemOf, gemSocketProps, baseByCode, d2ItemMods, makeAffixed, matchD2Runeword, rollProps, runeSocketProps, setPool, uniquePool } from './d2gen.js';
 import { applyProp, propText } from './d2props.js';
+import { baseClass } from './d2villains.js';
 
 let _uidCounter = 0;
 export function newUid() {
@@ -440,7 +441,7 @@ export function generateUniqueCharm(ilvl, rng = Math.random, classId = null, id 
     const pick = id || pickWeighted(UNIQUE_CHARMS, (x) => ({ "Gheed's Fortune": 5, 'Hellfire Torch': 3, Annihilus: 2 })[x] || 1, rng);
     const it = generateItem({ ilvl, rng, d2unique: pick });
     // la Antorcha da +3 a las habilidades de una clase: aquí, de la tuya
-    it.props = (it.props || []).map((p) => (p[0] === 'randclassskill' ? [CLS_CODE[classId] || 'ama', '', 3] : p));
+    it.props = (it.props || []).map((p) => (p[0] === 'randclassskill' ? [CLS_CODE[baseClass(classId)] || 'ama', '', 3] : p));
     return it;
 }
 

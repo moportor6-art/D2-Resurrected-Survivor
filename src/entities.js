@@ -92,11 +92,14 @@ export class Player {
 
     /** Transformación de la Druida (Hombre lobo): cambia el sprite; null = forma normal. */
     setTransform(tok) {
-        if ((tok || null) === this.transformed) return;
+        if ((tok || null) === this.transformed && !this._villainDirty) return;
+        this._villainDirty = false;
         const dir = this.anim?.dirVec ? { ...this.anim.dirVec } : null;
-        if (tok) {
-            this.anim = new Animator('monsters', tok);
-            this.caster = false;
+        // 0.96: un villano jugable usa el sprite del monstruo como forma normal
+        const mt = tok || this.villain?.tok;
+        if (mt) {
+            this.anim = new Animator('monsters', mt);
+            this.caster = !tok && !!this.villain?.cast;
         } else {
             this.anim = this.d2tok ? new LayeredAnimator(this.d2tok) : new Animator('chars', 'ba');
             if (this.look) this.anim.setLook?.(this.look);
@@ -107,16 +110,31 @@ export class Player {
         this.transformed = tok || null;
     }
 
+    /** 0.96: personaje del roster de villanos (o null): sprite, tamaño y color del monstruo. */
+    setVillain(v) {
+        this.villain = v || null;
+        this._villainDirty = true;
+        this.setTransform(null);
+    }
+
+    /** 0.96: un villano usa las animaciones reales de su monstruo: hechizo (sc/s1/a2) o alterna sus dos ataques. */
+    _atkMode(a) {
+        if (!this.villain || this.transformed) return this.caster ? 'sc' : 'a1';
+        if (this.caster) return ['sc', 's1', 'a2'].find((m) => a.has(m)) || 'a1';
+        this._alt = !this._alt;
+        return this._alt && a.has('a2') ? 'a2' : 'a1';
+    }
+
     /** Lo llaman las armas al disparar: animación de ataque mirando al objetivo. */
     onAttack(game) {
         const a = this.anim;
         if (!a || this.dead) return;
-        if (a.busy && (a.mode === 'a1' || a.mode === 'sc') && a.progress < 0.7) return;
+        if (a.busy && ['a1', 'a2', 'sc', 's1'].includes(a.mode) && a.progress < 0.7) return;
         const target = game?.spatial?.findNearestEnemy?.(this.x, this.y, 600);
         if (!target) return;
         a.face(target.x - this.x, target.y - this.y);
         // Los ataques de D2 son lentos; se aceleran para el ritmo survivor.
-        a.play(this.caster ? 'sc' : 'a1', true, 1.7);
+        a.play(this._atkMode(a), true, 1.7);
     }
 
     update(dt, game) {
@@ -418,7 +436,8 @@ export class Player {
             // 0.79: el destello al recibir daño ya no usa un filtro (rehacía una copia teñida del héroe en cada
             // golpe y bajaba los FPS con hordas): es una segunda pasada aditiva, como el de los enemigos
             this.anim.draw(ctx, this.x, this.y + 6, {
-                filter: Player.statusTint?.() ?? undefined,
+                scale: this.villain && !this.transformed ? this.villain.scale : undefined,
+                filter: Player.statusTint?.() ?? (this.transformed ? undefined : this.villain?.tint),
                 fullTint: true,
                 flash: this.hurtFlash > 0
             });

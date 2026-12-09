@@ -26,6 +26,7 @@ import {
     registerWeaponClass
 } from './entities.js';
 import { Weapon } from './weapons.js';
+import { villainOf } from './d2villains.js';
 import { CLASS_TOKENS, Corpse, drawShadow, preloadAll, resetTintBudget, setExtraPreload, setSpriteSet, swapSpriteSet } from './d2sprites.js';
 import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
 import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
@@ -1032,6 +1033,7 @@ export class Game {
         {
             const cid = this.rpg ? loadClassPref() : 'barbarian';
             this.player.setD2Class(CLASS_TOKENS[cid] || 'ba');
+            this.player.setVillain(villainOf(cid)); // 0.96: roster de villanos
             // 0.79: también los efectos de las habilidades de la clase (antes se cargaban al usarse por primera vez)
             const fx = new Set(['spark', 'firehit', 'fireexplode', 'iceexplode', 'blood1']);
             for (const sk of treeFor(cid)?.skills || []) {

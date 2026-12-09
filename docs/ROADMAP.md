@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ❌ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ❌ 0.975 Modos de cámara · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ✅ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ❌ 0.975 Modos de cámara · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -620,18 +620,21 @@ lugar (Andariel, Duriel, Mefisto, Diablo, Baal) y hay que vencerlo para pasar al
 - El nivel de los monstruos sigue los rangos de D2 de cada acto, estirados a los 30 minutos.
 - Solo cambia el Survivor; la Historia no tiene límite de tiempo.
 
-## 0.96 — Roster de villanos (Survivor)
+## 0.96 — Roster de villanos (Survivor) ✅
 
-Al terminar el modo Survivor, los jefes de cada misión se vuelven personajes jugables:
-
-- En la pantalla de crear personaje, una flecha (como la de cambiar de página) pasa del roster de héroes al **roster de
-  villanos**, con los jefes en su sitio y su animación original.
-- Villanos: Cadáver Ensangrentado, Cuervo Sangriento, el Herrero, la Condesa, Andariel, Radament, Coldworm, el Invocador,
-  Duriel, Sszark, el Gran Consejo, Mefisto, Izual, Hephasto, Diablo, Shenk, Nihlathak, los Ancianos y Baal.
-- Cada uno juega con las habilidades que usa en D2 (Cuervo Sangriento: flechas de fuego y resucitar muertos; Andariel:
-  veneno; Duriel: aura de frío y carga; Mefisto: rayos y nova de escarcha; Diablo: llamas de rayo y anillo de fuego;
-  Baal: tentáculos, clones y onda de escarcha…), adaptando las del juego cuando haga falta.
-- Se desbloquean al vencer a ese jefe en el Survivor.
+- En crear personaje, la flecha **VILLANOS >** pasa al roster de villanos (y **< HÉROES** vuelve): una fila por acto y otra
+  de mercenarios, cada uno con su sprite y animación originales; en sombra hasta desbloquearlo.
+- 30 villanos: Cadáver Ensangrentado, Bishibosh, Cuervo de Sangre, Griswold, el Herrero, la Condesa, Andariel, Radament,
+  Bloodwitch, Fangskin, el Invocador, Duriel, Sszark, Brujo Endugu, Sarina, Ismail, Mefisto, Izual, Hefasto, el Gran Visir,
+  Lord De Seis, el Infector, Diablo, Shenk, Frozenstein, Nihlathak, los tres Ancianos y Baal.
+- 4 mercenarios (héroes que no se podían jugar): Pícara, Guardia del desierto, Lobo de Hierro y Bárbaro de Harrogath.
+- Cada uno: cuerpo del monstruo con su tamaño y color, ataques y hechizos con sus animaciones reales (se extrajeron las
+  que faltaban: a2, sc), sus habilidades de D2 o las más parecidas en un árbol propio, y sus resistencias y debilidades.
+  Estadísticas y equipo de una clase de D2 parecida. Sin caminos (juegan «libre»).
+- Se desbloquean al vencer a ese jefe en el Survivor; los mercenarios, al jefe final de su acto. Solo juegan el Survivor.
+- La Condesa, Bloodwitch, Fangskin, Sarina, los tres guardianes de los sellos y Frozenstein también salen ahora en el Survivor.
+- Pendiente para más adelante: pasivas únicas por villano (más runas de la Condesa, etc.) y modos que no existen en los
+  archivos (Tyrael quedó fuera).
 
 ## 0.97.5 — Transiciones sin pantalla negra (Historia)
 

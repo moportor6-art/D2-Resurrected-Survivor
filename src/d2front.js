@@ -11,7 +11,8 @@
  * Todo se dibuja en un lienzo de 800×600 (las coordenadas de D2) escalado a la pantalla; encima van botones
  * DOM transparentes para el tacto, el ratón y el teclado.
  */
-import { loadBitmap } from './d2sprites.js';
+import { Animator, loadBitmap } from './d2sprites.js';
+import { VILLAINS, villainOf, villainUnlocked } from './d2villains.js';
 import { CLASSES } from './rpg-data.js';
 import { NAME_MAX, createChar, currentCharId, deleteChar, loadChars, nameError, runLabel, setCurrentChar } from './d2chars.js';
 import { confirmD2, safeTap } from './d2confirm.js';
@@ -433,6 +434,8 @@ export class D2Front {
             }
         } else if (s === 'create') {
             add('medium', 33, 537, 'SALIR', () => this.go(loadChars().length ? 'select' : 'main'), { pin: 'l' });
+            // 0.96: flecha para cambiar entre el roster de héroes y el de villanos
+            add('medium', 12, 8, this.villains ? '< HÉROES' : 'VILLANOS >', () => this._toggleRoster(), { pin: 'r' });
             this.okBtn = add('medium', 33, 537, 'ACEPTAR', () => this._okCreate(), { pin: 'r' });
             if (this.cls && !this.name.isConnected) {
                 Object.assign(this.name.style, { left: 316 + ox + 'px', top: '512px' });
@@ -489,7 +492,7 @@ export class D2Front {
             no: 'Cancelar',
             sfx: this.game.sfx,
             choices: [
-                { label: 'Historia', note: 'El campamento, sus misiones y su gente', fn: () => ((this.game.storyMode = true), setTimeout(pickDiff, 0)) },
+                { label: 'Historia', enabled: !villainOf(c.classId), note: villainOf(c.classId) ? 'Los villanos solo juegan el Survivor' : 'El campamento, sus misiones y su gente', fn: () => ((this.game.storyMode = true), setTimeout(pickDiff, 0)) },
                 { label: 'Survivor', note: 'Hordas sin fin, acto tras acto', fn: () => ((this.game.storyMode = false), setTimeout(pickDiff, 0)) }
             ]
         });
@@ -542,8 +545,55 @@ export class D2Front {
     }
 
     // ---------------------------------------------------------- crear: clases
+    _toggleRoster() {
+        this.villains = !this.villains;
+        if (this.cls) this.st[this.cls] = { a: 'nu1', t: 0 };
+        this.cls = null;
+        this.hover = null;
+        this.lockMsg = null;
+        this.game.sfx?.play?.('button', 0.4);
+        this._layout();
+    }
+
+    /** 0.96: casillas del roster de villanos: una fila por acto y otra para los mercenarios. */
+    _vCells() {
+        if (this._cells) return this._cells;
+        const rows = [1, 2, 3, 4, 5].map((a) => Object.keys(VILLAINS).filter((id) => VILLAINS[id].act === a && !VILLAINS[id].merc));
+        rows.push(Object.keys(VILLAINS).filter((id) => VILLAINS[id].merc));
+        const cells = [];
+        rows.forEach((ids, r) =>
+            ids.forEach((id, i) => cells.push({ id, row: r, x: 110 + i * 96 + ((7 - ids.length) * 96) / 2, y: 92 + r * 66, w: 90, h: 62 }))
+        );
+        return (this._cells = cells);
+    }
+
+    _vAnim(id) {
+        this._va ||= {};
+        if (!this._va[id]) {
+            const a = new Animator('monsters', VILLAINS[id].tok);
+            a.dirVec = { x: 0.3, y: 1 };
+            a.play('nu');
+            this._va[id] = a;
+        }
+        return this._va[id];
+    }
+
     _pickClass(cls) {
         if (cls === this.cls) return;
+        if (villainOf(cls)) {
+            if (!villainUnlocked(this.game.save, cls)) {
+                this.lockMsg = { cls, t: 2.5 };
+                this.game.sfx?.play?.('cantdo', 0.4);
+                return;
+            }
+            this.cls = cls;
+            const va = this._vAnim(cls);
+            va.play((VILLAINS[cls].cast && ['sc', 's1', 'a2'].find((m) => va.has(m))) || 'a1', true);
+            this.game.sfx?.play?.('window', 0.4);
+            this._layout();
+            setTimeout(() => this.visible && this.screen === 'create' && this.name.focus({ preventScroll: true }), 50);
+            return;
+        }
         // 0.93: roster bloqueado: cada mapa del Survivor completado desbloquea una clase
         if (!isUnlocked(this.game.save, cls)) {
             this.lockMsg = { cls, t: 2.5 };
@@ -561,6 +611,10 @@ export class D2Front {
     }
 
     _clsAt(x, y) {
+        if (this.villains) {
+            for (const c of this._vCells()) if (x >= c.x - c.w / 2 && x <= c.x + c.w / 2 && y >= c.y && y <= c.y + c.h) return c.id;
+            return null;
+        }
         for (const cls of Object.keys(POS)) {
             const [px, py] = POS[cls];
             const [rx, ry, rw, rh] = animRect(cls + '_nu1', px, py);
@@ -634,6 +688,11 @@ export class D2Front {
 
     _tick(dt) {
         if (this.lockMsg) this.lockMsg.t -= dt;
+        if (this.villains && this.screen === 'create')
+            for (const [id, a] of Object.entries(this._va || {})) {
+                a.update(dt);
+                if (a.done) a.play('nu');
+            }
         for (const [cls, s] of Object.entries(this.st)) {
             s.t += dt;
             if (s.once && s.t * FPS >= frameCount(`${cls}_${s.a}`)) this.st[cls] = { a: s.next, t: 0 };
@@ -722,7 +781,13 @@ export class D2Front {
             }
             // la clase en miniatura (la marcada se mueve)
             // 0.93: textos y figura más grandes (se ajustan al ancho del recuadro)
-            drawAnim(ctx, c.classId + '_nu1', i === this.sel ? f : 0, x + 40, y + 86, { scale: 0.48 });
+            if (villainOf(c.classId)) {
+                const a = this._vAnim(c.classId);
+                const fr = a.sprite?.data.anims.nu?.frames?.[0]?.[0];
+                const kb = a.sprite ? (0.74 * 2) / (a.sprite.data.scale || 2) : 1;
+                if (i === this.sel) a.update(1 / 60);
+                a.draw(ctx, x + 40, y + 84, { scale: fr ? Math.min(1, 74 / (fr[4] * kb)) : 0.5, filter: villainOf(c.classId).tint });
+            } else drawAnim(ctx, c.classId + '_nu1', i === this.sel ? f : 0, x + 40, y + 86, { scale: 0.48 });
             const fit = (t, s) => Math.min(s, 180 / Math.max(1, this.game.hud?.textWidth?.(t, 'font16', 1) || 1));
             this._txt(c.name, x + 80, y + 6, { font: 'font16', scale: fit(c.name, 1.1), color: '#e0c060' });
             this._txt(CLASSES[c.classId].name, x + 80, y + 36, { font: 'font16', scale: fit(CLASSES[c.classId].name, 0.92), color: '#f0f0f0' });
@@ -731,6 +796,7 @@ export class D2Front {
     }
 
     _renderCreate(ctx, f) {
+        if (this.villains) return this._renderVillains(ctx);
         const info = this.cls ? CLASSES[this.cls] : null;
         this._txt(info ? info.name.toUpperCase() : 'SELECCIONA UNA CLASE', W / 2, 18, { align: 'center', font: 'font30', scale: 0.85, color: '#c7b377' });
         if (this.lockMsg?.t > 0) {
@@ -744,6 +810,52 @@ export class D2Front {
         for (const c of order) if (!front.includes(c)) this._drawClass(ctx, c, f);
         drawAnim(ctx, 'fire', f, FIRE[0], FIRE[1]);
         for (const c of front) this._drawClass(ctx, c, f);
+        if (this.cls) {
+            this._txt('Nombre del personaje', 400, 490, { align: 'center', font: 'font16', scale: 0.72, color: '#e0c060' });
+            const tb = ASSETS.img[ASSETS.meta.buttons.textbox?.[0]];
+            if (tb) ctx.drawImage(tb, 316, 510, 169, 26);
+            if (this.nameErr) this._txt(this.nameErr, 400, 542, { align: 'center', font: 'font16', scale: 0.66, color: '#e05040' });
+        }
+    }
+
+    /** 0.96: roster de villanos: cada jefe con su sprite real; en sombra hasta vencerlo en el Survivor. */
+    _renderVillains(ctx) {
+        const info = this.cls ? VILLAINS[this.cls] : null;
+        this._txt(info ? info.name.toUpperCase() : 'ROSTER DE VILLANOS', W / 2, 18, { align: 'center', font: 'font30', scale: 0.85, color: '#e05040' });
+        const hud = this.game.hud;
+        const fitS = (t, s) => Math.min(s, 760 / Math.max(1, hud?.textWidth?.(t, 'font16', 1) || 1));
+        let sub;
+        let col = '#f0f0f0';
+        if (this.lockMsg?.t > 0) {
+            const v = VILLAINS[this.lockMsg.cls];
+            sub = v.merc ? `${v.name}: completa el Acto ${['I', 'II', 'III', 'IV', 'V'][v.act - 1]} del Survivor para contratarlo` : `${v.name}: véncelo en el Survivor para jugar con él`;
+            col = '#e05040';
+        } else if (info) sub = info.desc;
+        else if (this.hover) sub = VILLAINS[this.hover].name;
+        else sub = 'Vence a cada jefe en el Survivor para jugar con él';
+        this._txt(sub, W / 2, 56, { align: 'center', font: 'font16', scale: fitS(sub, 0.9), color: col });
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(16, 84, W - 32, 6 * 66 + 8);
+        const ROWN = ['I', 'II', 'III', 'IV', 'V', 'MERC'];
+        for (let r = 0; r < 6; r++) this._txt(ROWN[r], 40, 92 + r * 66 + 22, { align: 'center', font: 'font16', scale: 0.7, color: '#c7b377' });
+        for (const c of this._vCells()) {
+            const v = VILLAINS[c.id];
+            const a = this._vAnim(c.id);
+            const sp = a.sprite;
+            const fr = sp?.data.anims.nu?.frames?.[0]?.[0];
+            const kb = sp ? (0.74 * 2) / (sp.data.scale || 2) : 1;
+            const sc = fr ? Math.min(1.2, 56 / (fr[4] * kb)) : 0.5;
+            const locked = !villainUnlocked(this.game.save, c.id);
+            const sel = this.cls === c.id;
+            if (sel || this.hover === c.id) {
+                ctx.fillStyle = sel ? 'rgba(224,80,64,0.22)' : 'rgba(199,179,119,0.15)';
+                ctx.fillRect(c.x - c.w / 2, c.y, c.w, c.h);
+            }
+            if (locked) ctx.filter = 'grayscale(1) brightness(0.55)';
+            a.draw(ctx, c.x, c.y + c.h - 4, { scale: sc, filter: locked ? undefined : v.tint });
+            ctx.filter = 'none';
+            if (locked && this.hover === c.id) this._txt('BLOQUEADO', c.x, c.y + 20, { align: 'center', font: 'font16', scale: 0.6, color: '#d04030' });
+        }
         if (this.cls) {
             this._txt('Nombre del personaje', 400, 490, { align: 'center', font: 'font16', scale: 0.72, color: '#e0c060' });
             const tb = ASSETS.img[ASSETS.meta.buttons.textbox?.[0]];

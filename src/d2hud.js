@@ -14,6 +14,7 @@ import { SKILL_DB } from './d2skilldb.js';
 import { currentPath } from './d2skills.js';
 import { manaCost } from './d2mana.js';
 import { PATH_LEVEL } from './d2paths.js';
+import { injectVillainTrees } from './d2villains.js';
 import { loadBitmap } from './d2sprites.js';
 
 const BASE = './assets/d2/ui/';
@@ -82,7 +83,7 @@ export class D2Hud {
         this.treeData = null;
         fetch('./assets/d2/skills/tree.json')
             .then((r) => r.json())
-            .then((t) => (this.treeData = t))
+            .then((t) => (this.treeData = injectVillainTrees(t)))
             .catch(() => {});
         this._load();
     }
@@ -398,10 +399,11 @@ export class D2Hud {
         if (!key || !this.treeData) return;
         const info = this.treeData[cls]?.skills.find((s) => s.key === key);
         if (!info) return;
-        let atlas = this.icons[cls];
+        const ic = info.iconCls || cls; // 0.96: un villano usa iconos de varias clases
+        let atlas = this.icons[ic];
         if (atlas === undefined) {
-            this.icons[cls] = null;
-            loadImage(`./assets/d2/skills/${cls}_icons.webp`).then((im) => (this.icons[cls] = im));
+            this.icons[ic] = null;
+            loadImage(`./assets/d2/skills/${ic}_icons.webp`).then((im) => (this.icons[ic] = im));
             return;
         }
         if (!atlas) return;

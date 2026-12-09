@@ -12,6 +12,7 @@ import { manaCost } from './d2mana.js';
 import { playerHits } from './d2rules.js';
 import { setSkillNames, skillBonus } from './d2props.js';
 import { PATH_LEVEL, UNIVERSAL, pathBuild, pathById, pathExcludes, pathNoEquip } from './d2paths.js';
+import { VILLAINS, injectVillainTrees } from './d2villains.js';
 import {
     AUTO_BUILD,
     ESSENCE,
@@ -29,7 +30,7 @@ let TREE = null;
 export async function loadTree() {
     if (TREE) return TREE;
     try {
-        TREE = await (await fetch('./assets/d2/skills/tree.json')).json();
+        TREE = injectVillainTrees(await (await fetch('./assets/d2/skills/tree.json')).json()); // 0.96: + villanos
         // nombres en español para las propiedades de los objetos (+2 a Flecha mágica…)
         const names = {};
         for (const c of Object.values(TREE)) for (const sk of c.skills || []) names[sk.key] = sk.name;
@@ -66,7 +67,7 @@ export function initSkills(rpg) {
     rpg.aura = null;
     rpg.aura2 = null;
     rpg.spirit = null;
-    rpg.path = null;
+    rpg.path = VILLAINS[rpg.classId] ? 'libre' : null; // 0.96: los villanos no eligen camino
     for (const k of ESSENCE[rpg.classId] || []) {
         rpg.skills[k] = 1;
         if (isAura(k)) rpg.aura = k;

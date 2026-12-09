@@ -18,7 +18,7 @@ from compose import Composer, load_palette, load_animdata  # noqa: E402
 from d2text import read_txt  # noqa: E402
 from repack import bbox, pack  # noqa: E402
 
-MODES = ['nu', 'wl', 'a1', 's1', 'gh', 'dt']
+MODES = os.environ.get('D2_MODES', 'nu,wl,a1,s1,gh,dt').split(',')  # 0.96: D2_MODES=a2,sc añade modos a un sprite ya extraído
 COMPS = ['HD', 'TR', 'LG', 'RA', 'LA', 'RH', 'LH', 'SH'] + ['S%d' % i for i in range(1, 9)]
 
 
@@ -46,6 +46,10 @@ def job(args):
     od = os.path.join(out, 'monsters', tok)
     os.makedirs(od, exist_ok=True)
     res = {'id': tok, 'name': name, 'scale': 1, 'anims': {}}
+    pj = os.path.join(od, 'sprite.json')
+    if os.environ.get('D2_MODES') and os.path.exists(pj):
+        with open(pj) as f:
+            res = json.load(f)
     for mode in MODES:
         r = c.render(tok, mode, wclass, gear)
         if r is None:

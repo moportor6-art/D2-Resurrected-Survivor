@@ -18,6 +18,7 @@ import { currentCharId, getChar, updateChar } from './d2chars.js';
 import { ZONE_MUSIC, BOSS_MUSIC } from './d2music.js';
 import { ACTS, ACT_MONSTERS, ACT_SPRITES, SPRITE_TINT, EXTRA_BOSSES } from './d2acts.js';
 import { unlockForAct } from './d2unlocks.js';
+import { unlockVillainsFor } from './d2villains.js';
 import { CLASSES } from './rpg-data.js';
 
 // ------------------------------------------------------------------ sprites
@@ -67,6 +68,8 @@ const BOSSES = [
     { at: 420, id: 'b_bloodraven', name: 'Cuervo de Sangre', base: 'archer', hp: 620, speed: 110, damage: 18, exp: 420, size: 22, minions: null, affixes: ['multishot'], tag: 'bloodraven', missile: 'firearrow', quote: 'El Cementerio', res: { fire: 50, cold: 50, ltng: 50, pois: 50 } },
     { at: 570, id: 'b_griswold', name: 'Griswold', base: 'zombie', hp: 1100, speed: 62, damage: 34, exp: 520, size: 26, minions: ['zombie', 4], affixes: ['cursed', 'strong'], quote: 'Tristram', res: { pois: 50 } },
     { at: 720, id: 'b_smith', name: 'El Herrero', base: 'brute', hp: 1300, speed: 78, damage: 40, exp: 600, size: 28, minions: ['hunter', 4], affixes: ['strong'], quote: 'El Cuartel', res: { pois: -50 } },
+    // 0.96: jefes de la Historia también en el Survivor (desbloquean su villano)
+    { at: 810, id: 'b_countess', name: 'La Condesa', base: 'hunter', hp: 1700, speed: 105, damage: 30, exp: 900, size: 20, minions: ['ghost', 4], affixes: ['fire'], quote: 'La Torre Olvidada', res: { fire: 50, cold: 50 } },
     { at: 900, id: 'b_andariel', name: 'Andariel', base: 'hunter', hp: 3600, speed: 98, damage: 38, exp: 2000, size: 34, minions: null, affixes: [], tag: 'andariel', quote: 'Doncella de la Angustia', final: true, res: { fire: -50, cold: 50, ltng: 50, pois: 80 } }
 ];
 
@@ -812,6 +815,11 @@ export class Act1 {
         if (e._boss) {
             const b = e._boss;
             g.hud.showBanner(`${b.name.toUpperCase()} HA CAÍDO`, '#c7b377', 2.6);
+            // 0.96: en el Survivor, vencer a un jefe lo desbloquea como personaje (roster de villanos)
+            if (!g.world) {
+                const got = unlockVillainsFor(g.save, b.id);
+                if (got.length) setTimeout(() => g.hud?.showBanner('VILLANO DESBLOQUEADO: ' + got.join(' · ').toUpperCase(), '#e05040', 4), 2800);
+            }
             if (b.final && !this.completed && !g.world) {
                 this.completed = true;
                 const last = this.act === ACT_LIST.length - 1;

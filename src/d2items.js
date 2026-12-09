@@ -4,6 +4,7 @@
  */
 import { BASES, POTIONS } from './rpg-data.js';
 import { ITEM_SIZE } from './d2itemsizes.js';
+import { baseClass } from './d2villains.js';
 
 const BASE_DIR = './assets/d2/items/';
 let ATLAS = null;
@@ -83,10 +84,10 @@ const PATH_RULES = {
 export function canUseBase(classId, pathId, b, slot = b?.slot) {
     if (!b) return true;
     if (slot === 'jewel' || slot === 'charm') return true;
-    if (b.cls && b.cls !== classId) return false;
+    if (b.cls && b.cls !== baseClass(classId)) return false; // 0.96: el villano usa el equipo de su clase base
     const rule = PATH_RULES[pathId] || {};
     if (slot === 'weapon') {
-        const list = rule.weapons || CLASS_WEAPONS[classId];
+        const list = rule.weapons || CLASS_WEAPONS[baseClass(classId)];
         if (list && b.wtype && !list.includes(b.wtype)) return false;
         if (rule.twoHand && !b.hand2) return false;
         if (rule.oneHand && b.hand2) return false;

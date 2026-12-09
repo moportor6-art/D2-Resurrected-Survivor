@@ -42,6 +42,7 @@ import {
 import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2data.js';
 import { autoLearn, castSkill, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
 import { PATH_LEVEL } from './d2paths.js';
+import { baseClass, villainOf } from './d2villains.js';
 import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
 import { D2DB } from './d2itemdb-data.js';
 import { d2ItemProcs } from './d2gen.js';
@@ -301,7 +302,7 @@ export class RpgState {
         initSkills(this); // árbol de D2: esencia de la clase
 
         if (starter) {
-            this.equip.weapon = generateStarterWeapon(STARTER_WEAPON[this.classId]);
+            this.equip.weapon = generateStarterWeapon(STARTER_WEAPON[baseClass(this.classId)]);
             // 0.6: cada clase recuerda lo que llevaba puesto (lo de nivel alto queda en gris hasta alcanzarlo)
             const saved = loadEquipMemory(this.classId);
             const later = [];
@@ -311,7 +312,7 @@ export class RpgState {
                     delete it.charges; // cargas llenas al empezar cada partida
                     // 0.79: antes de elegir camino la clase lleva su arma de siempre (la Amazona, arco):
                     // una lanza o jabalina recordada va a la mochila y se equipa sola si eliges la Lancera
-                    const pre = PRE_PATH_WEAPONS[this.classId];
+                    const pre = PRE_PATH_WEAPONS[baseClass(this.classId)];
                     if (pre && it.slot === 'weapon' && !pre.includes(baseOf(it)?.wtype)) {
                         later.push(it);
                         continue;
@@ -538,6 +539,8 @@ export class RpgState {
         for (const k in this.buffs || {}) addMods(mods, this.buffs[k].mods);
         if (this.questLife) mods.maxHp = (mods.maxHp || 0) + this.questLife; // Poción de vida (El pájaro dorado, Historia)
         if (this.questRes) for (const k of ['res_fire', 'res_cold', 'res_ltng', 'res_pois']) mods[k] = (mods[k] || 0) + this.questRes; // pergamino de Malah (Prisión de hielo)
+        // 0.96: un villano conserva las resistencias (y debilidades) que tiene en D2
+        for (const [k, v] of Object.entries(villainOf(this.classId)?.res || {})) mods['res_' + k] = (mods['res_' + k] || 0) + v;
         const base = CLASSES[this.classId].base;
         for (const k of ATTR_KEYS) {
             const total = base[k] + this.alloc[k] + (mods[k] || 0);
@@ -1298,7 +1301,7 @@ export class RpgState {
         if (prio === 'damage') return off * 1.6 + def * 0.4 + util * 0.5;
         if (prio === 'defense') return off * 0.4 + def * 1.6 + util * 0.5;
         // según el camino: los lanzadores valoran maná y área; los de cuerpo a cuerpo, daño y defensa
-        const caster = ['sorceress', 'necromancer'].includes(this.classId) || ['wind', 'trapsin', 'hammerdin'].includes(this.path);
+        const caster = ['sorceress', 'necromancer'].includes(baseClass(this.classId)) || ['wind', 'trapsin', 'hammerdin'].includes(this.path);
         return caster ? off * 0.9 + def * 0.9 + util * 1.4 : off * 1.2 + def * 1.0 + util * 0.7;
     }
 
