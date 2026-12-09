@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ❌ 0.96 Roster de villanos · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ❌ 0.96 Roster de villanos · ❌ 0.965 Legibilidad y móvil · ❌ 0.975 Modos de cámara · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -658,6 +658,50 @@ Drops según las tablas originales de D2 (TreasureClassEx, MonStats, ItemRatio, 
   de élite solo caen de quien debe y en la dificultad adecuada (Pesadilla/Infierno).
 - Se aplica en la Historia y en el Survivor (en el Survivor se ajusta la cantidad para no inundar
   el suelo con hordas grandes).
+- **Puntos dulces de afinamiento para el grindeo:** el Survivor usa la misma esencia de las tablas de D2 (clases de tesoro,
+  calidad por nivel, Hallazgo mágico), escalada a la densidad de las hordas, para que valga la pena repetir mapas y jefes
+  (Cuervo Sangriento, la Condesa, Andariel, Mefisto, Pindleskin, Baal…) como en D2. Se ajusta probando: cuántos objetos por
+  minuto, cada cuánto un único o una runa alta, y que cada dificultad mejore el botín de forma notable.
+
+## 0.99 — Historia fiel al D2 original
+
+Todo lo que le falta a la Historia frente al D2 original, manteniendo las automatizaciones. Lo único que se quita a propósito
+son los pergaminos de identificación (los objetos ya salen identificados).
+
+- **Interfaz como la original:** inventario, hoja de personaje, árbol de habilidades, cinturón, alijo y cubo con sus marcos y
+  su disposición de D2 (adaptados al tacto en móvil).
+- **Tiendas como las originales:** ventanas de compra y venta con sus pestañas (armas, armaduras, varios), precios de D2,
+  inventario que se renueva al volver al pueblo; Gheed, Elzix, Alkor, Jamella y Anya para apostar.
+- **Herrero como el original, con mejoras:** reparar (una pieza o todo), y las del juego (mejoras, huecos, recetas);
+  Charsi imbuye (recompensa del Malaise) y Larzuk abre huecos al elegir la pieza.
+- **Mercenarios por acto:** contratar a Kashya, Greiz, Asheara y Qual-Kehk con sus tipos de D2; resucitarlos en el pueblo.
+- **Puntos de viaje (waypoints)** en cada acto, como en D2, con su menú.
+- **Pergaminos y tomo de portal**, llaves y cofres cerrados, santuarios y pozos en campos y calabozos.
+- **Al morir:** el cadáver con tu equipo se queda donde caíste y lo recuperas, como en D2.
+- **Calabozos y niveles que faltan:** los tres niveles de la Prisión del Odio y de la Fortaleza de la Piedra del Mundo, el
+  templo de Nihlathak completo, los niveles intermedios de cuevas y criptas, los campos de los Actos IV y V como mapas reales.
+- **Detalles de misión:** Tyrael en la cámara de Tal Rasha, los tres miembros del Gran Consejo, las cinco oleadas de Baal,
+  el nivel de las vacas (Nivel Secreto) y Pindleskin.
+- **Cubo Horádrico con las recetas originales** de la Historia.
+
+## 0.965 — Legibilidad y pantallas de móvil
+
+- Barra de vida de los enemigos y jefes con el nombre y los afijos centrados y legibles.
+- Avisos grandes (pasos de misión, «Necesitas…») con letra más nítida, contorno oscuro y una franja de fondo, para que se
+  lean sobre cualquier mapa.
+- Diálogos de los PNJ rediseñados para móvil: panel más grande, letra más grande y con contraste, retrato o nombre del PNJ,
+  texto que se puede pasar tocando y botones grandes.
+- Revisión de todos los textos pequeños en móvil (menús, tiendas, inventario, tooltips).
+
+## 0.975 — Modos de cámara
+
+Vistas como en los ARPG isométricos:
+
+- **Zoom** en tres niveles (cerca, normal, lejos) y con el gesto de pellizcar en móvil; el lejano deja ver más horda.
+- **Cámara adelantada:** se desplaza un poco hacia donde caminas para ver lo que viene (opcional); o **centrada** fija.
+- **Cámara suave o rígida** al seguir al héroe, y opción de reducir el temblor de pantalla.
+- **Automapa superpuesto** a pantalla completa (como el Tab de D2), además del minimapa de la esquina.
+- Se guarda por modo (Historia y Survivor).
 
 ## 1.0 — Pulido final
 
