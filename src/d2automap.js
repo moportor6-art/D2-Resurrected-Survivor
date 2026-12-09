@@ -34,18 +34,45 @@ const LOOT_COLOR = { unique: '#c7b377', set: '#3fd23f', runeword: '#c7b377' };
 /** Dibuja el minimapa en coordenadas de pantalla (lógicas). */
 export function drawAutomap(ctx, game, viewW, viewH) {
     const o = loadAutomap();
-    if (!o.on || !game.player) return;
+    const big = !!game.mapBig; // 0.975: automapa grande superpuesto (Tab o tocar el minimapa)
+    game._mapRect = null;
+    if ((!o.on && !big) || !game.player) return;
     const AW = CONFIG.ARENA_WIDTH;
     const AH = CONFIG.ARENA_HEIGHT;
-    const h = SIZES[o.size] || SIZES.m;
-    const w = Math.round((h * AW) / AH);
+    let h = SIZES[o.size] || SIZES.m;
+    let w = Math.round((h * AW) / AH);
     const pad = 14;
     // arriba a la derecha queda debajo del botón de pausa
-    const x0 = o.corner === 'tr' ? viewW - w - pad : pad;
-    const y0 = o.corner === 'tr' ? pad + 70 : pad;
+    let x0 = o.corner === 'tr' ? viewW - w - pad : pad;
+    let y0 = o.corner === 'tr' ? pad + 70 : pad;
+    game._mapRect = [x0, y0, w, h];
+    if (big) {
+        // la casilla de la esquina queda como botón para cerrarlo
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(x0, y0, w, h);
+        ctx.strokeStyle = '#c7b377';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x0 - 1, y0 - 1, w + 2, h + 2);
+        ctx.beginPath();
+        ctx.moveTo(x0 + w / 2 - 10, y0 + h / 2 - 10);
+        ctx.lineTo(x0 + w / 2 + 10, y0 + h / 2 + 10);
+        ctx.moveTo(x0 + w / 2 + 10, y0 + h / 2 - 10);
+        ctx.lineTo(x0 + w / 2 - 10, y0 + h / 2 + 10);
+        ctx.stroke();
+        ctx.restore();
+        h = Math.round(viewH * 0.7);
+        w = Math.round((h * AW) / AH);
+        if (w > viewW * 0.8) {
+            w = Math.round(viewW * 0.8);
+            h = Math.round((w * AH) / AW);
+        }
+        x0 = Math.round((viewW - w) / 2);
+        y0 = Math.round((viewH - h) / 2) - 40;
+    }
     const k = w / AW;
     ctx.save();
-    ctx.globalAlpha = o.alpha;
+    ctx.globalAlpha = big ? Math.min(o.alpha, 0.6) : o.alpha;
     ctx.fillStyle = 'rgba(0,0,0,0.75)';
     ctx.fillRect(x0, y0, w, h);
     ctx.strokeStyle = '#7a6a48';
@@ -55,7 +82,7 @@ export function drawAutomap(ctx, game, viewW, viewH) {
     const st = game.story;
     if (st?.mini) {
         const mk = 1 / (st.k * 8); // píxeles del minimapa por unidad de mundo
-        const view = 3200; // ancho de mundo que se ve en la esquina
+        const view = big ? 8000 : 3200; // ancho de mundo que se ve en la esquina (más en el grande)
         const sw = view * mk;
         const sh = (view * h) / w * mk;
         const cx = game.player.x * mk;
@@ -120,7 +147,7 @@ export function drawAutomap(ctx, game, viewW, viewH) {
     if (cam) {
         ctx.strokeStyle = 'rgba(200,180,120,0.55)';
         ctx.lineWidth = 1;
-        ctx.strokeRect(x0 + (cam.worldX - cam.x) * k, y0 + (cam.worldY - cam.y) * k, CONFIG.CANVAS_WIDTH * k, CONFIG.CANVAS_HEIGHT * k);
+        ctx.strokeRect(x0 + (cam.worldX - cam.x) * k, y0 + (cam.worldY - cam.y) * k, CONFIG.VIEW_W * k, CONFIG.VIEW_H * k);
     }
     // monstruos
     let n = 0;

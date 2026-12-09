@@ -9,7 +9,7 @@
  *
  * El suelo y los árboles son las losetas originales del Páramo (DT1).
  */
-import { CONFIG } from './config.js';
+import { CONFIG, spawnRadius } from './config.js';
 import { Enemy } from './entities.js';
 import { Animator, ENEMY_SPRITES, D2_PX, spriteSet, loadBitmap, loadSprite, releaseSprite } from './d2sprites.js';
 import { GFX } from './gfx.js';
@@ -444,7 +444,8 @@ export class Act1 {
     _prescaleGround() {
         const img = this.tiles?.ground;
         if (!img?.complete || !img.naturalWidth) return;
-        const K = this.game.pixelScale || 1;
+        // 0.975: al zoom elegido (mientras el zoom cambia, el mosaico se estira un poco)
+        const K = (this.game.pixelScale || 1) * (this.game._camPrefs?.zoom ?? CONFIG.ZOOM);
         const f = this.tiles.ds * K;
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(img.naturalWidth * f));
@@ -483,9 +484,10 @@ export class Act1 {
     drawGround(ctx) {
         if (this.game.story) return this.game.story.drawGround(ctx);
         const cam = this.game.camera;
-        const K = this.game.pixelScale || 1;
+        const K = (this.game.pixelScale || 1) * CONFIG.ZOOM;
+        const KP = (this.game.pixelScale || 1) * (this.game._camPrefs?.zoom ?? CONFIG.ZOOM);
         const t = this.tiles;
-        if (t && t.ground?.complete && (t.groundK !== K || t.groundShade !== this.shade)) this._prescaleGround();
+        if (t && t.ground?.complete && (t.groundK !== KP || t.groundShade !== this.shade)) this._prescaleGround();
         const gc = t?.groundCanvas;
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -495,11 +497,13 @@ export class Act1 {
             // esquina del mundo visible en píxeles de pantalla; mosaico 1:1
             const wx = (cam.worldX - cam.x) * K;
             const wy = (cam.worldY - cam.y) * K;
-            const W = gc.width;
-            const H = gc.height;
-            const ox = -Math.round(((wx % W) + W) % W);
-            const oy = -Math.round(((wy % H) + H) % H);
-            for (let y = oy; y < SH; y += H) for (let x = ox; x < SW; x += W) ctx.drawImage(gc, x, y);
+            const r = K / (t.groundK || K);
+            const W = gc.width * r;
+            const H = gc.height * r;
+            const ox = -(((wx % W) + W) % W);
+            const oy = -(((wy % H) + H) % H);
+            if (Math.abs(r - 1) < 1e-3) for (let y = Math.round(oy); y < SH; y += gc.height) for (let x = Math.round(ox); x < SW; x += gc.width) ctx.drawImage(gc, x, y);
+            else for (let y = oy; y < SH; y += H) for (let x = ox; x < SW; x += W) ctx.drawImage(gc, x, y, W + 0.5, H + 0.5);
         } else {
             ctx.fillStyle = '#1d1a12';
             ctx.fillRect(0, 0, SW, SH);
@@ -515,8 +519,8 @@ export class Act1 {
         const cam = this.game.camera;
         const x0 = cam.worldX - cam.x;
         const y0 = cam.worldY - cam.y;
-        const x1 = x0 + CONFIG.CANVAS_WIDTH;
-        const y1 = y0 + CONFIG.CANVAS_HEIGHT;
+        const x1 = x0 + CONFIG.VIEW_W;
+        const y1 = y0 + CONFIG.VIEW_H;
         const s = this.tiles.ds;
         const out = this._treeBuf || (this._treeBuf = []);
         out.length = 0;
@@ -646,7 +650,7 @@ export class Act1 {
     _pos(dist) {
         const p = this.game.player;
         const a = Math.random() * Math.PI * 2;
-        const r = dist ?? CONFIG.SPAWN_RADIUS + Math.random() * 120;
+        const r = dist ?? spawnRadius() + Math.random() * 120;
         return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
     }
 
@@ -722,7 +726,7 @@ export class Act1 {
 
     spawnBoss(b, hpMult, dmgMult, at = null) {
         const g = this.game;
-        const c = at || this._pos(CONFIG.SPAWN_RADIUS * 0.85);
+        const c = at || this._pos(spawnRadius() * 0.85);
         const def = {
             ...M[b.base],
             id: b.id,

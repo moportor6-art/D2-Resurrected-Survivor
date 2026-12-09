@@ -139,7 +139,9 @@ export class Player {
 
     update(dt, game) {
         // Movement ---------------------------------------------------------
-        const v = game.talking ? { x: 0, y: 0 } : game.input.getMoveVector(); // 0.85: quieto mientras habla
+        const v = game.talking || game._pinch ? { x: 0, y: 0 } : game.input.getMoveVector(); // 0.85: quieto mientras habla (0.975: o al pellizcar)
+        this.mvx = v.x; // 0.975: la cámara adelantada mira hacia donde caminas
+        this.mvy = v.y;
         // iter-14: stage modifier (e.g. tundra applies 0.9 here for icy
         // footing). Defaults to 1 when no stage modifiers are present so
         // forest/crypt and unit tests that don't construct a full Game still

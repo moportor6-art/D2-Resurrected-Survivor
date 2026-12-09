@@ -14,7 +14,7 @@
  *   - re-exports ACHIEVEMENTS, WAVES from data.js
  */
 
-import { CONFIG, Difficulty, GameState } from './config.js';
+import { CONFIG, Difficulty, GameState, spawnRadius } from './config.js';
 import { ACHIEVEMENTS, BOSSES, ENEMIES, WAVES, WEAPONS } from './data.js';
 import {
     Enemy,
@@ -51,6 +51,7 @@ import { D2Music } from './d2music.js';
 import { StoryWorld, survivorExpCurve } from './d2story.js';
 import { NpcTalk } from './d2talk.js';
 import { drawAutomap, loadAutomap, saveAutomap } from './d2automap.js';
+import { ZOOMS, camCenter, clampZoom, loadCam, saveCam } from './d2camera.js';
 import { applyRun, currentCharId, getChar, snapshotRun, updateChar } from './d2chars.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
 import { SkillMissile, drawCharges, loadTree, skillInfo, tickAura, treeFor } from './d2skills.js';
@@ -290,6 +291,22 @@ export class Game {
             get: () => loadAutomap(),
             change: (key, v) => saveAutomap({ ...loadAutomap(), [key]: v }),
             note: () => 'Cruz blanca: tú. Naranja: jefes. Dorado: únicos. Azul: campeones. Puntos de color: botín único o de conjunto.'
+        });
+        // 0.975: modos de cámara (se guardan por modo: Historia y Survivor)
+        this.camPanel = new OptionsPanel(this, {
+            title: 'CÁMARA',
+            rows: [
+                ['zoom', 'Zoom', ZOOMS],
+                ['look', 'Vista', [[true, 'Adelantada'], [false, 'Centrada']]],
+                ['follow', 'Seguimiento', [['smooth', 'Suave'], ['rigid', 'Rígido']]],
+                ['shake', 'Temblor', [[1, 'Normal'], [0.5, 'Reducido'], [0, 'Sin temblor']]]
+            ],
+            get: () => {
+                const c = loadCam(this);
+                return { ...c, zoom: ZOOMS.reduce((a, b) => (Math.abs(b[0] - c.zoom) < Math.abs(a[0] - c.zoom) ? b : a))[0] };
+            },
+            change: (key, v) => this.setCam({ [key]: v }),
+            note: () => `Se guarda aparte para ${this.world || this.storyMode ? 'la Historia' : 'el Survivor'}. Adelantada: mira hacia donde caminas. Z cambia el zoom; en móvil, pellizca con dos dedos. Tab o tocar el minimapa: automapa grande.`
         });
         const ctrlRows = [['touchButtonScale', 'Tamaño de los botones táctiles', [[0.8, 'Pequeño'], [1, 'Normal'], [1.2, 'Grande']]]];
         if (this.haptics?.isSupported?.()) ctrlRows.push(['vibration', 'Vibración', yn]);
@@ -608,7 +625,7 @@ export class Game {
                     const r = this.canvas.getBoundingClientRect();
                     const lx = ((x - r.left) / r.width) * CONFIG.CANVAS_WIDTH;
                     const ly = ((y - r.top) / r.height) * CONFIG.CANVAS_HEIGHT;
-                    return !!this.hud?.hit(lx, ly, this) || !!this._lootAt(lx, ly);
+                    return !!this.hud?.hit(lx, ly, this) || !!this._lootAt(lx, ly) || this._inMap(lx, ly);
                 }
             });
         }
@@ -808,6 +825,7 @@ export class Game {
                         { label: 'Sonido', action: () => this.soundPanel.open() },
                         { label: 'Vídeo', action: () => this.gfxPanel.open() },
                         { label: 'Automapa', action: () => this.mapPanel.open() },
+                        { label: 'Cámara', action: () => this.camPanel.open() },
                         { label: 'Configurar controles', action: () => this.ctrlPanel.open() },
                         { label: 'Pociones automáticas', action: () => this.potionPanel.open() },
                         { label: 'Botín y filtro', action: () => this.lootPanel.open() },
@@ -1059,6 +1077,9 @@ export class Game {
         }
         // Snap camera to player at run start so the first frame doesn't show
         // a one-tick lerp from (0,0).
+        this._camPrefs = null; // 0.975: cada modo tiene su cámara
+        this._camSt = {};
+        this.mapBig = false;
         this._updateCamera();
 
         this.ui.hideStart();
@@ -1672,7 +1693,7 @@ export class Game {
 
         // Camera
         this.camera.update(dt, this.save.settings.screenShake);
-        this._updateCamera();
+        this._updateCamera(dt);
     }
 
     /**
@@ -1682,14 +1703,20 @@ export class Game {
      * snap. Stored on `this.camera.worldX/worldY` (top-left of the viewport
      * in arena coords). Render translates by `-worldX + shake.x` etc.
      */
-    _updateCamera() {
+    _updateCamera(dt) {
         if (!this.player) return;
-        const vw = CONFIG.CANVAS_WIDTH;
-        const vh = CONFIG.CANVAS_HEIGHT;
+        // 0.975: modos de cámara (zoom, adelantada, suave o rígida)
+        const cp = this._camPrefs || (this._camPrefs = loadCam(this));
+        if (this._zoom === undefined || !dt) this._zoom = cp.zoom;
+        else if (!this._pinch) this._zoom += (cp.zoom - this._zoom) * Math.min(1, dt * 6);
+        const z = (CONFIG.ZOOM = this._zoom);
+        const vw = (CONFIG.VIEW_W = CONFIG.CANVAS_WIDTH / z);
+        const vh = (CONFIG.VIEW_H = CONFIG.CANVAS_HEIGHT / z);
         const aw = CONFIG.ARENA_WIDTH ?? vw;
         const ah = CONFIG.ARENA_HEIGHT ?? vh;
-        let wx = this.player.x - vw / 2;
-        let wy = this.player.y - vh / 2;
+        const [ccx, ccy] = camCenter((this._camSt ||= {}), this.player, cp, dt);
+        let wx = ccx - vw / 2;
+        let wy = ccy - vh / 2;
         if (wx < 0) wx = 0;
         if (wy < 0) wy = 0;
         if (wx > aw - vw) wx = aw - vw;
@@ -1793,7 +1820,7 @@ export class Game {
                 continue;
             }
 
-            if (d > CONFIG.DESPAWN_RADIUS && !e.boss) {
+            if (d > CONFIG.DESPAWN_RADIUS / Math.min(1, CONFIG.ZOOM) && !e.boss) {
                 this.enemies.splice(i, 1);
             }
         }
@@ -1996,8 +2023,8 @@ export class Game {
     /** Objeto cuya etiqueta está bajo el punto (coordenadas del lienzo). */
     _lootAt(x, y) {
         if (!this.lootDrops?.length || !this.camera) return null;
-        const wx = x + this.camera.worldX - this.camera.x;
-        const wy = y + this.camera.worldY - this.camera.y;
+        const wx = x / CONFIG.ZOOM + this.camera.worldX - this.camera.x;
+        const wy = y / CONFIG.ZOOM + this.camera.worldY - this.camera.y;
         for (let i = this.lootDrops.length - 1; i >= 0; i--) {
             const r = this.lootDrops[i].lbl;
             if (r && wx >= r.x - 4 && wx <= r.x + r.w + 4 && wy >= r.y - 4 && wy <= r.y + r.h + 4) return this.lootDrops[i];
@@ -2158,6 +2185,11 @@ export class Game {
             if (tabs[k]) {
                 e.preventDefault();
                 this.openRpg(tabs[k]);
+            } else if (k === 'z' && this.state === GameState.PLAYING) {
+                this.cycleZoom();
+            } else if (e.key === 'Tab' && this.state === GameState.PLAYING) {
+                e.preventDefault();
+                this.mapBig = !this.mapBig; // 0.975: automapa grande superpuesto (como el Tab de D2)
             } else if (k >= '1' && k <= String(RPG.BELT_SLOTS) && this.state === GameState.PLAYING) {
                 this.rpg.usePotion(Number(k) - 1);
                 this.rpgUI.refreshHud(true);
@@ -2334,7 +2366,7 @@ export class Game {
             pickWeighted(pool, this.stageId, frnd) || pool[Math.floor(frnd() * pool.length)];
         const type = findEnemyDef(pick) || ENEMIES.BAT;
         const angle = frnd() * Math.PI * 2;
-        const dist = CONFIG.SPAWN_RADIUS + frnd() * 120;
+        const dist = spawnRadius() + frnd() * 120;
         const x = this.player.x + Math.cos(angle) * dist;
         const y = this.player.y + Math.sin(angle) * dist;
         this.enemies.push(new Enemy(x, y, type, hpMult, dmgMult));
@@ -2342,7 +2374,7 @@ export class Game {
 
     _spawnBoss(bossDef, hpMult, dmgMult) {
         const angle = Math.random() * Math.PI * 2;
-        const d = CONFIG.SPAWN_RADIUS * 0.8;
+        const d = spawnRadius() * 0.8;
         const x = this.player.x + Math.cos(angle) * d;
         const y = this.player.y + Math.sin(angle) * d;
         this.enemies.push(new Enemy(x, y, bossDef, hpMult, dmgMult));
@@ -2406,7 +2438,24 @@ export class Game {
         if (this.save.settings.damageNumbers === false) return;
         this.floatingTexts.push(this.pools.floatingText.acquire(text, x, y, color, opts || {}));
     }
+    /** 0.975: cambia y guarda las opciones de cámara del modo actual. */
+    setCam(p) {
+        saveCam(this, p);
+        this._camPrefs = loadCam(this);
+    }
+
+    /** 0.975: Z: cerca → normal → lejos. */
+    cycleZoom() {
+        const z = this._camPrefs?.zoom ?? 1;
+        const i = ZOOMS.findIndex((x) => Math.abs(x[0] - z) < 0.05);
+        const n = ZOOMS[(i + 1) % ZOOMS.length];
+        this.setCam({ zoom: n[0] });
+        this.hud?.showBanner?.('ZOOM: ' + n[1].toUpperCase(), '#c7b377', 1.2);
+    }
+
     shake(amount) {
+        amount *= this._camPrefs?.shake ?? 1; // 0.975: temblor reducido o sin temblor
+        if (!amount) return;
         // Reduced-motion users get no camera shake even if the setting is on.
         const prm =
             typeof window !== 'undefined' &&
@@ -2465,6 +2514,7 @@ export class Game {
         // 2) World-space pass: translate by -camera + shake so entity coords
         //    (which live in arena space) project into the viewport.
         ctx.save();
+        ctx.scale(CONFIG.ZOOM, CONFIG.ZOOM); // 0.975: zoom de la cámara
         ctx.translate(-this.camera.worldX + this.camera.x, -this.camera.worldY + this.camera.y);
 
         if (this.act1) this.act1.drawGround(ctx);
@@ -2477,8 +2527,8 @@ export class Game {
             const cam = this.camera;
             const x0 = cam.worldX - cam.x - 140;
             const y0 = cam.worldY - cam.y - 120;
-            const x1 = x0 + CONFIG.CANVAS_WIDTH + 280;
-            const y1 = y0 + CONFIG.CANVAS_HEIGHT + 240;
+            const x1 = x0 + CONFIG.VIEW_W + 280;
+            const y1 = y0 + CONFIG.VIEW_H + 240;
             for (const c of this.corpses) if (c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1) c.render(ctx);
         }
         for (const z of this.d2Zones) z.render(ctx);
@@ -2517,8 +2567,8 @@ export class Game {
                 g.fillRect(0, 0, c.width, c.height);
                 this._lightMask = { c, k: K, w: cw };
             }
-            const px = (this.player.x - this.camera.worldX) * K;
-            const py = (this.player.y - this.camera.worldY - 30) * K;
+            const px = (this.player.x - this.camera.worldX) * K * CONFIG.ZOOM;
+            const py = (this.player.y - this.camera.worldY - 30) * K * CONFIG.ZOOM;
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.drawImage(this._lightMask.c, Math.round(px - cw), Math.round(py - ch));
@@ -2529,10 +2579,11 @@ export class Game {
         if (this.lootDrops.length) {
             const cam = this.camera;
             ctx.save();
+            ctx.scale(CONFIG.ZOOM, CONFIG.ZOOM);
             ctx.translate(-cam.worldX + cam.x, -cam.worldY + cam.y);
             const x0 = cam.worldX - cam.x;
             const y0 = cam.worldY - cam.y;
-            renderLootLabels(ctx, this.lootDrops, { x0: x0 - 40, y0: y0 - 20, x1: x0 + CONFIG.CANVAS_WIDTH + 40, y1: y0 + CONFIG.CANVAS_HEIGHT + 60 });
+            renderLootLabels(ctx, this.lootDrops, { x0: x0 - 40, y0: y0 - 20, x1: x0 + CONFIG.VIEW_W + 40, y1: y0 + CONFIG.VIEW_H + 60 });
             ctx.restore();
         }
 
@@ -2566,6 +2617,12 @@ export class Game {
             const x = ((pt.clientX - r.left) / r.width) * CONFIG.CANVAS_WIDTH;
             const y = ((pt.clientY - r.top) / r.height) * CONFIG.CANVAS_HEIGHT;
             const hit = this.hud.hit(x, y, this);
+            if (!hit && this._inMap(x, y)) {
+                this.mapBig = !this.mapBig; // 0.975: tocar el minimapa abre o cierra el automapa grande
+                ev.preventDefault?.();
+                ev.stopPropagation?.();
+                return;
+            }
             if (!hit) {
                 if (this._tapLoot(x, y)) {
                     ev.preventDefault?.();
@@ -2578,6 +2635,42 @@ export class Game {
             this._hudAction(hit);
         };
         cv.addEventListener('pointerdown', onDown);
+        // 0.975: pellizcar con dos dedos acerca o aleja la cámara (el héroe se queda quieto mientras tanto)
+        const zone = document.getElementById('gameContainer') || cv;
+        const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+        let p0 = null;
+        zone.addEventListener(
+            'touchstart',
+            (e) => {
+                if (e.touches.length === 2 && this.state === GameState.PLAYING) {
+                    p0 = { d: dist(e.touches), z: this._zoom ?? 1 };
+                    this._pinch = true;
+                }
+            },
+            { passive: true, capture: true }
+        );
+        zone.addEventListener(
+            'touchmove',
+            (e) => {
+                if (!p0 || e.touches.length < 2) return;
+                this._zoom = clampZoom(p0.z * (dist(e.touches) / Math.max(1, p0.d)));
+            },
+            { passive: true, capture: true }
+        );
+        const end = (e) => {
+            if (!p0 || e.touches.length >= 2) return;
+            p0 = null;
+            this._pinch = false;
+            this.setCam({ zoom: Math.round(this._zoom * 100) / 100 });
+        };
+        zone.addEventListener('touchend', end, { capture: true });
+        zone.addEventListener('touchcancel', end, { capture: true });
+    }
+
+    /** 0.975: el punto (lógico) cae sobre el minimapa de la esquina. */
+    _inMap(x, y) {
+        const mr = this._mapRect;
+        return !!mr && !this.mapBig && x >= mr[0] && x <= mr[0] + mr[2] && y >= mr[1] && y <= mr[1] + mr[3];
     }
 
     _hudAction(hit) {
@@ -2847,8 +2940,8 @@ export class Game {
         const cam = this.camera;
         const vx0 = cam.worldX - cam.x - 140;
         const vy0 = cam.worldY - cam.y - 80;
-        const vx1 = vx0 + CONFIG.CANVAS_WIDTH + 280;
-        const vy1 = vy0 + CONFIG.CANVAS_HEIGHT + 260;
+        const vx1 = vx0 + CONFIG.VIEW_W + 280;
+        const vy1 = vy0 + CONFIG.VIEW_H + 260;
         const vis = (a) => a.x > vx0 && a.x < vx1 && a.y > vy0 && a.y < vy1;
         for (const e of this.enemies) if (vis(e)) list.push(e);
         for (const m of this.minions) if (vis(m)) list.push(m);
@@ -2989,7 +3082,7 @@ export class Game {
         }
         const ctx = this.ctx;
         ctx.fillStyle = this._groundPattern;
-        ctx.fillRect(this.camera.worldX - 4, this.camera.worldY - 4, CONFIG.CANVAS_WIDTH + 8, CONFIG.CANVAS_HEIGHT + 8);
+        ctx.fillRect(this.camera.worldX - 4, this.camera.worldY - 4, CONFIG.VIEW_W + 8, CONFIG.VIEW_H + 8);
     }
 
     _renderEnemies(ctx) {
@@ -3032,8 +3125,8 @@ export class Game {
         const size = CONFIG.GRID_SIZE;
         const cx = this.camera.worldX;
         const cy = this.camera.worldY;
-        const vw = CONFIG.CANVAS_WIDTH;
-        const vh = CONFIG.CANVAS_HEIGHT;
+        const vw = CONFIG.VIEW_W;
+        const vh = CONFIG.VIEW_H;
         const startX = Math.floor(cx / size) * size;
         const startY = Math.floor(cy / size) * size;
         for (let x = startX; x <= cx + vw; x += size) {

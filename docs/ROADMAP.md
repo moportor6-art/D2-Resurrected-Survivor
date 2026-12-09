@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ✅ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ❌ 0.975 Modos de cámara · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ✅ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ✅ 0.975 Modos de cámara · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -696,14 +696,15 @@ son los pergaminos de identificación (los objetos ya salen identificados).
   texto que se puede pasar tocando y botones grandes.
 - Revisión de todos los textos pequeños en móvil (menús, tiendas, inventario, tooltips).
 
-## 0.975 — Modos de cámara
+## 0.975 — Modos de cámara ✅
 
-Vistas como en los ARPG isométricos:
-
-- **Zoom** en tres niveles (cerca, normal, lejos) y con el gesto de pellizcar en móvil; el lejano deja ver más horda.
-- **Cámara adelantada:** se desplaza un poco hacia donde caminas para ver lo que viene (opcional); o **centrada** fija.
-- **Cámara suave o rígida** al seguir al héroe, y opción de reducir el temblor de pantalla.
-- **Automapa superpuesto** a pantalla completa (como el Tab de D2), además del minimapa de la esquina.
+- **Zoom** cerca / normal / lejos (Opciones → Cámara o tecla Z) y **pellizco** con dos dedos en móvil (el héroe se queda
+  quieto mientras pellizcas). El HUD no cambia de tamaño. Con la cámara lejos, los monstruos siguen apareciendo fuera de
+  la pantalla.
+- **Vista adelantada** (se desplaza hacia donde caminas) o **centrada**; **seguimiento suave o rígido**.
+- **Temblor** normal, reducido o sin temblor.
+- **Automapa grande** superpuesto y semitransparente, como el Tab de D2: tecla Tab o tocar el minimapa (la X de la
+  esquina lo cierra). En el campamento se ve el pueblo entero.
 - Se guarda por modo (Historia y Survivor).
 
 ## 1.0 — Pulido final

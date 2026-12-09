@@ -31,6 +31,9 @@ export const CONFIG = {
     PLAYER_SIZE: 20,
     MAX_ENEMIES: 300,
     SPAWN_RADIUS: 900,
+    ZOOM: 1, // 0.975: zoom de la cámara (VIEW_W/VIEW_H = mundo visible)
+    VIEW_W: 1200,
+    VIEW_H: 800,
     DESPAWN_RADIUS: 1200,
     EXP_ORB_LIFETIME: 30, // seconds
     INVINCIBILITY_TIME: 0.5, // seconds
@@ -78,3 +81,6 @@ export const Difficulty = Object.freeze({
 
 export const STORAGE_KEY = 'd2rs_save_v1';
 export const SPEEDRUN_STORAGE_KEY = 'speedrun_highscores';
+
+/** 0.975: con la cámara alejada, los monstruos siguen apareciendo fuera de la pantalla. */
+export const spawnRadius = () => CONFIG.SPAWN_RADIUS / Math.min(1, CONFIG.ZOOM || 1);

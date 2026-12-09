@@ -1,5 +1,5 @@
-0.96: roster de villanos (Survivor).
-En crear personaje, la flecha VILLANOS > abre el roster de villanos: 30 jefes de D2 y 4 mercenarios jugables.
-Cada uno con su sprite, tamaño, animaciones de ataque y hechizo reales, sus habilidades de D2 y sus resistencias.
-Se desbloquean al vencer a ese jefe en el Survivor; los mercenarios, al jefe final de su acto.
-La Condesa, Bloodwitch, Fangskin, Sarina, los guardianes de los sellos y Frozenstein ahora también aparecen en el Survivor.
+0.975: modos de cámara.
+Zoom cerca, normal o lejos (Opciones → Cámara, tecla Z o pellizco con dos dedos en móvil).
+Vista adelantada o centrada, seguimiento suave o rígido y temblor normal, reducido o sin temblor.
+Automapa grande superpuesto como el Tab de D2: tecla Tab o toca el minimapa.
+Se guarda aparte para la Historia y el Survivor.

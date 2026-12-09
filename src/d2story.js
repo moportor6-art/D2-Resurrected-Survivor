@@ -221,13 +221,13 @@ export class StoryMap {
     _view() {
         const cam = this.game.camera;
         const k = this.k;
-        return [(cam.worldX - cam.x) / k, (cam.worldY - cam.y) / k, (cam.worldX - cam.x + CONFIG.CANVAS_WIDTH) / k, (cam.worldY - cam.y + CONFIG.CANVAS_HEIGHT) / k];
+        return [(cam.worldX - cam.x) / k, (cam.worldY - cam.y) / k, (cam.worldX - cam.x + CONFIG.VIEW_W) / k, (cam.worldY - cam.y + CONFIG.VIEW_H) / k];
     }
 
     drawGround(ctx) {
         ctx.fillStyle = '#000';
         const cam = this.game.camera;
-        ctx.fillRect(cam.worldX - cam.x, cam.worldY - cam.y, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        ctx.fillRect(cam.worldX - cam.x, cam.worldY - cam.y, CONFIG.VIEW_W, CONFIG.VIEW_H);
         if (!this.meta) return;
         const [x0, y0, x1, y1] = this._view();
         const k = this.k;
