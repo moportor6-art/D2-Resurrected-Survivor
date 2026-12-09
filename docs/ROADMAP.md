@@ -499,11 +499,12 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ✅ Parte 2: Guarida del mal completa: Akara la encarga tras presentarse; salida del campamento por el puente al Páramo de Sangre (campo con sus hordas y la boca de la cueva); la Guarida es un laberinto real de D2 (salas de cueva originales encajadas según sus salidas, dos variantes) con grupos que despiertan al acercarte, Cadáver Ensangrentado en su sala y «Monstruos restantes»; al limpiarla, Akara da un punto de habilidad. Todos los PNJ comentan la misión según cómo vaya. Al morir en la Historia se reaparece en el campamento. Monstruos sin atravesar paredes
 - ✅ 0.85 (arreglo): doble arma fiel a D2 (Asesina con dos garras, Bárbaro con dos armas a una mano, arrojadizas y mandobles a una mano; Torbellino con cualquier arma cuerpo a cuerpo; se cambia la peor mano)
 - ✅ Parte 3: las seis misiones del Acto I. Campos encadenados (Páramo de Sangre, Campo Frío, Campo Pedregoso, Bosque Oscuro, Pantano Negro, Tierras Altas de Tamoe) con sus hordas, y mapas reales de D2: Cementerio (Cuervo Sangriento), Barracones (laberinto de salas reales con el Herrero y el Malaise), Torre (sótano con la Condesa, que suelta runas), Tristán (mapa original), Catacumbas y Cubil de Andariel. Objetos originales: Piedras de Cairn (se tocan y abren el portal rojo), Árbol de Inifuss, tomo mohoso, jaula de Caín y Malaise. Diálogos de cada paso con voz; recompensas de D2 (punto de habilidad, pícara de Kashya como mercenaria, objeto de Charsi, anillo de Akara). Deckard Caín llega al campamento tras rescatarlo. Portal al campamento (botón o tecla B). Cinemática del final del Acto I al hablar con Warriv
+- ✅ 0.8.51: en la Historia los proyectiles chocan con las paredes (en el Survivor las siguen atravesando a propósito)
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ❌ 0.9–0.97 Historia · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ❌ 0.9–0.97 Historia · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -574,6 +575,20 @@ Cada versión de la historia entra con sus mapas, misiones y cinemática a la ve
   (Andariel → fin del Acto I, Duriel → Acto II, Mefisto → Acto III, Diablo → Acto IV, Baal → final).
 - **Survivor**: la cinemática de cada acto se ve al desbloquear su zona, y la final al vencer a Baal.
 - Siempre se pueden saltar y volver a ver desde el menú.
+
+## 0.98 — Botín fiel a D2 (para el grindeo)
+
+Drops según las tablas originales de D2 (TreasureClassEx, MonStats, ItemRatio, UniqueItems/SetItems):
+
+- Cada monstruo suelta según su clase de tesoro: un zombi normal no es lo mismo que un campeón,
+  un único, Cuervo Sangriento, la Condesa (runas), Andariel, Mefisto, Diablo o Baal.
+- Primera muerte de jefe de misión con botín mejorado (como el «quest drop» de D2).
+- Nivel del objeto = nivel del monstruo; la calidad (mágico, raro, conjunto, único) depende del
+  monstruo, la dificultad y el Hallazgo de objetos mágicos.
+- Número de objetos por muerte y probabilidad de «nada» como en D2; las runas altas y los únicos
+  de élite solo caen de quien debe y en la dificultad adecuada (Pesadilla/Infierno).
+- Se aplica en la Historia y en el Survivor (en el Survivor se ajusta la cantidad para no inundar
+  el suelo con hordas grandes).
 
 ## 1.0 — Pulido final
 
