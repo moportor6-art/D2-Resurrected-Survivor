@@ -693,7 +693,9 @@ son los pergaminos de identificación (los objetos ya salen identificados).
   (38 en los cinco actos), con su sprite de cada acto; se activan al tocarlos, el del pueblo se conoce al llegar, y el menú
   tiene pestañas por acto.
 - **Pergaminos y tomo de portal**, llaves y cofres cerrados, santuarios y pozos en campos y calabozos.
-- **Al morir:** el cadáver con tu equipo se queda donde caíste y lo recuperas, como en D2.
+- ✅ **Al morir:** el cadáver con tu equipo se queda donde caíste y lo recuperas, como en D2 (0.99.2): vuelves al pueblo
+  sin el equipo puesto (la mochila y el cinturón, contigo); tu cadáver tendido con su equipo espera en el área donde caíste
+  y al tocarlo lo recuperas todo. Se guardan los 3 últimos.
 - **Calabozos y niveles que faltan:** los tres niveles de la Prisión del Odio y de la Fortaleza de la Piedra del Mundo, el
   templo de Nihlathak completo, los niveles intermedios de cuevas y criptas, los campos de los Actos IV y V como mapas reales.
 - **Detalles de misión:** Tyrael en la cámara de Tal Rasha, los tres miembros del Gran Consejo, las cinco oleadas de Baal,

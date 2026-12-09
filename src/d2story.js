@@ -7,7 +7,8 @@ import { CONFIG } from './config.js';
 import { Animator, D2_PX, ENEMY_SPRITES, loadBitmap, loadSprite } from './d2sprites.js';
 import { Minion } from './d2combat.js';
 import { generateItem, generateRune, addSocket } from './rpg-items.js';
-import { LootDrop } from './rpg.js';
+import { LootDrop, sanitizeItem } from './rpg.js';
+import { LayeredAnimator } from './d2hero.js';
 import { lootFilter } from './d2items.js';
 import { MLVL, ACT_TIME } from './d2rules.js';
 import { actTokens } from './d2act1.js';
@@ -709,6 +710,26 @@ const BOSS_LVL_PACK = 6; // cuenta del grupo del jefe en «monstruos restantes»
 const subToWorld = (m, sx, sy) => [(m.meta.origin[0] + (sx - sy) * 16) * m.k, (m.meta.origin[1] + (sx + sy) * 8) * m.k];
 const cellToWorld = (m, cx, cy) => [(m.meta.origin[0] + (cx - cy) * 80) * m.k, (m.meta.origin[1] + (cx + cy) * 40 + 40) * m.k];
 
+/** 0.99.2: tu cadáver con el equipo puesto, donde caíste (como en D2): el héroe tendido, con su equipo. */
+class HeroCorpse {
+    constructor(c, tok) {
+        Object.assign(this, { x: c.x, y: c.y, kind: 'wobj', act: 'corpse', state: 'nu', label: 'TU CADÁVER', c });
+        this.anim = new LayeredAnimator(tok);
+        if (c.look) this.anim.setLook?.(c.look);
+        this.anim.dirVec = { x: 0.3, y: 1 };
+        this.anim.play('dt', true);
+    }
+    set(m) {
+        this.state = m;
+    }
+    update(dt) {
+        if (!this.anim.done) this.anim.update(dt);
+    }
+    render(ctx) {
+        this.anim.draw(ctx, this.x, this.y + 6, { filter: 'brightness(0.75) saturate(0.7)', fullTint: true });
+    }
+}
+
 /** 0.99: puntos de viaje de D2 por acto (las áreas de cada uno que existen en el juego) y su sprite. */
 const WAYPOINTS = [
     ['town', 'coldplains', 'stony', 'darkwood', 'marsh', 'catacombs'],
@@ -1124,6 +1145,7 @@ export class StoryWorld {
         }
         if (from === 'portal' && this.portal && def.kind === 'map' && !def.town) [p.x, p.y] = [this.portal.x, this.portal.y];
         if (from === 'portal' && !def.town) this.portal = null; // el portal se cierra al volver por él
+        this._placeCorpses();
         // 0.99: punto de viaje del área (y llegada junto a él si se viene por uno)
         if (this.map && this._wpAct(area) >= 0) {
             if (def.town) this._wpLearn(area); // el del pueblo se conoce al llegar
@@ -1662,7 +1684,55 @@ export class StoryWorld {
         const diff = g.act1?.diff || 0;
         if (diff && p.exp) p.exp = Math.max(0, p.exp - Math.floor(p.expToNext * [0, 0.05, 0.1][diff]));
         this.game.hud?.showBanner('HAS MUERTO' + (lost ? ' · -' + lost + ' DE ORO' : ''), '#c03020', 2.5);
+        this._leaveCorpse();
         this.go(TOWNS[this.act], 'death');
+    }
+
+    // ------------------------------------------------------------ 0.99.2: el cadáver, como en D2
+    /** El equipo puesto se queda en tu cadáver donde caíste; vuelves al pueblo sin él (la mochila y el cinturón, contigo). */
+    _leaveCorpse() {
+        const g = this.game;
+        const rpg = g.rpg;
+        const p = g.player;
+        if (!rpg || !p || this.def?.town) return;
+        const equip = {};
+        for (const [s, it] of Object.entries(rpg.equip)) if (it) equip[s] = it;
+        if (!Object.keys(equip).length) return;
+        for (const s of Object.keys(equip)) rpg.equip[s] = null;
+        rpg.version++;
+        rpg.recompute();
+        const look = p.look ? JSON.parse(JSON.stringify(p.look)) : null;
+        const list = [...(this.story.corpses || []), { area: this.area, x: Math.round(p.x), y: Math.round(p.y), equip, look }];
+        const cid = currentCharId();
+        if (cid) updateChar(cid, { story: { ...this.story, corpses: list.slice(-3) } }); // D2 guarda varios; aquí los 3 últimos
+        g.rpgUI?.refreshHud?.(true);
+        setTimeout(() => g.hud?.showBanner('TU EQUIPO SE QUEDÓ EN TU CADÁVER: ' + (AREAS[this.area]?.name || ''), '#c03020', 4), 2600);
+    }
+    /** Pone tus cadáveres del área actual. */
+    _placeCorpses() {
+        const tok = this.game.player?.d2tok;
+        for (const c of this.story.corpses || []) if (c.area === this.area && tok) this.objs.push(new HeroCorpse(c, tok));
+    }
+    /** Tocar tu cadáver: recuperas todo (lo que no cabe puesto va a la mochila o al suelo). */
+    _takeCorpse(o) {
+        const g = this.game;
+        const rpg = g.rpg;
+        if (!rpg) return;
+        for (const [s, raw] of Object.entries(o.c.equip || {})) {
+            const it = sanitizeItem(raw);
+            if (!it) continue;
+            if (!rpg.equip[s]) rpg.equip[s] = it;
+            else if (!g.rpg.pickup?.(it)?.ok) g.dropLoot?.(it);
+        }
+        rpg.version++;
+        rpg.recompute();
+        const list = (this.story.corpses || []).filter((c) => !(c.area === o.c.area && c.x === o.c.x && c.y === o.c.y));
+        const cid = currentCharId();
+        if (cid) updateChar(cid, { story: { ...this.story, corpses: list } });
+        this.objs.splice(this.objs.indexOf(o), 1);
+        g.sfx?.play('button', 0.5);
+        g.hud?.showBanner('RECUPERAS TU EQUIPO', '#e0c060', 2.2);
+        g.rpgUI?.refreshHud?.(true);
     }
 
     /** 0.93: valores de D2 para un monstruo de la Historia (vida, daño, defensa, acierto, nivel y experiencia). */
@@ -1833,6 +1903,7 @@ export class StoryWorld {
 
     /** Usar un objeto de misión al acercarse. */
     _activate(o) {
+        if (o.act === 'corpse') return this._takeCorpse(o);
         if (o.act === 'waypoint') {
             if (!o.armed) return;
             o.armed = false;
