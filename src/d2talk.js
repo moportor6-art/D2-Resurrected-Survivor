@@ -8,7 +8,7 @@
 import { d2Label } from './d2menu.js';
 import { safeTap } from './d2confirm.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
-import { QUESTS } from './d2story.js';
+import { MERC_NPC, QUESTS } from './d2story.js';
 
 const DIALOG = (a) => `./assets/d2/dialog/act${a + 1}.json`;
 const SPEECH = (a) => `./assets/d2/speech/act${a + 1}/`;
@@ -130,6 +130,8 @@ export class NpcTalk {
             // tras Mefisto, Meshif no navega más: el portal al Pandemónium
             if (this.act === 2 && this.state.q?.[18] === 'done') opts.push(['Ir al Pandemónium', () => (this.close(), w.toAct(3))]);
         }
+        // 0.99.5: contratar o resucitar mercenarios (Kashya, Greiz, Asheara, Qual-Kehk)
+        if (MERC_NPC[n.def.id] && (n.def.id !== 'kashya' || this.state.q?.[2] === 'done')) opts.push(['Contratar mercenario', () => (this.close(), w?.mercMenu(n.def.id))]);
         if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.rpgUI?.open('shop', n.def.id))]);
         opts.push(['Cancelar', () => this.close()]);
         this.menu.textContent = '';

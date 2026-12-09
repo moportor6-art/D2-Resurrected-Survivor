@@ -472,15 +472,27 @@ export function generateUniqueCharm(ilvl, rng = Math.random, classId = null, id 
     return it;
 }
 
+/** 0.99.5: tótem de inmortalidad (sustituye al pergamino de identificación): al morir en la Historia se gasta uno y vuelves
+ *  al campamento con todo tu equipo (sin cadáver ni pérdida de oro). */
+export function makeTotem() {
+    return { uid: newUid(), kind: 'totem', code: 'toa', name: 'Tótem de inmortalidad', rarity: 'unique' };
+}
+export const TOTEM_FROM_ISC = 0.25;
+
 const D2_POTION = { hp1: 'hp1', hp2: 'hp2', hp3: 'hp3', hp4: 'hp4', hp5: 'hp5', mp1: 'mp1', mp2: 'mp2', mp3: 'mp3', mp4: 'mp4', mp5: 'mp5', rvs: 'rv1', rvl: 'rv2', yps: 'an1', wms: 'th1' };
 
 /**
  * 0.98: convierte lo que salió de las clases de tesoro de D2 (d2drop.js) en objetos del juego.
  * Lo que aquí no existe (llaves, flechas, pergaminos, orejas, pociones de gas) no cae.
  */
-export function d2DropItems(list, { ilvl, gf = 0, classId = null, rng = Math.random, allow = null }) {
+export function d2DropItems(list, { ilvl, gf = 0, classId = null, rng = Math.random, allow = null, totem = false }) {
     const out = [];
     for (const d of list) {
+        if (d.code === 'isc') {
+            // sin pergaminos de identificación (todo sale identificado): en la Historia, a veces un tótem de inmortalidad
+            if (totem && rng() < TOTEM_FROM_ISC) out.push(makeTotem());
+            continue;
+        }
         if (d.gold) {
             const amount = Math.round((3 + ilvl * 1.6) * (0.6 + rng() * 0.8) * (1 + gf) * (d.gold / 256));
             out.push({ kind: 'gold', amount: Math.max(1, amount) });
@@ -535,6 +547,7 @@ export function rollDrops({ ilvl, mf = 0, gf = 0, boss = false, elite = false, c
 // ---------------------------------------------------------------------------
 export function sellPrice(item) {
     if (!item) return 0;
+    if (item.kind === 'totem') return 2500;
     if (item.kind === 'potion') return Math.round(POTIONS[item.pid].price * 0.4);
     if (item.kind === 'rune') return Math.round(RARITY.rune.sell * Math.pow(item.idx + 1, 1.5));
     if (item.kind === 'gem') return Math.round(10 * Math.pow(3, item.grade || 0));
@@ -632,6 +645,11 @@ export function describeItem(item, ctx = {}) {
     if (!item) return { title: '', sub: '', color: '#fff', lines: [] };
     const color = itemColor(item);
     const lines = [];
+    if (item.kind === 'totem') {
+        lines.push({ t: 'Si mueres en la Historia, se gasta uno y vuelves al campamento con todo tu equipo', c: 'unique' });
+        lines.push({ t: 'Sin cadáver y sin perder oro. Funciona desde la mochila.', c: 'hint' });
+        return { title: item.name, sub: 'Tótem', color, lines };
+    }
     if (item.kind === 'potion') {
         const p = POTIONS[item.pid];
         lines.push({

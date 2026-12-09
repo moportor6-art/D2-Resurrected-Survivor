@@ -711,6 +711,21 @@ const BOSS_LVL_PACK = 6; // cuenta del grupo del jefe en «monstruos restantes»
 const subToWorld = (m, sx, sy) => [(m.meta.origin[0] + (sx - sy) * 16) * m.k, (m.meta.origin[1] + (sx + sy) * 8) * m.k];
 const cellToWorld = (m, cx, cy) => [(m.meta.origin[0] + (cx - cy) * 80) * m.k, (m.meta.origin[1] + (cx + cy) * 40 + 40) * m.k];
 
+/** 0.99.5: mercenarios de D2 por acto (Kashya, Greiz, Asheara, Qual-Kehk) y sus variantes. */
+const MERCS = {
+    rogue: { name: 'Pícara', tok: 'RG', hp: [70, 18], dm: [5, 1.6], speed: 120, sfx: 'bow', ranged: 'arrow',
+        subs: { fire: { name: 'Flecha de fuego', mis: 'firearrow', el: 'fire' }, cold: { name: 'Flecha de frío', mis: 'coldarrow', el: 'cold', slow: 0.3 } } },
+    guard: { name: 'Guardia del desierto', tok: 'GU', hp: [110, 26], dm: [7, 2.2], speed: 125, sfx: 'hit',
+        subs: { prayer: { name: 'Plegaria', aura: 'prayer' }, defiance: { name: 'Desafío', aura: 'defiance' }, blessedaim: { name: 'Puntería bendita', aura: 'blessedaim' },
+            thorns: { name: 'Espinas', aura: 'thorns' }, holyfreeze: { name: 'Congelación sagrada', aura: 'holyfreeze' }, might: { name: 'Poder', aura: 'might' } } },
+    iron: { name: 'Lobo de Hierro', tok: 'IW', hp: [80, 20], dm: [8, 2.4], speed: 115, sfx: 'hit', ranged: 'firebolt',
+        subs: { fire: { name: 'Fuego', mis: 'fireball', el: 'fire' }, cold: { name: 'Frío', mis: 'icebolt', el: 'cold', slow: 0.35 }, ltng: { name: 'Rayo', mis: 'chargedbolt', el: 'ltng' } } },
+    barb: { name: 'Bárbaro', tok: '0A', hp: [140, 30], dm: [9, 2.8], speed: 130, sfx: 'hit',
+        subs: { bash: { name: 'Golpe y Aturdir' } } }
+};
+const MERC_NPC = { kashya: 'rogue', greiz: 'guard', asheara: 'iron', qualkehk: 'barb' };
+export { MERC_NPC };
+
 /** 0.99.2: tu cadáver con el equipo puesto, donde caíste (como en D2): el héroe tendido, con su equipo. */
 class HeroCorpse {
     constructor(c, tok) {
@@ -1644,18 +1659,122 @@ export class StoryWorld {
         this.objs[this.objs.length - 1].set('on');
     }
 
-    // ------------------------------------------------------------ mercenaria
+    // ------------------------------------------------------------ 0.99.5: mercenarios de D2
+    /** Mercenario contratado ({type, sub, dead}); el «true» de antes es la Pícara de Kashya. */
+    get mercInfo() {
+        const m = this.story.merc;
+        return m === true ? { type: 'rogue', sub: 'fire' } : m || null;
+    }
+    _setMerc(m) {
+        const id = currentCharId();
+        if (id) updateChar(id, { story: { ...this.story, merc: m } });
+    }
     ensureMerc() {
         const g = this.game;
-        if (!this.story.merc || !g.player) return;
+        const info = this.mercInfo;
+        if (!info || info.dead || !g.player) return;
         if (g.minions.some((m) => m.merc)) return;
+        const T = MERCS[info.type] || MERCS.rogue;
+        const S = T.subs[info.sub] || Object.values(T.subs)[0];
         const L = g.player.level || 1;
-        const m = new Minion('RG', g.player.x + 50, g.player.y + 40, { hp: 70 + L * 18, damage: 5 + L * 1.6, speed: 120, hitSfx: 'bow', kindRoot: 'monsters' });
-        m.ranged = 'arrow';
+        const m = new Minion(T.tok, g.player.x + 50, g.player.y + 40, { hp: Math.round((T.hp[0] + L * T.hp[1]) * (S.hp || 1)), damage: T.dm[0] + L * T.dm[1], speed: T.speed, hitSfx: T.sfx, kindRoot: 'monsters' });
+        if (T.ranged) {
+            m.ranged = S.mis || T.ranged;
+            m.rangedEl = S.el || 'phys';
+        }
+        if (S.slow) m.slowHit = S.slow;
         m.merc = true;
+        m.mercAura = S.aura || null;
         m.L = L;
         m.tint = 'saturate(1.2)';
         g.minions.push(m);
+        this._merc = m;
+        if (m.mercAura) g.rpg?.recompute?.();
+    }
+    /** Cada fotograma: auras del Guardia del desierto y aviso si el mercenario muere (hay que resucitarlo en el pueblo). */
+    _mercTick(dt) {
+        const g = this.game;
+        const m = this._merc;
+        if (!m) return;
+        if (m.dead || m.hp <= 0) {
+            this._merc = null;
+            if (m.mercAura) g.rpg?.recompute?.();
+            const info = this.mercInfo;
+            if (info && !info.dead) {
+                this._setMerc({ ...info, dead: true });
+                g.hud?.showBanner('TU MERCENARIO HA MUERTO - RESUCÍTALO EN EL PUEBLO', '#c03020', 3);
+            }
+            return;
+        }
+        const p = g.player;
+        const a = m.mercAura;
+        if (!a || !p) return;
+        this._auraT = (this._auraT || 0) - dt;
+        if (this._auraT > 0) return;
+        this._auraT = 0.5;
+        if (a === 'prayer') {
+            p.heal?.(Math.max(1, p.maxHp * 0.01));
+            m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.01);
+        } else if (a === 'holyfreeze' || a === 'might' || a === 'defiance' || a === 'thorns' || a === 'blessedaim') {
+            for (const e of g.enemies) {
+                if (Math.hypot(e.x - m.x, e.y - m.y) > 300) continue;
+                if (a === 'holyfreeze') e.applyStatus?.({ slow: 0.35, dur: 0.6 });
+            }
+        }
+    }
+    /** Bonificación del aura del Guardia para el héroe (la lee el RPG al recalcular). */
+    mercAuraMods(mods) {
+        const a = this._merc && !this._merc.dead ? this._merc.mercAura : null;
+        const L = this._merc?.L || 1;
+        if (a === 'might') mods.damagePct = (mods.damagePct || 0) + 0.2 + L * 0.005;
+        if (a === 'defiance') mods.armor = (mods.armor || 0) + 5 + L * 1.5;
+        if (a === 'blessedaim') mods.arPct = (mods.arPct || 0) + 0.3 + L * 0.01;
+        if (a === 'thorns') mods.thornsFlat = (mods.thornsFlat || 0) + 10 + L * 2;
+    }
+    /** Menú de contratar (o resucitar) del PNJ de mercenarios de cada acto. */
+    mercMenu(npc) {
+        const g = this.game;
+        const rpg = g.rpg;
+        const info = this.mercInfo;
+        const L = g.player?.level || 1;
+        const choices = [];
+        if (info?.dead) {
+            const cost = Math.min(50000, 100 + L * L * 3);
+            choices.push({
+                label: 'Resucitar: ' + (MERCS[info.type]?.name || 'mercenario'),
+                enabled: (rpg?.gold || 0) >= cost,
+                note: cost + ' de oro',
+                fn: () => {
+                    rpg.gold -= cost;
+                    rpg.version++;
+                    this._setMerc({ ...info, dead: false });
+                    this.ensureMerc();
+                    g.hud?.showBanner('TU MERCENARIO VUELVE CONTIGO', '#ffd060', 2.5);
+                }
+            });
+        }
+        const type = MERC_NPC[npc];
+        const T = MERCS[type];
+        const cost = 150 + L * 60;
+        for (const [k, S] of Object.entries(T.subs)) {
+            choices.push({
+                label: T.name + ' · ' + S.name,
+                enabled: (rpg?.gold || 0) >= cost,
+                note: cost + ' de oro' + (info && !info.dead ? ' · reemplaza al actual' : ''),
+                fn: () => {
+                    rpg.gold -= cost;
+                    rpg.version++;
+                    for (const m of g.minions) if (m.merc) m.dead = true;
+                    g.minions = g.minions.filter((m) => !m.merc);
+                    this._merc = null;
+                    this._setMerc({ type, sub: k });
+                    this.ensureMerc();
+                    g.rpg?.recompute?.();
+                    g.hud?.showBanner('CONTRATAS: ' + (T.name + ' - ' + S.name).toUpperCase(), '#ffd060', 2.5);
+                }
+            });
+        }
+        confirmD2({ title: 'MERCENARIOS', no: 'Cancelar', sfx: g.sfx, choices });
     }
 
     // ------------------------------------------------------------ portal y muerte
@@ -1675,8 +1794,19 @@ export class StoryWorld {
         p.anim?.play('nu', true);
         this.game._dyingTimer = 0;
         if (p.maxMana) p.mana = p.maxMana;
-        // 0.93: como en D2: pierdes oro y, en Pesadilla e Infierno, experiencia del nivel
         const g = this.game;
+        // 0.99.5: tótem de inmortalidad: se gasta uno y vuelves al campamento con todo (sin cadáver ni pérdidas)
+        const ti = g.rpg?.bag.findIndex((it) => it?.kind === 'totem') ?? -1;
+        if (ti >= 0) {
+            g.rpg.bag[ti] = null;
+            g.rpg.version++;
+            g.rpg.recompute();
+            const left = g.rpg.bag.filter((it) => it?.kind === 'totem').length;
+            g.hud?.showBanner('EL TÓTEM DE INMORTALIDAD TE SALVA' + (left ? ' - QUEDAN ' + left : ''), '#ffd060', 3);
+            g.sfx?.play('portal', 0.6);
+            return this.go(TOWNS[this.act], 'death');
+        }
+        // 0.93: como en D2: pierdes oro y, en Pesadilla e Infierno, experiencia del nivel
         const lost = g.rpg ? Math.floor((g.rpg.gold || 0) * 0.1) : 0;
         if (lost) g.rpg.gold -= lost;
         const diff = g.act1?.diff || 0;
@@ -2089,6 +2219,7 @@ export class StoryWorld {
         const g = this.game;
         const p = g.player;
         this.guide?.update(dt);
+        this._mercTick(dt); // 0.99.5
         if (!p || this.busy) return;
         const def = this.def;
         MLVL.t0 = g.gameTime - this.areaT * ACT_TIME;

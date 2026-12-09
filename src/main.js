@@ -2051,7 +2051,7 @@ export class Game {
             mf: Math.round(mf * 100) // magicFind va en fracción (0.5 = 50 %)
         });
         if (!list) return null;
-        const out = d2DropItems(list, { ilvl: mlvl, gf: this.rpg.mods.goldFind || 0, classId: this.rpg.classId, allow: story ? null : lootFilter(this.rpg) });
+        const out = d2DropItems(list, { ilvl: mlvl, gf: this.rpg.mods.goldFind || 0, classId: this.rpg.classId, allow: story ? null : lootFilter(this.rpg), totem: story });
         // Survivor: los hechizos únicos de siempre (Antorcha, Annihilus, Fortuna de Gheed), muy raros (en D2 son de eventos)
         const uc = story ? 0 : (boss ? 0.02 : elite ? 0.004 : 0) * (1 + Math.min(2, mf) * 0.25);
         if (uc && Math.random() < uc) out.push(generateUniqueCharm(mlvl, Math.random, this.rpg.classId));
@@ -2829,7 +2829,7 @@ export class Game {
     /** Disparo de un mago esqueleto u otra invocación a distancia. */
     minionShoot(m, target) {
         const db = SKILL_DB.Teeth;
-        const sub = { ...db, mis: m.ranged, count: [1, 0], el: 'mag', speed: 480, range: 300 };
+        const sub = { ...db, mis: m.ranged, count: [1, 0], el: m.rangedEl || 'mag', speed: 480, range: 300 };
         const a = Math.atan2(target.y - (m.y - 20), target.x - m.x);
         this.d2Missiles.push(new SkillMissile(this, 'Teeth', m.L || 1, sub, m.x, m.y - 20, a, m.damage, 300));
     }

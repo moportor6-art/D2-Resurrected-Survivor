@@ -30,6 +30,7 @@ export function itemCode(it) {
     if (it.kind === 'rune') return 'r' + String((it.idx || 0) + 1).padStart(2, '0');
     if (it.kind === 'cube') return 'box';
     if (it.kind === 'gold') return 'gld';
+    if (it.kind === 'totem') return 'toa';
     if (it.kind === 'gem') return it.code;
     const b = baseOf(it);
     return b?.code || SLOT_DEFAULT[it.slot] || 'rin';

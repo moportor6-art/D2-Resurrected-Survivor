@@ -70,7 +70,7 @@ export function isUpgrade(rpg, it) {
 
 /** Qué hacer con un objeto del suelo: 'pick' recoger, 'sell' convertir en oro, 'leave' dejarlo. */
 export function lootDecision(rpg, it, P = loadLootPrefs()) {
-    if (it.kind === 'gold') return 'pick';
+    if (it.kind === 'gold' || it.kind === 'totem') return 'pick'; // 0.99.5: el tótem siempre se recoge
     if (it.kind === 'potion') return P.potion ? 'pick' : 'leave';
     if (it.kind === 'rune') return P.rune ? 'pick' : 'leave';
     if (it.kind === 'gem') return P.gem === false ? 'leave' : 'pick';

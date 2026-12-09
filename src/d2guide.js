@@ -75,6 +75,12 @@ export class QuestGuide {
     /** {area, npc | obj | boss | pack | any} del paso actual. */
     target() {
         const w = this.w;
+        // 0.99.5: si tienes un cadáver con tu equipo, la guía lleva primero a él
+        const cs = w.story?.corpses || [];
+        if (cs.length) {
+            const c = cs.find((q) => q.area === w.area) || cs[cs.length - 1];
+            return { area: c.area, corpse: [c.x, c.y] };
+        }
         const q = this._quest();
         const s = q && w.qstate[q];
         const P = w.parts;
@@ -158,6 +164,7 @@ export class QuestGuide {
             if (o) return [o.x, o.y];
             return null;
         }
+        if (t.corpse) return t.corpse;
         if (t.npc) {
             const n = g.story?.npcs.find((q) => q.def.id === t.npc);
             return n ? [n.x, n.y] : null;

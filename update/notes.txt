@@ -1,4 +1,5 @@
-0.99.4: favores de los herreros como en D2.
-Tras el Malaise, Charsi imbuye la pieza normal que elijas y la vuelve rara.
-Tras el Asedio de Harrogath, Larzuk abre huecos en la pieza que elijas (normal: los de su base; mágica: 1 o 2; rara, única o de conjunto: 1).
-Selecciona la pieza en la mochila y usa el botón en su tienda.
+0.99.5 — Mercenarios y tótem de inmortalidad
+- Mercenarios de D2 en cada acto: Kashya (pícara, flecha de fuego o frío), Greiz (guardia del desierto con su aura), Asheara (lobo de hierro: fuego, frío o rayo) y Qual-Kehk (bárbaro). Contrátalos desde su menú; si mueren, resucítalos pagando.
+- Las auras del guardia (Poder, Desafío, Espinas, Puntería bendita, Oración, Helada sagrada) te afectan.
+- Nuevo Tótem de inmortalidad (sustituye al pergamino de identificación): al morir gasta uno y vuelves al pueblo con todo.
+- Sin tótem, la guía apunta primero a tu cadáver y luego a la misión.

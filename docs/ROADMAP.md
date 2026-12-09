@@ -680,7 +680,7 @@ se pase de un área a otra como en D2, andando y sin corte.
 ## 0.99 — Historia fiel al D2 original
 
 Todo lo que le falta a la Historia frente al D2 original, manteniendo las automatizaciones. Lo único que se quita a propósito
-son los pergaminos de identificación (los objetos ya salen identificados).
+son los pergaminos de identificación (los objetos ya salen identificados); en su lugar cae el tótem de inmortalidad.
 
 - **Interfaz como la original:** inventario, hoja de personaje, árbol de habilidades, cinturón, alijo y cubo con sus marcos y
   su disposición de D2 (adaptados al tacto en móvil).
@@ -693,7 +693,11 @@ son los pergaminos de identificación (los objetos ya salen identificados).
   (recompensa del Asedio: normal, los de su base; mágica 1–2; rara, única o de conjunto 1), desde su tienda.
 - **Herrero como el original, con mejoras:** reparar (una pieza o todo), y las del juego (mejoras, huecos, recetas);
   Charsi imbuye (recompensa del Malaise) y Larzuk abre huecos al elegir la pieza.
-- **Mercenarios por acto:** contratar a Kashya, Greiz, Asheara y Qual-Kehk con sus tipos de D2; resucitarlos en el pueblo.
+- ✅ (0.99.5) **Mercenarios por acto:** Kashya (pícara: flecha de fuego o de frío, tras su misión), Greiz (guardia del
+  desierto: Oración, Desafío, Puntería bendita, Espinas, Helada sagrada o Poder), Asheara (lobo de hierro: fuego, frío o
+  rayo) y Qual-Kehk (bárbaro). Uno a la vez; si muere, se resucita pagando en cualquiera de ellos; sus auras te afectan.
+- ✅ (0.99.5) **Tótem de inmortalidad** en lugar del pergamino de identificación: cae en la Historia; al morir gasta uno y
+  vuelves al pueblo con todo puesto, sin cadáver ni pérdida de oro. Sin tótem, la guía (halo) apunta primero a tu cadáver.
 - ✅ **Puntos de viaje (waypoints)** en cada acto, como en D2, con su menú (0.99.1): los de D2 que existen en el juego
   (38 en los cinco actos), con su sprite de cada acto; se activan al tocarlos, el del pueblo se conoce al llegar, y el menú
   tiene pestañas por acto.

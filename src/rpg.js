@@ -539,6 +539,7 @@ export class RpgState {
         for (const k in this.buffs || {}) addMods(mods, this.buffs[k].mods);
         if (this.questLife) mods.maxHp = (mods.maxHp || 0) + this.questLife; // Poción de vida (El pájaro dorado, Historia)
         if (this.questRes) for (const k of ['res_fire', 'res_cold', 'res_ltng', 'res_pois']) mods[k] = (mods[k] || 0) + this.questRes; // pergamino de Malah (Prisión de hielo)
+        this.game?.world?.mercAuraMods?.(mods); // 0.99.5: aura del Guardia del desierto
         // 0.96: un villano conserva las resistencias (y debilidades) que tiene en D2
         for (const [k, v] of Object.entries(villainOf(this.classId)?.res || {})) mods['res_' + k] = (mods['res_' + k] || 0) + v;
         const base = CLASSES[this.classId].base;
