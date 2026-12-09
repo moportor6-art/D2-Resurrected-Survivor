@@ -651,7 +651,11 @@ se pase de un área a otra como en D2, andando y sin corte.
   oasis; las siete tumbas del Cañón de los Magos), selva (bloques de 32×32 con río, senderos y claros de arañas, ciénaga
   y pigmeos, como el laberinto abierto de D2) y Kurast (barrios bajos, bazar y Kurast superior con sus manzanas de casas).
   Los mapas grandes cargan sus piezas al verse.
-- Paso 2c: coserlos al pueblo y entre sí para recorrerlos de seguido (y los campos de los Actos IV y V).
+- ✅ Paso 2c (0.97.5.4): los campos de los Actos IV y V: mesetas del Infierno (Estepas, Llanuras con Izual, Ciudad de los
+  Condenados), Río de Llamas (laberinto de lava con la Forja, Hefasto y el Santuario), Colinas Sangrientas (las tiras del
+  asedio con sus trincheras y el barranco), Tierras Altas, Meseta de Arreat, Tundra Helada y Camino de los Antiguos (con
+  acantilados, empalizadas, granjas, pinos y nieve). Todos los campos de la Historia son ya mapas de D2.
+- Paso 2d: coserlos al pueblo y entre sí para recorrerlos de seguido (sin el negro de los bordes).
 - Paso 2 (como D2, elegido): los campos abiertos como mapas reales de exterior (losetas y planos DS1 del Páramo de Sangre, Campo Frío…,
   como el pueblo), cosidos por sus bordes al pueblo y entre sí, que se van cargando por trozos alrededor del héroe.
   Así el mundo de cada acto se recorre de seguido, con las hordas del survivor.

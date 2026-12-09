@@ -1,4 +1,4 @@
-0.97.5 (paso 2b): campos de los Actos II y III como en el D2 original.
-Desierto: Arenas Rocosas, Colinas Áridas, Oasis Lejano, Ciudad Perdida, Valle de las Serpientes y Cañón de los Magos (con sus siete tumbas).
-Selva: Bosque de Arañas, Gran Pantano y Selva Desolladora, con el río, sus senderos y los claros.
-Kurast: Kurast Inferior, el Bazar, Kurast Superior y la Calzada, con sus manzanas de casas.
+0.97.5 (paso 2c): campos de los Actos IV y V como en el D2 original.
+Acto IV: Estepas Exteriores, Llanuras de la Desesperación (Izual), Ciudad de los Condenados y Río de Llamas (la Forja, Hefasto y el Santuario del Caos).
+Acto V: Colinas Sangrientas (Shenk), Tierras Altas Glaciales (los presos), Meseta de Arreat, Tundra Helada y Camino de los Antiguos.
+Ya todos los campos de la Historia son mapas reales de D2.

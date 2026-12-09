@@ -62,9 +62,51 @@ ACTS = {
     'metro': dict(act=3, border=K('Act 3 - Metro'), grass=[(1, 0)], prop1=194, density=0.85,
                   fills=[('Act 3 - Metro 08x08', 1, 1, 6), ('Act 3 - Metro 16x08', 2, 1, 2), ('Act 3 - Metro 08x16', 1, 2, 2), ('Act 3 - Metro 16x16', 2, 2, 2)]),
 }
+M4 = lambda n: 'Act 4 - Mesa Border %d' % n
+MESA_B = {'N': M4(3), 'S': M4(1), 'W': M4(2), 'E': M4(4), 'NW': M4(6), 'NE': M4(7), 'SW': M4(5), 'SE': M4(8)}
 
 
-def plan_jungle(P, bw, bh, marks, rng):
+def mesa(n, pits=None):
+    p = 'Act 4 - Mesa %d ' % n
+    fills = [(p + '08X08', 1, 1, 6), (p + '16X08', 2, 1, 2), (p + '08X16', 1, 2, 2), (p + '16X16', 2, 2, 2), (p + '24X24', 3, 3, 1)]
+    if pits:
+        q = 'Act 4 - Pits %d ' % pits
+        fills += [(q + '08X08', 1, 1, 2), (q + '16X08', 2, 1, 1), (q + '08X16', 1, 2, 1), (q + '16X16', 2, 2, 1)]
+    return dict(act=4, border=MESA_B, fills=fills, grass=[(10, 0)] * 4 + [(16, 1)], prop1=194, density=0.9)
+
+
+def barricade(snow):
+    sfx = ' Snow' if snow else ''
+    # Tierras altas del Acto V: manzanas de 16×16 (empalizadas, acantilados, granjas, lagos helados); sin borde aparte
+    fills = [('Act 5 - Barricade %d%s' % (i, sfx), 1, 1, 2) for i in range(1, 17) if i not in (7,)]
+    C = lambda n: 'Act 5 - Barricade Cliff Border %d%s' % (n, sfx)
+    border = {'N': C(3), 'S': C(1), 'W': C(2), 'E': C(4), 'NW': C(6), 'NE': C(7), 'SW': C(5), 'SE': C(8)}
+    return dict(act=5, step=16, border=border, fills=fills, grass=[(6, 0)] if snow else [(0, 0)], prop1=194, density=1.0, fillall=True)
+
+
+ACTS.update({
+    'mesa1': mesa(1, 1),  # Estepas exteriores
+    'mesa2': mesa(2, 2),  # Llanuras de la Desesperación
+    'mesa3': mesa(3),  # Ciudad de los Condenados
+    'barr': barricade(False),
+    'barrsnow': barricade(True),
+    'jungle': dict(act=3, maze='Act 3 - Jungle ', step=32, clearings=['Webby', 'Boggy', 'Pygmy']),
+    'lava': dict(act=4, maze='Act 4 - Lava ', step=24),  # Río de Llamas
+    'siege': dict(act=5, strip='Act 5 - Siege Strip %d', strips=13, step=16, height=48),  # Colinas Sangrientas
+})
+
+
+def plan_strip(A, P, bw, rng):
+    """Colinas Sangrientas: tiras de 16×48 una tras otra de O a E, como el asedio de D2."""
+    out = []
+    i0 = rng.randint(1, A['strips'] - bw + 1)
+    for x in range(bw):
+        name = A['strip'] % (i0 + x)  # las tiras encajan en orden (el borde del barranco sigue de una a otra)
+        out.append(('data\\global\\tiles\\' + rng.choice(P[name]).replace('/', '\\'), x * A['step'], 0))
+    return out
+
+
+def plan_jungle(P, bw, bh, marks, rng, A=None):
     """Selva del Acto III: bloques de 32×32 con río y senderos (salidas N/S/E/O), como un laberinto abierto.
     Fila central de O a E y ramales arriba y abajo hasta las marcas; los claros (arañas, ciénaga, pigmeos) al azar."""
     mid = bh // 2
@@ -88,15 +130,18 @@ def plan_jungle(P, bw, bh, marks, rng):
     parts = []
     for (x, y), e in ex.items():
         code = ''.join(d for d in 'NSEW' if d in e)
-        cl = rng.choice(['Webby', 'Boggy', 'Pygmy'])
-        name = 'Act 3 - Clearing %s %s' % (cl, code)
-        if not (len(e) <= 2 and rng.random() < 0.3 and name in P):
-            name = 'Act 3 - Jungle ' + code
-        parts.append(('data\\global\\tiles\\' + rng.choice(P[name]).replace('/', '\\'), x * 32, y * 32))
+        A = A or ACTS['jungle']
+        name = None
+        if A.get('clearings') and len(e) <= 2 and rng.random() < 0.3:
+            name = 'Act 3 - Clearing %s %s' % (rng.choice(A['clearings']), code)
+        if name not in P:
+            name = A['maze'] + code
+        parts.append(('data\\global\\tiles\\' + rng.choice(P[name]).replace('/', '\\'), x * A['step'], y * A['step']))
     return parts
 
 
 def plan(A, P, bw, bh, marks, rng):
+    STEP = A.get('step', 8)
     """Devuelve las piezas [(ruta, cx, cy)] y los bloques que quedan con hierba."""
     mid = bh // 2
     parts, plain, used = [], set(), set()
@@ -115,17 +160,18 @@ def plan(A, P, bw, bh, marks, rng):
                 used.add((bx, by))
                 continue
             side = ('N' if by == 0 else 'S' if by == bh - 1 else '') + ('W' if bx == 0 else 'E' if bx == bw - 1 else '')
-            if side:
+            if side and A['border']:
                 put(A['border'][side], bx, by)
                 used.add((bx, by))
     fills = A['fills']
-    for by in range(1, bh - 1):
-        for bx in range(1, bw - 1):
+    e = 1 if A['border'] else 0  # sin borde aparte, el relleno llega al perímetro
+    for by in range(e, bh - e):
+        for bx in range(e, bw - e):
             if (bx, by) in used:
                 continue
             if rng.random() > A['density']:
                 continue
-            opts = [f for f in fills if all((bx + i, by + j) not in used and 0 < bx + i < bw - 1 and 0 < by + j < bh - 1 and ((bx + i, by + j) not in lane or f[1] == 1)
+            opts = [f for f in fills if all((bx + i, by + j) not in used and e <= bx + i < bw - e and e <= by + j < bh - e and ((bx + i, by + j) not in lane or f[1] == 1)
                                             for i in range(f[1]) for j in range(f[2]))]
             if not opts:
                 continue
@@ -148,42 +194,56 @@ def main():
     G = G.rstrip('/') + '/'
     s = MPQSet([G + 'Patch_D2.mpq', G + 'd2exp.mpq', G + 'd2data.mpq'])
     P = presets(s)
-    jungle = style == 'jungle'
-    A = ACTS.get(style) or {'act': 3}
+    A = ACTS[style]
     act = A['act']
-    step = 32 if jungle else STEP
-    lo = 0 if jungle else 1
+    maze, strip = 'maze' in A, 'strip' in A
+    step = A.get('step', STEP)
+    lo = 0 if maze or strip or not A.get('border') else 1
+    if strip:
+        bh = 1
     marks = [(min(bw - 1 - lo, max(lo, int(fx * bw))), min(bh - 1 - lo, max(lo, int(fy * bh)))) for fx, fy in fr]
     mid = bh // 2
-    cell = lambda b: [b[0] * step + step // 2, b[1] * step + step // 2]
+    H = A.get('height', step)
+    cell = lambda b: [b[0] * step + step // 2, b[1] * H + H // 2]
+    if strip:  # en las tiras, la altura de la marca dentro de la tira
+        mcells = [[int(fx * bw) * step + step // 2, int(fy * H)] for fx, fy in fr]
     for attempt in range(30):
         rng = random.Random(seed * 1000 + attempt)
-        if jungle:
-            parts, plain = plan_jungle(P, bw, bh, marks, rng), set()
+        if maze:
+            parts, plain = plan_jungle(P, bw, bh, marks, rng, A), set()
+        elif strip:
+            parts, plain = plan_strip(A, P, bw, rng), set()
         else:
             parts, plain = plan(A, P, bw, bh, marks, rng)
 
         def fill(m):
-            # hierba en los bloques sin pieza (y en la última fila/columna compartida)
             L = m['floors'][0]
+            if A.get('fillall'):  # Acto V: las manzanas no cubren todo su cuadro; el suelo base tapa los huecos
+                for cy in range(m['h']):
+                    for cx in range(m['w']):
+                        if L[cy][cx]['empty']:
+                            mn, sb = rng.choice(A['grass'])
+                            L[cy][cx] = {'empty': False, 'hidden': False, 'main': mn, 'sub': sb, 'prop1': A['prop1'], 'orient': 0}
+                return
+            # hierba en los bloques sin pieza (y en la última fila/columna compartida)
             for by in range(bh):
                 for bx in range(bw):
                     if (bx, by) not in plain:
                         continue
-                    for cy in range(by * STEP, min(m['h'], by * STEP + STEP + 1)):
-                        for cx in range(bx * STEP, min(m['w'], bx * STEP + STEP + 1)):
+                    for cy in range(by * step, min(m['h'], by * step + step + 1)):
+                        for cx in range(bx * step, min(m['w'], bx * step + step + 1)):
                             if L[cy][cx]['empty']:
                                 mn, sb = rng.choice(A['grass'])
                                 L[cy][cx] = {'empty': False, 'hidden': False, 'main': mn, 'sub': sb, 'prop1': A['prop1'], 'orient': 0}
 
         extra = {'outdoor': True, 'blocks': [bw, bh], 'start': cell((0, mid)), 'end': cell((bw - 1, mid)),
-                 'special': {'m%d' % i: cell(b) for i, b in enumerate(marks)}}
-        render_ds1.render(s, parts, out, name, act, extra=extra, fill=None if jungle else fill)
+                 'special': {'m%d' % i: (mcells[i] if strip else cell(b)) for i, b in enumerate(marks)}}
+        render_ds1.render(s, parts, out, name, act, extra=extra, fill=None if maze or (strip and not A.get('fillall')) else fill)
         meta = json.load(open(os.path.join(out, name + '.json')))
         rows = meta['coll']['rows']
         free = lambda x, y: 0 <= y < len(rows) and 0 <= x < len(rows[0]) and rows[y][x] == '0'
         near = lambda c: next(((c[0] * 5 + dx, c[1] * 5 + dy) for r in range(40) for dx in range(-r, r + 1) for dy in range(-r, r + 1) if free(c[0] * 5 + dx, c[1] * 5 + dy)), None)
-        a = near([1, mid * step + step // 2])
+        a = near([1, mid * H + H // 2])
         seen = {a}
         dq = deque([a])
         while dq:
@@ -193,7 +253,7 @@ def main():
                 if q not in seen and free(*q):
                     seen.add(q)
                     dq.append(q)
-        goals = [near([bw * step - 1, mid * step + step // 2])] + [near(cell(b)) for b in marks]
+        goals = [near([bw * step - 1, mid * H + H // 2])] + [near(c) for c in extra['special'].values()]
         if all(g in seen for g in goals):
             print('conectado (intento %d)' % attempt, 'libres alcanzables', len(seen))
             return

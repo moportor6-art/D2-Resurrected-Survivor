@@ -21,6 +21,7 @@ import dt1  # noqa: E402
 import ds1  # noqa: E402
 
 CHUNK = 1024
+NOMIST = bool(os.environ.get('D2_NOMIST'))
 
 
 def load_tiles(s, files):
@@ -191,6 +192,11 @@ def render(s, parts, out, name, act=1, extra=None, fill=None):
                     if im is None:
                         continue
                     x, y = scr(cx, cy)
+                    if NOMIST:
+                        # 0.97.5: Acto V: las caídas al abismo (niebla blanca) sueltas en mitad de un campo no se dibujan
+                        al = im[:, :, 3] > 0
+                        if al.any() and (im[:, :, :3].min(axis=2)[al] > 200).mean() > 0.2:
+                            continue
                     if o >= 16:  # pared baja: va en el suelo
                         blit(ground, im, x, y + oy)
                         continue

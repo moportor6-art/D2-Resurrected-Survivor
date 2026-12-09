@@ -625,17 +625,17 @@ Object.assign(AREAS, {
 // ---- Acto IV (act: 3) y Acto V (act: 4)
 Object.assign(AREAS, {
     town4: { act: 3, kind: 'map', maps: ['town4'], name: 'FORTALEZA DEL PANDEMÓNIUM', music: 'town4', lvl: 0, town: true, warps: [{ xy: [1440, 1290], to: 'steppes', label: 'ESTEPAS EXTERIORES' }] },
-    steppes: { act: 3, kind: 'field', name: 'ESTEPAS EXTERIORES', zone: 0, lvl: 0, music: 'mesa', prev: 'town4', next: 'plains', marks: [] },
-    plains: { act: 3, kind: 'field', name: 'LLANURAS DE LA DESESPERACIÓN', zone: 1, lvl: 200, music: 'mesa', prev: 'steppes', next: 'damned', marks: [], boss: { id: 'b_izual', x: 1700, y: 600, q: 19 } },
-    damned: { act: 3, kind: 'field', name: 'CIUDAD DE LOS CONDENADOS', zone: 2, lvl: 400, music: 'mesa', prev: 'plains', next: 'river', marks: [] },
-    river: { act: 3, kind: 'field', name: 'RÍO DE LLAMAS', zone: 3, lvl: 550, music: 'mesa', prev: 'damned', next: null, marks: [{ obj: 'ux', x: 1500, y: 650, act: 'forge', label: 'FORJA DEL INFIERNO' }, { hole: true, x: 2050, y: 900, to: 'chaos', label: 'SANTUARIO DEL CAOS' }], boss: { id: 'b_hephasto', x: 1650, y: 760, q: 20 } },
+    steppes: { act: 3, kind: 'field', maps: ['o_steppes'], name: 'ESTEPAS EXTERIORES', zone: 0, lvl: 0, music: 'mesa', prev: 'town4', next: 'plains', marks: [] },
+    plains: { act: 3, kind: 'field', maps: ['o_plains'], name: 'LLANURAS DE LA DESESPERACIÓN', zone: 1, lvl: 200, music: 'mesa', prev: 'steppes', next: 'damned', marks: [], boss: { id: 'b_izual', x: 1700, y: 600, q: 19 } },
+    damned: { act: 3, kind: 'field', maps: ['o_damned'], name: 'CIUDAD DE LOS CONDENADOS', zone: 2, lvl: 400, music: 'mesa', prev: 'plains', next: 'river', marks: [] },
+    river: { act: 3, kind: 'field', maps: ['o_river'], name: 'RÍO DE LLAMAS', zone: 3, lvl: 550, music: 'mesa', prev: 'damned', next: null, marks: [{ obj: 'ux', x: 1500, y: 650, act: 'forge', label: 'FORJA DEL INFIERNO' }, { hole: true, x: 2050, y: 900, to: 'chaos', label: 'SANTUARIO DEL CAOS' }], boss: { id: 'b_hephasto', x: 1650, y: 760, q: 20 } },
     chaos: { act: 3, kind: 'map', maps: ['chaos'], name: 'SANTUARIO DEL CAOS', lvl: 800, music: 'diablo', back: 'river', start: [36, 88], pool: { venom: 3, doom: 3, finger: 2, vile: 2 }, packs: 10, seals: true },
     town5: { act: 4, kind: 'map', maps: ['town5'], name: 'HARROGATH', music: 'xtown', lvl: 0, town: true, exit: { edge: 'W', to: 'foothills' }, warps: [] },
-    foothills: { act: 4, kind: 'field', name: 'COLINAS SANGRIENTAS', zone: 0, lvl: 0, music: 'siege', prev: 'town5', next: 'highlands', marks: [], boss: { id: 'b_shenk', x: 1800, y: 700, q: 25 } },
-    highlands: { act: 4, kind: 'field', name: 'TIERRAS ALTAS GLACIALES', zone: 1, lvl: 150, music: 'siege', prev: 'foothills', next: 'plateau', marks: [{ obj: 'GI', x: 700, y: 500, act: 'prison', label: 'SOLDADOS PRESOS' }, { obj: 'GI', x: 1300, y: 1150, act: 'prison', label: 'SOLDADOS PRESOS' }, { obj: 'GI', x: 1900, y: 550, act: 'prison', label: 'SOLDADOS PRESOS' }] },
-    plateau: { act: 4, kind: 'field', name: 'MESETA DE ARREAT', zone: 2, lvl: 300, music: 'siege', prev: 'highlands', next: 'tundra', marks: [{ hole: true, x: 1900, y: 650, to: 'anya', label: 'PASAJE CRISTALINO' }] },
-    tundra: { act: 4, kind: 'field', name: 'TUNDRA HELADA', zone: 3, lvl: 450, music: 'icecaves', prev: 'plateau', next: 'ancients', marks: [] },
-    ancients: { act: 4, kind: 'field', name: 'CAMINO DE LOS ANTIGUOS', zone: 4, lvl: 600, music: 'icecaves', prev: 'tundra', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'summit', label: 'CIMA DEL ARREAT' }] },
+    foothills: { act: 4, kind: 'field', maps: ['o_foothills'], name: 'COLINAS SANGRIENTAS', zone: 0, lvl: 0, music: 'siege', prev: 'town5', next: 'highlands', marks: [], boss: { id: 'b_shenk', x: 1800, y: 700, q: 25 } },
+    highlands: { act: 4, kind: 'field', maps: ['o_highlands'], name: 'TIERRAS ALTAS GLACIALES', zone: 1, lvl: 150, music: 'siege', prev: 'foothills', next: 'plateau', marks: [{ obj: 'GI', x: 700, y: 500, act: 'prison', label: 'SOLDADOS PRESOS' }, { obj: 'GI', x: 1300, y: 1150, act: 'prison', label: 'SOLDADOS PRESOS' }, { obj: 'GI', x: 1900, y: 550, act: 'prison', label: 'SOLDADOS PRESOS' }] },
+    plateau: { act: 4, kind: 'field', maps: ['o_plateau'], name: 'MESETA DE ARREAT', zone: 2, lvl: 300, music: 'siege', prev: 'highlands', next: 'tundra', marks: [{ hole: true, x: 1900, y: 650, to: 'anya', label: 'PASAJE CRISTALINO' }] },
+    tundra: { act: 4, kind: 'field', maps: ['o_tundra'], name: 'TUNDRA HELADA', zone: 3, lvl: 450, music: 'icecaves', prev: 'plateau', next: 'ancients', marks: [] },
+    ancients: { act: 4, kind: 'field', maps: ['o_ancients'], name: 'CAMINO DE LOS ANTIGUOS', zone: 4, lvl: 600, music: 'icecaves', prev: 'tundra', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'summit', label: 'CIMA DEL ARREAT' }] },
     anya: { act: 4, kind: 'map', maps: ['anya'], name: 'RÍO HELADO', lvl: 380, music: 'icecaves', back: 'plateau', pool: { horror: 3, yeti: 2, succubus: 2 }, packs: 10, boss: { id: 'b_frozenstein', preset: 46 }, anya: 46 },
     nihl: { act: 4, kind: 'map', maps: ['nihl'], name: 'SALONES DE VAUGHT', lvl: 520, music: 'xtemple', back: 'town5', pool: { horde: 3, defiler: 2, bloodlord: 2, witch: 1 }, packs: 12, boss: { id: 'b_nihlathak' } },
     summit: { act: 4, kind: 'map', maps: ['summit'], name: 'CIMA DEL ARREAT', lvl: 700, music: 'icecaves', back: 'ancients', pool: { horde: 1 }, packs: 0, ancientsAltar: true, next: { to: 'throne', at: 'warp:1', label: 'FORTALEZA DE LA PIEDRA DEL MUNDO' } },
@@ -1362,7 +1362,10 @@ export class StoryWorld {
             const c = m.meta.special?.['m' + (n + i)];
             return c ? this._nearestFree(m, ...cellToWorld(m, ...c)) : t;
         });
-        return { ...def, marks, tombs };
+        // jefe del campo (Izual, Hefasto, Shenk): en su bloque, después de marcas y tumbas
+        const bc = def.boss && m.meta.special?.['m' + (n + (def.tombs?.length || 0))];
+        const boss = bc ? { ...def.boss, ...Object.fromEntries(['x', 'y'].map((k, i) => [k, this._nearestFree(m, ...cellToWorld(m, ...bc))[i]])) } : def.boss;
+        return { ...def, marks, tombs, boss, _src: def };
     }
 
     /** Marcas de un campo: entradas, objetos de misión, Piedras de Cairn. */
@@ -1414,7 +1417,7 @@ export class StoryWorld {
             const bd = a1?.bossDef(fb.id);
             if (bd)
                 setTimeout(() => {
-                    if (this.area !== this.areaOf(def)) return;
+                    if (this.area !== this.areaOf(def._src || def)) return;
                     const { hpMult, dmgMult } = this.game._computeDifficultyMults();
                     a1.spawnBoss(bd, hpMult, dmgMult, { x: fb.x, y: fb.y });
                 }, 1500);
