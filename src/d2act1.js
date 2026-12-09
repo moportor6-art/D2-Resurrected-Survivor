@@ -614,6 +614,7 @@ export class Act1 {
         e.res = this._diffRes(def.res); // resistencias de monstats.txt (+ las de Pesadilla/Infierno)
         e._hpMult = hpMult;
         e._dmgMult = dmgMult;
+        this.game.world?.d2Stats?.(e, key, hpMult, dmgMult); // 0.93: valores de D2 en la Historia
         if (extra) extra(e);
         this.game.enemies.push(e);
         return e;
@@ -730,6 +731,7 @@ export class Act1 {
         e._boss = b;
         e.res = this._diffRes(b.res || M[b.base].res);
         e.ability = null; // las habilidades las llevan los comportamientos
+        this.game.world?.d2Stats?.(e, b.base, 1, 1, b);
         this._applyAffixes(e, b.affixes || []);
         g.enemies.push(e);
         if (b.minions) {

@@ -581,7 +581,7 @@ export class RpgUI {
             ['Defensa', `${Math.round(def)}`],
             ['Prob. de que te acierten', pct(beHit)],
             ['Bloqueo', pct(playerBlock(rpg, lvl))],
-            ['Vida', `${Math.round(p.hp)} / ${Math.round(p.maxHp)} (×${D2.LIFE_SCALE} de D2 por las hordas)`],
+            ['Vida', `${Math.round(p.hp)} / ${Math.round(p.maxHp)}` + ((rpg.lifeScale ?? D2.LIFE_SCALE) !== 1 ? ` (×${D2.LIFE_SCALE} de D2 por las hordas)` : ' (como en D2)')],
             ['Maná', `${Math.round(p.mana)} / ${Math.round(p.maxMana)}`],
             ['Regeneración de maná', `${regen.toFixed(2)}/s (barra llena en ${Math.round(p.maxMana / Math.max(0.01, regen))} s; tu clase: ${fill} s)`],
             ['Resistencias (máx. 75 %)', `Fuego ${res('fire')} · Frío ${res('cold')} · Rayo ${res('ltng')} · Veneno ${res('pois')}`],
@@ -722,7 +722,7 @@ export class RpgUI {
         const maxPts = RPG.STAT_POINTS_PER_LEVEL * (MAX_LVL - 1);
         const spent = (k) => rpg.alloc[k] || 0;
         const at = (k, add) => ({ ...rpg.attrs, [k]: rpg.attrs[k] + add });
-        const pools = (attrs, level = lvl) => d2Pools(rpg.classId, level, attrs);
+        const pools = (attrs, level = lvl) => d2Pools(rpg.classId, level, attrs, rpg.lifeScale ?? D2.LIFE_SCALE);
         const cur = pools(rpg.attrs);
         const extraLife = p.maxHp - cur.life; // objetos y pasivas
         const extraMana = p.maxMana - cur.mana;
@@ -735,7 +735,7 @@ export class RpgUI {
         const dexPct = (add) => pc((m.dexPct || 0) + add * 0.01);
         const ar = (add, level = lvl) => Math.round(playerAR({ ...rpg, attrs: at('dex', add) }, level));
         const def = (add, level = lvl) => Math.round(playerDefense({ ...rpg, attrs: at('dex', add) }, level));
-        const lifePer = c.lifeVit * D2.LIFE_SCALE;
+        const lifePer = c.lifeVit * (rpg.lifeScale ?? D2.LIFE_SCALE);
         return {
             str: {
                 gives: ['+1 % de daño cuerpo a cuerpo por punto', 'Necesaria para llevar armas y armaduras pesadas'],

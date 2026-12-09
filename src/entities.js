@@ -329,7 +329,8 @@ export class Player {
         while (this.exp >= this.expToNext) {
             this.exp -= this.expToNext;
             this.level++;
-            this.expToNext = Math.floor(this.expToNext * 1.2);
+            // 0.93: en la Historia, la tabla de experiencia de D2 (expCurve); en el Survivor, la suya
+            this.expToNext = this.expCurve?.(this.level) ?? Math.floor(this.expToNext * 1.2);
             this.hp = Math.min(this.hp + 20, this.maxHp);
             levelUps.push(this.level);
         }

@@ -82,7 +82,7 @@ export function monsterLevel(e, gameTime) {
 
 export function monsterDefense(e, gameTime) {
     const l = monsterLevel(e, gameTime);
-    let d = 6 + l * 6;
+    let d = e._ac ?? 6 + l * 6; // 0.93: en la Historia, la defensa de D2 (monstats × MonLvl)
     if (e._elite === 'champion') d *= 1.2;
     if (e._elite === 'unique' || e.boss) d *= 1.5;
     if (e.dr) d *= 1.5; // Piel de piedra
@@ -91,6 +91,7 @@ export function monsterDefense(e, gameTime) {
 
 export function monsterAR(e, gameTime) {
     const l = monsterLevel(e, gameTime);
+    if (e._th !== undefined) return e._th * (e._elite ? 1.2 : 1); // 0.93: acierto de D2 en la Historia
     return 15 + l * 12 * (e._elite ? 1.2 : 1);
 }
 

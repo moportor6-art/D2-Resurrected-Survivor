@@ -549,7 +549,7 @@ export class RpgState {
         const armor = mods.armor || 0;
         this.armorReduction = Math.min(0.5, armor / (armor + 40 + this.level * 6));
         this.mods = mods;
-        this.pools = d2Pools(this.classId, this.level, this.attrs);
+        this.pools = d2Pools(this.classId, this.level, this.attrs, this.lifeScale ?? D2.LIFE_SCALE);
         this.setCounts = counts;
         this.version++;
         if (this.player) {
@@ -1118,7 +1118,7 @@ export class RpgState {
             this.game?.createFloatingText?.(`+${hp}`, p.x, p.y - 44, '#d79bff');
         } else {
             // Vida/maná poco a poco, como en D2
-            const life = def.heal ? def.heal * D2.LIFE_SCALE * eff : 0;
+            const life = def.heal ? def.heal * (this.lifeScale ?? D2.LIFE_SCALE) * eff : 0;
             const mana = def.mana ? def.mana * eff : 0;
             p.addRegen?.(life, mana, D2.POTION_DURATION);
             const txt = life ? `+${Math.round(life)}` : `+${Math.round(mana)}`;

@@ -12,6 +12,7 @@ import { lootFilter } from './d2items.js';
 import { MLVL } from './d2rules.js';
 import { actTokens } from './d2act1.js';
 import { QuestGuide } from './d2guide.js';
+import { loadStoryStats, storyStatsReady, d2Monster, d2ExpFor } from './d2storystats.js';
 import { saveSave } from './storage.js';
 import { d2Label } from './d2menu.js';
 import { safeTap } from './d2confirm.js';
@@ -481,6 +482,33 @@ Object.assign(AREAS, {
 // las seis tumbas falsas del Cañón (comparten planos)
 for (let i = 1; i <= 6; i++) AREAS['tomb' + i] = { act: 1, kind: 'map', maps: ['ftomb1', 'ftomb2'], name: 'TUMBA DE TAL RASHA', lvl: 720, music: 'tombs', back: 'canyon', pool: { unraveler: 3, mummy: 2, scarab: 2, blunder: 1 }, packs: 8 };
 for (const a of Object.values(AREAS)) a.act = a.act || 0;
+/** Experiencia para pasar del nivel L al siguiente: la del Survivor (50, ×1,2) y la de D2 (experience.txt). */
+const survivorNext = (L) => {
+    let n = 50;
+    for (let i = 1; i < L; i++) n = Math.floor(n * 1.2);
+    return n;
+};
+// experience.txt: la fila L es la experiencia total para pasar del nivel L al L+1 (fila 1 = 500)
+const d2Next = (L) => {
+    const a = d2ExpFor(L - 1);
+    const b = d2ExpFor(L);
+    return a !== null && b ? b - a : null;
+};
+/** Cambia la curva de experiencia conservando el progreso del nivel actual. */
+function setExpCurve(p, curve) {
+    p.expCurve = curve;
+    const next = curve ? curve(p.level) : survivorNext(p.level);
+    if (!next || next === p.expToNext) return;
+    const f = p.expToNext > 0 ? Math.min(0.999, p.exp / p.expToNext) : 0;
+    p.expToNext = next;
+    p.exp = Math.floor(f * next);
+}
+/** 0.93: al jugar el Survivor con un personaje que venía de la Historia vuelve su curva de experiencia. */
+export function survivorExpCurve(p) {
+    if (p.expCurve === undefined && p.expToNext <= survivorNext(p.level) * 1.5) return;
+    setExpCurve(p, null);
+}
+
 /** Pueblo de cada acto. */
 export const TOWNS = ['town', 'town2', 'town3'];
 const NEAR_EXIT = 95;
@@ -549,6 +577,17 @@ export class StoryWorld {
             window.addEventListener('keydown', this._key);
         }
         this.guide = new QuestGuide(this);
+        // 0.93: dificultad del D2 original: vida del héroe de D2 (×1), su tabla de experiencia y los valores de los monstruos
+        this.d2 = false;
+        if (game.rpg) {
+            game.rpg.lifeScale = 1;
+            game.rpg.recompute();
+        }
+        loadStoryStats().then(() => {
+            if (!storyStatsReady()) return;
+            this.d2 = true;
+            if (game.player) setExpCurve(game.player, d2Next);
+        });
         // 0.92: tocar una misión del seguimiento hace que la guía la siga
         this._tap = (e) => {
             const cv = game.canvas;
@@ -1095,8 +1134,30 @@ export class StoryWorld {
         p.anim?.play('nu', true);
         this.game._dyingTimer = 0;
         if (p.maxMana) p.mana = p.maxMana;
-        this.game.hud?.showBanner('HAS MUERTO', '#c03020', 2.5);
+        // 0.93: como en D2: pierdes oro y, en Pesadilla e Infierno, experiencia del nivel
+        const g = this.game;
+        const lost = g.rpg ? Math.floor((g.rpg.gold || 0) * 0.1) : 0;
+        if (lost) g.rpg.gold -= lost;
+        const diff = g.act1?.diff || 0;
+        if (diff && p.exp) p.exp = Math.max(0, p.exp - Math.floor(p.expToNext * [0, 0.05, 0.1][diff]));
+        this.game.hud?.showBanner('HAS MUERTO' + (lost ? ' · -' + lost + ' DE ORO' : ''), '#c03020', 2.5);
         this.go(TOWNS[this.act], 'death');
+    }
+
+    /** 0.93: valores de D2 para un monstruo de la Historia (vida, daño, defensa, acierto, nivel y experiencia). */
+    d2Stats(e, key, hpMult = 1, dmgMult = 1, boss = null) {
+        if (!this.d2) return;
+        const diff = this.game.act1?.diff || 0;
+        const v = d2Monster(boss ? boss.id : key, key, this.area, diff, boss ? 'boss' : e._elite);
+        if (!v) return;
+        // jefes sin fila propia en monstats (la Condesa, Bloodwitch…): como los únicos de D2
+        const su = boss && !d2Monster(boss.id, null, this.area, diff, 'boss');
+        e.maxHp = e.hp = v.hp * hpMult * (su ? 4 : 1);
+        e.damage = ((v.dmgMin + v.dmgMax) / 2) * dmgMult * (su ? 1.3 : 1);
+        e._ac = v.ac;
+        e._th = v.th;
+        e._mlvl = v.lvl;
+        e.expValue = v.xp * (su ? 5 : 1);
     }
 
     /** Muertes de jefes de misión. */

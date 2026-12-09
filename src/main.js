@@ -47,7 +47,7 @@ import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { D2EscMenu, loadMenuAssets } from './d2menu.js';
 import { installFront } from './d2front.js';
 import { D2Music } from './d2music.js';
-import { StoryWorld } from './d2story.js';
+import { StoryWorld, survivorExpCurve } from './d2story.js';
 import { NpcTalk } from './d2talk.js';
 import { drawAutomap, loadAutomap, saveAutomap } from './d2automap.js';
 import { applyRun, currentCharId, getChar, snapshotRun, updateChar } from './d2chars.js';
@@ -1009,7 +1009,7 @@ export class Game {
         if (this.storyMode && this.rpg) {
             this.world = new StoryWorld(this); // campamento, Páramo de Sangre y Guarida del Mal
             this.talk = new NpcTalk(this);
-        }
+        } else if (this.player && this.rpg) survivorExpCurve(this.player); // 0.93: si vienes de la Historia
         Enemy.onHurt = this.act1 ? (e, d) => this.act1?.onHurt(e, d) : null;
         Player.chillMult = this.act1 ? () => this.act1?.speedMult ?? 1 : null;
         Player.chillCd = this.act1 ? () => (this.act1?.chill > 0 ? 1.5 : 1) : null;
@@ -1630,7 +1630,8 @@ export class Game {
         this.world?.update(dt);
         this.story?.update(dt);
         this.talk?.update();
-        if (this.act1) this.act1.update(dt, hpMult, dmgMult, diff.spawnMult);
+        // 0.93: los campos de la Historia tienen la densidad de D2 (menos hordas que el Survivor)
+        if (this.act1) this.act1.update(dt, hpMult, dmgMult, (diff.spawnMult || 1) * (this.world?.d2 ? 0.4 : 1));
         else this._spawnLogic(dt, hpMult, dmgMult, diff.spawnMult);
 
         // Speedrun splits: push once per threshold as gameTime crosses them.
@@ -1696,6 +1697,8 @@ export class Game {
         // (waves, splitter children, bosses) inherits the +20% on tundra
         // without each call site reaching back into stages.js.
         const stageHpMult = this.stageMods?.enemyHpMult ?? 1;
+        // 0.93: en la Historia los monstruos llevan los valores de D2 (StoryWorld.d2Stats), sin escalado por tiempo
+        if (this.world?.d2) return { diff, hpMult: 1, dmgMult: 1 };
         return {
             diff,
             hpMult: diff.hpMult * timeDiff * stageHpMult,

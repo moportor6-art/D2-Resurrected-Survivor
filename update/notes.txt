@@ -1,1 +1,7 @@
-Arreglo: en los campos de la Historia el minimapa ya no sale negro. Muestra el terreno, las entradas a calabozos, los objetos de misión, las salidas y los monstruos.
+0.93: la Historia con la dificultad del D2 original (el Survivor no cambia).
+Monstruos con sus valores de D2 según el nivel de cada área y la dificultad: vida, daño, defensa, índice de ataque y experiencia.
+Jefes con sus valores reales (Andariel, Duriel, Mefisto, Radament, el Invocador…).
+Tu héroe tiene la vida de D2 tal cual (sin el ×2 del Survivor) y la tabla de experiencia original.
+Los campos tienen menos hordas, pero más peligrosas.
+Al morir pierdes el 10 % del oro y, en Pesadilla e Infierno, experiencia del nivel.
+Se mantienen todas las automatizaciones: auto ataque, varias habilidades, pociones, botín y equipo automáticos y la guía.

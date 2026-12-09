@@ -94,14 +94,14 @@ export function devastateStats(level) {
 }
 
 /** Vida y maná máximos de D2 (sin objetos ni pasivas). */
-export function d2Pools(classId, level, attrs) {
+export function d2Pools(classId, level, attrs, lifeScale = D2.LIFE_SCALE) {
     const c = D2CLASS[classId];
     if (!c) return null;
     const life =
         c.life + (level - 1) * c.lifeLvl + Math.max(0, attrs.vit - c.base.vit) * c.lifeVit;
     const mana =
         c.mana + (level - 1) * c.manaLvl + Math.max(0, attrs.ene - c.base.ene) * c.manaEne;
-    return { life: life * D2.LIFE_SCALE, mana };
+    return { life: life * lifeScale, mana }; // 0.93: la Historia usa la vida de D2 tal cual (×1)
 }
 
 /**
