@@ -1,5 +1,7 @@
-0.9 parte 3: ¡Acto II completo en la Historia!
-Santuario arcano: Drognan te manda al palacio. Harén y Sótano del palacio con sus mapas reales, y el portal al Santuario Arcano.
-El invocador: mátalo y lee el diario de Horazón. Se abre el portal rojo al Cañón de los Magos.
-Las siete tumbas: la verdadera Tumba de Tal Rasha lleva el símbolo ✶. Pon el bastón horádrico en el orificio y baja a por Duriel.
-Jerhyn te da y te recompensa las misiones. Al terminar, la cinemática original del final del Acto II.
+0.9 completa: ¡Acto III en la Historia!
+Tras Duriel y Jerhyn, Meshif navega al este: los Muelles de Kurast con su mapa real y sus PNJ con voz (Ormus, Alkor, Asheara, Hratli, Natalya, Meshif y Caín).
+Campos: Bosque de Arañas, Gran Pantano, Selva Desolladora, Kurast Inferior, Bazar, Kurast Superior y la Calzada de Kurast.
+Voluntad de Khalim: el ojo (Caverna de Arañas), el cerebro (Mazmorra de los Desolladores), el corazón (Cloacas de Kurast) y el Rompecabezas (Gran Consejo).
+El tomo de Lam Esen (Templo en ruinas), el Gidbinn (Selva Desolladora), El pájaro dorado (Poción de vida +20) y El templo ennegrecido (Travincal).
+El guardián: aplasta la orbe impositora, baja por la Prisión del Odio y mata a Mefisto. Cinemática original del final del Acto III.
+Meshif: «Navegar al este» y «Navegar al oeste».

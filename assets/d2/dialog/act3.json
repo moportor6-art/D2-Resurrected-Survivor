@@ -1,0 +1,901 @@
+{
+ "npcs": {
+  "ormus": {
+   "name": "Ormus",
+   "greet": [
+    "ormus/orm_hello.ogg",
+    "ormus/orm_greetings.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "La Iglesia a la que sirves está corrompida por el demonio. Aunque las disciplinas sagradas que te ha enseñado quizás nos salven a todos. Ormus piensa que éste es un tiempo extraño para los héroes.",
+     "voice": "ormus/orm_act3_gossip_01.ogg"
+    },
+    {
+     "text": "Sólo podrás alcanzar tu salvación a través del Odio. Un destino extraño pero verdadero.",
+     "voice": "ormus/orm_act3_gossip_02.ogg"
+    },
+    {
+     "text": "¿Cómo se destruye la destrucción? ¿Cómo se consigue que el terror huya del miedo? Ormus piensa que tienes grandes tareas frente a ti.",
+     "voice": "ormus/orm_act3_gossip_03.ogg"
+    },
+    {
+     "text": "La Iglesia de la Luz abriga la sombra más oscura de todas. Anda con cuidado.",
+     "voice": "ormus/orm_act3_gossip_04.ogg"
+    },
+    {
+     "text": "Cuando se habla de la muerte es mejor ser misterioso.",
+     "voice": "ormus/orm_act3_gossip_05.ogg"
+    },
+    {
+     "text": "Travincal puede ser vencida por la pérdida del juicio, pero no por su aprovechamiento.",
+     "voice": "ormus/orm_act3_gossip_06.ogg"
+    },
+    {
+     "text": "Alkor es capaz de explicar muchas cosas de forma más clara que Ormus.",
+     "voice": "ormus/orm_act3_gossip_07.ogg"
+    },
+    {
+     "text": "Para pasar tanto tiempo fuera de casa, Meshif se ha tomado la corrupción de Kurast a la tremenda.",
+     "voice": "ormus/orm_act3_gossip_08.ogg"
+    },
+    {
+     "text": "Asheara es consciente y está orgullosa de su feminidad.",
+     "voice": "ormus/orm_act3_gossip_09.ogg"
+    },
+    {
+     "text": "Deckard Caín... Ormus no tiene tiempo para el último hijo de los Horadrim. El orgullo condujo a esa orden sagrada al fracaso.",
+     "voice": "ormus/orm_act3_gossip_10.ogg"
+    },
+    {
+     "text": "Hratli sospecha que Ormus es un mago. ¡Qué sospeche lo que quiera, Ormus no le mostrará la verdadera magia!",
+     "voice": null
+    }
+   ],
+   "q": {
+    "5": {
+     "after": {
+      "text": "Debes saber que la torre guardiana del templo de la ciudad fue construida para los Horadrim con un sólo propósito: encadenar a Mefisto. Podrás entrar en la torre cuando hayas acabado con el Consejo.",
+      "voice": "ormus/orm_act3_q5_after.ogg"
+     },
+     "success": {
+      "text": "Ormus está agradecido. Has roto el largo y oscuro reinado de Zakarum y has dado el primer golpe paralizador a los Tres. Pero la verdadera prueba todavía te espera. Ya que aquél al que el Consejo guardó sigue viviendo en la torre ennegrecida.",
+      "voice": "ormus/orm_act3_q5_successful.ogg"
+     },
+     "early": {
+      "text": "Si mueres en esta empresa, conmemoraré tu sacrificio en un poema épico. No necesitarás ninguna pócima para alcanzar la inmortalidad. ¡Las palabras de Ormus lo harán!",
+      "voice": "ormus/orm_act3_q5_early.ogg"
+     },
+     "init": {
+      "text": "Lo has hecho bien. Tu coraje y valor son una inspiración para todos nosotros. Pero ha llegado la hora de enfrentarse a los responsables de que el mal haya asfixiado nuestra tierra. ¡Debes destruir el Gran Consejo de Zakarum! Hace tiempo, esos ancianos eran los encargados de la custodia de Mefisto, el Señor del Odio, que estaba prisionero en la torre guardiana.\nCon el paso de las generaciones, estos hombres píos fueron cayendo bajo la influencia del maléfico poder de Mefisto y el Consejo se convirtió en una parodia diabólica de lo que había sido anteriormente\nEl odio de Mefisto es lo que ha corrompido a Zakarum y ha convertido a sus devotos seguidores en fanáticos paranoicos. Por eso debes viajar al templo de la ciudad de Travincal y acabar con el Consejo. Una vez hecho esto, el dominio de Mefisto sobre esta tierra y su gente se acabará.",
+      "voice": "ormus/orm_act3_q5_init.ogg"
+     }
+    },
+    "6": {
+     "init": {
+      "text": "Diablo y Baal seguro que han encontrado ya el templo de la ciudad. Quieren liberar a su hermano, Mefisto, que fue hecho prisionero por los Horadrim en la torre guardiana del templo.\nDebes llegar a él antes que sus hermanos y evitar que liberen el odio sobre el mundo.",
+      "voice": "ormus/orm_act3_q6_init.ogg"
+     },
+     "early": {
+      "text": "Entiendo que el gran patriarca de Zakarum, Sankekur, encarna ahora a Mefisto. Debes derrotar al odio, o el terror y la destrucción se apoderarán de nosotros.",
+      "voice": "ormus/orm_act3_q6_early.ogg"
+     },
+     "success": {
+      "text": "Has derrotado a un diablo mayor en combate. Ormus está más impresionado de lo que puede expresar con palabras. Pero quedándote aquí no terminarás con esto.\nDebes atravesar las puertas del Infierno y detener a Diablo de una vez por todas.",
+      "voice": "ormus/orm_act3_q6_successful.ogg"
+     },
+     "after": {
+      "text": "¡Date prisa! Aunque los Tres están a punto de reunirse, no está claro lo que planearán. Ten cuidado. Eres fuerte, pero ningún mortal puede enfrentarse solo a los poderes de los diablos mayores.",
+      "voice": "ormus/orm_act3_q6_after.ogg"
+     }
+    },
+    "4": {
+     "after": {
+      "text": "Ku Y'leh, buscando la juventud inmortal, sólo encontró una muerte temprana. Sus aprendices, buscando la vida eterna, quemaron su cuerpo para sacar beneficio de sus cenizas.",
+      "voice": "ormus/orm_act3_q1_after.ogg"
+     },
+     "success": {
+      "text": "Ormus recuerda la historia de Ku Y'leh. Ese venerable sabio olvidó que no hay vida tras la muerte. Sólo hay una vida. Aunque, prolongada de forma artificial, puede convertirse en un infierno.",
+      "voice": "ormus/orm_act3_q1_successful.ogg"
+     }
+    },
+    "3": {
+     "after": {
+      "text": "Ormus está al tanto de Gidbinn, pero ¿en qué puede ayudar una reliquia Skatsimi tan poderosa a un no creyente como tú?",
+      "voice": "ormus/orm_act3_q4_after.ogg"
+     },
+     "early": {
+      "text": "Si debemos hacer las paces con la sombra, debes encontrar un arma que destruya la Luz.",
+      "voice": "ormus/orm_act3_q4_early.ogg"
+     },
+     "success": {
+      "text": "Lo has hecho bien, valiente. Ormus te felicita. Los viejos espíritus de Skatsim cuidarán de ti por devolverles su daga sagrada. Después de todos estos años, Ormus podrá utilizar sus poderes una vez más para proteger a los inocentes de la sombra. El sortilegio que protege los muelles se reforzará.",
+      "voice": "ormus/orm_act3_q4_successful.ogg"
+     }
+    },
+    "1": {
+     "after": {
+      "text": "Los Hijos de Zakarum creen que el libro negro está lleno de herejía blasfema. En realidad, el libro contiene los secretos de nuestra última redención.",
+      "voice": "ormus/orm_act3_q3_after.ogg"
+     },
+     "success": {
+      "text": "¿Por qué el libro negro de Lam Esen parece un ataúd? Sencillo. Las dos cosas tienen la forma del futuro que aguarda.",
+      "voice": "ormus/orm_act3_q3_successful.ogg"
+     },
+     "early": {
+      "text": "Incluso si encuentras el libro sagrado, tendrás que atravesar la jungla del conocimiento con él. Ese viaje puede ser mucho más que peligroso.",
+      "voice": "ormus/orm_act3_q3_early.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "pal": {
+     "text": "Hablas con Ormus, buen paladín.\nFue un gran mago, pero ahora vive como una rata en un barco que naufraga. Tienes preguntas para Ormus y dudas en tu interior. Ormus percibe una extraña dicotomía en ti... Como en todos los héroes.\nHabla con él y tal vez te permita conocer algo de su sabiduría... O vete y búscala en ti mismo.",
+     "voice": "ormus/orm_act3_intro_pal.ogg"
+    }
+   },
+   "intro": {
+    "text": "Hablas con Ormus. Fue un gran mago, pero ahora vive como una rata en un barco que naufraga. Tienes preguntas para Ormus y dudas en tu interior. Ormus percibe una extraña dicotomía en ti... Como en todos los héroes. Habla con él y tal vez te permita conocer algo de su sabiduría... O vete y búscala en ti mismo.",
+    "voice": "ormus/orm_act3_intro.ogg"
+   }
+  },
+  "alkor": {
+   "name": "Alkor",
+   "greet": [
+    "alkor/alk_hello.ogg",
+    "alkor/alk_greetings.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Hasta yo puedo notar que la maldad de la jungla está creciendo. Espero que sobrevivas ahí fuera; sigo queriendo hablar contigo sobre los mejores ingredientes para las pócimas nigrománticas.",
+     "voice": "alkor/alk_act3_gossip_01.ogg"
+    },
+    {
+     "text": "¿Quieres echar una ojeada a mi Grimoire?",
+     "voice": "alkor/alk_act3_gossip_02.ogg"
+    },
+    {
+     "text": "Nunca te aseguré que al tomar mis pócimas vivirías eternamente, sólo te dije que te harían parecer inmortal.",
+     "voice": "alkor/alk_act3_gossip_03.ogg"
+    },
+    {
+     "text": "Tengo una biblioteca llena de libros sobre herejía, exégesis, hermenéutica y farmacia.",
+     "voice": "alkor/alk_act3_gossip_03.ogg"
+    },
+    {
+     "text": "Ha venido un hombre muy gordo hace poco preguntando por el pájaro dorado de Ku Y'leh. ¿Has oído hablar de él? Estuvo murmurando no sé qué sobre las cenizas. Supongo que todas las cenizas de pájaros dorados serán iguales, ¿no?",
+     "voice": "alkor/alk_act3_gossip_05.ogg"
+    },
+    {
+     "text": "Espero que no te importe que moleste a los tontos.",
+     "voice": "alkor/alk_act3_gossip_06.ogg"
+    },
+    {
+     "text": "¿Has venido con Meshif? ¡Ese viejo guía turístico para estúpidos! Me sorprende que hayas llegado en una sola pieza.",
+     "voice": "alkor/alk_act3_gossip_07.ogg"
+    },
+    {
+     "text": "Oh, Asheara es una buena cliente. Me compra una pócima para la masculinidad todas las semanas.",
+     "voice": "alkor/alk_act3_gossip_08.ogg"
+    },
+    {
+     "text": "Hratli sólo sirve para forjar sus ridículas armas mágicas. ¡No tiene las agallas para salir ahí fuera y utilizarlas!",
+     "voice": "alkor/alk_act3_gossip_09.ogg"
+    },
+    {
+     "text": "Oh, Ormus ha hablado con acertijos durante años. Creo que lo hace para ocultar que no tiene nada inteligente que decir.",
+     "voice": "alkor/alk_act3_gossip_10.ogg"
+    },
+    {
+     "text": "Sí, Natalya es una chica mona. Aunque creo que no le vendría mal una pócima especial. Veamos, Belleza Radiante... No, no es eso. Aquí esta: ¡Relajación para Brujas Frígidas!\nEsto debería ayudarla.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "3": {
+     "success": {
+      "text": "¡Ah! ¡Has robado la daga legendaria en las mismas narices de los Zakarum! ¡Éste es un día glorioso!",
+      "voice": "alkor/alk_act3_q4_successful.ogg"
+     },
+     "after": {
+      "text": "¿No has oído hablar de Gidbinn? Permíteme, entonces, que disipe tu ignorancia sobre el asunto. Gidbinn es una daga encantada, una reliquia muy valorada por la Vieja Religión, Skatsim.",
+      "voice": "alkor/alk_act3_q4_after.ogg"
+     },
+     "early": {
+      "text": "La leyenda afirma que un sacerdote Skatsimi imbuyó un gran poder en una pequeña daga. Poder suficiente para repeler a esta maldición de la jungla que invade nuestro refugio.",
+      "voice": "alkor/alk_act3_q4_early.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "Tus noticias son buenas. Nos has salvado a todos. Sonreiría, pero temo que se me pueda caer la cara.",
+      "voice": "alkor/alk_act3_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Los caminos ocultos de la torre se olvidaron hace largos años. Aunque... Se rumorea que se construyeron a la misma distancia bajo la superficie que sobre ella.",
+      "voice": "alkor/alk_act3_q6_after.ogg"
+     },
+     "early": {
+      "text": "La buena noticia es que todo está sucediendo como predijo Lam Esen. ¡La mala es que la historia termina con nuestra perdición total!",
+      "voice": "alkor/alk_act3_q6_early.ogg"
+     }
+    },
+    "5": {
+     "after": {
+      "text": "El libro negro contiene ambiguas profecías sobre esta empresa. Pero no estoy seguro de que te augure nada bueno.",
+      "voice": "alkor/alk_act3_q5_after.ogg"
+     },
+     "early": {
+      "text": "Acaba con tantos como puedas. Tengo una pasión morbosa por el exceso.",
+      "voice": "alkor/alk_act3_q5_early.ogg"
+     },
+     "success": {
+      "text": "¡Has realizado lo imposible! ¡Al acabar con el Consejo, la maldición de Zakarum se levantará y nuestra tierra se liberará! Gracias.",
+      "voice": "alkor/alk_act3_q5_successful.ogg"
+     }
+    },
+    "4": {
+     "after": {
+      "text": "¡Ah!, el pájaro dorado de Ku Y'leh. Gracias. Ocúpate de tus cosas mientras experimento con sus cenizas. Vuelve más tarde para ver lo que te he preparado.",
+      "voice": "alkor/alk_act3_q1_after.ogg"
+     },
+     "success": {
+      "text": "Te he preparado una pócima con las cenizas de Ku Y'leh.",
+      "voice": "alkor/alk_act3_q1_successful.ogg"
+     }
+    },
+    "1": {
+     "after": {
+      "text": "El libro negro contiene grandes secretos de Skatsim, la Vieja Religión, eclipsada durante mucho tiempo por Zakarum. Te advierto que el libro negro es codiciado por buenos y malos. Ten cuidado.",
+      "voice": "alkor/alk_act3_q3_after.ogg"
+     },
+     "success": {
+      "text": "¡Has encontrado el libro! Nos dará alguna idea sobre la naturaleza de los demonios mayores... Pero en lo que respecta a ti...",
+      "voice": "alkor/alk_act3_q3_successful.ogg"
+     },
+     "init": {
+      "text": "Me molesta perder el tiempo contigo, así que iré directo al grano. Hay un libro muy especial que tienes que encontrar para mí. Fue escrito hace mucho tiempo por un sabio llamado Lam Esen, que estudió la magia Skatsimi y los efectos de los demonios mayores sobre el mundo de los mortales. El libro negro se perdió cuando los Hijos de Zakarum tomaron esta tierra. ¡Debes recobrarlo cuanto antes! Puede ayudarnos en los tiempos oscuros que se avecinan.",
+      "voice": "alkor/alk_act3_q3_init.ogg"
+     },
+     "early": {
+      "text": "¿He olvidado mencionar que el libro contiene información útil sobre los demonios mayores?",
+      "voice": "alkor/alk_act3_q3_early.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "nec": {
+     "text": "¡Maldita sea! ¡Me gustaría que vuestra gente me dejase en paz! Yo... Oh, eres un nigromante ¿no? He oído que los vuestros utilizan pociones poderosas y pueden despertar a los muertos y controlar a los espíritus. Me encantaría hablar de los componentes que utilizáis en alguna ocasión. Soy Alkor, el alquimista. Experimento con pociones y ungüentos y puedo venderte alguno si lo necesitas. Pásate cuando quieras.",
+     "voice": "alkor/alk_act3_intro_nec.ogg"
+    }
+   },
+   "intro": {
+    "text": "¡Maldita sea! ¡Me gustaría que vuestra gente me dejase en paz! Tú no eres de aquí, ¿verdad? Soy Alkor, el alquimista. Experimento con pociones y ungüentos, y puedo venderte alguno si lo necesitas. Pero no te acostumbres demasiado a venir por aquí. ¡No me gusta que me molesten cuando estoy trabajando!",
+    "voice": "alkor/alk_act3_intro.ogg"
+   }
+  },
+  "asheara": {
+   "name": "Asheara",
+   "greet": [
+    "asheara/ash_hello.ogg",
+    "asheara/ash_greetings.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Tus habilidades son únicas. No son físicas ni mágicas, sino una armoniosa mezcla de ambas. Los Lobos de hierro podrían aprender mucho de tu gente.",
+     "voice": "asheara/ash_act3_gossip_01.ogg"
+    },
+    {
+     "text": "¿Por qué luchar cuando puedes contratar a algunos de nosotros?",
+     "voice": "asheara/ash_act3_gossip_02.ogg"
+    },
+    {
+     "text": "Nadie viene a Kurast sin un buen motivo. Debes de estar buscando fama y fortuna.",
+     "voice": "asheara/ash_act3_gossip_03.ogg"
+    },
+    {
+     "text": "Los Lobos de hierro y yo llevamos una buena vida últimamente.",
+     "voice": "asheara/ash_act3_gossip_04.ogg"
+    },
+    {
+     "text": "La jungla puede acabar contigo rápidamente. Si puedes, procura no perderte dentro.",
+     "voice": "asheara/ash_act3_gossip_05.ogg"
+    },
+    {
+     "text": "Hratli tal vez sea más listo de lo que le conviene. Aún así, confío en su trabajo.",
+     "voice": "asheara/ash_act3_gossip_06.ogg"
+    },
+    {
+     "text": "Hratli se cree muy gracioso. El otro día me dijo: Asheara, no te reconozco sin esa gran marca en la cara.",
+     "voice": "asheara/ash_act3_gossip_07.ogg"
+    },
+    {
+     "text": "Meshif dice que vivía allí. Me sorprende que regresase. Seguro que se arrepiente.",
+     "voice": "asheara/ash_act3_gossip_08.ogg"
+    },
+    {
+     "text": "Invité a Natalya a unirse a los Lobos de hierro y empezó a darme la murga con los peligros de la magia. ¿Quién diablos se cree que es?",
+     "voice": null
+    }
+   ],
+   "q": {
+    "6": {
+     "success": {
+      "text": "Bien hecho. ¡Para la orden eres todo un símbolo! Por favor, considérate como Lobo de hierro honorario.",
+      "voice": "asheara/ash_act3_q6_successful.ogg"
+     },
+     "early": {
+      "text": "La reciente reducción de nuestras filas nos mueve a destruir a Diablo y a sus hermanos. ¡Venganza por los Lobos de hierro!",
+      "voice": "asheara/ash_act3_q6_early.ogg"
+     },
+     "after": {
+      "text": "Envié a varios de mis Lobos de hierro en misión de escolta a la jungla que hay cerca del templo de la ciudad... Se encontraron con dos hombres embozados que los atacaron con poderes terroríficos. Apenas lograron sobrevivir. Creo que esos dos desconocidos eran Diablo y Baal. Más vale que te apresures. Están a punto de encontrar a su hermano.",
+      "voice": "asheara/ash_act3_q6_after.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "El sol se ha puesto en la Religión de la Luz.",
+      "voice": "asheara/ash_act3_q5_successful.ogg"
+     },
+     "early": {
+      "text": "Los Lobos de hierro y yo estamos dispuestos a ayudarte.",
+      "voice": "asheara/ash_act3_q5_early.ogg"
+     },
+     "after": {
+      "text": "Se puede acabar con los Hijos de Zakarum que guardan el patio de la torre, pero su número es grande. Tienes que destruir el Consejo.",
+      "voice": "asheara/ash_act3_q5_after.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "Creo que puedo confiar en ti. Cuando llegaste, sospechaba que eras una espía de Zakarum, esa falsa religión cuyos seguidores están bajo el dominio de una fuerza misteriosa. Se mofan de la Vieja Religión Skatsim.",
+      "voice": "asheara/ash_act3_q3_early.ogg"
+     },
+     "after": {
+      "text": "En la ciudad de Kurast se pueden encontrar muchas cosas. Tal vez el libro esté allí.",
+      "voice": "asheara/ash_act3_q3_after.ogg"
+     },
+     "success": {
+      "text": "Los Lobos de Hierro están muy impresionados por tus habilidades.",
+      "voice": "asheara/ash_act3_q3_successful.ogg"
+     }
+    },
+    "3": {
+     "early": {
+      "text": "Estoy segura de que la Gidbinn está celosamente guardada.",
+      "voice": "asheara/ash_act3_q4_early.ogg"
+     },
+     "after": {
+      "text": "Gidbinn reforzará el hechizo que protege los muelles del demonio que infesta Kurast.",
+      "voice": "asheara/ash_act3_q4_after.ogg"
+     },
+     "success": {
+      "text": "Ahora que basta con unos pocos Lobos de hierro para guardar el muelle, algunos de ellos se han ofrecido voluntarios para acompañarte gratis.",
+      "voice": "asheara/ash_act3_q4_successful.ogg"
+     }
+    },
+    "4": {
+     "init_1": {
+      "text": "Sólo Deckard Caín puede interpretar esto.",
+      "voice": null
+     },
+     "init_3": {
+      "text": "¡Qué estatuilla tan bella...! Pero creía que cuidarían mejor de ella. Este compartimento está lleno de polvo.",
+      "voice": null
+     }
+    }
+   },
+   "introCls": {
+    "ama": {
+     "text": "Hola. Debes de ser una amazona. He oído hablar de tu gente... Guerreras nómadas sin igual. Me llamo Asheara y dirijo a una banda de magos mercenarios conocida como los Lobos de hierro. Hemos cazado demonios en la jungla durante meses, pero por muchos que matemos, siguen viniendo más.\n¡Parece que este lugar está invadido por el mal! Nos han llegado rumores de que has venido a ayudar. Si es cierto, podrás contratar a algunos de mis mercenarios. Pero ten cuidado... ¡Si les tocas las narices pueden ser peores que esos monstruos de la jungla!",
+     "voice": "asheara/ash_act3_intro_ama.ogg"
+    }
+   },
+   "intro": {
+    "text": "Hola. Debes de ser muy valiente para arriesgarte a venir aquí. Me llamo Asheara y dirijo una banda de magos mercenarios conocida como los Lobos de hierro. Hemos cazado demonios en la jungla durante meses, pero por muchos que matemos, siguen viniendo más.\n¡Parece que este lugar está invadido por el mal! Nos han llegado rumores de que has venido a ayudar. Si es cierto, podrás contratar a algunos de mis mercenarios. Pero ten cuidado... ¡Si les tocas las narices pueden ser peores que esos monstruos de la jungla!",
+    "voice": "asheara/ash_act3_intro.ogg"
+   }
+  },
+  "hratli": {
+   "name": "Hratli",
+   "greet": [
+    "hratli/hra_greetings.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Eres muy valiente al venir aquí. En los viejos tiempos, los magos que no pertenecían a ninguno de los clanes eran perseguidos. Pero ahora los clanes de magos tienen poca autoridad.",
+     "voice": "hratli/hra_act3_gossip_01.ogg"
+    },
+    {
+     "text": "Dentro del templo de la ciudad hay una torre construida hace muchos años por los Horadrim para encerrar el... Bueno, dentro de nada descubrirás mucho más sobre eso.",
+     "voice": "hratli/hra_act3_gossip_02.ogg"
+    },
+    {
+     "text": "¡Si eres otro seguidor de Zakarum, ya he dicho a tu gente antes que no quiero vuestras grandes agujas ni nada más que queráis vender!",
+     "voice": "hratli/hra_act3_gossip_03.ogg"
+    },
+    {
+     "text": "Algunos encuentran mis precios poco razonables, y es que yo soy poco razonable.",
+     "voice": "hratli/hra_act3_gossip_04.ogg"
+    },
+    {
+     "text": "Descubrirás que los seguidores de Zakarum son tan persistentes como los zombis, pero sin carisma.",
+     "voice": "hratli/hra_act3_gossip_05.ogg"
+    },
+    {
+     "text": "Asheara dirige una compañía de mercenarios conocidos como los Lobos de hierro. Puedes contratar a uno de ellos, pero muchos están ocupados custodiando los muelles.",
+     "voice": "hratli/hra_act3_gossip_06.ogg"
+    },
+    {
+     "text": "Alkor es un mercader de pócimas entregado a una vida de estudio y disipación continua.",
+     "voice": "hratli/hra_act3_gossip_07.ogg"
+    },
+    {
+     "text": "Ormus es un hombre misterioso. Presiento una gran magia en torno a él, pero nunca me ha hablado de eso.",
+     "voice": "hratli/hra_act3_gossip_08.ogg"
+    },
+    {
+     "text": "Supongo que ya conoces a Meshif. Pero ¿a qué no sabías que nació y creció aquí? Sospecho que como muchos de nosotros su espíritu casi se quebró al ver el deterioro de Kurast. Sólo nuestro típico humor negro nos salva de caer en la desesperación total.",
+     "voice": "hratli/hra_act3_gossip_09.ogg"
+    },
+    {
+     "text": "Este Caín que has traído tiene un gran poder, pero no siento magia a su alrededor. Es un enigma para mí.",
+     "voice": "hratli/hra_act3_gossip_10.ogg"
+    },
+    {
+     "text": "Natalya es tranquila. Llegó aquí hace una semana y se ha mantenido al margen. Me ha preguntado unas cuantas veces sobre mis armas, por lo que supongo que es una especie de guerrera.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "1": {
+     "success": {
+      "text": "Tenemos el libro. Veamos ahora si podemos soportar sus revelaciones.",
+      "voice": "hratli/hra_act3_q3_successful.ogg"
+     },
+     "after": {
+      "text": "Hemos buscado durante mucho tiempo el libro negro de Lam Esen. Los rumores de su paradero se extienden tan deprisa como las plagas de la jungla. Si lo encuentras, llévaselo a Alkor.",
+      "voice": "hratli/hra_act3_q3_after.ogg"
+     },
+     "early": {
+      "text": "No encuentras mucha ayuda, ¿eh?\nYa sabes, las personas son como las alfombras. Cuélgalas en una ventana y sacúdelas un par de veces. Te sorprenderá cuanta basura sale.",
+      "voice": "hratli/hra_act3_q3_early.ogg"
+     }
+    },
+    "5": {
+     "after": {
+      "text": "Recuerda que siempre encontrarás refugio entre nosotros.",
+      "voice": "hratli/hra_act3_q5_after.ogg"
+     },
+     "success": {
+      "text": "Los seguidores de Zakarum no tienen sentido de moderación en absoluto. La caída de su corrompida religión me da esperanzas.",
+      "voice": "hratli/hra_act3_q5_successful.ogg"
+     },
+     "early": {
+      "text": "Los seguidores de Zakarum exigen total lealtad a su credo. Han matado a muchos por motivos insignificantes. No dudarán en matarte.",
+      "voice": "hratli/hra_act3_q5_early.ogg"
+     }
+    },
+    "3": {
+     "early": {
+      "text": "Una vez que encontremos a Gidbinn, Ormus la utilizará para fortalecer la barrera protectora del muelle.",
+      "voice": "hratli/hra_act3_q4_early.ogg"
+     },
+     "init": {
+      "text": "Como te he dicho antes, hice un conjuro para que los demonios se mantuvieran alejados del muelle. Pero últimamente, el hechizo parece haberse debilitado. Si la memoria no me falla, hay una daga sagrada Skatsimi que puede revitalizar el sortilegio.\nLa daga se llama Gidbinn. Encuéntrala y nuestro refugio se mantendrá a salvo.",
+      "voice": "hratli/hra_act3_q4_init.ogg"
+     },
+     "success": {
+      "text": "La magia de Gidbinn sólo puede canalizarse a través de Ormus. Llévasela a él. Conoce la antigua magia Skatsimi lo suficiente.",
+      "voice": "hratli/hra_act3_q4_successful.ogg"
+     },
+     "after": {
+      "text": "Por lo que sabemos, los Hijos de la Luz tienen a Gidbinn. No quieren que caiga en las manos de alguien que pueda restaurar sus poderes. Tal vez no lo creas, pero Ormus es el único que puede utilizarla para protegernos.",
+      "voice": "hratli/hra_act3_q4_after.ogg"
+     }
+    },
+    "4": {
+     "after": {
+      "text": "Ku Y'leh fue un sabio poderoso que, según los rumores, preparó una pócima de inmortalidad. Pero por un irónico giro del destino fue asesinado antes de que su potente elixir hiciera efecto.",
+      "voice": "hratli/hra_act3_q1_after.ogg"
+     },
+     "init_3": {
+      "text": "Tendrás que llevar las cenizas de Ku Y'leh a Alkor.",
+      "voice": null
+     }
+    },
+    "6": {
+     "success": {
+      "text": "Parece que vas a irte al Infierno antes que yo.\nHabla bien de mí.",
+      "voice": "hratli/hra_act3_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Mefisto y Baal fueron capturados en el desierto, cerca de Lut Gholein. Pero encerrar a los dos hermanos juntos era demasiado peligroso. Los Horadrim construyeron la torre guardiana que retiene a Mefisto. Cuando Zakarum tomó el poder en estas tierras, se apropió del templo de la ciudad sin tener en cuenta lo que estaba encerrado dentro de la torre... Y fue su perdición.",
+      "voice": "hratli/hra_act3_q6_after.ogg"
+     },
+     "early": {
+      "text": "¿Por qué construir una torre para mantener a la bestia en el subsuelo? A veces creo que los Horadrim no tenían sentido común.",
+      "voice": "hratli/hra_act3_q6_early.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "sor": {
+     "text": "Bienvenida a Kurast, joven hechicera. Ya pocos vienen por propia voluntad a esta antigua ciudad. Espero que estés cuerda, ya que por aquí no abunda la sensatez. Me llamo Hratli. Soy un hechicero habilidoso en el trabajo del metal.\nSería un placer ayudarte... No tengo muchos clientes últimamente. Aunque mi magia sólo es útil para crear armas hechizadas, seguro que la tuya terminará con ese terrible mal de una vez por todas. ¡Qué los espíritus de Skatsim te protejan!\nComo puedes ver, la población ha sido brutalmente diezmada por las fuerzas de Mefisto. Los canales están teñidos con sangre y los demonios vagan por la tierra. El maldito infierno de la jungla se ha cobrado muchas vidas. El único lugar seguro que encontrarás son los muelles, donde la tutela mágica mantiene a raya a los demonios de la jungla... pero no sé cuánto durará. Para empeorar las cosas, los Hijos de Zakarum han concentrado su poder en el templo de la ciudad de Travincal, situado en lo más profundo de Kurast, en la jungla. Es cierto... que su celo no tiene igual, pero yo diría que los llamados Guerreros de la Luz no son más que marionetas guiadas por una mano oculta.",
+     "voice": "hratli/hra_act3_intro_sor.ogg"
+    }
+   },
+   "intro": {
+    "text": "Te doy la bienvenida a Kurast, caminante. Ya pocos vienen por propia voluntad a esta antigua ciudad. Espero que estés en tu sano juicio, ya que no abunda por aquí. Me llamo Hratli. Soy un hechicero habilidoso en el trabajo del metal. Sería un placer ayudarte... No tengo muchos clientes últimamente. Como puedes ver, la población ha sido brutalmente diezmada por las fuerzas de Mefisto. Los canales están teñidos con sangre y los demonios vagan por la tierra. El maldito infierno de la jungla se ha cobrado muchas vidas. El único lugar seguro que encontrarás aquí son los muelles, donde la tutela mágica mantiene a raya a los demonios de la jungla... pero no sé cuánto durará. Para empeorar las cosas, los Hijos de Zakarum han concentrado su poder en el templo de la ciudad de Travincal, situado en lo más profundo de Kurast, en la jungla. Es cierto... que su celo no tiene igual, pero yo diría que los llamados Guerreros de la Luz no son más que marionetas guiadas por una mano oculta.",
+    "voice": "hratli/hra_act3_intro.ogg"
+   }
+  },
+  "natalya": {
+   "name": "Natalya",
+   "greet": [
+    "natalya/nat_hello.ogg",
+    "natalya/nat_greetings.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "¿Asheara? Es una maga fuerte, pero seguro que nunca se ha enfrentado a un verdadero demonio. Consentir a mercenarios borrachos es una cosa... Y enfrentarse a un demonio infernal es otra.",
+     "voice": "natalya/nat_act3_gossip01.ogg"
+    },
+    {
+     "text": "He oído el nombre de Deckard Caín muchas veces. Es el último de los Horadrim y como tal debo honrarlo. Debes  ser muy poderoso, si alguien como él te acompaña.",
+     "voice": "natalya/nat_act3_gossip02.ogg"
+    },
+    {
+     "text": "Hratli es un maestro artesano. A mi orden podrían venirle bien algunas de sus singulares habilidades.",
+     "voice": "natalya/nat_act3_gossip03.ogg"
+    },
+    {
+     "text": "Mi orden ha estado vigilando a Ormus durante muchos años. Parece que su causa es buena, pero ¿quién sabe qué sombra habita en su alma?",
+     "voice": "natalya/nat_act3_gossip04.ogg"
+    }
+   ],
+   "q": {
+    "6": {
+     "success": {
+      "text": "Se rumorea que mataste a Mefisto. Me sentiría honrada luchando junto a ti en el Infierno, pero acabo de recibir las órdenes de mi misión. Viajaré a las tierras bárbaras del Norte, no puedo decirte por qué. Si tenemos suerte, nuestros caminos se cruzarán de nuevo. Adiós.",
+      "voice": "natalya/nat_act3_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Ahora debes apresurarte y enfrentarte a Mefisto. No dejes que el odio se apodere de ti. Es el arma más poderosa que tiene en tu contra.",
+      "voice": "natalya/nat_act3_q6_after.ogg"
+     },
+     "early": {
+      "text": "Ten cuidado. Sankekur puede ser el mortal más poderoso del mundo. Dirige a miles de fanáticos adoradores y encarna en sí mismo al Señor del Odio. Matarlo no será tarea fácil.",
+      "voice": "natalya/nat_act3_q6_early.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "Así que has vuelto con el libro. Me sorprendes. Tienes muchos recursos.",
+      "voice": "natalya/nat_act3_q3_successful.ogg"
+     },
+     "after": {
+      "text": "He oído hablar del libro negro. El códice de mi orden está basado en muchos de sus pasajes. Si lo encuentras me sorprenderías enormemente.",
+      "voice": "natalya/nat_act3_q3_after.ogg"
+     },
+     "early": {
+      "text": "Espero que encuentres pronto el libro negro. Tendría algo que leer mientras espero las órdenes.",
+      "voice": "natalya/nat_act3_q3_early.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "De verdad que me asombras. Hay pocos objetos en el mundo que pueden tentarme a levantarme contra los Hijos de Zakarum y sus pequeños subordinados.",
+      "voice": "natalya/nat_act3_q4_successful.ogg"
+     },
+     "after": {
+      "text": "No dejes que el tamaño de Gidbinn te engañe. Aunque sólo es una pequeña daga tiene un poder enorme en las manos de un verdadero mago Skatsimi.",
+      "voice": "natalya/nat_act3_q4_after.ogg"
+     },
+     "early": {
+      "text": "Más vale que salgas ahí fuera y encuentres esa daga. La jungla avanza cada vez más deprisa hacia nuestro campamento.",
+      "voice": "natalya/nat_act3_q4_early.ogg"
+     }
+    },
+    "4": {
+     "success": {
+      "text": "Tengo que reconocer que tu absurda búsqueda no significa nada para mí. Pero veo el valor de tus acciones. Creo que eres bastante inteligente.",
+      "voice": "natalya/nat_act3_q1_successful.ogg"
+     },
+     "init_2": {
+      "text": "Es divertido verte correr de un lugar para otro buscando el pájaro dorado. ¡Menudo héroe estás hecho!",
+      "voice": null
+     },
+     "after": {
+      "text": "No me digas que te crees esa tontería de la vida después de la muerte. Deberías preocuparte más por evitarla que por hacer planes de lo que te aguarda tras ella.",
+      "voice": "natalya/nat_act3_q1_after.ogg"
+     }
+    },
+    "5": {
+     "after": {
+      "text": "Eres increíblemente valiente al aventurarte en la guarida del león. Te deseo suerte.",
+      "voice": "natalya/nat_act3_q5_after.ogg"
+     },
+     "early": {
+      "text": "Entiendo que tengas que hacerlo. El honor te exige que tomes este camino, pero tus oportunidades son tan escasas...",
+      "voice": "natalya/nat_act3_q5_early.ogg"
+     },
+     "success": {
+      "text": "Casi no me creo que lo hayas logrado. Tu poder te envuelve como un aura brillante.",
+      "voice": "natalya/nat_act3_q5_successful.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "Saludos, valiente. He oído hablar de tus proezas y estoy impresionada. Pocos mortales son capaces de enfrentarse a los Tres y a sus subordinados como tú lo has hecho.\nMe llamo Natalya. Soy una cazadora del mal, miembro de una antigua orden que juró perseguir a los hechiceros corruptos.\nSi pudiera, me uniría de buena gana a tu misión de detener a los Tres. No puedo predecir que ocurrirá, pero el peligro es mayor de lo que pensamos. Mientras no reciba órdenes, te ayudaré con la información que tengo.",
+    "voice": "natalya/nat_act3_intro.ogg"
+   }
+  },
+  "meshif": {
+   "name": "Meshif",
+   "greet": [
+    "meshif/mes_ahoymate.ogg",
+    "meshif/mes_hello.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Se necesita gran coraje y generosidad para defender una tierra ajena. Quizás, cuando esta maldición se rompa, mi gente pueda hacer algo a cambio.",
+     "voice": "meshif/mes_act3_gossip_01.ogg"
+    },
+    {
+     "text": "No debería haber alardeado tanto sobre Kurast durante el viaje. Ha cambiado mucho desde que me marché.",
+     "voice": "meshif/mes_act3_gossip_02.ogg"
+    },
+    {
+     "text": "La parte del muelle es, por lo que parece, la única zona civilizada que ha quedado en Kurast.",
+     "voice": "meshif/mes_act3_gossip_03.ogg"
+    },
+    {
+     "text": "Si estás pensando en seguir con los mismos métodos salvajes, tal vez necesites la ayuda de los Lobos de hierro mercenarios de Asheara.",
+     "voice": "meshif/mes_act3_gossip_04.ogg"
+    },
+    {
+     "text": "Tu compañero, Caín, debía de saber que aquí correría un gran peligro. De verdad eres grande si inspiras tal lealtad.",
+     "voice": "meshif/mes_act3_gossip_05.ogg"
+    },
+    {
+     "text": "Hratli parece el único de aquí con sentido común. Aunque ¿que sentido tiene quedarse aquí?",
+     "voice": "meshif/mes_act3_gossip_06.ogg"
+    },
+    {
+     "text": "He ido a hablar con el viejo Alkor pero estaba estudiando y lo he molestado. No parece que le agraden las visitas.",
+     "voice": "meshif/mes_act3_gossip_07.ogg"
+    },
+    {
+     "text": "Intentar obtener información de Ormus es como sacar agua de una roca. Sus malditos acertijos son casi tan confusos como la situación actual.",
+     "voice": "meshif/mes_act3_gossip_08.ogg"
+    },
+    {
+     "text": "Esa mujer, Natalya, parece estar esperando a que ocurra algo importante. Es un poco rara.",
+     "voice": "meshif/mes_act3_gossip_09.ogg"
+    },
+    {
+     "text": "En toda mi niñez, Kurast fue un paraíso. El aire que antes era perfumado ahora apesta a putrefacción.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "4": {
+     "init_2": {
+      "text": "¡Dios te bendiga! Esa figurita de jade completará el juego que estoy coleccionando.\n¡Toma! Tengo esta estatuilla de un pájaro dorado desde hace años, pero lo considero un intercambio justo.",
+      "voice": null
+     },
+     "success": {
+      "text": "Definitivamente, la inmortalidad no es para mí. ¿Puedes imaginarte tener que levantarte todas las noches para orinar durante los próximos mil años?",
+      "voice": null
+     }
+    },
+    "6": {
+     "early": {
+      "text": "Tengo que volver al barco. Tal vez tengamos que zarpar de aquí rápidamente.",
+      "voice": "meshif/mes_act3_q6_early.ogg"
+     },
+     "success": {
+      "text": "¡Ahh!... Ahora Kurast puede empezar la tarea de reconstruir su gloria pasada... Gracias.",
+      "voice": "meshif/mes_act3_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Ten cuidado al regresar a la torre. Aunque muchos de los seguidores de Zakarum hayan huido, no se sabe qué horrores seguirán pululando en su interior.",
+      "voice": "meshif/mes_act3_q6_after.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "¡Con suerte, los espíritus de Skatsim nos ayudarán a vengarnos de las fuerzas que han asolado esta tierra!",
+      "voice": "meshif/mes_act3_q4_successful.ogg"
+     },
+     "after": {
+      "text": "Gidbinn es una de las pocas reliquias que quedan de Skatsim, la Vieja Religión. Se dice que tiene grandes poderes.",
+      "voice": "meshif/mes_act3_q4_after.ogg"
+     },
+     "early": {
+      "text": "La jungla no es comparable a nada que hayas visto nunca. Imagínate un paraíso que supura como una herida... Y después estalla.",
+      "voice": "meshif/mes_act3_q4_early.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "Parece que la jungla se está retirando. ¡Has roto la maldición! ¡Qué la Luz te bendiga!",
+      "voice": "meshif/mes_act3_q5_successful.ogg"
+     },
+     "after": {
+      "text": "Sólo hay un camino para llegar al templo de la ciudad. Tendrás que cruzar muchos ríos y riachuelos pero lo encontrarás. Hay una gran torre en su centro.",
+      "voice": "meshif/mes_act3_q5_after.ogg"
+     },
+     "early": {
+      "text": "Dentro del templo hay un patio. El Consejo reside allí.",
+      "voice": "meshif/mes_act3_q5_early.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "Kurast fue en una época la mejor ciudad del mundo. Ahora es difícil decir dónde termina la jungla y dónde empieza la ciudad. La jungla crece a sus anchas en el suelo regado con la sangre de mis compatriotas.",
+      "voice": "meshif/mes_act3_q3_early.ogg"
+     },
+     "success": {
+      "text": "Por todo lo que es sagrado, has vuelto con el libro negro. ¡Quizás puedas poner fin a la maldad que ha destruido mi tierra natal!",
+      "voice": "meshif/mes_act3_q3_successful.ogg"
+     },
+     "after": {
+      "text": "Nadie cree realmente que ese libro negro exista. ¡Sólo es un símbolo de la propaganda antiskatsim de Zakarum!",
+      "voice": "meshif/mes_act3_q3_after.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "bar": {
+     "text": "Si eres un bárbaro, supongo que habrás visto muchas cosas extrañas en las tierras del Norte.\n¡Ojalá no hubiera vuelto ha este maldito lugar! Esta jungla fétida no puede ser la bella Kurast que dejé atrás.\nNo sé qué es todo esto, pero está claro que tienes que detenerlo. Espero que puedas hacerlo antes de que la jungla consuma los últimos vestigios de mi amada tierra natal.\nSi esta maldad no se contiene también se extenderá hacia el norte. Entonces todo el mundo caerá bajo la sombra de los Tres.",
+     "voice": "meshif/mes_act3_intro_bar.ogg"
+    }
+   },
+   "intro": {
+    "text": "Bueno, te dí mi palabra y te he traído como te prometí.\nPero ¡ojalá no hubiera vuelto ha este maldito lugar! Esta jungla fétida no puede ser la bella Kurast que dejé atrás.\nNo sé qué es todo esto, pero está claro que tienes que detenerlo. Espero que puedas hacerlo antes de que la jungla consuma los últimos vestigios de mi amada tierra natal.",
+    "voice": "meshif/mes_act3_intro.ogg"
+   }
+  },
+  "cain": {
+   "name": "Deckard Caín",
+   "greet": [
+    "cain/cain_greetings.ogg",
+    "cain/cain_hello.ogg",
+    "cain/cain_goodtoseeyou.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Ver su tierra natal en tal estado debe de haber horrorizado a Meshif. Me sorprende que se quede aquí para ayudarte.",
+     "voice": "cain/cain_act3_gossip_01.ogg"
+    },
+    {
+     "text": "Asheara parece una mujer dura. Yo en tu lugar tendría cuidado con ella.",
+     "voice": "cain/cain_act3_gossip_02.ogg"
+    },
+    {
+     "text": "Drognan me habló de Hratli cuando estábamos en Lut Gholein. Me dijo que utilizaba magia en su fragua y produce armas y armaduras místicas. Sus habilidades pueden serte útiles.",
+     "voice": "cain/cain_act3_gossip_03.ogg"
+    },
+    {
+     "text": "A juzgar por su ropa y sus marcas extrañas, yo diría que Ormus es del antiguo clan mago de los Taan. Pero ninguno de los aquí presentes parece saber que es un hechicero. Hace tiempo, los Taan eran tan poderosos como el clan de los Vizjerei, pero sus estudios eran aún más secretos. Me pregunto qué esconde.",
+     "voice": "cain/cain_act3_gossip_04.ogg"
+    },
+    {
+     "text": "¿Conoces a Natalya? Parece que es miembro de Khral-Harzhek, una orden secreta que ha estado por aquí durante siglos... Casi tanto como los mismos Horadrim. Su presencia aquí me inquieta, porque normalmente juran matar a los magos que traicionan la confianza de su orden. Me pregunto por qué estará aquí.",
+     "voice": "cain/cain_act3_gossip_05.ogg"
+    },
+    {
+     "text": "Ormus quiere que lo tomes por loco. Más vale estar pendiente de lo que hace en lugar de lo que dice.",
+     "voice": "cain/cain_act3_gossip_06.ogg"
+    }
+   ],
+   "q": {
+    "1": {
+     "success": {
+      "text": "Has encontrado una fuente de información lo suficientemente poderosa como para volverla contra los seguidores de Zakarum.",
+      "voice": "cain/cain_act3_q3_successful.ogg"
+     },
+     "early": {
+      "text": "He oído que hay templos en ruinas en Kurast. Quizás encuentres el libro negro en uno de ellos.",
+      "voice": "cain/cain_act3_q3_early.ogg"
+     },
+     "after": {
+      "text": "El libro negro es una poderosa fuente de información. ¡Los Zakarum harán cualquier cosa que esté en su mano para evitar que lo consigas!",
+      "voice": "cain/cain_act3_q3_after.ogg"
+     }
+    },
+    "2": {
+     "success": {
+      "text": "¡Muy bien hecho! Has creado la Voluntad de Khalim. Utilízala para destruir el Orbe impositor y abrir el camino hasta Mefisto.\nQue la verdadera luz guíe tus pasos.",
+      "voice": "cain/cain_act3_q2a_successful.ogg"
+     },
+     "early_heart": {
+      "text": "¡Has encontrado el Corazón de Khalim, y todavía tiene coraje para enfrentarse a Mefisto!\nColócalo en el Cubo Horádrico junto a las otras reliquias de Khalim: El Ojo, el Cerebro y el Rompecabezas.",
+      "voice": "cain/cain_act3_q2a_earlyheart.ogg"
+     },
+     "early_flail": {
+      "text": "Una vez empapado, el Rompecabezas de Khalim puede destruir el Orbe impositor y revelar el camino hasta Mefisto.\nColócalo en el Cubo Horádrico, junto a las otras reliquias de Khalim: su Corazón, su Cerebro y su Ojo. Después transmútalas para cumplir la Voluntad de Khalim.",
+      "voice": "cain/cain_act3_q2a_earlyflail.ogg"
+     },
+     "early_brain": {
+      "text": "¡Esto es muy afortunado! El Cerebro de Khalim conoce la debilidad de Mefisto.\nColócalo en el Cubo Horádrico junto a las otras reliquias de Khalim: El Ojo, el Corazón y el Rompecabezas.",
+      "voice": "cain/cain_act3_q2a_earlybrain.ogg"
+     },
+     "early_eye": {
+      "text": "¡Ahh... el Ojo de Khalim! Sólo él puede revelar el verdadero camino hasta Mefisto.\nColoca el Ojo en el Cubo Horádrico junto a las otras reliquias de Khalim: El Corazón, el Cerebro y el Rompecabezas.",
+      "voice": "cain/cain_act3_q2a_earlyeye.ogg"
+     },
+     "init": {
+      "text": "Nunca olvides que el propósito que te trae a Kurast es destruir a Mefisto. Los antiguos Horadrim encarcelaron al Señor del Odio en la Torre Guardiana, situada en la Ciudad del Templo en Travincal. Amigo mío, la única manera de acceder a la prisión de Mefisto consiste en destruir el artefacto conocido como Orbe Impositor. Mefisto utilizó este dispositivo para controlar a los sacerdotes Zakarum y a sus fieles. Sólo se puede destruir el Orbe con un rompecabezas antiguo, imbuido del espíritu de un sacerdote no corrupto.\nTras su encarcelamiento, Mefisto esparció su malévola corrupción entre los sacerdotes Zakarum. Todos se corrompieron menos uno, Khalim, el Que-Hegan del consejo.\nMefisto ordenó a los otros sacerdotes del consejo que mataran y descuartizaran a Khalim, y que esparcieran sus restos por todo el Reino. El sacerdote Sankekur sucedió a Khalim como Que-Hegan, llegando a convertirse en la representación corpórea de Mefisto en este plano mortal.\nEl corrupto consejo creó un Orbe para controlar a los otros fieles Zakarum y utilizó sus poderes para ocultar la guarida de su amo a los mortales. Tu misión consiste en reunir las reliquias de Khalim: su Corazón, su Cerebro y su Ojo. Después, utilizando el Cubo Horádrico, transmuta el Rompecabezas de Khalim con sus reliquias.\nUna vez logrado, debes destruir el Orbe Impositor con la voluntad de Khalim para abrir el camino hacia el corrupto lugar sagrado de Mefisto.",
+      "voice": "cain/cain_act3_q2a_init.ogg"
+     }
+    },
+    "6": {
+     "after": {
+      "text": "Tienes que alcanzar a Mefisto antes de que lo hagan sus hermanos.",
+      "voice": "cain/cain_act3_q6_after.ogg"
+     },
+     "early": {
+      "text": "Registra toda la torre. Mefisto no debe escapar.",
+      "voice": "cain/cain_act3_q6_early.ogg"
+     },
+     "success": {
+      "text": "Mereces la fe que hemos depositado en ti. Pero Diablo se ha puesto en camino hacia el Infierno y lo más probable es que Baal lo siga. Traspasa las puertas del Infierno y mata al Señor del Terror antes de que todo esté perdido. ¡Sólo entonces nuestro mundo estará a salvo!",
+      "voice": "cain/cain_act3_q6_successful.ogg"
+     }
+    },
+    "3": {
+     "early": {
+      "text": "Ya que no te has cruzado aún con Gidbinn, la daga debe estar en las profundidades de la jungla, cerca de Kurast.",
+      "voice": "cain/cain_act3_q4_early.ogg"
+     },
+     "after": {
+      "text": "He investigado un poco sobre el clan mago de los Taan y parece que la mayoría de sus estudios mágicos se centra en los ritos Skatsimi. Si hay alguien cualificado para utilizar los poderes de Gidbinn, ése es Ormus.",
+      "voice": "cain/cain_act3_q4_after.ogg"
+     },
+     "success": {
+      "text": "¡Quién podría imaginarse que la Vieja Religión desempeñaría un papel tan importante en nuestra guerra contra los Tres. Tus esfuerzos me sorprenden nuevamente, valiente.",
+      "voice": "cain/cain_act3_q4_successful.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "Puede que Sankekur esté utilizando el Orbe impositor para controlar la mente de los Hijos de Zakarum.",
+      "voice": "cain/cain_act3_q5_early.ogg"
+     },
+     "after": {
+      "text": "Ormus me dice que el Consejo está compuesto por sacerdotes tremendamente poderosos. Vencerlos será difícil.",
+      "voice": "cain/cain_act3_q5_after.ogg"
+     },
+     "success": {
+      "text": "Era vital liberar Kurast del consejo Zakarum. Pero aún te quedan cosas por hacer. También debes destruir el Orbe impositor.\nDiablo y Baal deben estar a punto de encontrar a su hermano Mefisto. No tienes tiempo que perder.",
+      "voice": "cain/cain_act3_q5_successful.ogg"
+     }
+    },
+    "4": {
+     "init_3": {
+      "text": "He leído leyendas sobre un sabio llamado Ku Y'leh que estudió los misterios de la vida tras la muerte. Si mal no recuerdo, sus cenizas fueron escondidas en una estatuilla dorada. Era una historia muy extraña.",
+      "voice": null
+     },
+     "init_1": {
+      "text": "De vuelta en Lut Gholein, Meshif me contó que tenía debilidad por las figurillas de jade. Tiene una gran colección de pequeñas estatuillas que consiguió en sus viajes. Le enseñaré la tuya.",
+      "voice": null
+     },
+     "success": {
+      "text": "Así que Meshif tenía el pájaro dorado todo el tiempo. Me pregunto si sabrá el valor de lo que ha entregado a cambio de una figurilla de jade.",
+      "voice": "cain/cain_act3_q1_successful.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "No he puesto un pie en la gloriosa Kurast desde hace años... Pero nunca imaginé que pudiera estar tan corrompida. ¡Está claro que debe de ser obra de Mefisto! Más vale que te pongas en marcha. Diablo y Baal están ahí fuera todavía... ¡y tienes que encontrarlos!",
+    "voice": "cain/cain_act3_intro.ogg"
+   }
+  }
+ }
+}

@@ -15,7 +15,7 @@ const SPEECH = (a) => `./assets/d2/speech/act${a + 1}/`;
 const NEAR = 150; // distancia para hablar (unidades de mundo)
 const CLS = { sorceress: 'sor', amazon: 'ama', barbarian: 'bar', necromancer: 'nec', paladin: 'pal' };
 /** Quién comercia (todos venden en la tienda del survivor por ahora). */
-const TRADE = { akara: 'Comerciar', charsi: 'Comerciar o reparar', gheed: 'Comerciar o apostar', drognan: 'Comerciar', fara: 'Comerciar o reparar', elzix: 'Comerciar o apostar', lysander: 'Comerciar' };
+const TRADE = { akara: 'Comerciar', charsi: 'Comerciar o reparar', gheed: 'Comerciar o apostar', drognan: 'Comerciar', fara: 'Comerciar o reparar', elzix: 'Comerciar o apostar', lysander: 'Comerciar', ormus: 'Comerciar', hratli: 'Comerciar o reparar', alkor: 'Comerciar o apostar', asheara: 'Comerciar' };
 
 export class NpcTalk {
     constructor(game) {
@@ -121,6 +121,11 @@ export class NpcTalk {
             if (this.act === 0 && this.state.q?.[6] === 'done') opts.push(['Ir al este', () => (this.close(), w.toAct(1))]);
             else if (this.act === 1) opts.push(['Ir al oeste', () => (this.close(), w.toAct(0))]);
         }
+        // Meshif navega entre Lut Gholein y Kurast
+        if (n.def.id === 'meshif' && w) {
+            if (this.act === 1 && this.state.q?.[12] === 'done') opts.push(['Navegar al este', () => (this.close(), w.toAct(2))]);
+            else if (this.act === 2) opts.push(['Navegar al oeste', () => (this.close(), w.toAct(1))]);
+        }
         if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.rpgUI?.open('shop'))]);
         opts.push(['Cancelar', () => this.close()]);
         this.menu.textContent = '';
@@ -166,6 +171,21 @@ export class NpcTalk {
             }
             return lines.success || null;
         }
+        if (q === '14') {
+            // Voluntad de Khalim: Caín pide la reliquia que falta
+            if (id !== 'cain') return st === 'done' ? lines.success || null : lines.after || null;
+            if (st === 'active' || st === 'parts') {
+                const p = this.game.world?.parts || {};
+                return (!p.eye && lines.early_eye) || (!p.brain && lines.early_brain) || (!p.heart && lines.early_heart) || (!p.flail && lines.early_flail) || lines.early || null;
+            }
+            return lines.success || null;
+        }
+        if (q === '16') {
+            // El pájaro dorado: Caín → Meshif → Caín → Alkor
+            const step = { active: ['cain', 'init_1'], meshif: ['meshif', 'init_2'], bird: ['cain', 'init_3'], alkor: ['alkor', 'success'] }[st];
+            if (step && step[0] === id) return lines[step[1]] || lines.success || null;
+            return st === 'done' ? lines.success || lines.after || null : lines.after || null;
+        }
         if (st === 'done') return rewarder ? lines.after || null : lines.success || lines.success_scroll || null;
         if (st === 'cleared') return rewarder ? lines.success || null : lines.after || lines.after_scroll || null;
         // en curso
@@ -185,6 +205,14 @@ export class NpcTalk {
             w?.reward(Number(q));
         } else if (q === '4' && Q.giver === id && st === 'scroll') w?.quest(4, 'stones');
         else if (q === '8' && st === 'active') w?.quest(8, 'parts');
+        else if (q === '14' && id === 'cain' && st === 'active') w?.quest(14, 'parts');
+        else if (q === '16') {
+            const next = { active: ['cain', 'meshif'], meshif: ['meshif', 'bird'], bird: ['cain', 'alkor'], alkor: ['alkor', 'done'] }[st];
+            if (next && next[0] === id) {
+                w?.quest(16, next[1]);
+                if (next[1] === 'done') w?.reward(16);
+            }
+        }
         this.say(this.data[id].name, e);
     }
 

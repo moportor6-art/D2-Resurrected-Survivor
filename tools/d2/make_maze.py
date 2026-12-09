@@ -35,6 +35,10 @@ KINDS = {
     # Cubil de Gusanos: Coldworm el Excavador guarda el cofre del bastón (sala «Tight Spot», solo con salida S)
     # Santuario Arcano: pasarelas sobre el vacío; el Invocador al final de un brazo
     'arcane': dict(pre='Act 2 - Arcane ', start='Prev ', ends=['Summoner '], step=(12, 12), act=2, close=3),  # escaleras en zigzag
+    # Acto III: Mazmorra de los desolladores (cerebro de Khalim), Cloacas de Kurast (corazón) y la Durance del Odio
+    'dungeon3': dict(pre='Act 3 - Dungeon ', start='Prev ', ends=['Next '], step=(14, 14), act=3),
+    'sewer3': dict(pre='Act 3 - Sewer ', start='Prev ', ends=['Chest '], step=(12, 12), act=3),
+    'durance': dict(pre='Act 3 - Mephisto ', start='Prev ', ends=['Next '], step=(12, 12), act=3),
     'maggot': dict(pre='Act 2 - Lair ', start='Prev ', ends=['Tight Spot '], step=(10, 10), end_dirs='S', act=2, close=2),
 }
 

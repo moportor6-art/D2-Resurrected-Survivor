@@ -110,10 +110,13 @@ def act_generic(G, repo, act, s, T, snd):
             v = voice(npc, g)
             if v:
                 d['greet'].append(v)
-        if key + 'IntroGossip1' in T:
-            d['intro'] = {'text': clean(T[key + 'IntroGossip1']), 'voice': voice(npc, A + '_intro')}
+        ik = next((k for k in (key + 'IntroGossip1', key + 'ActIntroGossip1') if k in T), None)  # Hratli: «ActIntro»
+        if ik:
+            d['intro'] = {'text': clean(T[ik]), 'voice': voice(npc, A + '_intro')}
         for c, C in CLS.items():
             k = '%sIntro%sGossip1' % (key, C)
+            if k not in T:
+                k = '%sActIntro%sGossip1' % (key, C)
             if k in T:
                 d['introCls'][c] = {'text': clean(T[k]), 'voice': voice(npc, '%s_intro_%s' % (A, c))}
         n = 1
@@ -121,12 +124,14 @@ def act_generic(G, repo, act, s, T, snd):
             d['gossip'].append({'text': clean(T['%sGossip%d' % (key, n)]), 'voice': voice(npc, '%s_gossip_%d' % (A, n))})
             n += 1
         for k, v in T.items():
-            m = re.match(r'^A%dQ([1-6])(QuestSuccessful|Successful|AfterInit|EarlyReturn|Init)(Cap|Cube|Scroll|Stave|Staff)?(%s)$' % (act, '|'.join(qkeys)), k)
+            m = re.match(r'^A%dQ([1-6])(QuestSuccessful|Successful|AfterInit|EarlyReturn|Init)(Cap|Cube|Scroll|Stave|Staff|Brain|Eye|Flail|Heart|\d)?(%s)$' % (act, '|'.join(qkeys)), k)
             if not m:
                 continue
             q, st, var = m.group(1), STATE[m.group(2)], (m.group(3) or '').lower()
             tag = st + ('_' + var if var and var != 'staff' else '')
-            d['q'].setdefault(q, {})[tag] = {'text': clean(v), 'voice': voice(npc, '%s_q%s_%s' % (A, q, tag)) or voice(npc, '%s_q%s_%s' % (A, q, st))}
+            names = [tag, tag.replace('_', ''), st, st + 'ful', st + '_reward']  # cain_act3_q2_earlybrain, _successful…
+            vo = next((v2 for v2 in (voice(npc, '%s_q%s_%s' % (A, q, n2)) for n2 in names) if v2), None)
+            d['q'].setdefault(q, {})[tag] = {'text': clean(v), 'voice': vo}
         data[npc] = d
     save(G, repo, act, data, want)
 
@@ -137,6 +142,9 @@ ACT_NPCS = {
         'drognan': ('Drognan', None, ['Drognan']), 'lysander': ('Lysander', None, ['Lysander']), 'fara': ('Fara', None, ['Fara']),
         'meshif': ('Meshif', None, ['Meshif']), 'geglash': ('Geglash', None, ['Geglash']), 'jerhyn': ('Jerhyn', None, ['Jerhyn']),
         'warriv': ('WarrivAct2', 'Warriv', ['WarrivAct2']), 'cain': ('CainAct2', 'Deckard Caín', ['Cain'])},
+    3: {'ormus': ('Ormus', None, ['Ormus']), 'alkor': ('Alkor', None, ['Alkor']), 'asheara': ('Asheara', None, ['Asheara']),
+        'hratli': ('Hratli', None, ['Hratli']), 'natalya': ('Natalya', None, ['Natalya']), 'meshif': ('MeshifAct3', 'Meshif', ['MeshifAct3']),
+        'cain': ('CainAct3', 'Deckard Caín', ['CainAct3', 'Cain'])},
 }
 
 

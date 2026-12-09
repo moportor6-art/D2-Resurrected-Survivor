@@ -47,7 +47,20 @@ const NPCS2 = {
     23: { tok: '2F', name: null, id: 'townswoman' },
     24: { tok: 'GU', name: 'Guardia', id: 'guard', guard: true }
 };
-const NPCS_ACT = [NPCS, NPCS2];
+/** 0.9: PNJ de los Muelles de Kurast (monpreset.txt del Acto III). */
+const NPCS3 = {
+    0: { tok: 'DC', name: 'Deckard Caín', id: 'cain' },
+    2: { tok: 'N4', name: null, id: 'townsman' },
+    3: { tok: 'N3', name: null, id: 'townswoman' },
+    4: { tok: 'AH', name: 'Asheara', id: 'asheara' },
+    5: { tok: 'HR', name: 'Hratli', id: 'hratli' },
+    6: { tok: 'AL', name: 'Alkor', id: 'alkor' },
+    7: { tok: 'OR', name: 'Ormus', id: 'ormus' },
+    8: { tok: 'M3', name: 'Meshif', id: 'meshif' },
+    15: { tok: 'TZ', name: 'Natalya', id: 'natalya' },
+    25: { tok: 'IW', name: 'Lobo de Hierro', id: 'ironwolf', guard: true }
+};
+const NPCS_ACT = [NPCS, NPCS2, NPCS3];
 
 /** Personaje no jugador quieto en su puesto (los de D2 dan vueltas cerca; llegará con los diálogos). */
 class Npc {
@@ -117,9 +130,21 @@ export class StoryMap {
             this.npcs.push(new Npc(NPCS2[13], x, y));
             toks.add('JE');
         }
+        // Hratli tampoco está en el DS1 de los muelles: junto a Alkor
+        const alk = this.opts.act === 2 && this.npcs.find((n) => n.def.id === 'alkor');
+        if (alk && !this.npcs.some((n) => n.def.id === 'hratli')) {
+            const [x, y] = this._free(alk.x + 230, alk.y + 110);
+            this.npcs.push(new Npc(NPCS3[5], x, y));
+            toks.add('HR');
+        }
         await Promise.allSettled([...toks].map((t) => loadSprite('monsters', t)));
         this.ready = true;
         this.placePlayer();
+    }
+
+    _free(x, y) {
+        for (let r = 0; r < 800; r += 16) for (let a = 0; a < 6.28; a += 0.5) if (!this.blocked(x + Math.cos(a) * r, y + Math.sin(a) * r)) return [x + Math.cos(a) * r, y + Math.sin(a) * r];
+        return [x, y];
     }
 
     /** El héroe aparece en el centro del campamento (punto libre más cercano al centro de los PNJ con nombre). */
@@ -342,6 +367,44 @@ QUESTS[12] = {
     order: ['active', 'duriel', 'cleared', 'done'],
     steps: { active: 'Encuentra la Tumba de Tal Rasha.', duriel: 'Mata a Duriel.', cleared: 'Habla con Jerhyn.' }
 };
+// 0.9: Acto III (13–18; en los diálogos, 1–6 del acto)
+QUESTS[13] = { act: 2, local: 1, name: 'El tomo de Lam Esen', giver: 'alkor', order: ['active', 'cleared', 'done'], steps: { active: 'Busca el tomo de Lam Esen en los templos del bazar de Kurast.', cleared: 'Habla con Alkor.' } };
+QUESTS[14] = {
+    act: 2,
+    local: 2,
+    name: 'Voluntad de Khalim',
+    giver: 'cain',
+    rewarder: 'none', // se completa al aplastar la orbe impositora
+    order: ['active', 'parts', 'cleared', 'done'],
+    steps: {
+        active: 'Encuentra las reliquias de Khalim. Busca su ojo en la caverna de arañas.',
+        parts: 'Reliquias de Khalim: ojo, cerebro, corazón y Rompecabezas.',
+        cleared: 'Utiliza la voluntad de Khalim para aplastar a la orbe impositora.'
+    }
+};
+QUESTS[15] = { act: 2, local: 3, name: 'Estilete de la vieja religión', giver: 'hratli', rewarder: 'ormus', order: ['active', 'cleared', 'done'], steps: { active: 'Busca el Gidbinn en la selva desolladora.', cleared: 'Devuelve el Gidbinn a Ormus.' } };
+QUESTS[16] = {
+    act: 2,
+    local: 4,
+    name: 'El pájaro dorado',
+    giver: null,
+    rewarder: 'none',
+    order: ['active', 'meshif', 'bird', 'alkor', 'done'],
+    steps: { active: 'Pregunta a Caín por la estatuilla de jade.', meshif: 'Enseña la estatuilla a Meshif.', bird: 'Pregunta a Caín por el pájaro dorado.', alkor: 'Da el pájaro dorado a Alkor.' }
+};
+QUESTS[17] = { act: 2, local: 5, name: 'El templo ennegrecido', giver: 'ormus', rewarder: 'cain', order: ['active', 'cleared', 'done'], steps: { active: 'Encuentra el templo ennegrecido en Travincal y mata al Gran Consejo.', cleared: 'Pide ayuda a Caín.' } };
+QUESTS[18] = {
+    act: 2,
+    local: 6,
+    name: 'El guardián',
+    giver: 'ormus',
+    after: 17,
+    rewarder: 'none',
+    order: ['active', 'durance', 'done'],
+    steps: { active: 'Aplasta la orbe impositora con la voluntad de Khalim para abrir el camino a la represión de Mefisto.', durance: 'Busca a Mefisto en su represión y mátalo.' }
+};
+/** Reliquias de Khalim. */
+export const KHALIM = { eye: 'OJO DE KHALIM', brain: 'CEREBRO DE KHALIM', heart: 'CORAZÓN DE KHALIM', flail: 'ROMPECABEZAS DE KHALIM' };
 /** Piezas del bastón horádrico (cofres y altar). */
 export const PARTS = { cube: 'CUBO HORÁDRICO', shaft: 'BASTÓN DE LOS REYES', amulet: 'AMULETO DE LA VÍBORA' };
 for (const q of Object.keys(QUESTS)) {
@@ -353,8 +416,10 @@ for (const q of Object.keys(QUESTS)) {
 export const STORY_BOSSES = {
     b_countess: { id: 'b_countess', name: 'La Condesa', base: 'hunter', hp: 1700, speed: 105, damage: 30, exp: 900, size: 20, minions: ['ghost', 4], affixes: ['fire'], quote: '', res: { fire: 50, cold: 50 } },
     b_bloodwitch: { id: 'b_bloodwitch', name: 'Bloodwitch la Salvaje', base: 'huntress', hp: 1900, speed: 120, damage: 34, exp: 1000, size: 20, minions: ['huntress', 4], affixes: ['fast'], quote: '', res: { pois: 30 } },
+    b_sarina: { id: 'b_sarina', name: 'Sarina la Doncella Guerrera', base: 'zealot', hp: 3000, speed: 110, damage: 46, exp: 1700, size: 20, minions: ['zealot', 4], affixes: ['fast'], quote: '', res: { fire: 30, cold: 30 } },
     b_fangskin: { id: 'b_fangskin', name: 'Fangskin', base: 'viper', hp: 2600, speed: 110, damage: 42, exp: 1400, size: 22, minions: ['viper', 5], affixes: ['ltng'], quote: '', res: { ltng: 75, pois: 50 } }
 };
+ENEMY_SPRITES.b_sarina = { tok: 'ZZ', scale: 1.3, tint: 'hue-rotate(200deg) saturate(1.6)' };
 ENEMY_SPRITES.b_bloodwitch = { tok: 'PW', scale: 1.3, tint: 'hue-rotate(-40deg) saturate(1.7)' };
 ENEMY_SPRITES.b_fangskin = { tok: 'SD', scale: 1.35, tint: 'hue-rotate(70deg) saturate(1.6) brightness(1.1)' };
 ENEMY_SPRITES.b_countess = { tok: 'cr', scale: 1.3, tint: 'hue-rotate(-30deg) saturate(1.8) brightness(0.9)' };
@@ -393,11 +458,29 @@ export const AREAS = {
     lair: { kind: 'map', maps: ['lair'], name: 'CUBIL DE ANDARIEL', lvl: 900, music: 'monastery', back: 'catacombs', pool: { hunter: 3, archer: 2 }, packs: 4, boss: { id: 'b_andariel', preset: 9 } },
     tristram: { kind: 'map', maps: ['tristram'], name: 'TRISTÁN', lvl: 420, music: 'tristram', back: 'stony', pool: { zombie: 3, skeleton: 2, goat: 1, fallen: 2 }, packs: 10, boss: { id: 'b_griswold', at: 'far' }, cage: true }
 };
+// ---- Acto III (act: 2)
+Object.assign(AREAS, {
+    town3: { act: 2, kind: 'map', maps: ['town3'], name: 'MUELLES DE KURAST', music: 'town3', lvl: 0, town: true, exit: { edge: 'N', to: 'spiderforest' } },
+    spiderforest: { act: 2, kind: 'field', name: 'BOSQUE DE ARAÑAS', zone: 0, lvl: 0, music: 'jungle', prev: 'town3', next: 'greatmarsh', marks: [{ hole: true, x: 1850, y: 600, to: 'spidercav', label: 'CAVERNA DE ARAÑAS' }] },
+    greatmarsh: { act: 2, kind: 'field', name: 'GRAN PANTANO', zone: 1, lvl: 150, music: 'jungle', prev: 'spiderforest', next: 'flayerjungle', marks: [] },
+    flayerjungle: { act: 2, kind: 'field', name: 'SELVA DESOLLADORA', zone: 2, lvl: 300, music: 'jungle', prev: 'greatmarsh', next: 'lowerkurast', marks: [{ hole: true, x: 1900, y: 520, to: 'flayerdun', label: 'MAZMORRA DE LOS DESOLLADORES' }, { obj: 'ga', x: 1150, y: 1050, act: 'gidbinn', label: 'ALTAR DEL GIDBINN' }] },
+    lowerkurast: { act: 2, kind: 'field', name: 'KURAST INFERIOR', zone: 3, lvl: 420, music: 'kurast', prev: 'flayerjungle', next: 'bazaar', marks: [] },
+    bazaar: { act: 2, kind: 'field', name: 'BAZAR DE KURAST', zone: 3, lvl: 480, music: 'kurast', prev: 'lowerkurast', next: 'upperkurast', marks: [{ hole: true, x: 1700, y: 480, to: 'temple', label: 'TEMPLO EN RUINAS' }, { hole: true, x: 900, y: 1150, to: 'ksewer', label: 'CLOACAS DE KURAST' }] },
+    upperkurast: { act: 2, kind: 'field', name: 'KURAST SUPERIOR', zone: 3, lvl: 540, music: 'kurast', prev: 'bazaar', next: 'causeway', marks: [] },
+    causeway: { act: 2, kind: 'field', name: 'LA CALZADA DE KURAST', zone: 4, lvl: 600, music: 'kurast', prev: 'upperkurast', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'travincal', label: 'TRAVINCAL' }] },
+    spidercav: { act: 2, kind: 'map', maps: ['spidercav'], name: 'CAVERNA DE ARAÑAS', lvl: 120, music: 'spider', back: 'spiderforest', pool: { spider: 4, jhunter: 1 }, packs: 8, boss: { id: 'b_sszark' }, chest: { part: 'eye', at: 'cell:24,8', set: 'khalim' } },
+    flayerdun: { act: 2, kind: 'map', maps: ['flayer1', 'flayer2'], name: 'MAZMORRA DE LOS DESOLLADORES', lvl: 360, music: 'kurastsewer', back: 'flayerjungle', pool: { fetish: 4, fshaman: 2, blow: 2 }, packs: 12, boss: { id: 'b_endugu', at: 'special:Next' }, chest: { part: 'brain', at: 'special:Next', set: 'khalim' } },
+    ksewer: { act: 2, kind: 'map', maps: ['ksewer1', 'ksewer2'], name: 'CLOACAS DE KURAST', lvl: 500, music: 'kurastsewer', back: 'bazaar', pool: { thorn: 2, bonefetish: 2, mummy: 2 }, packs: 10, chest: { part: 'heart', at: 'special:Chest', set: 'khalim' } },
+    temple: { act: 2, kind: 'map', maps: ['temple'], name: 'TEMPLO EN RUINAS', lvl: 520, music: 'kurast', back: 'bazaar', pool: { zealot: 3, cantor: 1 }, packs: 3, boss: { id: 'b_sarina', preset: 31 }, tome: true },
+    travincal: { act: 2, kind: 'map', maps: ['travincal'], name: 'TRAVINCAL', lvl: 640, music: 'kurast', back: 'causeway', pool: { zealot: 3, cantor: 2, bonefetish: 2 }, packs: 10, boss: { id: 'b_council', preset: 33 }, orb: 21 },
+    durance: { act: 2, kind: 'map', maps: ['durance1', 'durance2'], name: 'PRISIÓN DEL ODIO', lvl: 760, music: 'kurastsewer', back: 'travincal', pool: { bonefetish: 3, vampire: 2, blunder: 2, cantor: 2 }, packs: 12, next: { to: 'mephisto', at: 'special:Next', label: 'PRISIÓN DE MEFISTO' } },
+    mephisto: { act: 2, kind: 'map', maps: ['mephisto'], name: 'PRISIÓN DE MEFISTO', lvl: 900, music: 'kurastsewer', back: 'durance', startWarp: 3, pool: { cantor: 2, zealot: 2 }, packs: 3, boss: { id: 'b_mephisto', preset: 22 } }
+});
 // las seis tumbas falsas del Cañón (comparten planos)
 for (let i = 1; i <= 6; i++) AREAS['tomb' + i] = { act: 1, kind: 'map', maps: ['ftomb1', 'ftomb2'], name: 'TUMBA DE TAL RASHA', lvl: 720, music: 'tombs', back: 'canyon', pool: { unraveler: 3, mummy: 2, scarab: 2, blunder: 1 }, packs: 8 };
 for (const a of Object.values(AREAS)) a.act = a.act || 0;
 /** Pueblo de cada acto. */
-export const TOWNS = ['town', 'town2'];
+export const TOWNS = ['town', 'town2', 'town3'];
 const NEAR_EXIT = 95;
 const FIELD_W = 2400;
 const BOSS_LVL_PACK = 6; // cuenta del grupo del jefe en «monstruos restantes»
@@ -446,7 +529,7 @@ export class StoryWorld {
         this.busy = false;
         this.imgs = {};
         for (const n of ['den_entrance', 'tower_entrance']) loadBitmap(BASE + n + '.webp').then((b) => (this.imgs[n] = b));
-        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP', 'xk', 'za', 'HA', 'SJ', 'ay']) loadSprite('objects', t);
+        for (const t of ['S1', 'S2', 'S3', 'S4', 'S5', 'IT', 'GI', 'TT', 'HM', 'TP', 'PP', 'xk', 'za', 'HA', 'SJ', 'ay', 'ga', 'ab', '55']) loadSprite('objects', t);
         // portal al campamento (como el pergamino de D2): botón fuera del campamento y tecla B
         if (typeof document !== 'undefined') {
             const b = (this.portalBtn = document.createElement('button'));
@@ -464,6 +547,10 @@ export class StoryWorld {
             window.addEventListener('keydown', this._key);
         }
         this._syncAct(this.act);
+        if (this.story.life20 && game.rpg && !game.rpg.questLife) {
+            game.rpg.questLife = 20;
+            game.rpg.recompute();
+        }
         this.go(TOWNS[this.act] || 'town', null);
     }
 
@@ -540,9 +627,15 @@ export class StoryWorld {
         if (!c || this.parts[part]) return;
         const parts = { ...this.parts, [part]: true };
         updateChar(id, { story: { ...(c.story || {}), parts } });
-        this.game.hud?.showBanner(PARTS[part], '#ffd060', 3);
-        this.quest(8, 'parts', false);
-        if (Object.keys(PARTS).every((k) => parts[k])) setTimeout(() => this.quest(8, 'cleared'), 1800);
+        // bastón horádrico (8) o voluntad de Khalim (14)
+        const [set, q, made] = KHALIM[part] ? [KHALIM, 14, 'EL CUBO FORJA LA VOLUNTAD DE KHALIM'] : [PARTS, 8, null];
+        this.game.hud?.showBanner(set[part], '#ffd060', 3);
+        this.quest(q, 'parts', false);
+        if (Object.keys(set).every((k) => parts[k]))
+            setTimeout(() => {
+                this.quest(q, 'cleared');
+                if (made) this.game.hud?.showBanner(made, '#ffd060', 3);
+            }, 1800);
     }
 
     /** Recompensas de D2 al entregar cada misión (las llama la conversación). */
@@ -573,7 +666,23 @@ export class StoryWorld {
                 this.toAct(1);
             }, 3500);
         }
-        else if (n === 12) {
+        else if (n === 13 && rpg) {
+            rpg.statPoints = (rpg.statPoints || 0) + 5;
+            msg('+5 PUNTOS DE ATRIBUTO');
+        } else if (n === 15 && rpg) {
+            const it = generateItem({ ilvl: rpg.level + 6, minRarity: 'magic', classId: rpg.classId, allow: (b, slot) => slot === 'ring' || b?.slot === 'ring' });
+            if (it && rpg._put('bag', it) >= 0) msg('ORMUS TE DA: ' + it.name.toUpperCase());
+        } else if (n === 16 && rpg) {
+            // Poción de vida: +20 de vida para siempre
+            const cid = currentCharId();
+            updateChar(cid, { story: { ...this.story, life20: true } });
+            rpg.questLife = 20;
+            rpg.recompute();
+            msg('POCIÓN DE VIDA: +20 DE VIDA');
+        } else if (n === 18) {
+            msg('ACTO III COMPLETADO');
+            setTimeout(() => g.front?.playCine?.(['act3end']), 3500);
+        } else if (n === 12) {
             msg('ACTO II COMPLETADO');
             setTimeout(() => g.front?.playCine?.(['act2end']), 3500);
         }
@@ -653,6 +762,7 @@ export class StoryWorld {
         if (area === 'den') this.quest(1, 'den');
         if (area === 'catacombs' && !this.qstate[6]) this.quest(6, 'active');
         if (area === 'tristram' && this.qstate[4] === 'stones') this.quest(4, 'tristram');
+        if (area === 'travincal' && !this.qstate[17]) this.quest(17, 'active');
         if (area === 'sanctuary') {
             this.quest(10, 'sanct');
             if (!this.qstate[11]) this.quest(11, 'active');
@@ -743,12 +853,32 @@ export class StoryWorld {
         }
         // cofres horádricos (Cubo, Bastón de los Reyes) junto al jefe que los guarda
         if (def.chest) {
-            const c = meta.special?.[def.chest.at.slice(8)];
+            const at = def.chest.at;
+            const c = at.startsWith('cell:') ? at.slice(5).split(',').map(Number) : meta.special?.[at.slice(8)];
             if (c) {
                 const [x, y] = cellToWorld(m, ...c);
                 const q = this._nearestFree(m, x + 110, y + 40);
-                const o = new WorldObj('xk', q[0], q[1], { act: 'chest', part: def.chest.part, label: 'COFRE HORÁDRICO' });
+                const kh = def.chest.set === 'khalim';
+                const o = new WorldObj('xk', q[0], q[1], { act: 'chest', part: def.chest.part, label: kh ? 'COFRE' : 'COFRE HORÁDRICO' });
                 if (this.parts[def.chest.part]) (o.set('on'), (o.label = null));
+                this.objs.push(o);
+            }
+        }
+        // Templo en ruinas: el tomo de Lam Esen
+        if (def.tome) {
+            const q = this._nearestFree(m, (meta.w * m.k) / 2, (meta.h * m.k) / 2 + 120);
+            const o = new WorldObj('ab', q[0], q[1], { act: 'lamesen', label: this.qIs(13, 'cleared') ? null : 'TOMO DE LAM ESEN' });
+            if (this.qIs(13, 'cleared')) o.set('on');
+            this.objs.push(o);
+        }
+        // Travincal: la orbe impositora; aplastada, abre la Prisión del Odio
+        if (def.orb !== undefined) {
+            const a = meta.objects.find((q) => q.type === 1 && q.id === def.orb);
+            if (a) {
+                const q = this._nearestFree(m, a.x * m.k, a.y * m.k);
+                const done = this.qIs(14, 'done');
+                const o = new WorldObj('55', q[0], q[1], { act: 'orb', label: done ? null : 'ORBE IMPOSITORA' });
+                if (done) (o.set('on'), this._openDurance(o, from));
                 this.objs.push(o);
             }
         }
@@ -805,6 +935,13 @@ export class StoryWorld {
     _placeAtEdge(m, edge) {
         const rows = m.coll;
         const W = m.meta.coll.w;
+        if (edge === 'N' || edge === 'S') {
+            const row = edge === 'N' ? 0 : rows.length - 1;
+            const xs = [];
+            for (let x = 0; x < W; x++) if (!rows[row][x]) xs.push(x);
+            const sx = xs[Math.floor(xs.length / 2)] || W / 2;
+            return this._placeNear(m, ...subToWorld(m, sx, edge === 'N' ? 14 : rows.length - 14));
+        }
         const col = edge === 'W' ? 0 : W - 1;
         const ys = [];
         for (let y = 0; y < rows.length; y++) if (!rows[y][col]) ys.push(y);
@@ -851,6 +988,7 @@ export class StoryWorld {
                 this.marks.push({ hole: true, x, y, tx: x, ty: y, to, label: i === t && this.qIs(10, 'done') ? '✶ TUMBA DE TAL RASHA ✶' : 'TUMBA DE TAL RASHA' });
             });
         }
+        for (const o of this.objs) if (o.act === 'gidbinn' && this.qIs(15, 'cleared')) (o.set('on'), (o.label = null));
         if (def.prev) this.marks.push({ edge: 'left', label: '« ' + AREAS[def.prev].name });
         if (def.next) this.marks.push({ edge: 'right', label: AREAS[def.next].name + ' »' });
     }
@@ -879,6 +1017,13 @@ export class StoryWorld {
         sj.armed = from !== 'duriel';
         this.objs.push(sj);
         if (from === 'duriel') this._placeNear(this.map, q[0] + 110, q[1] + 80);
+    }
+
+    _openDurance(o, from) {
+        if (this.marks.some((mk) => mk.to === 'durance')) return;
+        const q = this._nearestFree(this.map, o.x + 160, o.y + 80);
+        this.marks.push({ x: q[0], y: q[1], to: 'durance', label: 'PRISIÓN DEL ODIO', exit: true, hole: true, armed: from !== 'durance' });
+        if (from === 'durance') this._placeNear(this.map, q[0] + 110, q[1] + 80);
     }
 
     _openTristram() {
@@ -925,10 +1070,22 @@ export class StoryWorld {
 
     /** Muertes de jefes de misión. */
     onKilled(e) {
+        // El pájaro dorado: el primer único del Acto III suelta la estatuilla de jade
+        if (this.act === 2 && (e._elite === 'unique' || e._elite === 'champion') && !this.qstate[16]) {
+            this.quest(16, 'active');
+            setTimeout(() => this.game.hud?.showBanner('ESTATUILLA DE JADE', '#ffd060', 3), 600);
+        }
         const id = e._boss?.id;
         if (!id) return;
         if (id === 'b_bloodraven') this.quest(2, 'cleared');
-        else if (id === 'b_summoner') {
+        else if (id === 'b_council') {
+            // el Gran Consejo suelta el Rompecabezas de Khalim
+            this.quest(17, 'cleared');
+            this.takePart('flail');
+        } else if (id === 'b_mephisto') {
+            this.quest(18, 'done');
+            this.reward(18);
+        } else if (id === 'b_summoner') {
             const cid = currentCharId();
             updateChar(cid, { story: { ...this.story, summoner: true } });
             const st = this.state[this.area];
@@ -993,6 +1150,31 @@ export class StoryWorld {
             this.takePart('amulet');
             this.quest(9, 'cleared');
             setTimeout(() => this.game.hud?.showBanner('EL SOL VUELVE A BRILLAR', '#ffd060', 3), 3400);
+        } else if (o.act === 'lamesen' && o.state === 'nu') {
+            o.set('op');
+            o.label = null;
+            this.quest(13, 'cleared');
+        } else if (o.act === 'gidbinn' && o.state === 'nu' && this.qstate[15] === 'active') {
+            // como en D2: al coger el Gidbinn salen los fetiches
+            o.set('op');
+            o.label = null;
+            this.quest(15, 'cleared');
+            const a1 = this.game.act1;
+            const { hpMult, dmgMult } = this.game._computeDifficultyMults();
+            for (let i = 0; i < 8; i++) a1?._make(i % 3 ? 'fetish' : 'fshaman', o.x + Math.cos(i) * 220, o.y + Math.sin(i) * 160, hpMult, dmgMult);
+        } else if (o.act === 'orb' && o.state === 'nu') {
+            if (this.qstate[14] !== 'cleared') {
+                if (!this._noWill || this.game.gameTime - this._noWill > 5) this.game.hud?.showBanner('NECESITAS LA VOLUNTAD DE KHALIM', '#c03020', 2.5);
+                this._noWill = this.game.gameTime;
+                return;
+            }
+            o.set('op');
+            o.label = null;
+            this.quest(14, 'done');
+            this.quest(18, 'durance');
+            this.game.sfx?.play('portal', 0.6);
+            this.game.hud?.showBanner('SE ABRE LA PRISIÓN DEL ODIO', '#ff8040', 3);
+            this._openDurance(o);
         } else if (o.act === 'journal' && o.state === 'nu') {
             o.set('op');
             o.label = null;
@@ -1042,10 +1224,14 @@ export class StoryWorld {
             const px = p.x / m.k - m.meta.origin[0];
             const py = p.y / m.k - m.meta.origin[1];
             const sx = (py / 8 + px / 16) / 2;
+            const sy = (py / 8 - px / 16) / 2;
+            const H = m.coll.length;
             const e = def.exit;
-            // al llegar por el borde, primero hay que alejarse de él
-            if (e.edge === 'E' ? sx < W - 10 : sx > 10) this.armed = true;
-            if (this.armed && (e.edge === 'E' ? sx > W - 6 : sx < 6)) return this.go(e.to, this.area);
+            // al llegar por el borde, primero hay que alejarse de él (E/O: subcelda x; N/S: subcelda y)
+            const far = { E: sx < W - 10, W: sx > 10, N: sy > 10, S: sy < H - 10 }[e.edge];
+            const out = { E: sx > W - 6, W: sx < 6, N: sy < 6, S: sy > H - 6 }[e.edge];
+            if (far) this.armed = true;
+            if (this.armed && out) return this.go(e.to, this.area);
         }
         if (def.kind === 'field') {
             const a1 = g.act1;
@@ -1162,6 +1348,7 @@ export class StoryWorld {
             if (!s || s === 'done') continue;
             let txt = QUESTS[n].steps[s] || '';
             if (n === '1' && s === 'den' && this.area === 'den') txt = 'Monstruos restantes: ' + this.left;
+            if (n === '14' && s === 'parts') txt = Object.keys(KHALIM).map((k) => (this.parts[k] ? '✓ ' : '· ') + KHALIM[k].toLowerCase().replace(' de khalim', '')).join('   ');
             if (n === '8' && s === 'parts') txt = Object.keys(PARTS).map((k) => (this.parts[k] ? '✓ ' : '· ') + PARTS[k].toLowerCase()).join('   ');
             hud.text(ctx, QUESTS[n].name, 18, y, { color: '#c7b377', scale: 0.8 });
             hud.text(ctx, txt.length > 70 ? txt.slice(0, 68) + '…' : txt, 18, y + 18, { color: '#e0e0e0', scale: 0.62 });

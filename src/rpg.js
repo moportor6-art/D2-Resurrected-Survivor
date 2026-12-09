@@ -536,6 +536,7 @@ export class RpgState {
         // pasivas equipadas y aura activa del árbol de D2
         skillMods(this, mods);
         for (const k in this.buffs || {}) addMods(mods, this.buffs[k].mods);
+        if (this.questLife) mods.maxHp = (mods.maxHp || 0) + this.questLife; // Poción de vida (El pájaro dorado, Historia)
         const base = CLASSES[this.classId].base;
         for (const k of ATTR_KEYS) {
             const total = base[k] + this.alloc[k] + (mods[k] || 0);
