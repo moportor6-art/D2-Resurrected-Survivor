@@ -47,7 +47,7 @@ import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { D2EscMenu, loadMenuAssets } from './d2menu.js';
 import { installFront } from './d2front.js';
 import { D2Music } from './d2music.js';
-import { StoryMap } from './d2story.js';
+import { StoryWorld } from './d2story.js';
 import { NpcTalk } from './d2talk.js';
 import { drawAutomap, loadAutomap, saveAutomap } from './d2automap.js';
 import { applyRun, currentCharId, getChar, snapshotRun, updateChar } from './d2chars.js';
@@ -999,15 +999,14 @@ export class Game {
         this.act1 = this.rpg ? new Act1(this) : null;
         if (!this.act1) this.music.stop();
         // 0.85: modo Historia (empieza en el Campamento de las Pícaras)
-        this.story?.dispose();
+        this.world?.dispose();
+        this.world = null;
         this.story = null;
         this.talk?.dispose();
         this.talk = null;
         if (this.storyMode && this.rpg) {
-            this.story = new StoryMap(this, 'townE1');
+            this.world = new StoryWorld(this); // campamento, Páramo de Sangre y Guarida del Mal
             this.talk = new NpcTalk(this);
-            this.story.load().catch((e) => console.warn('[historia]', e));
-            this.music.play('town1');
         }
         Enemy.onHurt = this.act1 ? (e, d) => this.act1?.onHurt(e, d) : null;
         Player.chillMult = this.act1 ? () => this.act1?.speedMult ?? 1 : null;
@@ -1370,6 +1369,7 @@ export class Game {
     }
 
     gameOver() {
+        if (this.world) return this.world.onDeath(); // 0.85: en la Historia se reaparece en el campamento
         this.state = GameState.GAMEOVER;
         this.rpgUI?.setHudVisible(false);
         Enemy.onDamaged = null;
@@ -1625,6 +1625,7 @@ export class Game {
         this._maybeTriggerLevelUp();
         this._updateParticlesAndText(dt);
 
+        this.world?.update();
         this.story?.update(dt);
         this.talk?.update();
         if (this.act1) this.act1.update(dt, hpMult, dmgMult, diff.spawnMult);
@@ -1687,7 +1688,7 @@ export class Game {
             Difficulty[(this.save.settings.difficulty || 'normal').toUpperCase()] ||
             Difficulty.NORMAL;
         // 0.83: empezar directamente en Pesadilla/Infierno equivale a llegar tras vencer a Baal (75/150 min)
-        const t = Math.max(this.gameTime, [0, 4500, 9000][this.act1?.diff || 0]);
+        const t = this.world ? this.world.areaT + [0, 4500, 9000][this.act1?.diff || 0] : Math.max(this.gameTime, [0, 4500, 9000][this.act1?.diff || 0]);
         const timeDiff = 1 + Math.floor(t / 60) * 0.3;
         // Stage modifier folds into hpMult at the source so every spawn path
         // (waves, splitter children, bosses) inherits the +20% on tundra
@@ -2512,6 +2513,7 @@ export class Game {
             if (this.act1) drawAutomap(ctx, this, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT); // 0.8
             this.hud.render(ctx, this);
             this.act1?.renderTopBar(ctx);
+            this.world?.renderHud(ctx);
         }
     }
 
@@ -2822,6 +2824,7 @@ export class Game {
         if (this.player) list.push(this.player);
         if (this.act1) for (const t of this.act1.actors()) list.push(t);
         if (this.story) for (const t of this.story.actors()) list.push(t);
+        if (this.world) for (const t of this.world.actors()) list.push(t);
         list.sort((a, b) => a.y - b.y);
         // 0.83: sombras y barras de vida en una pasada cada una (antes se alternaban con cada sprite:
         // cientos de cambios de textura y de estado por fotograma con hordas grandes)
@@ -2829,6 +2832,7 @@ export class Game {
         if (GFX.get().shadows) for (const a of list) if (a instanceof Enemy && a.anim?.sprite) drawShadow(ctx, a.x, a.y + 2, a.size * 1.1);
         for (const a of list) {
             if (a.piece) this.story.renderPiece(ctx, a);
+            else if (a.mark) this.world.renderMark(ctx, a);
             else if (a.p && a.d !== undefined) this.act1.renderTree(ctx, a);
             else if (a === this.player || a.kind) a.render(ctx);
             else if (!a.renderSprite?.(ctx)) this._renderEnemyFallback(ctx, a);
@@ -2855,6 +2859,7 @@ export class Game {
         this._renderSlashes(ctx);
         this.act1?.renderNames(ctx);
         this.story?.renderNames(ctx);
+        this.world?.renderLabels(ctx);
         if (this.rpg?.maCharges) drawCharges(ctx, this); // 0.8.2: cargas de la Asesina
     }
 

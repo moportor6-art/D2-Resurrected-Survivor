@@ -698,9 +698,15 @@ export class Act1 {
         this.game.sfx?.play('champion', 0.6);
     }
 
-    spawnBoss(b, hpMult, dmgMult) {
+    /** 0.85: definición de un jefe del acto por id (la Historia los coloca en su sala). */
+    bossDef(id) {
+        for (const a of ACT_LIST) for (const b of a.bosses) if (b.id === id) return b;
+        return EXTRA_BOSSES[id] || null;
+    }
+
+    spawnBoss(b, hpMult, dmgMult, at = null) {
         const g = this.game;
-        const c = this._pos(CONFIG.SPAWN_RADIUS * 0.85);
+        const c = at || this._pos(CONFIG.SPAWN_RADIUS * 0.85);
         const def = {
             ...M[b.base],
             id: b.id,
@@ -865,7 +871,7 @@ export class Act1 {
         const g = this.game;
         const T = g.gameTime;
         this._status(dt);
-        if (g.story) return; // 0.85: en el modo Historia los monstruos los pone el mapa de cada misión
+        if (g.world?.peaceful) return; // 0.85: en el campamento y los calabozos de la Historia no hay oleadas
         // 0.83: entre actos no aparece nada hasta que el siguiente está cargado
         if (this.transition > 0) {
             this.transition -= dt;

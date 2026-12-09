@@ -8,6 +8,7 @@
 import { d2Label } from './d2menu.js';
 import { safeTap } from './d2confirm.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
+import { QUESTS } from './d2story.js';
 
 const DIALOG = './assets/d2/dialog/act1.json';
 const SPEECH = './assets/d2/speech/act1/';
@@ -74,7 +75,8 @@ export class NpcTalk {
     }
 
     _prompt(n) {
-        if (n === this.near && (n ? this.prompt.style.display !== 'none' : true)) return;
+        const shown = this.prompt.style.display !== 'none';
+        if (n === this.near && shown === !!n) return;
         this.near = n;
         if (!n) {
             this.prompt.style.display = 'none';
@@ -92,6 +94,11 @@ export class NpcTalk {
         n.anim?.face(this.game.player.x - n.x, this.game.player.y - n.y);
         this._greet(d);
         const opts = [['Hablar', () => this.talk(n.def.id)]];
+        // 0.85: temas de las misiones (el texto depende de cómo vaya cada una)
+        for (const q of Object.keys(QUESTS)) {
+            const e = this._questLine(n.def.id, q);
+            if (e) opts.push([QUESTS[q].name, () => this._questTalk(n.def.id, q)]);
+        }
         if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.rpgUI?.open('shop'))]);
         opts.push(['Cancelar', () => this.close()]);
         this.menu.textContent = '';
@@ -119,6 +126,37 @@ export class NpcTalk {
         if (v) this._play(v);
     }
 
+    /** Qué dice un PNJ de la misión q en el punto en que va (null si nada). */
+    _questLine(id, q) {
+        const st = this.state.q?.[q];
+        const lines = this.data[id]?.q?.[q];
+        if (!st || !lines) return null;
+        const giver = QUESTS[q].giver === id;
+        if (st === 'active' || st === 'den') return giver ? lines.early : lines.after || null;
+        if (st === 'cleared') return giver ? lines.success : lines.after || null;
+        if (st === 'done') return giver ? lines.after || null : lines.success || null;
+        return null;
+    }
+
+    _questTalk(id, q) {
+        const e = this._questLine(id, q);
+        if (!e) return this.close();
+        const st = this.state;
+        // la recompensa la da quien encargó la misión (Akara: un punto de habilidad, como en D2)
+        if (QUESTS[q].giver === id && st.q[q] === 'cleared') {
+            st.q[q] = 'done';
+            this._save(st);
+            const rpg = this.game.rpg;
+            if (rpg) {
+                rpg.skillPoints = (rpg.skillPoints || 0) + 1;
+                rpg.version++;
+                this.game.rpgUI?.refreshHud?.(true);
+            }
+            setTimeout(() => this.game.hud?.showBanner('+1 PUNTO DE HABILIDAD', '#ffd060', 3), 400);
+        }
+        this.say(this.data[id].name, e);
+    }
+
     /** Hablar: la primera vez su presentación (la propia de tu clase si la tiene); después sus chismes en orden. */
     talk(id) {
         const d = this.data[id];
@@ -129,6 +167,12 @@ export class NpcTalk {
         if (!st.met[id] && (d.intro || d.introCls)) {
             e = d.introCls?.[CLS[this.game.rpg?.classId]] || d.intro;
             st.met[id] = true;
+        } else if (QUESTS[1].giver === id && !st.q?.[1] && d.q?.['1']?.init) {
+            // tras presentarse, Akara encarga la Guarida del mal
+            e = d.q['1'].init;
+            st.q = st.q || {};
+            st.q[1] = 'active';
+            setTimeout(() => this.game.hud?.showBanner('NUEVA MISIÓN: GUARIDA DEL MAL', '#ffd060', 3), 600);
         } else if (d.gossip.length) {
             const i = (st.gossip[id] || 0) % d.gossip.length;
             e = d.gossip[i];

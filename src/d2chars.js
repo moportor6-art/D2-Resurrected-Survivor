@@ -159,7 +159,7 @@ export function applyRun(game, snap) {
     p.hp = Math.min(p.maxHp, sp.hp || p.maxHp);
     if (sp.mana !== undefined) p.mana = Math.min(p.maxMana ?? sp.mana, sp.mana);
     if (Number.isFinite(sp.x)) p.x = sp.x;
-    game._restoredPos = Number.isFinite(sp.x) && snap.mode === 'story';
+    game._restoredPos = false; // en la Historia, como D2: al cargar se empieza en el campamento
     if (Number.isFinite(sp.y)) p.y = sp.y;
     return true;
 }

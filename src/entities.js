@@ -742,8 +742,17 @@ export class Enemy {
             }
         }
 
+        const ox = this.x;
+        const oy = this.y;
         this.x += vx * dt;
         this.y += vy * dt;
+        // 0.85: los monstruos tampoco atraviesan las paredes de los mapas de la Historia
+        const sm = game?.story;
+        if (sm?.ready && sm.blocked(this.x, this.y)) {
+            if (!sm.blocked(this.x, oy)) this.y = oy;
+            else if (!sm.blocked(ox, this.y)) this.x = ox;
+            else [this.x, this.y] = [ox, oy];
+        }
 
         if (this.anim) {
             const a = this.anim;

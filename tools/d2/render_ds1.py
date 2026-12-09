@@ -52,13 +52,50 @@ def pick(table, key, seed):
     return random.Random(seed).choices(opts, w)[0]
 
 
+def merge(s, parts):
+    """Une varios DS1 en un solo mapa: parts = [(ruta, celda_x, celda_y)] (las salas comparten su borde)."""
+    maps = [(ds1.parse(s.read(p)), x, y) for p, x, y in parts]
+    W = max(m['w'] + x for m, x, y in maps)
+    H = max(m['h'] + y for m, x, y in maps)
+    empty = {'empty': True, 'hidden': False, 'main': 0, 'sub': 0, 'prop1': 0, 'orient': 0}
+    nw = max(len(m['walls']) for m, _, _ in maps)
+    nf = max(len(m['floors']) for m, _, _ in maps)
+    out = dict(w=W, h=H, files=[], walls=[[[empty] * W for _ in range(H)] for _ in range(nw)],
+               floors=[[[empty] * W for _ in range(H)] for _ in range(nf)], shadow=[[empty] * W for _ in range(H)], objects=[])
+    for m, ox, oy in maps:
+        for f in m['files']:
+            if f not in out['files']:
+                out['files'].append(f)
+        for li, L in enumerate(m['walls']):
+            for y, row in enumerate(L):
+                for x, c in enumerate(row):
+                    if not c['empty']:
+                        out['walls'][li][oy + y][ox + x] = c
+        for li, L in enumerate(m['floors']):
+            for y, row in enumerate(L):
+                for x, c in enumerate(row):
+                    if not c['empty']:
+                        out['floors'][li][oy + y][ox + x] = c
+        for y, row in enumerate(m['shadow']):
+            for x, c in enumerate(row):
+                if not c['empty']:
+                    out['shadow'][oy + y][ox + x] = c
+        for o in m['objects']:
+            out['objects'].append(dict(o, x=o['x'] + ox * 5, y=o['y'] + oy * 5))
+    return out
+
+
 def main():
     G, path, out, name = sys.argv[1:5]
     act = int(sys.argv[5]) if len(sys.argv) > 5 else 1
     G = G.rstrip('/') + '/'
     s = MPQSet([G + 'Patch_D2.mpq', G + 'd2exp.mpq', G + 'd2data.mpq'])
+    render(s, [(path, 0, 0)], out, name, act)
+
+
+def render(s, parts, out, name, act=1, extra=None):
     pal = load_palette(s, 'ACT%d' % act)
-    m = ds1.parse(s.read(path))
+    m = merge(s, parts)
     W, H = m['w'], m['h']
     table = load_tiles(s, m['files'])
     cache = {}
@@ -75,7 +112,7 @@ def main():
     ox = H * 80  # x de pantalla de la celda (0,0)
     SW, SH = (W + H) * 80, (W + H) * 40 + PAD_TOP + 80
     ground = np.zeros((SH, SW, 4), np.uint8)
-    coll = np.zeros((H * 5, W * 5), np.uint8)
+    coll = np.ones((H * 5, W * 5), np.uint8)  # sin suelo no se pisa
 
     def blit(dst, im, x, y, alpha=None):
         h, w = im.shape[:2]
@@ -115,6 +152,7 @@ def main():
                 if im is not None:
                     x, y = scr(cx, cy)
                     blit(ground, im, x, y + oy)
+                coll[cy * 5:cy * 5 + 5, cx * 5:cx * 5 + 5] = 0
                 mark(cx, cy, e[1])
     # 2) sombras
     for cy in range(H):
@@ -130,11 +168,15 @@ def main():
                     blit(ground, im, x, y + 80 + oy, alpha=0.5)
     # 3) paredes y objetos → piezas por celda (ancla = base de la celda)
     pieces = []
+    specials = []  # losetas especiales (orientación 10/11): salidas y puntos de viaje en D2
     for L in m['walls']:
         for cy in range(H):
             for cx in range(W):
                 c = L[cy][cx]
                 o = c.get('orient', 0)
+                if o in (10, 11) and not c['empty']:
+                    x, y = scr(cx, cy)
+                    specials.append(dict(cx=cx, cy=cy, o=o, main=c['main'], sub=c['sub'], x=x + 80, y=y + 40))
                 if c['empty'] or c['hidden'] or o in (10, 11, 13):
                     continue
                 keys = [(o, c['main'], c['sub'])] + ([(4, c['main'], c['sub'])] if o == 3 else [])
@@ -156,7 +198,6 @@ def main():
     objs = [dict(type=o['type'], id=o['id'], x=ox + (o['x'] - o['y']) * 16, y=(o['x'] + o['y']) * 8 + PAD_TOP) for o in m['objects']]
     os.makedirs(out, exist_ok=True)
     # mismo aclarado que los suelos del survivor (los originales son muy oscuros en pantallas de móvil)
-    ground = brighten(ground, 1.25, 0.9)
     for p in pieces:
         p['im'] = brighten(p['im'], 1.2, 0.92)
     # suelo en trozos (los móviles no admiten imágenes de más de 4096 px)
@@ -166,6 +207,7 @@ def main():
             part = ground[cy:cy + CHUNK, cx:cx + CHUNK]
             if not part[:, :, 3].any():
                 continue
+            part = brighten(part, 1.25, 0.9)  # por trozos: el mapa entero en coma flotante no cabe en memoria
             fn = '%s_g_%d_%d.webp' % (name, cx // CHUNK, cy // CHUNK)
             Image.fromarray(part).save(os.path.join(out, fn), 'WEBP', quality=88, method=6, alpha_quality=80)
             chunks.append(dict(file=fn, x=cx, y=cy, w=int(part.shape[1]), h=int(part.shape[0])))
@@ -196,15 +238,20 @@ def main():
         fn = '%s_w%d.webp' % (name, i)
         Image.fromarray(a).save(os.path.join(out, fn), 'WEBP', quality=90, method=6, alpha_quality=90)
         sheet_files.append(fn)
-    prev = Image.fromarray(ground)
+    # minimapa a 1/8 (suelo por trozos + piezas), sin crear el mapa entero a tamaño real
+    F = 8
+    mini = Image.new('RGBA', (SW // F + 1, SH // F + 1))
+    for c in chunks:
+        im = Image.open(os.path.join(out, c['file']))
+        mini.paste(im.resize((max(1, c['w'] // F), max(1, c['h'] // F)), Image.LANCZOS), (c['x'] // F, c['y'] // F))
     for p in sorted(pieces, key=lambda p: p['base']):
-        pi = Image.fromarray(p['im'])
-        prev.paste(pi, (p['x'], p['y']), pi)
-    # minimapa: el mapa entero a 1/8 (para la esquina, con edificios y caminos)
-    mini = prev.resize((SW // 8, SH // 8), Image.LANCZOS)
+        h, w = p['im'].shape[:2]
+        pi = Image.fromarray(p['im']).resize((max(1, w // F), max(1, h // F)), Image.LANCZOS)
+        mini.paste(pi, (p['x'] // F, p['y'] // F), pi)
     mini.save(os.path.join(out, name + '_mini.webp'), 'WEBP', quality=80, method=6)
+    prev = mini
     meta = dict(name=name, w=SW, h=SH, cells=[W, H], origin=[ox, PAD_TOP], chunks=chunks, sheets=sheet_files,
-                pieces=meta_p, objects=objs, mini=name + '_mini.webp', coll=dict(w=W * 5, h=H * 5, rows=[''.join('1' if v else '0' for v in r) for r in coll]))
+                pieces=meta_p, objects=objs, specials=specials, mini=name + '_mini.webp', **(extra or {}), coll=dict(w=W * 5, h=H * 5, rows=[''.join('1' if v else '0' for v in r) for r in coll]))
     with open(os.path.join(out, name + '.json'), 'w') as f:
         json.dump(meta, f, separators=(',', ':'))
     prev.thumbnail((2000, 2000))

@@ -1,5 +1,5 @@
-0.85 (parte 1): ¡modo Historia! Al entrar con un personaje eliges Historia o Survivor.
-El Campamento de las Pícaras con el mapa real de D2: empalizada, tiendas, carros, el río y el puente, y sus muros no se atraviesan.
-Akara, Kashya, Charsi, Gheed y Warriv en sus puestos: acércate y habla con ellos. Se presentan (algunos de forma especial según tu clase) y cuentan sus chismes con su voz original en español.
-Akara, Charsi y Gheed comercian. El minimapa muestra el campamento.
-Las misiones del Acto I llegan en la siguiente parte.
+0.85 (parte 2): ¡primera misión de la Historia! La Guarida del mal.
+Habla con Akara: tras presentarse te encarga limpiar la Guarida. Sal del campamento por el puente del este al Páramo de Sangre y busca la boca de la cueva.
+La Guarida es un laberinto real de D2, hecho con las salas de cueva originales, y sale una de dos variantes al azar. Los grupos de monstruos despiertan al acercarte, Cadáver Ensangrentado espera en su sala y arriba a la izquierda ves cuántos monstruos quedan.
+Al limpiarla, vuelve con Akara: te da un punto de habilidad. Los demás PNJ comentan la misión según cómo vaya.
+En la Historia, si mueres reapareces en el campamento.
