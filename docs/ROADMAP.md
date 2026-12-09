@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ❌ 0.96 Roster de villanos · ❌ 0.965 Legibilidad y móvil · ❌ 0.975 Modos de cámara · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ✅ 0.93 Historia con dificultad original · ✅ 0.97 Historia de los Actos IV y V · ✅ 0.95 Survivor: actos de 30 min · ❌ 0.96 Roster de villanos · ✅ 0.965 Legibilidad y móvil · ❌ 0.975 Modos de cámara · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 0.99 Historia fiel al original · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -684,7 +684,7 @@ son los pergaminos de identificación (los objetos ya salen identificados).
   el nivel de las vacas (Nivel Secreto) y Pindleskin.
 - **Cubo Horádrico con las recetas originales** de la Historia.
 
-## 0.965 — Legibilidad y pantallas de móvil
+## 0.965 — Legibilidad y pantallas de móvil ✅
 
 - Barra de vida de los enemigos y jefes con el nombre y los afijos centrados y legibles.
 - Avisos grandes (pasos de misión, «Necesitas…») con letra más nítida, contorno oscuro y una franja de fondo, para que se

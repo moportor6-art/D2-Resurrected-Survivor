@@ -142,8 +142,6 @@ export class D2Hud {
     text(ctx, str, x, y, { font = 'font16', color = '#c7b377', scale = 1.5, align = 'left', shadow = true } = {}) {
         const f = this.fonts[font];
         if (!f) return;
-        const w = this.textWidth(str, font, scale);
-        const px = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
         // 0.78: cada texto se compone una vez en un lienzo y se dibuja de un golpe (antes, una llamada por letra
         // y otra por su sombra: ~300 dibujos por fotograma solo en textos del HUD)
         const key = `${font}|${color}|${shadow ? 1 : 0}|${str}`;
@@ -157,7 +155,10 @@ export class D2Hud {
             this._txt.set(key, c);
             if (this._txt.size > 400) this._txt.delete(this._txt.keys().next().value);
         }
-        ctx.drawImage(c, px, y, c.width * scale, c.height * scale);
+        // 0.965: se centra con el ancho real del texto compuesto (sombra incluida); antes quedaba corrido a la derecha
+        const w = c.width * scale;
+        const px = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+        ctx.drawImage(c, px, y, w, c.height * scale);
     }
 
     _renderText(f, font, str, color, shadow) {
@@ -471,8 +472,40 @@ export class D2Hud {
         const a = k < 0.15 ? k / 0.15 : k > 0.75 ? (1 - k) / 0.25 : 1;
         ctx.save();
         ctx.globalAlpha = a;
-        const scale = 2.6 + (k < 0.15 ? (0.15 - k) * 4 : 0);
-        this.text(ctx, b.text, W / 2, 190, { font: 'fontexocet10', align: 'center', color: b.color, scale });
+        // 0.965: legible en móvil: el texto se ajusta al ancho (si es largo, en dos líneas con la letra de D2 de 30) y lleva
+        // una franja oscura detrás
+        const pop = k < 0.15 ? (0.15 - k) * 4 : 0;
+        const long = b.text.length > 26;
+        const font = long ? 'font30' : 'fontexocet10';
+        let lines = [b.text];
+        if (long) {
+            const words = b.text.split(' ');
+            let best = 1;
+            let bd = Infinity;
+            for (let i = 1; i < words.length; i++) {
+                const d = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length);
+                if (d < bd) [best, bd] = [i, d];
+            }
+            if (words.length > 1 && b.text.length > 40) lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+        }
+        const want = (long ? 1.15 : 2.4) + pop;
+        const wmax = Math.max(...lines.map((ln) => this.textWidth(ln, font, 1)));
+        const scale = Math.min(want, (W * 0.9) / Math.max(1, wmax));
+        const lh = (long ? 30 : 16) * scale;
+        const h = lines.length * lh + 22;
+        const y0 = 182;
+        const g = ctx.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.2, 'rgba(0,0,0,0.62)');
+        g.addColorStop(0.8, 'rgba(0,0,0,0.62)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, y0 - 12, W, h);
+        lines.forEach((ln, i) => {
+            // contorno oscuro: la misma línea en negro desplazada, y encima el color
+            for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) this.text(ctx, ln, W / 2 + dx, y0 + i * lh + dy, { font, align: 'center', color: '#000000', scale, shadow: false });
+            this.text(ctx, ln, W / 2, y0 + i * lh, { font, align: 'center', color: b.color, scale, shadow: false });
+        });
         ctx.restore();
     }
 

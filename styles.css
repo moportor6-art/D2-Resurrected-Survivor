@@ -2907,36 +2907,69 @@ canvas.d2pent {
     padding: 2px 8px;
     touch-action: manipulation;
 }
+/* 0.965: menú de PNJ y aviso «Hablar con…» más grandes y fáciles de tocar en móvil */
+.d2talk-menu {
+    border: 2px solid #8a7440;
+    box-shadow: 0 0 0 3px #1a140a, 0 0 18px rgba(0, 0, 0, 0.8);
+    padding: 14px 32px;
+    gap: 10px;
+}
+.d2talk-menu button,
+.d2talk-prompt {
+    min-height: 40px;
+}
+.d2talk-menu .d2txt canvas,
+.d2talk-prompt .d2txt canvas {
+    transform: scale(1.25);
+    transform-origin: center;
+}
 .d2talk-title {
     margin-bottom: 4px;
 }
 .d2talk-panel {
     position: absolute;
     left: 50%;
-    top: 14%;
+    top: 10%;
     transform: translateX(-50%);
-    width: min(560px, 86vw);
+    /* 0.965: panel de diálogo para móvil: más ancho, letra más grande y con contraste, marco de D2 */
+    width: min(780px, 92vw);
     z-index: 45;
-    background: rgba(0, 0, 0, 0.82);
-    border: 1px solid #5a4a30;
-    padding: 10px 18px 14px;
+    background: linear-gradient(rgba(12, 9, 5, 0.94), rgba(4, 3, 2, 0.94));
+    border: 2px solid #8a7440;
+    box-shadow: 0 0 0 3px #1a140a, 0 0 22px rgba(0, 0, 0, 0.85);
+    padding: 12px 22px 26px;
     cursor: pointer;
     touch-action: manipulation;
 }
+.d2talk-panel::after {
+    content: 'Toca para continuar ▸';
+    position: absolute;
+    right: 14px;
+    bottom: 6px;
+    color: #8a7a5a;
+    font: italic clamp(11px, 2.2vh, 14px) Georgia, 'Times New Roman', serif;
+}
 .d2talk-who {
-    color: #c7b377;
-    font: bold 16px Georgia, 'Times New Roman', serif;
+    color: #e0c060;
+    font: bold clamp(17px, 3.6vh, 24px) Georgia, 'Times New Roman', serif;
     text-align: center;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 2px #000;
+    border-bottom: 1px solid #5a4a30;
+    padding-bottom: 6px;
 }
 .d2talk-view {
-    height: min(9.5em, 30vh);
+    height: min(11em, 44vh);
     overflow: hidden;
 }
 .d2talk-text {
-    color: #e8e0d0;
-    font: 16px/1.45 Georgia, 'Times New Roman', serif;
+    color: #f2ead8;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(16px, 3.4vh, 22px);
+    line-height: 1.45;
     text-align: center;
+    text-shadow: 0 1px 2px #000, 0 0 4px #000;
 }
 .d2talk-text p {
     margin: 0 0 0.6em;

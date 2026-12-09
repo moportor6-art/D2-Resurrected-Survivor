@@ -1,5 +1,6 @@
-0.97: ¡la Historia completa! Actos IV y V con mapas, PNJ, voces, misiones y cinemáticas originales.
-Acto IV: el portal de Mefisto lleva a la Fortaleza del Pandemónium (Tyrael, Caín, Halbu, Jamella). El ángel caído (Izual), Forja del Infierno (Hefasto) y Final del terror: el Santuario del Caos real con sus cinco sellos, sus guardianes y Diablo.
-Acto V: Tyrael abre el camino a Harrogath (Larzuk, Malah, Qual-Kehk, Nihlathak, Caín y Anya). Asedio a Harrogath (Shenk), Rescate en el monte Arreat, Prisión de hielo (Anya y Frozenstein), Traición de Harrogath (Nihlathak), Rito del paso (los Antiguos) y Víspera de destrucción (Baal).
-Recompensas de D2: puntos de habilidad, runas, huecos de Larzuk, +10 a todas las resistencias, objetos.
-Cinemáticas del final del Acto IV y del final de Lord of Destruction.
+0.965: textos legibles en móvil.
+Barra de vida de enemigos y jefes más alta, con el nombre centrado dentro y los afijos e inmunidades sobre una franja oscura.
+Avisos grandes con contorno y franja de fondo; los largos se parten en dos líneas y se ajustan a la pantalla.
+Diálogos de los PNJ rediseñados: panel más ancho con marco de D2, letra más grande y con contraste, nombre del PNJ destacado y «Toca para continuar».
+Menú de los PNJ y aviso «Hablar con…» más grandes y fáciles de tocar.
+Nombres de los PNJ y rótulos de la Historia más grandes; los textos centrados ya no quedan corridos.

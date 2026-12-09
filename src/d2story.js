@@ -277,7 +277,7 @@ export class StoryMap {
         for (const n of this.npcs) {
             if (!n.name || n.def.guard) continue;
             if (pl && Math.hypot(pl.x - n.x, pl.y - n.y) > 380) continue;
-            hud.text(ctx, n.name, n.x, n.y - 124, { align: 'center', color: '#f0f0f0', scale: 1.15 });
+            hud.text(ctx, n.name, n.x, n.y - 128, { align: 'center', color: '#f0f0f0', scale: 1.45 });
         }
     }
 
@@ -1761,7 +1761,7 @@ export class StoryWorld {
                 ctx.fill();
                 ctx.restore();
             }
-            if (mk.label) hud.text(ctx, mk.label, x, y - (mk.img ? 150 : 60), { align: 'center', color: '#e0c060', scale: 1.05 });
+            if (mk.label) hud.text(ctx, mk.label, x, y - (mk.img ? 150 : 64), { align: 'center', color: '#e0c060', scale: 1.3 });
         }
         this.guide?.render(ctx);
         for (const o of this.objs) {
@@ -1769,7 +1769,7 @@ export class StoryWorld {
             // encima del objeto (el árbol de Inifuss es mucho más alto que una piedra)
             const f = o.anim.sprite?.data.anims[o.anim.mode]?.frames[0]?.[0];
             const top = f ? -f[6] * D2_PX : 140;
-            hud.text(ctx, o.label, o.x, o.y - top - 16, { align: 'center', color: o.to ? '#ff9050' : '#e0c060', scale: 1.05 });
+            hud.text(ctx, o.label, o.x, o.y - top - 20, { align: 'center', color: o.to ? '#ff9050' : '#e0c060', scale: 1.3 });
         }
     }
 

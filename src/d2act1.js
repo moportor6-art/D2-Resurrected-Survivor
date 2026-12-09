@@ -586,24 +586,34 @@ export class Act1 {
         const W = CONFIG.CANVAS_WIDTH;
         const bw = 360;
         const x = (W - bw) / 2;
-        const y = 14;
+        const y = 12;
+        const bh = 28; // 0.965: barra más alta con el nombre centrado dentro
         ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.75)';
-        ctx.fillRect(x - 3, y - 3, bw + 6, 28);
-        ctx.fillStyle = '#5a0000';
-        ctx.fillRect(x, y, bw, 22);
+        ctx.fillStyle = 'rgba(0,0,0,0.8)';
+        ctx.fillRect(x - 3, y - 3, bw + 6, bh + 6);
+        ctx.fillStyle = '#4a0000';
+        ctx.fillRect(x, y, bw, bh);
         ctx.fillStyle = '#b01010';
-        ctx.fillRect(x, y, bw * Math.max(0, e.hp / e.maxHp), 22);
+        ctx.fillRect(x, y, bw * Math.max(0, e.hp / e.maxHp), bh);
         ctx.strokeStyle = '#8a7a50';
-        ctx.strokeRect(x - 3, y - 3, bw + 6, 28);
-        ctx.restore();
+        ctx.strokeRect(x - 3, y - 3, bw + 6, bh + 6);
         const hud = this.game.hud;
-        const col = e._elite === 'champion' ? '#9ab0ff' : '#e8d8a0';
-        hud.text(ctx, e._label, W / 2, y + 4, { align: 'center', color: col, scale: 1.25 });
+        const col = e._elite === 'champion' ? '#b0c4ff' : '#f4e6b0';
+        const ns = Math.min(1.35, (bw - 16) / Math.max(1, hud.textWidth(e._label, 'font16', 1)));
+        hud.text(ctx, e._label, W / 2, y + (bh - 16 * ns) / 2 + 1, { align: 'center', color: col, scale: ns });
+        // afijos e inmunidades debajo, sobre una franja oscura para que se lean encima del mapa
         const aff = (e._affix || []).filter((a) => a !== 'poisonres').map((a) => AFFIX_NAMES[a]);
         const imm = immunities(e);
-        if (aff.length) hud.text(ctx, aff.join(', '), W / 2, y + 30, { align: 'center', color: '#c0c0c0', scale: 1.05 });
-        if (imm.length) hud.text(ctx, imm.join(', '), W / 2, y + (aff.length ? 48 : 30), { align: 'center', color: '#c7b377', scale: 1.05 });
+        const rows = [aff.length && [aff.join(', '), '#e0e0e0'], imm.length && [imm.join(', '), '#e0c060']].filter(Boolean);
+        rows.forEach(([t, c], i) => {
+            const s = Math.min(1.15, (W * 0.8) / Math.max(1, hud.textWidth(t, 'font16', 1)));
+            const tw = hud.textWidth(t, 'font16', s);
+            const ty = y + bh + 8 + i * 22;
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            ctx.fillRect(W / 2 - tw / 2 - 8, ty - 2, tw + 16, 21);
+            hud.text(ctx, t, W / 2, ty, { align: 'center', color: c, scale: s });
+        });
+        ctx.restore();
     }
 
     // ------------------------------------------------------------ creación
