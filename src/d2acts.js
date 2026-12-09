@@ -163,3 +163,18 @@ export const EXTRA_BOSSES = {
     b_madawc: { id: 'b_madawc', name: 'Madawc el Guardián', base: 'mauler', hp: 6000, speed: 100, damage: 70, exp: 5000, size: 26, minions: null, affixes: [], tag: 'lord', quote: '', casts: [fan('throwaxe', 'phys', 0.5, [2, 2.6], 3, 0.2, 380)], res: { fire: 50, cold: 50, ltng: 50, pois: 50 } },
     b_korlic: { id: 'b_korlic', name: 'Korlic el Protector', base: 'mauler', hp: 6000, speed: 110, damage: 76, exp: 5000, size: 26, minions: null, affixes: ['strong'], tag: 'lord', quote: '', res: { fire: 50, cold: 50, ltng: 50, pois: 50 } }
 };
+
+/**
+ * Balance: el daño de los monstruos ya crece con el tiempo de partida; sumado al de cada acto, el final llegaba a ~14×
+ * el del Acto I (en D2 ronda 8×). Se recorta en los actos altos; la vida queda como está (~20× como en D2).
+ */
+const DMG_TRIM = { 3: 0.9, 4: 0.8, 5: 0.72 };
+for (const k in ACT_MONSTERS) {
+    const m = ACT_MONSTERS[k];
+    m.damage = Math.round(m.damage * (DMG_TRIM[+m.id[1]] || 1));
+}
+for (const a of ACTS) {
+    const t = DMG_TRIM[a.n] || 1;
+    for (const b of a.bosses) b.damage = Math.round(b.damage * t);
+    if (a.n === 5) for (const b of Object.values(EXTRA_BOSSES)) b.damage = Math.round(b.damage * t);
+}

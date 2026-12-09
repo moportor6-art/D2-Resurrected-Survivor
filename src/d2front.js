@@ -16,6 +16,7 @@ import { CLASSES } from './rpg-data.js';
 import { NAME_MAX, createChar, currentCharId, deleteChar, loadChars, nameError, runLabel, setCurrentChar } from './d2chars.js';
 import { confirmD2, safeTap } from './d2confirm.js';
 import { CINEMATICS, playCinematics } from './d2cine.js';
+import { DIFFS } from './d2rules.js';
 
 const DIR = './assets/d2/front/';
 const W = 800;
@@ -468,9 +469,25 @@ export class D2Front {
     _play() {
         const c = loadChars()[this.sel];
         if (!c) return;
-        setCurrentChar(c);
-        this.hide();
-        this._click('btnStart');
+        const go = (d) => {
+            this.game.startDiff = d;
+            setCurrentChar(c);
+            this.hide();
+            this._click('btnStart');
+        };
+        // 0.83: como D2, con Pesadilla o Infierno desbloqueados se elige dificultad (una partida guardada sigue en la suya)
+        if (c.run || !c.diffMax) return go(0);
+        confirmD2({
+            title: 'ELIGE LA DIFICULTAD',
+            no: 'Cancelar',
+            sfx: this.game.sfx,
+            choices: DIFFS.map((d, i) => ({
+                label: d.name,
+                enabled: i <= c.diffMax,
+                note: i > c.diffMax ? 'Vence a Baal en ' + DIFFS[i - 1].name : i ? `Resistencias ${Math.round(d.resPen * 100)} %` : '',
+                fn: () => go(i)
+            }))
+        });
     }
 
     _askDelete() {

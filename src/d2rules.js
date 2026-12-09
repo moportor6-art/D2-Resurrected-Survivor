@@ -42,22 +42,30 @@ export function playerBlock(rpg, level) {
 /** Resistencia del héroe a un elemento (0..0,75). */
 export function playerRes(rpg, el) {
     const m = rpg?.mods || {};
-    const v = (m['res_' + el] || 0) + (m.resAll || 0);
+    // 0.83: Pesadilla −40 %, Infierno −100 % (como D2 LoD)
+    const v = (m['res_' + el] || 0) + (m.resAll || 0) + (DIFFS[MLVL.diff]?.resPen || 0);
     return Math.max(-1, Math.min(RES_CAP, v));
 }
 
-/** 0.83: niveles de monstruo de cada acto en Normal [mínimo, máximo] (como D2: I 1–14 … V 40–48). */
+/** 0.83: niveles de monstruo de cada acto [mínimo, máximo] por dificultad (como D2). */
 export const ACT_MLVL = [
-    [1, 14],
-    [14, 24],
-    [24, 33],
-    [33, 40],
-    [40, 48]
+    [[1, 14], [14, 24], [24, 33], [33, 40], [40, 48]], // Normal
+    [[36, 45], [45, 54], [54, 62], [62, 66], [66, 72]], // Pesadilla
+    [[67, 75], [75, 82], [82, 85], [85, 88], [88, 95]] // Infierno
 ];
-export const MLVL = { act: 0 };
+/** Dificultades de D2: penalización de resistencias y extra de resistencia de los monstruos. */
+export const DIFFS = [
+    { id: 'normal', name: 'Normal', resPen: 0, monRes: 0 },
+    { id: 'nightmare', name: 'Pesadilla', resPen: -0.4, monRes: 25 },
+    { id: 'hell', name: 'Infierno', resPen: -1, monRes: 60 }
+];
+/** Estado de la partida: acto, dificultad y segundo en que empezó el acto (lo fija d2act1). */
+export const MLVL = { act: 0, diff: 0, t0: 0 };
 export function baseLevel(gameTime) {
-    const [lo, hi] = ACT_MLVL[MLVL.act] || ACT_MLVL[0];
-    return Math.max(lo, Math.min(hi, 1 + Math.floor(gameTime / 65)));
+    const [lo, hi] = (ACT_MLVL[MLVL.diff] || ACT_MLVL[0])[MLVL.act] || ACT_MLVL[0][0];
+    // sube a lo largo del acto (~15 min) dentro de su rango
+    const k = Math.max(0, Math.min(1, (gameTime - MLVL.t0) / 900));
+    return Math.round(lo + (hi - lo) * k);
 }
 
 /** Nivel de un monstruo (crece con el tiempo de partida dentro del rango del acto; élites +2/+3). */
@@ -66,7 +74,7 @@ export function monsterLevel(e, gameTime) {
         let l = baseLevel(gameTime);
         if (e._elite === 'champion') l += 2;
         else if (e._elite === 'unique' || e._elite === 'minion') l += 3;
-        if (e.boss) l = Math.max(l, e._boss?.final ? (MLVL.act ? ACT_MLVL[MLVL.act][1] : 12) : l + 2);
+        if (e.boss) l = Math.max(l, e._boss?.final ? (MLVL.act || MLVL.diff ? ACT_MLVL[MLVL.diff][MLVL.act][1] : 12) : l + 2);
         e._mlvl = l;
     }
     return e._mlvl;

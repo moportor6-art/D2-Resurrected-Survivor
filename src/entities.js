@@ -806,7 +806,7 @@ export class Enemy {
         if (!this.anim?.sprite) return false;
         const m = this.d2;
         const sc = m.scale ?? 1;
-        drawShadow(ctx, this.x, this.y + 2, this.size * 1.1);
+        if (!Enemy.batched) drawShadow(ctx, this.x, this.y + 2, this.size * 1.1);
         let filter = m.tint;
         if (this.slowTimer > 0 || this.st.freeze > 0) filter = (filter ? filter + ' ' : '') + 'hue-rotate(180deg) saturate(0.6) brightness(1.2)';
         else if (this.st.poisonT > 0) filter = (filter ? filter + ' ' : '') + 'hue-rotate(70deg) saturate(1.6)';
@@ -839,7 +839,7 @@ export class Enemy {
             ctx.restore();
         }
         const pct = Math.max(0, this.hp / this.maxHp);
-        if (this.boss || pct < 1) {
+        if (!Enemy.batched && (this.boss || pct < 1)) {
             const w = this.boss ? 90 : 30;
             const top = this.y - this.size * 2.6 * sc - 14;
             ctx.fillStyle = '#111';

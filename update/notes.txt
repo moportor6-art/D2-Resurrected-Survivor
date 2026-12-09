@@ -1,4 +1,5 @@
-0.83 (parte 1): ¡los Actos II a V! Al caer el jefe final de cada acto empieza el siguiente: Duriel, Mefisto, Diablo y Baal.
-Cada acto tiene seis zonas con su suelo, vegetación, monstruos y música originales de D2, y sus únicos: Coldworm, Radament, El Invocador, Sszark, Endugu, el Alto Consejo, Izual, Hefasto, Shenk, Nihlathak y los Ancestros.
-Los monstruos suben de nivel según el acto, como en D2.
-Guardar y salir recuerda el acto en que vas.
+0.83 completa: dificultades Pesadilla e Infierno como en D2. Al vencer a Baal la partida sigue en Pesadilla (Acto I) con tu nivel y tu equipo, y después en Infierno.
+Resistencias −40 % en Pesadilla y −100 % en Infierno; monstruos de más nivel, con más resistencias e inmunidades en Infierno, y mejor botín.
+Al entrar con un personaje que ya venció a Baal puedes elegir la dificultad desbloqueada (o seguir su partida guardada).
+Balance de los Actos II–V: los monstruos de los actos altos pegan menos fuerte.
+Rendimiento: las sombras y las barras de vida de las hordas se dibujan de una vez.

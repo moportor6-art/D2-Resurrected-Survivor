@@ -13,7 +13,8 @@ import { CONFIG } from './config.js';
 import { Enemy } from './entities.js';
 import { Animator, ENEMY_SPRITES, D2_PX, spriteSet, loadBitmap, loadSprite, releaseSprite } from './d2sprites.js';
 import { GFX } from './gfx.js';
-import { monsterHits, playerRes, MLVL } from './d2rules.js';
+import { monsterHits, playerRes, MLVL, DIFFS } from './d2rules.js';
+import { currentCharId, getChar, updateChar } from './d2chars.js';
 import { ZONE_MUSIC, BOSS_MUSIC } from './d2music.js';
 import { ACTS, ACT_MONSTERS, ACT_SPRITES, SPRITE_TINT, EXTRA_BOSSES } from './d2acts.js';
 
@@ -374,7 +375,8 @@ export class Act1 {
         this.zoneIdx = -1;
         this._bossMusic = null;
         this.act = 0; // 0.83: índice en ACT_LIST (0 = Acto I)
-        MLVL.act = 0;
+        this.diff = game.startDiff || 0; // 0 Normal, 1 Pesadilla, 2 Infierno
+        Object.assign(MLVL, { act: 0, diff: this.diff, t0: 0 });
         this.actT0 = 0; // segundo de partida en que empezó el acto
         this.transition = 0; // pausa entre actos
         this.loadingAct = false;
@@ -608,12 +610,20 @@ export class Act1 {
         e._tag = def.tag || null;
         e._phase = Math.random() * 6.28;
         e._key = key;
-        e.res = { ...(def.res || {}) }; // resistencias de monstats.txt (Normal)
+        e.res = this._diffRes(def.res); // resistencias de monstats.txt (+ las de Pesadilla/Infierno)
         e._hpMult = hpMult;
         e._dmgMult = dmgMult;
         if (extra) extra(e);
         this.game.enemies.push(e);
         return e;
+    }
+
+    /** 0.83: en Pesadilla e Infierno las resistencias que ya tiene el monstruo suben (en Infierno, inmunidades). */
+    _diffRes(res) {
+        const out = { ...(res || {}) };
+        const add = DIFFS[this.diff]?.monRes || 0;
+        if (add) for (const k in out) if (out[k] > 0) out[k] += add;
+        return out;
     }
 
     _pos(dist) {
@@ -711,7 +721,7 @@ export class Act1 {
         e._elite = 'boss';
         e._label = b.name;
         e._boss = b;
-        e.res = { ...(b.res || M[b.base].res || {}) };
+        e.res = this._diffRes(b.res || M[b.base].res);
         e.ability = null; // las habilidades las llevan los comportamientos
         this._applyAffixes(e, b.affixes || []);
         g.enemies.push(e);
@@ -783,12 +793,13 @@ export class Act1 {
             if (b.final && !this.completed) {
                 this.completed = true;
                 const last = this.act === ACT_LIST.length - 1;
-                const msg = last ? '¡LA PIEDRA DEL MUNDO ESTÁ A SALVO!' : `ACTO ${ROMAN[this.act]} COMPLETADO`;
+                const msg = last ? `¡${DIFFS[this.diff].name.toUpperCase()} COMPLETADO!` : `ACTO ${ROMAN[this.act]} COMPLETADO`;
+                if (last) this._unlockDiff(this.diff + 1);
                 setTimeout(() => g.hud.showBanner(msg, '#ffd060', 3.5), 2700);
                 g.sfx?.play('levelup', 0.8);
                 g.ringFx?.(e.x, e.y, 220, '#ffd060');
-                // 0.83: tras el jefe final, el siguiente acto (tras Baal, el survivor sigue sin fin en su fortaleza)
-                if (!last) this.transition = 7;
+                // 0.83: tras el jefe final, el siguiente acto; tras Baal, la siguiente dificultad (en Infierno sigue sin fin)
+                if (!last || this.diff < DIFFS.length - 1) this.transition = last ? 10 : 7;
             }
         }
     }
@@ -929,7 +940,10 @@ export class Act1 {
     _nextAct() {
         const g = this.game;
         const old = actTokens(this.actData);
-        this.act++;
+        if (this.act === ACT_LIST.length - 1) {
+            this.act = 0;
+            this.diff++;
+        } else this.act++;
         const need = actTokens(this.actData);
         this.actT0 = g.gameTime;
         this.zoneIdx = -1;
@@ -945,14 +959,14 @@ export class Act1 {
         g.enemies.length = 0;
         g.enemyProjectiles.length = 0;
         g.corpses.length = 0;
-        g.hud.showBanner(this.actData.name, '#ffd060', 4);
+        g.hud.showBanner((this.diff ? DIFFS[this.diff].name.toUpperCase() + ' · ' : '') + this.actData.name, '#ffd060', 4);
         g.sfx?.play('portal', 0.6);
         this._enterAct(need, old);
     }
 
     /** Carga el suelo y los monstruos del acto actual; no aparece nada hasta que están listos. */
     _enterAct(need = actTokens(this.actData), old = new Set()) {
-        MLVL.act = this.act;
+        Object.assign(MLVL, { act: this.act, diff: this.diff, t0: this.actT0 });
         this.tiles = null;
         this.trees = [];
         this._load();
@@ -966,7 +980,18 @@ export class Act1 {
     /** Al continuar una partida guardada en el Acto II o más allá. */
     resumeAct() {
         this.zoneIdx = -1;
+        Object.assign(MLVL, { act: this.act, diff: this.diff || 0, t0: this.actT0 || 0 });
         if (this.act > 0) this._enterAct();
+    }
+
+    /** Vencer a Baal desbloquea la dificultad siguiente para este personaje. */
+    _unlockDiff(d) {
+        const id = currentCharId();
+        const c = id && getChar(id);
+        if (c && d < DIFFS.length && (c.diffMax || 0) < d) {
+            updateChar(id, { diffMax: d });
+            setTimeout(() => this.game.hud.showBanner(`${DIFFS[d].name.toUpperCase()} DESBLOQUEADO`, '#ff8040', 3.5), 6500);
+        }
     }
 
     /** Estados del héroe (frío, maldición, veneno); siguen también entre actos. */

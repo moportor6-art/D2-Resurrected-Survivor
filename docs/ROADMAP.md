@@ -170,7 +170,7 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ Pociones apiladas hasta 999 por casilla; nuevas Poción Antídoto y Poción de Deshielo (curan y dan +50 % de resistencia 30 s)
 - ✅ Hoja de personaje con índice de ataque, defensa, probabilidades de acertar y de que te acierten, bloqueo, maná/s y resistencias
 - ✅ Hoja de personaje con el estilo D2 completo (0.78; inventario y Mercader en la 0.8)
-- ❌ Pesadilla e Infierno con su penalización de resistencias (-40 % / -100 %) → 0.83
+- ✅ Pesadilla e Infierno con su penalización de resistencias (-40 % / -100 %) (0.83)
 
 ### 0.6 · Inventario de D2 y Equipar lo mejor ✅
 - ✅ Inventario de D2 de 10×4 con el tamaño real de cada objeto (tamaños de armor/weapons/misc.txt) y los 659 iconos
@@ -241,7 +241,7 @@ escalado en cada fotograma, lienzo a 2x).
 - ✅ Inmunes al frío no se enfrían ni se congelan; inmunes al veneno no se envenenan (antes la inmunidad al veneno no
   funcionaba por un error de nombre)
 - ✅ **Enfriado: el monstruo ataca y dispara a la mitad de velocidad**; congelado no ataca
-- ❌ Dificultades Pesadilla/Infierno con sus resistencias más altas → 0.83
+- ✅ Dificultades Pesadilla/Infierno con sus resistencias más altas (0.83)
 
 ### 0.65 · Objetos originales de D2 + arreglos ✅
 **Objetos de D2 (extraídos de los MPQ con sus nombres en español)**
@@ -488,15 +488,15 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 - ✅ Música original por zona del Acto I, del menú y de Andariel, con fundido
 - ✅ Letra de los menús de D2 más viva y tinte al pasar el ratón en PC
 
-### 0.83 · Survivor completo (en curso)
+### 0.83 · Survivor completo ✅
 - ✅ Parte 1: Actos II–V encadenados tras cada jefe final (Duriel, Mefisto, Diablo, Baal), seis zonas por acto con su suelo, vegetación, monstruos de levels.txt, únicos (Coldworm, Radament, El Invocador, Sszark, Endugu, Consejo, Izual, Hefasto, Shenk, Nihlathak, Ancestros) y música original; niveles de monstruo por acto; guardar y continuar en cualquier acto
-- ❌ Dificultades Normal / Pesadilla / Infierno (resistencias −40 % / −100 %)
-- ❌ Pasada de balance de los Actos II–V y rendimiento en móvil (hordas del final de partida)
+- ✅ Parte 2: dificultades Normal / Pesadilla / Infierno como D2 (resistencias −40 % / −100 %, monstruos de nivel 36–72 y 67–95, más resistencias e inmunidades en Infierno, mejor botín). Tras vencer a Baal la partida sigue en la siguiente dificultad, y al entrar con el personaje se elige cualquiera ya desbloqueada
+- ✅ Balance inicial de los Actos II–V (daño recortado en los actos altos; afinar con lo que se vea jugando) y rendimiento: sombras y barras de vida en una sola pasada, sin relleno de fondo de más
 - Pulido (después): sprites HD con IA de los monstruos de los Actos II–V (ahora usan los originales también en HD)
 
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
-- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ❌ 0.83 Survivor completo
+- ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
 - ❌ 0.85–0.97 Historia · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)

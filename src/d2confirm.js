@@ -52,6 +52,7 @@ export function confirmD2(o) {
         box.innerHTML = `<div class="d2opts-card d2confirm-card">
             <div class="d2opts-title"></div>
             <div class="d2confirm-text"></div>
+            <div class="d2confirm-choices"></div>
             <div class="d2opts-buttons d2confirm-buttons">
                 <button class="d2confirm-no" type="button"></button>
                 <button class="d2confirm-yes" type="button"></button>
@@ -84,6 +85,28 @@ export function confirmD2(o) {
     put('.d2confirm-yes', o.yes || 'Sí', 28);
     put('.d2confirm-no', o.no || 'No', 28);
     box.querySelector('.d2confirm-no').style.display = o.no === false ? 'none' : ''; // 0.8: aviso de un solo botón
+    // 0.83: lista de opciones (p. ej. elegir dificultad); las bloqueadas se ven apagadas
+    const ch = box.querySelector('.d2confirm-choices');
+    ch.textContent = '';
+    box.querySelector('.d2confirm-yes').style.display = o.choices ? 'none' : '';
+    for (const c of o.choices || []) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'd2confirm-choice';
+        b.disabled = c.enabled === false;
+        b.appendChild(d2Label(c.label, 30));
+        if (c.note) {
+            const n = document.createElement('small');
+            n.textContent = c.note;
+            b.appendChild(n);
+        }
+        safeTap(b, () => {
+            if (b.disabled) return;
+            cur = { onYes: c.fn };
+            close(true);
+        });
+        ch.appendChild(b);
+    }
     box.style.display = 'flex';
     tapGuard();
     o.sfx?.play?.('window', 0.5);

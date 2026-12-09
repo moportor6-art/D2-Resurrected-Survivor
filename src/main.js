@@ -26,10 +26,10 @@ import {
     registerWeaponClass
 } from './entities.js';
 import { Weapon } from './weapons.js';
-import { CLASS_TOKENS, Corpse, preloadAll, resetTintBudget, setExtraPreload, setSpriteSet, swapSpriteSet } from './d2sprites.js';
+import { CLASS_TOKENS, Corpse, drawShadow, preloadAll, resetTintBudget, setExtraPreload, setSpriteSet, swapSpriteSet } from './d2sprites.js';
 import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
 import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
-import { monsterHits } from './d2rules.js';
+import { monsterHits, monsterLevel } from './d2rules.js';
 import { baseOf, loadItemAtlas, lootFilter } from './d2items.js';
 
 // Juego de sprites según la calidad elegida (originales de D2 o mejorados con IA)
@@ -1669,7 +1669,9 @@ export class Game {
         const diff =
             Difficulty[(this.save.settings.difficulty || 'normal').toUpperCase()] ||
             Difficulty.NORMAL;
-        const timeDiff = 1 + Math.floor(this.gameTime / 60) * 0.3;
+        // 0.83: empezar directamente en Pesadilla/Infierno equivale a llegar tras vencer a Baal (75/150 min)
+        const t = Math.max(this.gameTime, [0, 4500, 9000][this.act1?.diff || 0]);
+        const timeDiff = 1 + Math.floor(t / 60) * 0.3;
         // Stage modifier folds into hpMult at the source so every spawn path
         // (waves, splitter children, bosses) inherits the +20% on tundra
         // without each call site reaching back into stages.js.
@@ -1927,7 +1929,7 @@ export class Game {
         if (m.manaOnKill && this.player.maxMana > 0) this.player.mana = Math.min(this.player.maxMana, this.player.mana + m.manaOnKill);
         itemProc(this, 'kill', e);
         const drops = rollDrops({
-            ilvl: this.rpgIlvl(),
+            ilvl: Math.max(this.rpgIlvl(), monsterLevel(e, this.gameTime)), // 0.83: como D2, el nivel del monstruo manda
             mf: this.rpg.mods.magicFind || 0,
             gf: this.rpg.mods.goldFind || 0,
             boss: !!e.boss,
@@ -2404,9 +2406,12 @@ export class Game {
         // 1) Background fill in screen space (no transform). This guarantees
         //    the viewport is always cleared even when the camera sits flush
         //    against an arena edge and a sliver would otherwise be unfilled.
-        const bg = getBackgroundFor(this.stageId);
-        ctx.fillStyle = bg.fill;
-        ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        // 0.83: con el suelo de D2 ya listo, ese suelo tapa toda la pantalla (el relleno era una pasada de más)
+        if (!this.act1?.tiles?.groundCanvas) {
+            const bg = getBackgroundFor(this.stageId);
+            ctx.fillStyle = bg.fill;
+            ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        }
 
         // 2) World-space pass: translate by -camera + shake so entity coords
         //    (which live in arena space) project into the viewport.
@@ -2800,11 +2805,17 @@ export class Game {
         if (this.player) list.push(this.player);
         if (this.act1) for (const t of this.act1.actors()) list.push(t);
         list.sort((a, b) => a.y - b.y);
+        // 0.83: sombras y barras de vida en una pasada cada una (antes se alternaban con cada sprite:
+        // cientos de cambios de textura y de estado por fotograma con hordas grandes)
+        Enemy.batched = true;
+        if (GFX.get().shadows) for (const a of list) if (a instanceof Enemy && a.anim?.sprite) drawShadow(ctx, a.x, a.y + 2, a.size * 1.1);
         for (const a of list) {
             if (a.p && a.d !== undefined) this.act1.renderTree(ctx, a);
             else if (a === this.player || a.kind) a.render(ctx);
             else if (!a.renderSprite?.(ctx)) this._renderEnemyFallback(ctx, a);
         }
+        Enemy.batched = false;
+        this._renderHpBars(ctx, list);
         for (const m of this.d2Missiles) m.render(ctx);
         for (const f of this.fxList) f.render(ctx);
         for (const b of this.d2Bolts) b.render(ctx);
@@ -2825,6 +2836,38 @@ export class Game {
         this._renderSlashes(ctx);
         this.act1?.renderNames(ctx);
         if (this.rpg?.maCharges) drawCharges(ctx, this); // 0.8.2: cargas de la Asesina
+    }
+
+    /** Barras de vida de los monstruos dibujados con sprite: primero todos los fondos, luego los rellenos. */
+    _renderHpBars(ctx, list) {
+        const bars = this._barBuf || (this._barBuf = []);
+        bars.length = 0;
+        for (const e of list) {
+            if (!(e instanceof Enemy) || !e.anim?.sprite) continue;
+            const pct = Math.max(0, e.hp / e.maxHp);
+            if (!e.boss && pct >= 1) continue;
+            bars.push(e);
+        }
+        if (!bars.length) return;
+        const geo = (e) => {
+            const w = e.boss ? 90 : 30;
+            return [e.x - w / 2, e.y - e.size * 2.6 * (e.d2?.scale ?? 1) - 14, w, e.boss ? 5 : 3];
+        };
+        ctx.fillStyle = '#111';
+        for (const e of bars) {
+            const [x, y, w, h] = geo(e);
+            ctx.fillRect(x, y, w, h);
+        }
+        for (const col of ['#b01010', '#c8a040', '#b03020']) {
+            ctx.fillStyle = col;
+            for (const e of bars) {
+                const pct = Math.max(0, e.hp / e.maxHp);
+                const c = e.boss ? '#b01010' : pct > 0.5 ? '#c8a040' : '#b03020';
+                if (c !== col) continue;
+                const [x, y, w, h] = geo(e);
+                ctx.fillRect(x, y, w * pct, h);
+            }
+        }
     }
 
     _renderEnemyFallback(ctx, e) {

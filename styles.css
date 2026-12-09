@@ -2840,3 +2840,35 @@ canvas.d2pent {
     0%, 70% { opacity: 1; }
     100% { opacity: 0; }
 }
+
+/* 0.83: elegir dificultad */
+.d2confirm-choices {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 10px;
+}
+.d2confirm-choices:empty {
+    display: none;
+}
+.d2confirm-choice {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #8a8070;
+    font: 12px Georgia, serif;
+    touch-action: manipulation;
+}
+.d2confirm-choice:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+    .d2confirm-choice:hover:not(:disabled) .d2txt canvas {
+        filter: brightness(1.6) sepia(0.6) saturate(2.4) hue-rotate(-12deg) drop-shadow(0 0 6px rgba(255, 140, 40, 0.65));
+    }
+}

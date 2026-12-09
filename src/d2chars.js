@@ -166,6 +166,8 @@ export function applyRun(game, snap) {
 export function runLabel(c) {
     if (!c?.run) return 'Partida nueva';
     const t = Math.floor(c.run.gameTime || 0);
-    const act = c.run.act1?.act ? `Acto ${['I', 'II', 'III', 'IV', 'V'][c.run.act1.act]} · ` : '';
+    const a = c.run.act1 || {};
+    const R = ['I', 'II', 'III', 'IV', 'V'][a.act || 0];
+    const act = a.diff ? `${['', 'Pesadilla', 'Infierno'][a.diff]} ${R} · ` : a.act ? `Acto ${R} · ` : '';
     return `${act}Nivel ${c.run.player?.level || 1} - ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 }
