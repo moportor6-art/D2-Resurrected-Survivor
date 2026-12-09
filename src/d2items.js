@@ -73,7 +73,7 @@ const CLASS_WEAPONS = {
 const PATH_RULES = {
     bowazon: { weapons: ['bow', 'xbow'], shield: false },
     javazon: { weapons: ['javelin', 'spear'] },
-    whirlwind: { twoHand: true },
+    whirlwind: {}, // D2: el Torbellino va con cualquier arma cuerpo a cuerpo, también con dos armas
     frenzy: { oneHand: true, shield: false },
     hammerdin: { shield: true, oneHand: true },
     smiter: { shield: true, oneHand: true }

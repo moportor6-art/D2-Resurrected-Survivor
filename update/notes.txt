@@ -1,5 +1,6 @@
-0.85 (parte 2): ¡primera misión de la Historia! La Guarida del mal.
-Habla con Akara: tras presentarse te encarga limpiar la Guarida. Sal del campamento por el puente del este al Páramo de Sangre y busca la boca de la cueva.
-La Guarida es un laberinto real de D2, hecho con las salas de cueva originales, y sale una de dos variantes al azar. Los grupos de monstruos despiertan al acercarte, Cadáver Ensangrentado espera en su sala y arriba a la izquierda ves cuántos monstruos quedan.
-Al limpiarla, vuelve con Akara: te da un punto de habilidad. Los demás PNJ comentan la misión según cómo vaya.
-En la Historia, si mueres reapareces en el campamento.
+Doble arma fiel a D2:
+La Asesina lleva una garra en cada mano (dos katares). Una garra en la izquierda solo con otra garra en la derecha, como en D2.
+El Bárbaro lleva dos armas a una mano, también jabalinas y armas arrojadizas, y los mandobles con una sola mano.
+El camino Torbellino ya no obliga a un arma a dos manos: también va con dos armas.
+Con las dos manos ocupadas, un arma nueva sustituye a la peor de las dos (antes siempre a la de la derecha).
+Arreglado: la segunda garra ya no se dibuja también donde va el escudo.

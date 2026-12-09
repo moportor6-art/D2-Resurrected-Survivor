@@ -320,7 +320,7 @@ export class RpgState {
                 }
             }
             // un arco es a dos manos: lo de la mano izquierda también a la mochila
-            if (baseOf(this.equip.weapon)?.hand2 && this.equip.shield) {
+            if (this._twoH(this.equip.weapon) && this.equip.shield) {
                 later.push(this.equip.shield);
                 this.equip.shield = null;
             }
@@ -674,7 +674,7 @@ export class RpgState {
         if (!canUseItem(this, item)) return { ok: false, reason: 'No es para tu personaje' };
         const b = baseOf(item);
         const w = this.equip.weapon;
-        if (item.slot === 'shield' && w && baseOf(w)?.hand2) return { ok: false, reason: 'Tu arma es a dos manos' };
+        if (item.slot === 'shield' && w && this._twoH(w)) return { ok: false, reason: 'Tu arma es a dos manos' };
         void b;
         return { ok: true };
     }
@@ -684,14 +684,16 @@ export class RpgState {
         const chk = this.canEquip(item);
         if (!chk.ok) return chk;
         const targets = this.targetsFor(item);
-        let target = targets.find((s) => !this.equip[s]) || targets[0];
+        let target = targets.find((s) => !this.equip[s]);
+        // con las dos manos ocupadas (doble arma), se cambia la peor de las dos (antes siempre la derecha)
+        if (!target) target = targets.length > 1 && this._score(this.equip.shield) < this._score(this.equip.weapon) ? 'shield' : targets[0];
         // mano izquierda: no con un arma a dos manos en la derecha
-        if (target === 'shield' && baseOf(this.equip.weapon)?.hand2) target = 'weapon';
+        if (target === 'shield' && this._twoH(this.equip.weapon)) target = 'weapon';
         const old = this.equip[target];
         this._setAt(loc, i, null);
         this.equip[target] = item;
         // arma a dos manos: el escudo vuelve a la mochila
-        if (item.slot === 'weapon' && baseOf(item)?.hand2 && this.equip.shield) {
+        if (item.slot === 'weapon' && this._twoH(item) && this.equip.shield) {
             const sh = this.equip.shield;
             if (this._put('bag', sh) < 0) {
                 this.equip[target] = old;
@@ -699,6 +701,10 @@ export class RpgState {
                 return { ok: false, reason: 'Mochila llena (para guardar el escudo)' };
             }
             this.equip.shield = null;
+        }
+        // D2: la Asesina solo lleva garra en la izquierda si la derecha también es garra
+        if (target === 'weapon' && this.classId === 'assassin' && baseOf(item)?.wtype !== 'claw' && baseOf(this.equip.shield)?.wtype === 'claw') {
+            if (this._put('bag', this.equip.shield) >= 0) this.equip.shield = null;
         }
         if (old && this._put(loc, old) < 0 && this._put('bag', old) < 0) {
             // sin sitio para lo que se quita: deshacer
@@ -1315,7 +1321,7 @@ export class RpgState {
         const gear = PATH_GEAR[this.path] || {};
         for (const slot of ['weapon', 'shield']) {
             if (this.equip[slot] || !gear[slot]) continue;
-            if (slot === 'shield' && baseOf(this.equip.weapon)?.hand2) continue;
+            if (slot === 'shield' && this._twoH(this.equip.weapon)) continue;
             const it = generateStarterWeapon(gear[slot]);
             if (!it || !canUseItem(this, it)) continue;
             it.reqStr = 0;
@@ -1343,7 +1349,7 @@ export class RpgState {
                     if (!it || it.kind !== 'gear') return;
                     if (!this.targetsFor(it).includes(slot)) return;
                     if (!this.canEquip(it).ok) return;
-                    if (slot === 'shield' && it.slot === 'weapon' && baseOf(this.equip.weapon)?.hand2) return;
+                    if (slot === 'shield' && it.slot === 'weapon' && this._twoH(this.equip.weapon)) return;
                     const sc = this._score(it, prio) * (slot === 'shield' && it.slot === 'weapon' ? 0.6 : 1);
                     if (sc > bestScore) {
                         bestScore = sc;
@@ -1360,7 +1366,7 @@ export class RpgState {
                     const old = this.equip[slot];
                     this.bag[best] = null;
                     this.equip[slot] = it;
-                    if (slot === 'weapon' && baseOf(it)?.hand2 && this.equip.shield) {
+                    if (slot === 'weapon' && this._twoH(it) && this.equip.shield) {
                         if (this._put('bag', this.equip.shield) >= 0) this.equip.shield = null;
                     }
                     if (old && this._put('bag', old) < 0) {
@@ -1376,12 +1382,25 @@ export class RpgState {
         return { ok: true, changed, protectedUp };
     }
 
-    /** Dónde se puede llevar un objeto. El Bárbaro (y la Asesina con garras) puede llevar un arma en cada mano. */
+    /** D2: ¿ocupa las dos manos? El Bárbaro lleva los mandobles (espadas «a una o dos manos») con una sola. */
+    _twoH(it) {
+        const b = baseOf(it);
+        if (!b?.hand2) return false;
+        return !(this.classId === 'barbarian' && D2DB.bases[it.code || b.code]?.h12);
+    }
+
+    /**
+     * Dónde se puede llevar un objeto. Como D2: el Bárbaro, cualquier arma a una mano en cada mano (también
+     * arrojadizas y mandobles; no arcos, ballestas, orbes ni bastones); la Asesina, dos garras (la izquierda solo
+     * si la derecha también es una garra).
+     */
     targetsFor(it) {
         if (it?.slot === 'weapon') {
             const b = baseOf(it);
-            const dual = !b?.hand2 && ((this.classId === 'barbarian' && !['bow', 'xbow', 'javelin', 'orb', 'wand', 'staff'].includes(b?.wtype)) || (this.classId === 'assassin' && b?.wtype === 'claw'));
-            return dual ? ['weapon', 'shield'] : ['weapon'];
+            if (this._twoH(it)) return ['weapon'];
+            const barb = this.classId === 'barbarian' && !['bow', 'xbow', 'orb', 'staff'].includes(b?.wtype);
+            const sin = this.classId === 'assassin' && b?.wtype === 'claw' && (!this.equip.weapon || baseOf(this.equip.weapon)?.wtype === 'claw');
+            return barb || sin ? ['weapon', 'shield'] : ['weapon'];
         }
         return SLOT_TARGETS[it?.slot] || [];
     }

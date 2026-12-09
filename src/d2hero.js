@@ -90,8 +90,8 @@ export function gearLook(equip, classId) {
         const r = THRUST.has(wc) ? 'j' : 's';
         const l = THRUST.has(offB.wc) ? 't' : 's';
         wc = r === 'j' ? '1js' : l === 't' ? '1js' : '1ss';
-    } else if (offB) {
-        g.SH = offB.gfx;
+    } else if (offB && off.slot !== 'weapon') {
+        g.SH = offB.gfx; // escudo (la segunda garra va en la mano izquierda, no en la capa del escudo)
     }
     return { gear: g, wc };
 }
