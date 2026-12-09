@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ❌ 0.92–0.97 Historia · ❌ 0.95 Survivor: actos de 30 min · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · ✅ 0.9 Historia de los Actos II y III · ✅ 0.92 Guía de misión · ❌ 0.93 Historia con dificultad original · ❌ 0.92–0.97 Historia · ❌ 0.95 Survivor: actos de 30 min · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -591,6 +591,19 @@ Un halo sobre la cabeza del héroe, con una flecha que apunta hacia el siguiente
 - Dentro de los laberintos, sigue el camino real (no en línea recta a través de las paredes).
 - Se desvanece cerca del objetivo y se puede apagar en Opciones (activada por defecto en la Historia; en el Survivor no sale).
 - Si hay varias misiones activas, guía a la última que avanzaste; tocando su nombre en el seguimiento se cambia.
+
+## 0.93 — Historia con la dificultad del D2 original
+
+Que el modo Historia tenga el reto del D2 original, manteniendo las automatizaciones (auto ataque, pociones automáticas,
+botín y equipo automáticos, guía de misión):
+
+- Monstruos con los valores de D2: vida, daño, índice de ataque, defensa, resistencias y experiencia de monstats.txt según el
+  nivel del área (Levels.txt) y la dificultad (Normal, Pesadilla, Infierno), sin el escalado por tiempo del survivor.
+- Grupos del tamaño de D2 (normales, campeones y únicos con sus afijos), y los jefes con sus valores reales.
+- Héroe con la vida, el maná y el aguante de D2 por clase, nivel y atributos; pociones con la curación original.
+- Penalización de resistencias y de experiencia por dificultad, y al morir se pierde parte del oro como en D2.
+- Campos con la densidad de monstruos de D2 (menos hordas que el survivor, pero más fuertes).
+- El Survivor no cambia.
 
 ## 0.95 — Survivor: actos de 30 minutos
 

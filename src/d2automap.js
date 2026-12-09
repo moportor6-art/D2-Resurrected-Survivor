@@ -82,6 +82,39 @@ export function drawAutomap(ctx, game, viewW, viewH) {
         ctx.restore();
         return;
     }
+    // 0.92: campos de la Historia: terreno, entradas, objetos de misión y salidas (antes salía todo negro)
+    const wd = game.world;
+    if (wd?.def?.kind === 'field') {
+        ctx.fillStyle = 'rgba(70,58,34,0.55)';
+        ctx.fillRect(x0, y0, w, h);
+        for (const mk of wd.marks) {
+            if (mk.edge) {
+                ctx.fillStyle = '#c7b377';
+                const ex = mk.edge === 'left' ? x0 + 4 : x0 + w - 4;
+                const ey = y0 + 800 * k;
+                ctx.beginPath();
+                ctx.moveTo(ex + (mk.edge === 'left' ? -2 : 2), ey);
+                ctx.lineTo(ex + (mk.edge === 'left' ? 6 : -6), ey - 6);
+                ctx.lineTo(ex + (mk.edge === 'left' ? 6 : -6), ey + 6);
+                ctx.fill();
+                continue;
+            }
+            if (!mk.to) continue;
+            const mx = x0 + (mk.tx ?? mk.x) * k;
+            const my = y0 + (mk.ty ?? mk.y) * k;
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(mx, my, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#e0c060';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+        for (const ob of wd.objs) {
+            ctx.fillStyle = ob.to ? '#ff7040' : '#e0c060';
+            ctx.fillRect(x0 + ob.x * k - 2.5, y0 + ob.y * k - 2.5, 5, 5);
+        }
+    }
     // lo que ve la cámara
     const cam = game.camera;
     if (cam) {

@@ -1,6 +1,1 @@
-0.92: Guía de misión (solo en la Historia).
-Un halo dorado sobre la cabeza de tu héroe con una flecha que apunta al siguiente objetivo de la misión.
-Te lleva a la salida correcta, a la entrada del calabozo, al cofre o altar, al jefe o al PNJ al que tienes que volver.
-Dentro de los laberintos sigue el camino real por los pasillos. Cerca del objetivo se desvanece.
-Sin misión activa, te lleva al PNJ que te da la siguiente. Toca una misión del seguimiento para que la guía la siga.
-Se apaga en Opciones → Guía de misión. En el Survivor no sale.
+Arreglo: en los campos de la Historia el minimapa ya no sale negro. Muestra el terreno, las entradas a calabozos, los objetos de misión, las salidas y los monstruos.
