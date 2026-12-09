@@ -11,7 +11,7 @@ const FIELD_W = 2400;
 const NEAR = 230; // a esta distancia del objetivo el halo se desvanece
 
 /** Conexiones que abren las misiones (portales y salidas que aparecen en el mundo). */
-const EXTRA = { stony: ['tristram'], sanctuary: ['canyon'], canyon: ['truetomb'], truetomb: ['duriel'], travincal: ['durance'], town5: ['nihl'], throne: ['wstone'] };
+const EXTRA = { stony: ['tristram'], sanctuary: ['canyon'], canyon: ['truetomb'], truetomb: ['duriel'], travincal: ['durance'], town5: ['ntemple'], throne: ['wstone'] };
 
 /** Áreas vecinas de cada área (por salidas, trampillas, bordes, entradas y portales). */
 function neighbours(id) {
@@ -98,7 +98,7 @@ export class QuestGuide {
             case '8':
                 if (s === 'active') return npc('cain');
                 if (s === 'cube') return null; // se combina en el cubo
-                if (s === 'parts') return !P.cube ? { area: 'halls', obj: 'chest' } : !P.shaft ? { area: 'maggot', obj: 'chest' } : { area: 'viper', obj: 'altar' };
+                if (s === 'parts') return !P.cube ? { area: 'halls2', obj: 'chest' } : !P.shaft ? { area: 'maggot2', obj: 'chest' } : { area: 'viper', obj: 'altar' };
                 return { area: 'truetomb', obj: 'orifice' };
             case '9': return s === 'cleared' ? npc('drognan') : { area: 'viper', obj: 'altar' };
             case '10': return { area: 'sanctuary', obj: 'journal', boss: 'b_summoner' };
@@ -108,7 +108,7 @@ export class QuestGuide {
             case '14':
                 if (s === 'cube') return null;
                 if (s === 'cleared') return { area: 'travincal', obj: 'orb' };
-                return !P.eye ? { area: 'spidercav', obj: 'chest' } : !P.brain ? { area: 'flayerdun', obj: 'chest' } : !P.heart ? { area: 'ksewer', obj: 'chest' } : { area: 'travincal', boss: 'b_council' };
+                return !P.eye ? { area: 'spidercav', obj: 'chest' } : !P.brain ? { area: 'flayerdun2', obj: 'chest' } : !P.heart ? { area: 'ksewer2', obj: 'chest' } : { area: 'travincal', boss: 'b_council' };
             case '15': return s === 'cleared' ? npc('ormus') : { area: 'flayerjungle', obj: 'gidbinn' };
             case '16': return npc({ active: 'cain', meshif: 'meshif', bird: 'cain', alkor: 'alkor' }[s]);
             case '17': return s === 'cleared' ? npc('cain') : { area: 'travincal', boss: 'b_council' };

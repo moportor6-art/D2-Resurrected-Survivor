@@ -56,6 +56,11 @@ AREAS = {
     'chaos': 'Chaos Sanctuary', 'foothills': 'Bloody Foothills', 'highlands': 'Act 5 - Barricade 1', 'plateau': 'Arreat Plateau',
     'tundra': 'Act 5 - Barricade Snow', 'ancients': 'Act 5 - Ice Cave 3', 'anya': 'Act 5 - Ice Cave 1A', 'nihl': 'Halls of Vaught',
     'summit': 'Act 5 - Mountain Top', 'throne': 'Throne of Destruction', 'wstone': 'The Worldstone Chamber',
+    # 0.99.10: calabozos y niveles intermedios
+    'jail': 'Act 1 - Jail 1', 'cathedral': 'Act 1 - Cathedral', 'catacombs2': 'Act 1 - Catacombs 3', 'halls2': 'Halls of the Dead Level 3',
+    'maggot2': 'Maggot Lair Level 3', 'flayerdun2': 'Flayer Dungeon Level 3', 'ksewer2': 'Act 3 - Sewer 2', 'durance2': 'Act 3 - Mephisto 2',
+    'ntemple': 'Act 5 - Temple Entrance', 'anguish': 'Halls of Anguish', 'pain': 'Act 5 - Temple 2', 'keep1': 'The Worldstone Keep Level 1',
+    'keep2': 'The Worldstone Keep Level 2', 'keep3': 'The Worldstone Keep Level 3', 'cow': 'Moo Moo Farm',
 }
 
 

@@ -39,6 +39,9 @@ KINDS = {
     'dungeon3': dict(pre='Act 3 - Dungeon ', start='Prev ', ends=['Next '], step=(14, 14), act=3),
     'sewer3': dict(pre='Act 3 - Sewer ', start='Prev ', ends=['Chest '], step=(12, 12), act=3),
     'durance': dict(pre='Act 3 - Mephisto ', start='Prev ', ends=['Next '], step=(12, 12), act=3),
+    # 0.99.10: Prisión del Monasterio (Acto I) y Fortaleza de la Piedra del Mundo (Acto V)
+    'jail': dict(pre='Act 1 - Jail ', start='Prev ', ends=['Next '], step=(12, 12)),
+    'keep': dict(pre='Act 5 - Baal ', start='Prev ', ends=['Next '], step=(16, 16), act=5),
     'maggot': dict(pre='Act 2 - Lair ', start='Prev ', ends=['Tight Spot '], step=(10, 10), end_dirs='S', act=2, close=2),
 }
 

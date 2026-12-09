@@ -1059,7 +1059,7 @@ export class Game {
             this.player.setD2Class(CLASS_TOKENS[cid] || 'ba');
             this.player.setVillain(villainOf(cid)); // 0.96: roster de villanos
             // 0.79: también los efectos de las habilidades de la clase (antes se cargaban al usarse por primera vez)
-            const fx = new Set(['spark', 'firehit', 'fireexplode', 'iceexplode', 'blood1']);
+            const fx = new Set(['spark', 'firehit', 'fireexplode', 'iceexplode']);
             for (const sk of treeFor(cid)?.skills || []) {
                 const db = SKILL_DB[sk.key];
                 if (!db) continue;

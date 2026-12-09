@@ -710,8 +710,11 @@ son los pergaminos de identificación (los objetos ya salen identificados); en s
 - ✅ **Al morir:** el cadáver con tu equipo se queda donde caíste y lo recuperas, como en D2 (0.99.2): vuelves al pueblo
   sin el equipo puesto (la mochila y el cinturón, contigo); tu cadáver tendido con su equipo espera en el área donde caíste
   y al tocarlo lo recuperas todo. Se guardan los 3 últimos.
-- **Calabozos y niveles que faltan:** los tres niveles de la Prisión del Odio y de la Fortaleza de la Piedra del Mundo, el
-  templo de Nihlathak completo, los niveles intermedios de cuevas y criptas, los campos de los Actos IV y V como mapas reales.
+- ✅ (0.99.10) **Calabozos y niveles que faltan:** Prisión y Catedral entre los Barracones y las Catacumbas; Catacumbas de
+  dos niveles; Salas de la Muerte, Cubil de Gusanos, Mazmorra de los desolladores, Cloacas de Kurast y Prisión del Odio
+  con dos niveles (el jefe o el cofre en el segundo); Templo de Nihlathak (Pindleskin), Salones de la Angustia y del Dolor
+  antes de los Salones de Vaught; los tres niveles de la Fortaleza de la Piedra del Mundo. Los campos de los Actos IV y V
+  ya eran mapas reales (0.97.5).
 - ✅ (0.99.9) **Detalles de misión:** Tyrael en la cámara de Tal Rasha (con su voz y su portal a Lut Gholein), los tres
   del Gran Consejo (Ismail, Geleb y Toorc), las cinco oleadas de Baal (Colenzo, Achmel, Bartuc, Ventar y Lister), el nivel
   secreto de la vaca (cadáver de Wirt en Tristán, pierna + tomo de portal en el cubo tras vencer a Baal; Bovinos del

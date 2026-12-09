@@ -1,6 +1,6 @@
-0.99.9 — Detalles de misión de D2
-- Tyrael aparece en la cámara de Tal Rasha tras vencer a Duriel, con su discurso original y su portal a Lut Gholein.
-- El Gran Consejo son tres: Ismail, Geleb y Toorc. El Rompecabezas de Khalim cae al vencer a los tres.
-- Trono de la Destrucción: las cinco oleadas de esbirros de Baal (Colenzo, Achmel, Bartuc, Ventar y Lister) antes de su portal.
-- Nivel secreto de la vaca: el cadáver de Wirt en Tristán suelta su pierna; tras vencer a Baal, pierna + tomo de portal en el cubo, en el campamento, abre el portal. Bovinos del Infierno y el Rey de las vacas.
-- Pindleskin espera a la entrada del templo de Nihlathak.
+0.99.10 — Calabozos y niveles de D2
+- Acto I: Prisión y Catedral entre los Barracones y las Catacumbas; las Catacumbas tienen dos niveles antes del Cubil de Andariel.
+- Acto II: Salas de la Muerte y Cubil de Gusanos de dos niveles (el cofre y su jefe en el segundo).
+- Acto III: Mazmorra de los desolladores, Cloacas de Kurast y Prisión del Odio de dos niveles antes de Mefisto.
+- Acto V: el portal de Anya lleva al Templo de Nihlathak (con Pindleskin), luego Salones de la Angustia, del Dolor y de Vaught; y los tres niveles de la Fortaleza de la Piedra del Mundo antes del Trono.
+- Mapas reales de D2 (salas y presets originales). Las salidas y los jefes siempre quedan donde se llega andando.

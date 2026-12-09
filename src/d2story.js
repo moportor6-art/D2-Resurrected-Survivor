@@ -653,8 +653,12 @@ export const AREAS = {
     den: { kind: 'map', maps: ['den1', 'den2'], name: 'GUARIDA DEL MAL', lvl: 60, music: 'caves', back: 'bloodmoor', pool: { fallen: 4, zombie: 3, quill: 2, shaman: 1 }, packs: 16, boss: { id: 'b_corpsefire', preset: 46 }, clearQuest: 1 },
     burial: { kind: 'map', maps: ['graveyard'], name: 'CEMENTERIO', lvl: 250, music: 'crypt', back: 'coldplains', pool: { skeleton: 3, zombie: 3, ghost: 1, skarcher: 2 }, packs: 7, boss: { id: 'b_bloodraven', preset: 12 } },
     tower: { kind: 'map', maps: ['tower'], name: 'TORRE OLVIDADA', lvl: 540, music: 'crypt', back: 'marsh', pool: { ghost: 3, skeleton: 3, skarcher: 2, goat: 1 }, packs: 10, boss: { id: 'b_countess', at: 'end' } },
-    barracks: { kind: 'map', maps: ['barracks'], name: 'BARRACONES', lvl: 660, music: 'monastery', back: 'tamoe', pool: { hunter: 3, archer: 2, goat: 2, brute: 1 }, packs: 12, boss: { id: 'b_smith', at: 'special:Forge' }, next: { to: 'catacombs', at: 'special:Next', label: 'CATACUMBAS' } },
-    catacombs: { kind: 'map', maps: ['catacombs'], name: 'CATACUMBAS', lvl: 780, music: 'crypt', back: 'barracks', pool: { ghost: 2, hunter: 3, archer: 2, skeleton: 2 }, packs: 12, next: { to: 'lair', at: 'end', label: 'CUBIL DE ANDARIEL' } },
+    barracks: { kind: 'map', maps: ['barracks'], name: 'BARRACONES', lvl: 660, music: 'monastery', back: 'tamoe', pool: { hunter: 3, archer: 2, goat: 2, brute: 1 }, packs: 12, boss: { id: 'b_smith', at: 'special:Forge' }, next: { to: 'jail', at: 'special:Next', label: 'PRISIÓN' } },
+    // 0.99.10: Prisión, Catedral y dos niveles de Catacumbas, como en D2
+    jail: { kind: 'map', maps: ['jail'], name: 'PRISIÓN', lvl: 700, music: 'monastery', back: 'barracks', pool: { hunter: 3, archer: 2, ghost: 2, skeleton: 2 }, packs: 12, next: { to: 'cathedral', at: 'end', label: 'CATEDRAL' } },
+    cathedral: { kind: 'map', maps: ['cathedral'], name: 'CATEDRAL', lvl: 740, music: 'monastery', back: 'jail', pool: { ghost: 2, hunter: 2, skarcher: 2, goat: 1 }, packs: 6, next: { to: 'catacombs', at: 'far', label: 'CATACUMBAS' } },
+    catacombs: { kind: 'map', maps: ['catacombs'], name: 'CATACUMBAS', lvl: 780, music: 'crypt', back: 'cathedral', pool: { ghost: 2, hunter: 3, archer: 2, skeleton: 2 }, packs: 12, next: { to: 'catacombs2', at: 'end', label: 'CATACUMBAS: NIVEL 2' } },
+    catacombs2: { kind: 'map', maps: ['catacombs2'], name: 'CATACUMBAS: NIVEL 2', lvl: 840, music: 'crypt', back: 'catacombs', pool: { ghost: 2, hunter: 3, archer: 2, skeleton: 2 }, packs: 12, next: { to: 'lair', at: 'end', label: 'CUBIL DE ANDARIEL' } },
     // ---- Acto II (act: 1). exit = salida del pueblo andando por un borde; warps = trampillas del DS1 (losetas especiales)
     town2: { act: 1, kind: 'map', maps: ['lutW'], name: 'LUT GHOLEIN', music: 'town2', lvl: 0, town: true, exit: { edge: 'W', to: 'rockywaste' }, warps: [{ main: 2, to: 'sewers', label: 'CLOACAS' }, { main: 3, to: 'sewers', label: 'CLOACAS' }, { main: 4, to: 'harem', label: 'PALACIO', need: 10 }] },
     rockywaste: { act: 1, kind: 'field', maps: ['o_rockywaste'], name: 'ARENAS ROCOSAS', zone: 0, lvl: 0, music: 'desert', prev: 'town2', next: 'dryhills', marks: [] },
@@ -668,11 +672,13 @@ export const AREAS = {
     sanctuary: { act: 1, kind: 'map', maps: ['sanct1', 'sanct2'], name: 'SANTUARIO ARCANO', lvl: 560, music: 'sanctuary', back: 'cellar', pool: { vampire: 2, bat: 2, unraveler: 2, mummy: 1 }, packs: 10, boss: { id: 'b_summoner', at: 'special:Summoner' } },
     truetomb: { act: 1, kind: 'map', maps: ['ttomb1', 'ttomb2'], name: 'TUMBA DE TAL RASHA', lvl: 760, music: 'tombs', back: 'canyon', pool: { unraveler: 3, mummy: 2, scarab: 2, blunder: 1 }, packs: 10, orifice: 'special:Talrasha' },
     duriel: { act: 1, kind: 'map', maps: ['duriel'], name: 'CUBIL DE DURIEL', lvl: 900, music: 'tombs', back: 'truetomb', pool: { unraveler: 1 }, packs: 0, boss: { id: 'b_duriel', preset: 19 } },
-    halls: { act: 1, kind: 'map', maps: ['halls1', 'halls2'], name: 'SALAS DE LA MUERTE', lvl: 260, music: 'tombs', back: 'dryhills', pool: { mummy: 3, scarab: 2, bat: 2, raider: 1 }, packs: 12, boss: { id: 'b_bloodwitch', at: 'special:Cube' }, chest: { part: 'cube', at: 'special:Cube' } },
-    maggot: { act: 1, kind: 'map', maps: ['maggot1', 'maggot2'], name: 'CUBIL DE GUSANOS', lvl: 380, music: 'lair', back: 'faroasis', pool: { maggot: 4, swarm: 2, scarab: 2 }, packs: 10, boss: { id: 'b_coldworm', at: 'special:Tight Spot' }, chest: { part: 'shaft', at: 'special:Tight Spot' } },
+    halls: { act: 1, kind: 'map', maps: ['halls1'], name: 'SALAS DE LA MUERTE', lvl: 240, music: 'tombs', back: 'dryhills', pool: { mummy: 3, scarab: 2, bat: 2, raider: 1 }, packs: 12, next: { to: 'halls2', at: 'end', label: 'SALAS DE LA MUERTE: NIVEL 2' } },
+    halls2: { act: 1, kind: 'map', maps: ['halls2'], name: 'SALAS DE LA MUERTE: NIVEL 2', lvl: 280, music: 'tombs', back: 'halls', pool: { mummy: 3, scarab: 2, bat: 2, raider: 1 }, packs: 12, boss: { id: 'b_bloodwitch', at: 'special:Cube' }, chest: { part: 'cube', at: 'special:Cube' } },
+    maggot: { act: 1, kind: 'map', maps: ['maggot1'], name: 'CUBIL DE GUSANOS', lvl: 360, music: 'lair', back: 'faroasis', pool: { maggot: 4, swarm: 2, scarab: 2 }, packs: 10, next: { to: 'maggot2', at: 'end', label: 'CUBIL DE GUSANOS: NIVEL 2' } },
+    maggot2: { act: 1, kind: 'map', maps: ['maggot2'], name: 'CUBIL DE GUSANOS: NIVEL 2', lvl: 400, music: 'lair', back: 'maggot', pool: { maggot: 4, swarm: 2, scarab: 2 }, packs: 10, boss: { id: 'b_coldworm', at: 'special:Tight Spot' }, chest: { part: 'shaft', at: 'special:Tight Spot' } },
     viper: { act: 1, kind: 'map', maps: ['viper'], name: 'TEMPLO DE LA GARRA VIPERINA', lvl: 620, music: 'tombs', back: 'valley', pool: { viper: 4, mummy: 2, unraveler: 1 }, packs: 5, boss: { id: 'b_fangskin', preset: 47 }, altar: 23 },
     sewers: { act: 1, kind: 'map', maps: ['sewer3', 'sewer5'], name: 'CLOACAS DE LUT GHOLEIN', lvl: 200, music: 'sewer', back: 'town2', pool: { mummy: 3, raider: 2, bat: 2, scarab: 1 }, packs: 12, boss: { id: 'b_radament', preset: 18 } },
-    lair: { kind: 'map', maps: ['lair'], name: 'CUBIL DE ANDARIEL', lvl: 900, music: 'monastery', back: 'catacombs', pool: { hunter: 3, archer: 2 }, packs: 4, boss: { id: 'b_andariel', preset: 9 } },
+    lair: { kind: 'map', maps: ['lair'], name: 'CUBIL DE ANDARIEL', lvl: 900, music: 'monastery', back: 'catacombs2', pool: { hunter: 3, archer: 2 }, packs: 4, boss: { id: 'b_andariel', preset: 9 } },
     tristram: { kind: 'map', maps: ['tristram'], name: 'TRISTÁN', lvl: 420, music: 'tristram', back: 'stony', pool: { zombie: 3, skeleton: 2, goat: 1, fallen: 2 }, packs: 10, boss: { id: 'b_griswold', at: 'far' }, cage: true }
 };
 // ---- Acto III (act: 2)
@@ -686,12 +692,15 @@ Object.assign(AREAS, {
     upperkurast: { act: 2, kind: 'field', maps: ['o_upperkurast'], name: 'KURAST SUPERIOR', zone: 3, lvl: 540, music: 'kurast', prev: 'bazaar', next: 'causeway', marks: [] },
     causeway: { act: 2, kind: 'field', maps: ['o_causeway'], name: 'LA CALZADA DE KURAST', zone: 4, lvl: 600, music: 'kurast', prev: 'upperkurast', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'travincal', label: 'TRAVINCAL' }] },
     spidercav: { act: 2, kind: 'map', maps: ['spidercav'], name: 'CAVERNA DE ARAÑAS', lvl: 120, music: 'spider', back: 'spiderforest', pool: { spider: 4, jhunter: 1 }, packs: 8, boss: { id: 'b_sszark' }, chest: { part: 'eye', at: 'cell:24,8', set: 'khalim' } },
-    flayerdun: { act: 2, kind: 'map', maps: ['flayer1', 'flayer2'], name: 'MAZMORRA DE LOS DESOLLADORES', lvl: 360, music: 'kurastsewer', back: 'flayerjungle', pool: { fetish: 4, fshaman: 2, blow: 2 }, packs: 12, boss: { id: 'b_endugu', at: 'special:Next' }, chest: { part: 'brain', at: 'special:Next', set: 'khalim' } },
-    ksewer: { act: 2, kind: 'map', maps: ['ksewer1', 'ksewer2'], name: 'CLOACAS DE KURAST', lvl: 500, music: 'kurastsewer', back: 'bazaar', pool: { thorn: 2, bonefetish: 2, mummy: 2 }, packs: 10, chest: { part: 'heart', at: 'special:Chest', set: 'khalim' } },
+    flayerdun: { act: 2, kind: 'map', maps: ['flayer1'], name: 'MAZMORRA DE LOS DESOLLADORES', lvl: 340, music: 'kurastsewer', back: 'flayerjungle', pool: { fetish: 4, fshaman: 2, blow: 2 }, packs: 12, next: { to: 'flayerdun2', at: 'end', label: 'MAZMORRA: NIVEL 2' } },
+    flayerdun2: { act: 2, kind: 'map', maps: ['flayer2'], name: 'MAZMORRA DE LOS DESOLLADORES: NIVEL 2', lvl: 380, music: 'kurastsewer', back: 'flayerdun', pool: { fetish: 4, fshaman: 2, blow: 2 }, packs: 12, boss: { id: 'b_endugu', at: 'special:Next' }, chest: { part: 'brain', at: 'special:Next', set: 'khalim' } },
+    ksewer: { act: 2, kind: 'map', maps: ['ksewer1'], name: 'CLOACAS DE KURAST', lvl: 480, music: 'kurastsewer', back: 'bazaar', pool: { thorn: 2, bonefetish: 2, mummy: 2 }, packs: 10, next: { to: 'ksewer2', at: 'end', label: 'CLOACAS: NIVEL 2' } },
+    ksewer2: { act: 2, kind: 'map', maps: ['ksewer2'], name: 'CLOACAS DE KURAST: NIVEL 2', lvl: 520, music: 'kurastsewer', back: 'ksewer', pool: { thorn: 2, bonefetish: 2, mummy: 2 }, packs: 10, chest: { part: 'heart', at: 'special:Chest', set: 'khalim' } },
     temple: { act: 2, kind: 'map', maps: ['temple'], name: 'TEMPLO EN RUINAS', lvl: 520, music: 'kurast', back: 'bazaar', pool: { zealot: 3, cantor: 1 }, packs: 3, boss: { id: 'b_sarina', preset: 31 }, tome: true },
     travincal: { act: 2, kind: 'map', maps: ['travincal'], name: 'TRAVINCAL', lvl: 640, music: 'kurast', back: 'causeway', pool: { zealot: 3, cantor: 2, bonefetish: 2 }, packs: 10, boss: { id: 'b_council', preset: 33 }, extra: [{ id: 'b_geleb', at: 'boss' }, { id: 'b_toorc', at: 'boss' }], orb: 21 },
-    durance: { act: 2, kind: 'map', maps: ['durance1', 'durance2'], name: 'PRISIÓN DEL ODIO', lvl: 760, music: 'kurastsewer', back: 'travincal', pool: { bonefetish: 3, vampire: 2, blunder: 2, cantor: 2 }, packs: 12, next: { to: 'mephisto', at: 'special:Next', label: 'PRISIÓN DE MEFISTO' } },
-    mephisto: { act: 2, kind: 'map', maps: ['mephisto'], name: 'PRISIÓN DE MEFISTO', lvl: 900, music: 'kurastsewer', back: 'durance', startWarp: 3, pool: { cantor: 2, zealot: 2 }, packs: 3, boss: { id: 'b_mephisto', preset: 22 } }
+    durance: { act: 2, kind: 'map', maps: ['durance1'], name: 'PRISIÓN DEL ODIO', lvl: 740, music: 'kurastsewer', back: 'travincal', pool: { bonefetish: 3, vampire: 2, blunder: 2, cantor: 2 }, packs: 12, next: { to: 'durance2', at: 'special:Next', label: 'PRISIÓN DEL ODIO: NIVEL 2' } },
+    durance2: { act: 2, kind: 'map', maps: ['durance2'], name: 'PRISIÓN DEL ODIO: NIVEL 2', lvl: 800, music: 'kurastsewer', back: 'durance', pool: { bonefetish: 3, vampire: 2, blunder: 2, cantor: 2 }, packs: 12, next: { to: 'mephisto', at: 'special:Next', label: 'PRISIÓN DE MEFISTO' } },
+    mephisto: { act: 2, kind: 'map', maps: ['mephisto'], name: 'PRISIÓN DE MEFISTO', lvl: 900, music: 'kurastsewer', back: 'durance2', startWarp: 3, pool: { cantor: 2, zealot: 2 }, packs: 3, boss: { id: 'b_mephisto', preset: 22 } }
 });
 // ---- Acto IV (act: 3) y Acto V (act: 4)
 Object.assign(AREAS, {
@@ -708,9 +717,17 @@ Object.assign(AREAS, {
     tundra: { act: 4, kind: 'field', maps: ['o_tundra'], name: 'TUNDRA HELADA', zone: 3, lvl: 450, music: 'icecaves', prev: 'plateau', next: 'ancients', marks: [] },
     ancients: { act: 4, kind: 'field', maps: ['o_ancients'], name: 'CAMINO DE LOS ANTIGUOS', zone: 4, lvl: 600, music: 'icecaves', prev: 'tundra', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'summit', label: 'CIMA DEL ARREAT' }] },
     anya: { act: 4, kind: 'map', maps: ['anya'], name: 'RÍO HELADO', lvl: 380, music: 'icecaves', back: 'plateau', pool: { horror: 3, yeti: 2, succubus: 2 }, packs: 10, boss: { id: 'b_frozenstein', preset: 46 }, anya: 46 },
-    nihl: { act: 4, kind: 'map', maps: ['nihl'], name: 'SALONES DE VAUGHT', lvl: 520, music: 'xtemple', back: 'town5', pool: { horde: 3, defiler: 2, bloodlord: 2, witch: 1 }, packs: 12, boss: { id: 'b_nihlathak' }, extra: [{ id: 'b_pindle', at: 'start' }] },
-    summit: { act: 4, kind: 'map', maps: ['summit'], name: 'CIMA DEL ARREAT', lvl: 700, music: 'icecaves', back: 'ancients', pool: { horde: 1 }, packs: 0, ancientsAltar: true, next: { to: 'throne', at: 'warp:1', label: 'FORTALEZA DE LA PIEDRA DEL MUNDO' } },
-    throne: { act: 4, kind: 'map', maps: ['throne'], name: 'TRONO DE LA DESTRUCCIÓN', lvl: 800, music: 'baal', back: 'summit', pool: { bloodlord: 3, witch: 3, horde: 2, defiler: 2, imp: 2 }, packs: 12, baalWaves: true },
+    // 0.99.10: Templo de Nihlathak (Pindleskin), Salones de la Angustia y del Dolor y Salones de Vaught
+    ntemple: { act: 4, kind: 'map', maps: ['ntemple'], name: 'TEMPLO DE NIHLATHAK', lvl: 460, music: 'xtemple', back: 'town5', pool: { horde: 2 }, packs: 3, boss: { id: 'b_pindle' }, next: { to: 'anguish', at: 'far', label: 'SALONES DE LA ANGUSTIA' } },
+    anguish: { act: 4, kind: 'map', maps: ['anguish'], name: 'SALONES DE LA ANGUSTIA', lvl: 480, music: 'xtemple', back: 'ntemple', pool: { horde: 3, defiler: 2, bloodlord: 2, witch: 1 }, packs: 12, next: { to: 'pain', at: 'far', label: 'SALONES DEL DOLOR' } },
+    pain: { act: 4, kind: 'map', maps: ['pain'], name: 'SALONES DEL DOLOR', lvl: 500, music: 'xtemple', back: 'anguish', pool: { horde: 3, defiler: 2, bloodlord: 2, witch: 1 }, packs: 12, next: { to: 'nihl', at: 'far', label: 'SALONES DE VAUGHT' } },
+    nihl: { act: 4, kind: 'map', maps: ['nihl'], name: 'SALONES DE VAUGHT', lvl: 520, music: 'xtemple', back: 'pain', pool: { horde: 3, defiler: 2, bloodlord: 2, witch: 1 }, packs: 12, boss: { id: 'b_nihlathak' } },
+    summit: { act: 4, kind: 'map', maps: ['summit'], name: 'CIMA DEL ARREAT', lvl: 700, music: 'icecaves', back: 'ancients', pool: { horde: 1 }, packs: 0, ancientsAltar: true, next: { to: 'keep1', at: 'warp:1', label: 'FORTALEZA DE LA PIEDRA DEL MUNDO' } },
+    // 0.99.10: los tres niveles de la Fortaleza de la Piedra del Mundo
+    keep1: { act: 4, kind: 'map', maps: ['keep1'], name: 'FORTALEZA DE LA PIEDRA DEL MUNDO', lvl: 720, music: 'baal', back: 'summit', pool: { bloodlord: 3, witch: 2, minion: 2, imp: 2 }, packs: 12, next: { to: 'keep2', at: 'end', label: 'FORTALEZA: NIVEL 2' } },
+    keep2: { act: 4, kind: 'map', maps: ['keep2'], name: 'FORTALEZA DE LA PIEDRA DEL MUNDO: NIVEL 2', lvl: 750, music: 'baal', back: 'keep1', pool: { bloodlord: 3, witch: 2, minion: 2, imp: 2 }, packs: 12, next: { to: 'keep3', at: 'end', label: 'FORTALEZA: NIVEL 3' } },
+    keep3: { act: 4, kind: 'map', maps: ['keep3'], name: 'FORTALEZA DE LA PIEDRA DEL MUNDO: NIVEL 3', lvl: 780, music: 'baal', back: 'keep2', pool: { bloodlord: 3, witch: 2, minion: 2, imp: 2 }, packs: 12, next: { to: 'throne', at: 'end', label: 'TRONO DE LA DESTRUCCIÓN' } },
+    throne: { act: 4, kind: 'map', maps: ['throne'], name: 'TRONO DE LA DESTRUCCIÓN', lvl: 800, music: 'baal', back: 'keep3', pool: { bloodlord: 3, witch: 3, horde: 2, defiler: 2, imp: 2 }, packs: 12, baalWaves: true },
     cow: { kind: 'map', maps: ['o_coldplains'], name: 'EL NIVEL SECRETO DE LA VACA', lvl: 900, music: 'wild', back: 'town', pool: { bovine: 1 }, packs: 26, boss: { id: 'b_cowking' } },
     wstone: { act: 4, kind: 'map', maps: ['wstone'], name: 'CÁMARA DE LA PIEDRA DEL MUNDO', lvl: 900, music: 'baal', back: 'throne', pool: { witch: 1 }, packs: 0, boss: { id: 'b_baal', preset: 33 } }
 });
@@ -1236,11 +1253,11 @@ export class StoryWorld {
                     const an = m.npcs.find((n) => n.def.id === 'anya');
                     if (an) {
                         const q = this._nearestFree(m, an.x + 150, an.y + 60);
-                        const pp = new WorldObj('PP', q[0], q[1], { to: 'nihl', label: 'TEMPLO DE NIHLATHAK', blend: 'lighter' });
+                        const pp = new WorldObj('PP', q[0], q[1], { to: 'ntemple', label: 'TEMPLO DE NIHLATHAK', blend: 'lighter' });
                         pp.set('on');
-                        pp.armed = from !== 'nihl';
+                        pp.armed = from !== 'ntemple';
                         this.objs.push(pp);
-                        if (from === 'nihl') this._placeNear(m, q[0] + 110, q[1] + 80);
+                        if (from === 'ntemple') this._placeNear(m, q[0] + 110, q[1] + 80);
                     }
                 }
                 const back = from && this.marks.find((mk) => mk.to === from);
@@ -1488,7 +1505,8 @@ export class StoryWorld {
         if (def.next && (!def.ancientsAltar || this.qIs(29, 'done'))) {
             const n = def.next;
             const c = n.at === 'end' ? meta.end : n.at.startsWith('special:') ? meta.special?.[n.at.slice(8)] : null;
-            const at = c ? cellToWorld(m, ...c) : n.at.startsWith('warp:') ? warp(Number(n.at.slice(5))) : null;
+            const far = () => (st.far = st.far || this._farReach(m, st.start.x, st.start.y));
+            const at = c ? cellToWorld(m, ...c) : n.at === 'far' ? far() : n.at.startsWith('warp:') ? warp(Number(n.at.slice(5))) : null;
             if (at) {
                 const q = this._nearestFree(m, at[0], at[1]);
                 // al Santuario Arcano se entra por el portal del sótano
@@ -1509,7 +1527,7 @@ export class StoryWorld {
             }
             if (def.boss) {
                 let bp = bpos;
-                if (!bp) bp = free.reduce((a, q) => (Math.hypot(q[0] - st.start.x, q[1] - st.start.y) > Math.hypot(a[0] - st.start.x, a[1] - st.start.y) ? q : a), free[0]);
+                if (!bp) bp = st.far || this._farReach(m, st.start.x, st.start.y); // 0.99.10: lo más lejos que se llega andando
                 const q = this._nearestFree(m, bp[0], bp[1]);
                 st.packs.push({ x: q[0], y: q[1], boss: def.boss.id, done: false });
                 // 0.99.9: jefes que acompañan (el Gran Consejo junto a Ismail; Pindleskin a la entrada)
@@ -2034,6 +2052,23 @@ export class StoryWorld {
             }
         }
         return { cells: q.subarray(0, t), W };
+    }
+    /** 0.99.10: el punto más lejano al que se llega andando desde (x, y) (salidas y jefes de los mapas únicos). */
+    _farReach(m, x, y) {
+        const { cells, W } = this._reach(m, x, y);
+        const k = m.k;
+        let best = [x, y];
+        let bd = -1;
+        for (let i = 0; i < cells.length; i += 5) {
+            const c = cells[i];
+            const sx = c % W;
+            const sy = (c / W) | 0;
+            const px = (16 * (sx - sy) + m.meta.origin[0]) * k;
+            const py = (8 * (sx + sy + 1) + m.meta.origin[1]) * k;
+            const d = Math.hypot(px - x, py - y);
+            if (d > bd && !m.blocked(px + 24, py) && !m.blocked(px - 24, py) && !m.blocked(px, py + 16) && !m.blocked(px, py - 16)) ((bd = d), (best = [px, py]));
+        }
+        return best;
     }
     /** 0.99.6: cofres (algunos cerrados con llave), santuarios y pozos repartidos por cada campo y calabozo. */
     _placeExtras(area) {
