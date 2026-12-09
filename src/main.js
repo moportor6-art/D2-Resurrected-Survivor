@@ -29,7 +29,7 @@ import { Weapon } from './weapons.js';
 import { CLASS_TOKENS, Corpse, drawShadow, preloadAll, resetTintBudget, setExtraPreload, setSpriteSet, swapSpriteSet } from './d2sprites.js';
 import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
 import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
-import { monsterHits, monsterLevel } from './d2rules.js';
+import { monsterHits, monsterLevel, ACT_TIME } from './d2rules.js';
 import { baseOf, loadItemAtlas, lootFilter } from './d2items.js';
 
 // Juego de sprites según la calidad elegida (originales de D2 o mejorados con IA)
@@ -1702,8 +1702,10 @@ export class Game {
             Difficulty[(this.save.settings.difficulty || 'normal').toUpperCase()] ||
             Difficulty.NORMAL;
         // 0.83: empezar directamente en Pesadilla/Infierno equivale a llegar tras vencer a Baal (75/150 min)
-        const t = this.world ? this.world.areaT + [0, 4500, 9000][this.act1?.diff || 0] : Math.max(this.gameTime, [0, 4500, 9000][this.act1?.diff || 0]);
-        const timeDiff = 1 + Math.floor(t / 60) * 0.3;
+        // 0.95: mapas de 30 min: Baal llega a los 150 min y la dificultad sube a la mitad por minuto (igual al final de cada mapa)
+        const off = [0, 4500, 9000][this.act1?.diff || 0] * ACT_TIME;
+        const t = this.world ? this.world.areaT * ACT_TIME + off : Math.max(this.gameTime, off);
+        const timeDiff = 1 + Math.floor(t / 60) * (0.3 / ACT_TIME);
         // Stage modifier folds into hpMult at the source so every spawn path
         // (waves, splitter children, bosses) inherits the +20% on tundra
         // without each call site reaching back into stages.js.

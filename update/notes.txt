@@ -1,3 +1,6 @@
-Roster bloqueado: al empezar solo puedes crear Bárbaro y Hechicera. Cada mapa (acto) del Survivor que completas desbloquea una clase: Amazona (Acto I), Nigromante (II), Paladín (III), Druida (IV) y Asesina (V). Los personajes que ya tenías se siguen pudiendo jugar.
-Al minimizar el juego en Android (o cambiar de app) la música y las voces se paran, también en los menús, y vuelven al regresar.
-Textos más grandes y legibles: botones del menú con letra más grande y oscura, selector de personajes, nombres de los PNJ, seguimiento de misiones y rótulos de la Historia.
+0.95: en el Survivor cada mapa dura 30 minutos, como en Vampire Survivors.
+Las seis zonas de cada mapa duran 5 minutos y los jefes intermedios se reparten en ese tiempo.
+Al minuto 30 llega el jefe final del lugar (Andariel, Duriel, Mefisto, Diablo, Baal): véncelo para pasar al siguiente mapa.
+La dificultad y la densidad de las hordas suben poco a poco durante los 30 minutos, sin picos.
+Cada mapa completado desbloquea una clase nueva para crear personajes.
+La Historia no cambia.

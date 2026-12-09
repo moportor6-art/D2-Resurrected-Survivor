@@ -9,7 +9,7 @@ import { Minion } from './d2combat.js';
 import { generateItem, generateRune } from './rpg-items.js';
 import { LootDrop } from './rpg.js';
 import { lootFilter } from './d2items.js';
-import { MLVL } from './d2rules.js';
+import { MLVL, ACT_TIME } from './d2rules.js';
 import { actTokens } from './d2act1.js';
 import { QuestGuide } from './d2guide.js';
 import { loadStoryStats, storyStatsReady, d2Monster, d2ExpFor } from './d2storystats.js';
@@ -1299,7 +1299,7 @@ export class StoryWorld {
         this.guide?.update(dt);
         if (!p || this.busy) return;
         const def = this.def;
-        MLVL.t0 = g.gameTime - this.areaT;
+        MLVL.t0 = g.gameTime - this.areaT * ACT_TIME;
         for (const o of this.objs) {
             o.update(dt);
             const d = Math.hypot(o.x - p.x, o.y - p.y);
@@ -1328,7 +1328,7 @@ export class StoryWorld {
         }
         if (def.kind === 'field') {
             const a1 = g.act1;
-            if (a1) a1.actT0 = g.gameTime - (a1.zones[def.zone]?.from || 0) - 1; // la zona del Acto I de este campo
+            if (a1) a1.actT0 = g.gameTime - (a1.zones[def.zone]?.from || 0) * ACT_TIME - 1; // la zona del acto de este campo
             if (p.x > 160 && p.x < FIELD_W - 160) this.armed = true;
             if (this.armed && p.x < 40 && def.prev) return this.go(def.prev, this.area);
             if (this.armed && p.x > FIELD_W - 40 && def.next) return this.go(def.next, this.area);

@@ -59,12 +59,14 @@ export const DIFFS = [
     { id: 'nightmare', name: 'Pesadilla', resPen: -0.4, monRes: 25 },
     { id: 'hell', name: 'Infierno', resPen: -1, monRes: 60 }
 ];
+/** 0.95: cada mapa (acto) del Survivor dura 30 min en vez de 15: zonas, jefes y subida de nivel se estiran ×2. */
+export const ACT_TIME = 2;
 /** Estado de la partida: acto, dificultad y segundo en que empezó el acto (lo fija d2act1). */
 export const MLVL = { act: 0, diff: 0, t0: 0 };
 export function baseLevel(gameTime) {
     const [lo, hi] = (ACT_MLVL[MLVL.diff] || ACT_MLVL[0])[MLVL.act] || ACT_MLVL[0][0];
-    // sube a lo largo del acto (~15 min) dentro de su rango
-    const k = Math.max(0, Math.min(1, (gameTime - MLVL.t0) / 900));
+    // sube a lo largo del acto (~30 min) dentro de su rango
+    const k = Math.max(0, Math.min(1, (gameTime - MLVL.t0) / (900 * ACT_TIME)));
     return Math.round(lo + (hi - lo) * k);
 }
 

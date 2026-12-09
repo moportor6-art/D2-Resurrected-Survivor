@@ -13,7 +13,7 @@ import { CONFIG } from './config.js';
 import { Enemy } from './entities.js';
 import { Animator, ENEMY_SPRITES, D2_PX, spriteSet, loadBitmap, loadSprite, releaseSprite } from './d2sprites.js';
 import { GFX } from './gfx.js';
-import { monsterHits, playerRes, MLVL, DIFFS } from './d2rules.js';
+import { monsterHits, playerRes, MLVL, DIFFS, ACT_TIME } from './d2rules.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
 import { ZONE_MUSIC, BOSS_MUSIC } from './d2music.js';
 import { ACTS, ACT_MONSTERS, ACT_SPRITES, SPRITE_TINT, EXTRA_BOSSES } from './d2acts.js';
@@ -888,7 +888,7 @@ export class Act1 {
         const ZONES = this.zones;
         // zona actual
         let zi = 0;
-        for (let i = 0; i < ZONES.length; i++) if (t >= ZONES[i].from) zi = i;
+        for (let i = 0; i < ZONES.length; i++) if (t >= ZONES[i].from * ACT_TIME) zi = i; // 0.95: zonas de 5 min
         if (zi !== this.zoneIdx) {
             this.shadeFrom = this.shade;
             this.shade = ZONES[zi].shade;
@@ -902,8 +902,10 @@ export class Act1 {
         const z = ZONES[zi];
 
         // oleada continua
-        const maxEnemies = Math.min(CONFIG.MAX_ENEMIES, 22 + Math.floor(T / 9));
-        const interval = Math.max(0.22, 1.15 - T / 220) / (spawnMult || 1);
+        // 0.95: la densidad sube al mismo ritmo a lo largo de los 30 minutos del mapa (sin picos)
+        const TT = T / ACT_TIME;
+        const maxEnemies = Math.min(CONFIG.MAX_ENEMIES, 22 + Math.floor(TT / 9));
+        const interval = Math.max(0.22, 1.15 - TT / 220) / (spawnMult || 1);
         this._acc = (this._acc || 0) + dt;
         while (this._acc >= interval && g.enemies.length < maxEnemies) {
             this._acc -= interval;
@@ -936,12 +938,13 @@ export class Act1 {
         }
         // jefes del acto
         for (const b of g.world ? [] : this.actData.bosses) {
-            if (t >= b.at - 5 && !this.bossWarned.has(b.id)) {
+            const at = b.at * ACT_TIME; // 0.95: el jefe final del mapa llega al minuto 30
+            if (t >= at - 5 && !this.bossWarned.has(b.id)) {
                 this.bossWarned.add(b.id);
                 g.audio?.bossWarn?.();
                 g.hud.showBanner(b.quote.toUpperCase(), '#a08060', 2);
             }
-            if (t >= b.at && !this.bossesDone.has(b.id)) {
+            if (t >= at && !this.bossesDone.has(b.id)) {
                 this.bossesDone.add(b.id);
                 this.spawnBoss(b, hpMult, dmgMult);
                 for (const id of b.also || []) this.spawnBoss(EXTRA_BOSSES[id], hpMult, dmgMult);
