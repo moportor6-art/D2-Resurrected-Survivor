@@ -10,12 +10,12 @@ import { safeTap } from './d2confirm.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
 import { QUESTS } from './d2story.js';
 
-const DIALOG = './assets/d2/dialog/act1.json';
-const SPEECH = './assets/d2/speech/act1/';
+const DIALOG = (a) => `./assets/d2/dialog/act${a + 1}.json`;
+const SPEECH = (a) => `./assets/d2/speech/act${a + 1}/`;
 const NEAR = 150; // distancia para hablar (unidades de mundo)
 const CLS = { sorceress: 'sor', amazon: 'ama', barbarian: 'bar', necromancer: 'nec', paladin: 'pal' };
 /** Quién comercia (todos venden en la tienda del survivor por ahora). */
-const TRADE = { akara: 'Comerciar', charsi: 'Comerciar o reparar', gheed: 'Comerciar o apostar' };
+const TRADE = { akara: 'Comerciar', charsi: 'Comerciar o reparar', gheed: 'Comerciar o apostar', drognan: 'Comerciar', fara: 'Comerciar o reparar', elzix: 'Comerciar o apostar', lysander: 'Comerciar' };
 
 export class NpcTalk {
     constructor(game) {
@@ -23,10 +23,7 @@ export class NpcTalk {
         this.data = null;
         this.near = null;
         this.audio = null;
-        fetch(DIALOG)
-            .then((r) => r.json())
-            .then((d) => (this.data = d.npcs))
-            .catch(() => {});
+        this.act = -1; // diálogos del acto en que está el héroe (se cargan al cambiar)
         const host = document.getElementById('gameContainer') || document.body;
         this.prompt = document.createElement('button');
         this.prompt.type = 'button';
@@ -59,9 +56,28 @@ export class NpcTalk {
         return this.menu.style.display !== 'none' || this.panel.style.display !== 'none';
     }
 
+    _load(a) {
+        this.act = a;
+        this.data = null;
+        fetch(DIALOG(a))
+            .then((r) => r.json())
+            .then((d) => this.act === a && (this.data = d.npcs))
+            .catch(() => {});
+    }
+    /** Clave de lo ya oído: los del Acto I sin prefijo (partidas de la 0.85). */
+    _k(id) {
+        return this.act ? this.act + ':' + id : id;
+    }
+    /** Misiones del acto actual. */
+    _quests() {
+        return Object.keys(QUESTS).filter((q) => QUESTS[q].act === this.act);
+    }
+
     /** Cada fotograma: ¿hay un PNJ con nombre cerca? */
     update() {
         const g = this.game;
+        const a = g.world?.act || 0;
+        if (a !== this.act) this._load(a);
         const st = g.story;
         if (!st?.ready || !g.player || !this.data) return this._prompt(null);
         let best = null;
@@ -95,9 +111,15 @@ export class NpcTalk {
         this._greet(d);
         const opts = [['Hablar', () => this.talk(n.def.id)]];
         // 0.85: temas de las misiones (el texto depende de cómo vaya cada una)
-        for (const q of Object.keys(QUESTS)) {
+        for (const q of this._quests()) {
             const e = this._questLine(n.def.id, q);
             if (e) opts.push([QUESTS[q].name, () => this._questTalk(n.def.id, q)]);
+        }
+        // Warriv lleva la caravana entre el campamento y Lut Gholein
+        const w = this.game.world;
+        if (n.def.id === 'warriv' && w) {
+            if (this.act === 0 && this.state.q?.[6] === 'done') opts.push(['Ir al este', () => (this.close(), w.toAct(1))]);
+            else if (this.act === 1) opts.push(['Ir al oeste', () => (this.close(), w.toAct(0))]);
         }
         if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.rpgUI?.open('shop'))]);
         opts.push(['Cancelar', () => this.close()]);
@@ -129,9 +151,9 @@ export class NpcTalk {
     /** Qué dice un PNJ de la misión q en el punto en que va (null si nada). */
     _questLine(id, q) {
         const st = this.state.q?.[q];
-        const lines = this.data[id]?.q?.[q];
-        if (!st || !lines) return null;
         const Q = QUESTS[q];
+        const lines = this.data[id]?.q?.[Q.local];
+        if (!st || !lines) return null;
         const giver = Q.giver === id;
         const rewarder = (Q.rewarder || Q.giver) === id;
         if (st === 'done') return rewarder ? lines.after || null : lines.success || lines.success_scroll || null;
@@ -164,22 +186,23 @@ export class NpcTalk {
         const qs = st.q || {};
         let e;
         let newQuest = null;
-        if (!st.met[id] && (d.intro || Object.keys(d.introCls || {}).length)) {
+        const k = this._k(id);
+        if (!st.met[k] && (d.intro || Object.keys(d.introCls || {}).length)) {
             e = d.introCls?.[CLS[this.game.rpg?.classId]] || d.intro;
-            st.met[id] = true;
+            st.met[k] = true;
         } else {
-            for (const q of Object.keys(QUESTS)) {
+            for (const q of this._quests()) {
                 const Q = QUESTS[q];
-                if (Q.giver !== id || qs[q] || !d.q?.[q]?.init) continue;
+                if (Q.giver !== id || qs[q] || !d.q?.[Q.local]?.init) continue;
                 if (Q.after && qs[Q.after] !== 'done') continue;
-                e = d.q[q].init;
+                e = d.q[Q.local].init;
                 newQuest = q;
                 break;
             }
             if (!e && d.gossip.length) {
-                const i = (st.gossip[id] || 0) % d.gossip.length;
+                const i = (st.gossip[k] || 0) % d.gossip.length;
                 e = d.gossip[i];
-                st.gossip[id] = i + 1;
+                st.gossip[k] = i + 1;
             }
         }
         this._save(st);
@@ -235,7 +258,7 @@ export class NpcTalk {
         this.audio?.pause();
         const s = this.game.save?.settings || {};
         if (s.muted) return null;
-        const a = new Audio(SPEECH + file);
+        const a = new Audio(SPEECH(this.act) + file);
         a.volume = Math.max(0, Math.min(1, (s.masterVolume ?? 0.6) * (s.sfxVolume ?? 0.8) * 1.4));
         a.play().catch(() => {});
         this.audio = a;

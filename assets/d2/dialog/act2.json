@@ -1,0 +1,1285 @@
+{
+ "npcs": {
+  "atma": {
+   "name": "Atma",
+   "greet": [
+    "atma/atm_hello.ogg",
+    "atma/atm_greetings.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "El poder maligno ha sitiado Lut Gholein y tal vez seas nuestra última esperanza...",
+     "voice": "atma/atm_act2_gossip_01.ogg"
+    },
+    {
+     "text": "¡Esta taberna estaba llena de vida, hasta que llegó la plaga maligna! Por suerte, he conseguido ahorrar una considerable cantidad. Pero, por desgracia, no pude salvar todo lo que quería...",
+     "voice": "atma/atm_act2_gossip_02.ogg"
+    },
+    {
+     "text": "Además de mi establecimiento, había otros burdeles por aquí. Cuando surgieron los primeros problemas en el desierto, el gremio del harén buscó refugio en palacio.\nJerhyn ayudó con mucho gusto. ¡Supongo que han encontrado muchas maneras de pagarle su protección!",
+     "voice": "atma/atm_act2_gossip_03.ogg"
+    },
+    {
+     "text": "Geglash puede parecer un borracho, pero es un hombre valiente. Esta situación lo ha llevado a beber más que de costumbre.",
+     "voice": "atma/atm_act2_gossip_04.ogg"
+    },
+    {
+     "text": "Elzix y yo hemos llegado a entendernos con los años. Me envía viajeros para que beban y se diviertan y yo se los mando de vuelta a sus mullidas camas. Los viajeros cambian sus mercancías por alojamiento con frecuencia.",
+     "voice": "atma/atm_act2_gossip_05.ogg"
+    },
+    {
+     "text": "Meshif frecuenta poco mi estableciminto. ¡Creo que prefiere quedarse en ese barco que hace agua!",
+     "voice": "atma/atm_act2_gossip_06.ogg"
+    },
+    {
+     "text": "Lysander es quisquilloso, pero es un afable anciano. Me daba medicinas cuando... mi hijo estaba enfermo.",
+     "voice": "atma/atm_act2_gossip_08.ogg"
+    },
+    {
+     "text": "Drognan es muy reservado. Siempre está estudiando pergaminos antiguos y cosas por el estilo. Para mí siempre será un misterio.",
+     "voice": "atma/atm_act2_gossip_09.ogg"
+    }
+   ],
+   "q": {
+    "3": {
+     "early": {
+      "text": "¡Iba a irme a la cama, pero me he dado cuenta de que no sabía qué hora era! ¡El alba podría estar al caer sin que me hubiera enterado!",
+      "voice": "atma/atm_act2_q3_early.ogg"
+     },
+     "after": {
+      "text": "Drognan, el mago, tendrá alguna idea de lo que está ocurriendo.",
+      "voice": "atma/atm_act2_q3_after.ogg"
+     },
+     "success": {
+      "text": "Has hecho bien en restablecer la luz de nuestro mundo.",
+      "voice": "atma/atm_act2_q3_successful.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "Estoy cuestionándome mi petición... No soporto la idea de que puedas perder la vida por mi culpa.\n¡Ten cuidado, por favor!",
+      "voice": "atma/atm_act2_q1_early.ogg"
+     },
+     "success": {
+      "text": "Dicen que la venganza es amarga, pero la encuentro de mi gusto.\nAdemás de ofrecerte mi eterna gratitud, he comentado a los mercaderes lo que hiciste y están dispuestos a mostrar su agradecimiento ofreciendo sus servicios y mercancías a precios más bajos.\nAh... Jerhyn tiene algo importante que decirte. Lo encontrarás frente al palacio.",
+      "voice": "atma/atm_act2_q1_successful.ogg"
+     },
+     "after": {
+      "text": "La criatura ha convertido los túneles que hay bajo la ciudad en su guarida. Asesinó a mi marido y a mi hijo... No puedo seguir hablando de ello...",
+      "voice": "atma/atm_act2_q1_after.ogg"
+     },
+     "init": {
+      "text": "No me esperaba esto de ti, pero si me ayudas te estaré muy agradecida.\nEn las cloacas que hay bajo la ciudad se esconde una horrible criatura que se alimenta de carne humana.\nYa ha matado a muchos, entre ellos a mi hijo y a mi marido. Si la destruyes te recompensaré. Pero ten cuidado, esa bestia ya ha acabado con demasiados de nosotros.\nPodrás entrar en las cloacas por la trampilla que hay arriba, en la calle.",
+      "voice": "atma/atm_act2_q1_init.ogg"
+     }
+    },
+    "4": {
+     "early": {
+      "text": "Así que has estado en el palacio, ¿no? Dime, ¿por qué Jerhyn tiene el lugar tan bien cerrado?",
+      "voice": "atma/atm_act2_q4_early.ogg"
+     },
+     "after": {
+      "text": "¿El Santuario arcano? ¡Eso suena mal! Incluso si encontrases una forma de llegar, ¿qué te hace pensar que podrías marcharte después?",
+      "voice": "atma/atm_act2_q4_after.ogg"
+     },
+     "success": {
+      "text": "¡Pobres mujeres! ¿Es que la matanza no va a terminar nunca? ¡Gracias, una vez más, por proteger nuestra ciudad!",
+      "voice": "atma/atm_act2_q4_successful.ogg"
+     }
+    },
+    "6": {
+     "after": {
+      "text": "He oído historias sobre la tumba de Tal Rasha, pero creía que se trataba tan sólo de viejos cuentos para asustar a los niños.",
+      "voice": "atma/atm_act2_q6_after.ogg"
+     },
+     "success": {
+      "text": "Has demostrado tu valor y me alegro de haberte conocido. Gracias por devolvernos la tranquilidad a nuestras vidas.",
+      "voice": "atma/atm_act2_q6_successful.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "No podría haber soñado con alguien más valiente que tú. Quizás haya esperanza para nosotros después de todo.",
+      "voice": "atma/atm_act2_q5_successful.ogg"
+     },
+     "early": {
+      "text": "¡Parece que siempre te metes en los mayores problemas! ¡No sé cómo te las apañas!",
+      "voice": "atma/atm_act2_q5_early.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "Perdóname si parezco enfadada. He sufrido una pérdida reciente, pero ése no es tu problema.\nEs un alivio ver por aquí a guerreros de verdad. Me llamo Atma. Llevo la taberna de Lut Gholein.",
+    "voice": "atma/atm_act2_intro.ogg"
+   }
+  },
+  "greiz": {
+   "name": "Greiz",
+   "greet": [
+    "greiz/gre_greetings.ogg",
+    "greiz/gre_needsomehelp.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Hacemos un buen trabajo en la ciudad, pero tras las puertas puedes encontrarte con toda suerte de demonios.",
+     "voice": "greiz/gre_act2_gossip_01.ogg"
+    },
+    {
+     "text": "Los guardias locales fueron trasladados al palacio cuando empezaron los problemas. Nadie sabe por qué. De hecho, todas las chicas de los burdeles de la ciudad se han ocultado en los sótanos del palacio últimamente, por lo que supongo que los guardias están dispuestos a protegerlas con sus vidas.",
+     "voice": "greiz/gre_act2_gossip_02.ogg"
+    },
+    {
+     "text": "Puedo dejarte a unos cuantos de mis hombres. ¡Con bastante oro se puede reunir a un ejército!",
+     "voice": "greiz/gre_act2_gossip_03.ogg"
+    },
+    {
+     "text": "Jerhyn tiene aquí un bonito centro comercial. A pesar de su juventud es un hombre de negocios inteligente. ¡Como puedes ver por el palacio, se lo ha montado bastante bien!",
+     "voice": "greiz/gre_act2_gossip_04.ogg"
+    },
+    {
+     "text": "Estamos protegiendo la ciudad, pero me da la corazonada de que Jerhyn nos oculta algo.",
+     "voice": "greiz/gre_act2_gossip_05.ogg"
+    },
+    {
+     "text": "Elzix es todo un personaje. Tuve unas cuantas riñas con su banda de forajidos en mis tiempos jóvenes. Ahora se ha asentado en las dunas de por ahí. La posada Lluvia del Desierto es lo único que le importa actualmente.",
+     "voice": "greiz/gre_act2_gossip_06.ogg"
+    },
+    {
+     "text": "Atma parece una buena mujer. Pero supongo que la pérdida de su familia la ha vuelto solitaria. Quizás vaya y la consuele esta noche cuando termine mi turno...",
+     "voice": "greiz/gre_act2_gossip_07.ogg"
+    },
+    {
+     "text": "Geglash es un guerrero imponente, pero nunca ha sabido decir que no a una pelea. Uno de estos días su orgullo lo llevará a la muerte.",
+     "voice": "greiz/gre_act2_gossip_08.ogg"
+    },
+    {
+     "text": "Meshif ha navegado por los mares del sur y ha visitado muchas tierras extrañas. Debe estar volviéndose loco al tener que estar aquí anclado.",
+     "voice": "greiz/gre_act2_gossip_09.ogg"
+    },
+    {
+     "text": "No he hablado mucho con Fara. Se encierra en sí misma la mayoría de las veces. Me da la sensación de que los mercenarios como nosotros no le gustamos mucho.",
+     "voice": "greiz/gre_act2_gossip_10.ogg"
+    },
+    {
+     "text": "Yo en tu lugar me alejaría de Lysander. Siempre anda mezclando malditas pociones y productos químicos. ¡No me sorprendería que terminase saltando en pedacitos!",
+     "voice": "greiz/gre_act2_gossip_11.ogg"
+    },
+    {
+     "text": "Drognan es un misterio para mí. Pero bueno, nunca he confiado demasiado en los magos.",
+     "voice": "greiz/gre_act2_gossip_12.ogg"
+    }
+   ],
+   "q": {
+    "5": {
+     "early": {
+      "text": "¿Ese tipo habla así de verdad? O bien Horazón se ha vuelto loco de remate o ese era un impostor.",
+      "voice": "greiz/gre_act2_q5_early.ogg"
+     },
+     "success": {
+      "text": "Así que Horazón lleva muerto algún tiempo. Espero que al menos hayas encontrado lo que estabas buscando.",
+      "voice": "greiz/gre_act2_q5_successful.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "Has matado a Radament, ¿eh? ¡Eso ha sido un buen trabajo! Si necesitas trabajar como mercenario alguna vez, me gustaría contratarte.",
+      "voice": "greiz/gre_act2_q1_successful.ogg"
+     },
+     "early": {
+      "text": "Hemos estado pensando en enviar un grupo organizado ahí abajo para matar a esa cosa, pero podría ser peligroso. No podemos permitirnos perder a ningún hombre con todo el jaleo que hay en el desierto.",
+      "voice": "greiz/gre_act2_q1_early.ogg"
+     },
+     "after": {
+      "text": "Yo mismo he encontrado algunas de las víctimas de ese demonio en las cloacas. A menudo les falta un miembro o la cabeza, y siempre están desolladas.\nAl principio la criatura asolaba la ciudad por la noche... Así es como Atma perdió a su familia. Ahora lo tenemos arrinconado en las cloacas.\nEstás a salvo aquí arriba en la superficie, pero de vez en cuando hay algún necio que quiere hacerse el héroe que se mete en los túneles de desperdicios armado con un palo.",
+      "voice": "greiz/gre_act2_q1_after.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "¡Me alegro de que esto haya terminado!",
+      "voice": "greiz/gre_act2_q3_successful.ogg"
+     },
+     "after": {
+      "text": "¡Esta oscuridad a mediodía apesta a magia negra! Mis hombres y yo intentamos mantener la tranquilidad, pero estas cosas asustan de verdad a la gente.",
+      "voice": "greiz/gre_act2_q3_after.ogg"
+     },
+     "early": {
+      "text": "No te preocupes. Mis hombres y yo tenemos bien cubierta la ciudad. Si esas malditas Garras viperinas están tramando algo contra nosotros, estaremos preparados.",
+      "voice": "greiz/gre_act2_q3_early.ogg"
+     }
+    },
+    "4": {
+     "after": {
+      "text": "Lo único que hay en los sótanos de Jerhyn son las chicas del harén que se escondieron allí desde que empezaron los problemas.",
+      "voice": "greiz/gre_act2_q4_after.ogg"
+     },
+     "success": {
+      "text": "¡Increíble! ¡Las chicas del harén están muertas! Los guardias de palacio han estado luchando contra los demonios en los sótanos. ¿Cómo ha sucedido esto sin que me enterase?",
+      "voice": "greiz/gre_act2_q4_successful.ogg"
+     },
+     "early": {
+      "text": "¿Qué te ha mantenido tan ocupado en el palacio? No me digas que te gustan más los harenes que matar demonios. ¡Eso estaría fuera de lugar en alguien como tú!",
+      "voice": "greiz/gre_act2_q4_early.ogg"
+     }
+    },
+    "6": {
+     "after": {
+      "text": "Si vas a adentrarte en el desierto, ¿por qué no contratas algunos de mis hombres para que te guarden las espaldas?",
+      "voice": "greiz/gre_act2_q6_after.ogg"
+     },
+     "success": {
+      "text": "He oído que se te escapó tu enemigo esta vez. Bueno, míralo de esta forma... ¡Has hecho huir a los demonios! Si vas a dejarnos, bueno... Gracias por tu ayuda.",
+      "voice": "greiz/gre_act2_q6_successful.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "Seguro que te preguntas cómo se las ha apañado esta ciudad para mantenerse a salvo con lo que está ocurriendo en el desierto. Bueno, puedo decirte que no se debe a lo que hacen los guardias de la ciudad...\n¡Por algún motivo están todos en  el palacio! Jerhyn nos contrató a mí y a mis mercenarios para que mantuviésemos las cosas tranquilas. No somos baratos, pero somos lo mejor que esta tierra baldía puede ofrecer.",
+    "voice": "greiz/gre_act2_intro.ogg"
+   }
+  },
+  "elzix": {
+   "name": "Elzix",
+   "greet": [
+    "elzix/elz_greetings.ogg",
+    "elzix/elz_hello.ogg",
+    "elzix/elz_hithere.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "¿Sabes? He perdido varias partes del cuerpo con el paso de los años. Un ojo aquí, una pierna allá... Dime, ¿conoces algún hechizo para que me vuelvan a crecer?\nMmm, aunque pensándolo mejor, vivo bastante bien así.",
+     "voice": "elzix/elz_act2_gossip_01.ogg"
+    },
+    {
+     "text": "¡La de historias que puede contar Drognan! Deberías escuchar atentamente lo que dice ese mago arrugado.",
+     "voice": "elzix/elz_act2_gossip_02.ogg"
+    },
+    {
+     "text": "Hay muchas tumbas antiguas en el desierto. La mayoría de ellas han sido saqueadas ya, pero imagínate si quedara alguna escondida.",
+     "voice": "elzix/elz_act2_gossip_03_q4.ogg"
+    },
+    {
+     "text": "Echo de menos los burdeles que había aquí. Ya sabes, todas las señoritas huyeron al palacio en cuento empezaron los problemas en el desierto.\n¡Por lo menos podrían venir de vez en cuando ahora que Greiz y sus hombres tienen las cosas más o menos bajo control!",
+     "voice": "elzix/elz_act2_gossip_04_q2.ogg"
+    },
+    {
+     "text": "Atma... Bueno, es una mujer excelente. Aunque últimamente sólo piensa en vengarse. Tiene razones suficientes...",
+     "voice": "elzix/elz_act2_gossip_05.ogg"
+    },
+    {
+     "text": "A todos nos iba bien bajo el mandato de Jerhyn. La ciudad ha estado a salvo durante todo este desastre, pero el tipo parece muy preocupado por algo.",
+     "voice": "elzix/elz_act2_gossip_06.ogg"
+    },
+    {
+     "text": "Geglash es un necio que lucharía con su propia sombra si pudiera. ¡Sólo piensa en pelearse!",
+     "voice": "elzix/elz_act2_gossip_07.ogg"
+    },
+    {
+     "text": "Creo que Meshif es un capitán inteligente. Lo suficiente para diferenciar la plata de la lata y la verdad de la necedad, tenlo por seguro.",
+     "voice": "elzix/elz_act2_gossip_08.ogg"
+    },
+    {
+     "text": "Fara es una buena mujer. Parece muy triste pero pocas veces habla de su pasado. Es buena con los pobres y ayuda a la gente cuando puede. Eso hace que me caiga bien.",
+     "voice": "elzix/elz_act2_gossip_09.ogg"
+    },
+    {
+     "text": "Ese sinvergüenza de Sander es un viejo malhumorado, más vale que no lo molestes mientras trabaja en sus pócimas o, ¡BUM!, te mandará directo a la luna.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "3": {
+     "success": {
+      "text": "¡Ahh!... Sólo se necesita un ojo para apreciar la belleza de nuestro recobrado sol.",
+      "voice": "elzix/elz_act2_q3_successful.ogg"
+     },
+     "early": {
+      "text": "¡Normalmente cobro la habitación por noche, pero me temo que voy a tener que cambiarlo!",
+      "voice": "elzix/elz_act2_q3_early.ogg"
+     },
+     "after": {
+      "text": "Anoche llegaron dos hombres contando una historia sobre magia demoníaca. Dijeron que habían visto una reunión de criaturas parecidas a serpientes gigantes realizando un ritual arcano. Me suena a los hombres serpientes del desierto.",
+      "voice": "elzix/elz_act2_q3_after.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "Cuando estaba con los bandidos me tropecé con uno de los guardianes de esas tumbas. ¡No son enemigos fáciles de combatir, te has ganado mi respeto! ¿Se lo has contado ya a Atma?",
+      "voice": "elzix/elz_act2_q1_successful.ogg"
+     },
+     "early": {
+      "text": "¡Si vas a luchar contra esa cosa, utiliza el sentido común! Investiga antes qué afecta a los muertos vivientes. Los venenos, por ejemplo, son poco eficaces.",
+      "voice": "elzix/elz_act2_q1_early.ogg"
+     },
+     "after": {
+      "text": "He oído que la criatura mata a sus víctimas para descuartizarlas... Supongo que eso me hace menos apetitoso, ¿eh?",
+      "voice": "elzix/elz_act2_q1_after.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "He oído que Diablo ha conseguido vencerte, al menos por el momento. Espero que puedas darle caza pronto y lo mandes al infierno de una vez por todas.",
+      "voice": "elzix/elz_act2_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Así que estás buscando las siete tumbas, ¿eh? ¿Es que no sabes que sólo son historias que se han ido inventando entre mercaderes y viajeros? ¡Nadie cree realmente en su existencia!",
+      "voice": "elzix/elz_act2_q6_after.ogg"
+     }
+    },
+    "4": {
+     "after": {
+      "text": "¿Un Santuario arcano bajo el palacio? Había oído que existían niveles subterráneos que Jerhyn utilizaba como cámaras para sus tesoros y cosas así, pero nada de un Santuario Arcano.",
+      "voice": "elzix/elz_act2_q4_after.ogg"
+     },
+     "success": {
+      "text": "¡Las noticias sobre la tragedia en palacio corren como la pólvora! ¡Terrible! ¡Y pensar que todo este tiempo yo pensaba que Jerhyn y sus guardias estaban jugando ahí dentro con las chicas del harén!",
+      "voice": "elzix/elz_act2_q4_successful.ogg"
+     },
+     "early": {
+      "text": "Veo que has estado hablando con Jerhyn. Si es así, eres el primero que lo ha hecho en mucho tiempo... En realidad, desde que empezaron los problemas.\nHaznos un favor y descubre qué ha puesto tan nervioso a Jerhyn todo este tiempo. ¿Vale?",
+      "voice": "elzix/elz_act2_q4_early.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "Me haces añorar los días de gloria. Cuando tenía dos manos, dos ojos y más de un pie.",
+      "voice": "elzix/elz_act2_q5_successful.ogg"
+     },
+     "early": {
+      "text": "Mmm... ¡Los magos locos me ponen los pelos de punta!\n¡Mátalo y sigue con tus asuntos!",
+      "voice": "elzix/elz_act2_q5_early.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "nec": {
+     "text": "¡Ah!... Tú habrás venido como los demás héroes a liberar a nuestra ciudad del mal.\nBajo otras circunstancias, me sorprendería ver a alguien de los tuyos en la ciudad. Pero últimamente... Bueno, eso no importa...\nFui un buen canalla en mis días. Dirigía un fiero grupo de bandidos y aterrorizábamos estas tierras.\nAhora llevo una posada e intento evitar los problemas. Mis días de aventura se han quedado atrás.",
+     "voice": "elzix/elz_act2_intro_nec.ogg"
+    }
+   },
+   "intro": {
+    "text": "Mmm... Pareces fuerte. ¿Sabes?, yo fui un buen canalla en mis días.\nDirigía un fiero grupo de bandidos y aterrorizábamos estas tierras.\nAhora llevo una posada aquí e intento evitar los problemas.\nMis días de aventura se han quedado atrás.",
+    "voice": "elzix/elz_act2_intro.ogg"
+   }
+  },
+  "drognan": {
+   "name": "Drognan",
+   "greet": [
+    "drognan/dro_greetings.ogg",
+    "drognan/dro_hello.ogg",
+    "drognan/dro_allowtoadvise.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Muchos de los clanes magos consideran que las mujeres no deberían practicar la magia abiertamente. Pero ya que has llegado tan lejos debo decir que has demostrado estar en tu derecho a hacerlo.",
+     "voice": "drognan/dro_act2_gossip_01.ogg"
+    },
+    {
+     "text": "Los Horadrim eran una orden poderosa aunque demasiado orgullosa. Tal Rasha era uno de sus miembros. ¡Eso debería enseñarte algo!\nYo diría que cualquiera que se crea suficientemente fuerte para contener a uno de los demonios mayores se llevará un buen chasco.",
+     "voice": "drognan/dro_act2_gossip_02.ogg"
+    },
+    {
+     "text": "He oído hablar de tu amigo Caín. Es el último de los Horadrim. Harías bien en seguir sus consejos al pie de la letra.",
+     "voice": "drognan/dro_act2_gossip_03.ogg"
+    },
+    {
+     "text": "No hace mucho, llegó a la ciudad uno de mis compañeros Vizjerei, al que di por muerto en Tristán.\nParecía haber perdido el juicio, así que no hice mucho caso de lo que decía. Pero me habló de un camino al palacio de Jerhyn. Nadie lo ha visto desde entonces. Temo que el pobre haya encontrado en el palacio algo que lo haya llevado a la perdición.",
+     "voice": "drognan/dro_act2_gossip_04.ogg"
+    },
+    {
+     "text": "He ejercido la magia desde hace más de lo que supones. ¡Soy más viejo de lo que aparento, pero no tanto para ser incapaz de conjurar unas cuantas chispas!",
+     "voice": "drognan/dro_act2_gossip_05.ogg"
+    },
+    {
+     "text": "Elzix es astuto, lo reconozco. A mí nunca intenta engañarme. Sabe lo que puedo hacer con la magia.",
+     "voice": "drognan/dro_act2_gossip_06.ogg"
+    },
+    {
+     "text": "Los demonios se han dispersado por toda la tierra baldía del desierto y amenazan con engullir nuestra tranquila ciudad portuaria.",
+     "voice": "drognan/dro_act2_gossip_07.ogg"
+    },
+    {
+     "text": "Meshif y su barco se quedarán aquí, no sea que llevemos polizones demoníacos a otras tierras.",
+     "voice": "drognan/dro_act2_gossip_08.ogg"
+    },
+    {
+     "text": "Cuando empezaron estos problemas, Lord Jerhyn vino en busca de consejo. Le dije que cerrara las puertas y que pusiera la ciudad bajo estricta vigilancia.\nÚltimamente, sin embargo, ha estado ocupado dentro de palacio. Pero dudo que sus zorras lo desviaran de sus deberes cívicos durante tanto tiempo.",
+     "voice": "drognan/dro_act2_gossip_09.ogg"
+    },
+    {
+     "text": "Lysander es bastante inofensivo. Estamos juntos por nuestro propio interés, aunque no creo que pudiera soportar el peso de nuestra situación actual.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "3": {
+     "after": {
+      "text": "He estudiado este eclipse y creo que es obra de la garra viperina.\nEncuentra su templo bajo las arenas del desierto y hallarás la fuente de su maldición.",
+      "voice": "drognan/dro_act2_q3_after.ogg"
+     },
+     "early": {
+      "text": "He descubierto una referencia a un eclipse similar que ocurrió hace cientos de años.\nDice que unos demonios con forma de serpiente erigieron un altar en el desierto en el que vivían, y esto hizo que el sol se volviera negro. Quizás se trate de algo parecido. Busca un altar en el templo de las Garras viperinas.",
+      "voice": "drognan/dro_act2_q3_early.ogg"
+     },
+     "success": {
+      "text": "Has hecho bien en destruir a las Garras viperinas. Nos alegramos de que el Sol haya recuperado su gloria.",
+      "voice": "drognan/dro_act2_q3_successful.ogg"
+     }
+    },
+    "4": {
+     "init": {
+      "text": "He estado investigando los viejos manuscritos, intentando encontrar la localización de la tumba de Tal Rasha. Aunque no la he encontrado, tal vez pueda guiarte. El gran invocador Vizjerei, Horazón, construyó su Santuario arcano en algún lugar cercano.\nEra un brujo poderoso y mantuvo a demonios como esclavos dentro del santuario. Pero también seguía de cerca los grandes acontecimientos, como el encierro de Baal en la tumba de Tal Rasha.\nSi encuentras el santuario de Horazón, estoy seguro de que allí habrá pistas sobre la localización de la tumba. Pero dudo de que Horazón siga vivo; debes ir con cuidado. No sabes qué puede estar esperándote dentro.\nCuando hablé de esto con Lord Jerhyn me pidió que fueras a verlo. Quizás conozca alguna entrada secreta o algo parecido.",
+      "voice": "drognan/dro_act2_q4_init.ogg"
+     },
+     "after": {
+      "text": "Hace casi mil años, Horazón levantó el clan mago de los Vizjerei. Horazón utilizó la sabiduría de los Vizjerei para convocar y controlar a los demonios del Infierno.\nAunque era un invocador poderoso, Horazón temía que los señores del Infierno lo castigaran por esclavizar a sus hermanos. Así que creó para sí el Santuario arcano. Creía que el santuario no sólo lo protegería de la venganza del Infierno sino que le permitiría continuar con sus estudios lejos de los estragos del tiempo y las enfermedades.\nHorazón creó maravillosos artilugios de cristal por los que observaba los acontecimientos que tenían lugar en el mundo exterior. Es cierto que estudió detenidamente el encierro de Tal Rasha e indicó la localización de la tumba olvidada.\nSe cree que el Santuario arcano fue construido aquí, en Lut Gholein, ya que el palacio es un edificio muy antiguo y antes fue una fortaleza Vizjerei.\nTal vez haya una entrada escondida en alguna parte.",
+      "voice": "drognan/dro_act2_q4_after.ogg"
+     },
+     "early": {
+      "text": "Estoy seguro de que encontrarás la información que necesitas cuando encuentres el diario de Horazón. Te sugiero que lo hagas rápidamente, ya que Diablo debe de estar a punto de liberar a su hermano.",
+      "voice": "drognan/dro_act2_q4_early.ogg"
+     },
+     "success": {
+      "text": "¿Has encontrado el diario de Horazón? Excelente.\nPero debo prevenirte, Diablo busca la marca de la verdadera tumba de Tal Rasha, si no la ha encontrado ya. No necesito explicarte lo que eso significa.",
+      "voice": "drognan/dro_act2_q4_successful.ogg"
+     }
+    },
+    "1": {
+     "after": {
+      "text": "Fara y yo hemos estado hablando sobre la criatura hace poco. Por mis estudios deduzco que es Radament el Caído, una antigua momia horádrica que por alguna razón dejó su tumba para perseguir a los mortales.\nSigo investigando. Si vienes más tarde sabré algo más sobre su naturaleza.",
+      "voice": "drognan/dro_act2_q1_after.ogg"
+     },
+     "early": {
+      "text": "Acabo de leer algo interesante sobre los muertos vivientes. Aparentemente, ciertos sacerdotes funerarios horádricos alteraban los cuerpos de sus magos muertos con técnicas mágicas y quirúrgicas, a menudo sustituyendo los órganos de los cadáveres por órganos de animales.\nEsto se hacía para aumentar sus poderes después de la vida.",
+      "voice": "drognan/dro_act2_q1_early.ogg"
+     },
+     "success": {
+      "text": "Por lo que me dices, parece que Radament se ha dedicado a revivir su cuerpo momificado con la carne de los vivos.\nEs muy raro. Se necesita un increíble poder mágico para alterar el propósito de la mente de un muerto viviente.\nQuizás se trate de un poder que está fuera de mi alcance.",
+      "voice": "drognan/dro_act2_q1_successful.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "Grandes fuerzas se acercan a nosotros de forma inexorable. Tienes que ir rápidamente a las tumbas.",
+      "voice": "drognan/dro_act2_q5_successful.ogg"
+     },
+     "early": {
+      "text": "Sí, el hombre del que hablas debe de ser un mago que llegó aquí hace meses. Sostenía que había luchado con Diablo en los pasajes que hay bajo Tristán.\nNo hay duda de que el necio se habrá adentrado en el santuario de Horazón y habrá perdido lo que le quedase de sesera.\nPara ése no hay salvación. Es posible que el muy tonto haya sido poseído por el espíritu de Horazón. Si es así, más vale que pongas fin a su existencia tortuosa.\nUna vez hecho esto, creo que los demonios que fueron convocados y encerrados dentro del santuario dejarán de existir también.",
+      "voice": "drognan/dro_act2_q5_early.ogg"
+     }
+    },
+    "6": {
+     "after": {
+      "text": "La tumba de Tal Rasha está escondida en las profundidades del desierto junto a otras seis. El símbolo de Tal Rasha indica la tumba verdadera. Si quieres saber de qué símbolo se trata lo encontrarás en el legendario Santuario arcano.",
+      "voice": "drognan/dro_act2_q6_after.ogg"
+     },
+     "success": {
+      "text": "Esto es un serio revés... Es muy desafortunado que la influencia destructiva de Baal haya consumido a Tal Rasha. Los Horadrim conocen muchos secretos que Baal puede utilizar contra nosotros.\nDebes dirigirte al Este, a Kurast, por mar y detener a Diablo y a Baal antes de que liberen a su hermano mayor, Mefisto.\nMmm... Las tierras del imperio del Este ya no son lo que eran. Durante algún tiempo no hemos sabido nada de ellas.\nLa rapidez es lo que importa... sé veloz. ¡Qué el destino te sonría!",
+      "voice": "drognan/dro_act2_q6_successful.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "sor": {
+     "text": "Bienvenida a Lut Gholein, joven hechicera.\nEspero que tus habilidades sean suficientes para los horrores que acechan tras los muros de la ciudad. Alguien con tu... limitada experiencia con la magia puede encontrar esta maldad demasiado formidable para enfrentarse a ella sin ayuda. Deberías echar un vistazo a mi inventario de objetos.",
+     "voice": "drognan/dro_act2_intro_sor.ogg"
+    }
+   },
+   "intro": {
+    "text": "He oído que has sido tú quien ha enviado a Andariel de vuelta a las llamas del Infierno. Estoy impresionado. Esto no ha debido de ser fácil.\nMe llamo Drognan y sé qué estás buscando.\nDeberías echar un vistazo a mi inventario de objetos.",
+    "voice": "drognan/dro_act2_intro.ogg"
+   }
+  },
+  "lysander": {
+   "name": "Lysander",
+   "greet": [
+    "lysander/lys_greetings.ogg",
+    "lysander/lys_hello.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Las pociones son unas mezclas delicadas. Es tan probable que te estallen en la cara como que te ayuden.",
+     "voice": "lysander/lys_act2_gossip_01.ogg"
+    },
+    {
+     "text": "Atma es la flor más dulce del desierto. Pero ni mis pócimas más fuertes pueden traer de vuelta a su familia.",
+     "voice": "lysander/lys_act2_gossip_02.ogg"
+    },
+    {
+     "text": "Hay varias fuentes hechizadas en el desierto que pueden curarte las heridas si bebes lo suficiente.",
+     "voice": "lysander/lys_act2_gossip_03.ogg"
+    },
+    {
+     "text": "La sordera tiene sus ventajas. No tengo que escuchar los aburridos cotilleos de los demás.",
+     "voice": "lysander/lys_act2_gossip_04.ogg"
+    },
+    {
+     "text": "Nunca frecuenté los burdeles, pero desde que esas señoritas se escondieron en palacio tengo menos panoramas con que regocijar la vista. ¡Je, je, je!",
+     "voice": "lysander/lys_act2_gossip_05.ogg"
+    },
+    {
+     "text": "Tengo mucha fe en Greiz. Parece que tiene las cosas bien cogidas.",
+     "voice": "lysander/lys_act2_gossip_06.ogg"
+    },
+    {
+     "text": "He comerciado con mis pociones con Warriv muchas veces. Parece que obtiene un buen precio en las tierras del oeste.",
+     "voice": "lysander/lys_act2_gossip_07.ogg"
+    },
+    {
+     "text": "He vendido muchas pociones contra el mareo a Meshif. Parece que muchos de sus pasajeros no llevan bien eso de mecerse en un barco en mar abierto.",
+     "voice": "lysander/lys_act2_gossip_09.ogg"
+    },
+    {
+     "text": "El joven Jerhyn me compraba pociones de amor, esperando ganarse los favores de las chicas del harén.\nPero ahora que la chicas viven en el palacio ya no viene por aquí. ¡Pero bueno, yo siempre he dicho que la alquimia no sustituye a la experiencia!",
+     "voice": "lysander/lys_act2_gossip_10.ogg"
+    },
+    {
+     "text": "Drognan es un buen amigo mío. Lo ayudo a buscar ingredientes exóticos para sus hechizos y libros alquímicos de vez en cuando. Creo que fue un hechicero de gran renombre, pero no le gusta hablar de su pasado.",
+     "voice": "lysander/lys_act2_gossip_11.ogg"
+    }
+   ],
+   "q": {
+    "6": {
+     "after": {
+      "text": "Cuando Tal Rasha decidió encarnar el espíritu de Baal sabía que se condenaba a luchar eternamente contra la voluntad del gran diablo. Mira a tu alrededor y pregúntate: ¿Ha perdido o ha ganado la batalla?",
+      "voice": "lysander/lys_act2_q6_after.ogg"
+     },
+     "success": {
+      "text": "Lamento que las cosas no hayan salido como esperabas. Vete y acuérdate de nosotros. ¿Sabes?, me has molestado mucho menos que la mayoría de la gente.",
+      "voice": "lysander/lys_act2_q6_successful.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "¡Ahh!... Ése es el destino de quienes se entrometen con el demonio.",
+      "voice": "lysander/lys_act2_q5_successful.ogg"
+     },
+     "early": {
+      "text": "¡Ah! Sí, ya recuerdo. Hubo un tipo merodeando por aquí hace meses y que nos hizo muchas preguntas, como tú, sobre Horazón.\nAsí que descubrió algo que le hizo suponer dónde está el Santuario arcano de Horazón, ¿eh? ¡Vaya un necio!",
+      "voice": "lysander/lys_act2_q5_early.ogg"
+     }
+    },
+    "3": {
+     "after": {
+      "text": "¡Garras viperinas! Esta oscuridad exterior es espejo de la negrura de sus almas. Apuesto a qué son ellas las que han eclipsado el sol. Son un grupo maligno.",
+      "voice": "lysander/lys_act2_q3_after.ogg"
+     },
+     "success": {
+      "text": "¡Ahh!... Las garras viperinas aprecian mucho los artefactos mágicos. ¿Encontraste alguno en su templo?",
+      "voice": "lysander/lys_act2_q3_successful.ogg"
+     },
+     "early": {
+      "text": "Bien... La verdad es que no sé mucho de los hábitos de las Garras viperinas. Probablemente, Drognan sabrá algo sobre la naturaleza de su magia.",
+      "voice": "lysander/lys_act2_q3_early.ogg"
+     }
+    },
+    "4": {
+     "success": {
+      "text": "¿El rosario de Horazón? ¡Ah, sí, el diario! Sí, bueno... Me alegro de que lo encontraras. Ha sido una pena lo de esas pobres chicas del harén, ¿eh? Las echaré mucho de menos... ¡Me refiero a sus conversaciones, claro!",
+      "voice": "lysander/lys_act2_q4_successful.ogg"
+     },
+     "after": {
+      "text": "Horazón consideró necesario encerrarse para protegerse de los demonios enfadados. Ése es el destino de los que practican las artes invocadoras... Eso o la condena eterna. Hay invocadores viejos e invocadores intrépidos, ¡pero no hay invocadores intrépidos que hayan llegado a viejos!",
+      "voice": "lysander/lys_act2_q4_after.ogg"
+     },
+     "early": {
+      "text": "¿Eh? El horizonte no puede alcanzarse, eso lo deberías saber ya.\n¡Oh, Horazón! Ya veo. Sí. Bueno... Estaba loco. Brillante, sí, pero... Un completo lunático.",
+      "voice": "lysander/lys_act2_q4_early.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "¿Eh? ¿Raramente? ¡Oh, Radament! Sí, sí. Una criatura malvada.\n¡Algunas de mis pociones explosivas irían muy bien contra él! Normalmente funcionan contra los muertos vivientes.",
+      "voice": "lysander/lys_act2_q1_early.ogg"
+     },
+     "success": {
+      "text": "Mmm... Poco de lo que puedo escuchar tiene algún valor. La muerte de Radament, sin embargo, es algo que merece la pena oírse. ¡Estoy seguro de que Atma se alegrará de saberlo!",
+      "voice": "lysander/lys_act2_q1_successful.ogg"
+     },
+     "after": {
+      "text": "¡He oído que la bestia busca partes del cuerpo! ¿Se las come? ¡Qué asco!",
+      "voice": "lysander/lys_act2_q1_after.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "¿Cómo sé que puedo confiar en ti?\nPuedes ser como esa rata traicionera de Elzix que lleva la posada. Si necesitas una poción, supongo que yo puedo hacerte una... Por un módico precio, claro.",
+    "voice": "lysander/lys_act2_intro.ogg"
+   }
+  },
+  "fara": {
+   "name": "Fara",
+   "greet": [
+    "fara/far_greetings.ogg",
+    "fara/far_hello.ogg",
+    "fara/far_blessingstoyou.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Quizás, con el tiempo, desempeñarás un papel importante a la hora de reclamar el honor y el espíritu de nuestra orden. Eres una inspiración para mí, hermano paladín.",
+     "voice": "fara/far_act2_gossip_01.ogg"
+    },
+    {
+     "text": "Los santuarios del desierto son restos de la gran Guerra del pecado que devastó estas tierras hace unos mil años. Aunque la mayoría de los viajeros creen que son sólo retazos de un pasado distante, todavía siguen funcionando.",
+     "voice": "fara/far_act2_gossip_02.ogg"
+    },
+    {
+     "text": "No me gustan los burdeles, ya que consiguen que hombres honestos hagan todo tipo de cosas deshonrosas. Aunque desde que los harenes locales se escondieron en palacio los ánimos andan más exaltados.",
+     "voice": "fara/far_act2_gossip_04.ogg"
+    },
+    {
+     "text": "Cuando los tres diablos fueron encadenados hace años, Mefisto, el Señor del Odio, fue trasladado a Kurast y encadenado mediante magia sacra.",
+     "voice": "fara/far_act2_gossip_07.ogg"
+    },
+    {
+     "text": "Puede que Warriv no se acuerde de mí, pero le ayudé cuando era un joven paladín. No tengo que recordárselo. La recompensa del honor no se recibe en esta vida.",
+     "voice": "fara/far_act2_gossip_08.ogg"
+    },
+    {
+     "text": "Greiz es un buen líder y un buen guerrero, pero en su corazón será siempre un mercenario al que se puede comprar. No puedo ser leal a alguien que no es leal a sí mismo.",
+     "voice": "fara/far_act2_gossip_09.ogg"
+    },
+    {
+     "text": "Atma es una mujer buena y amorosa. Pero temo que sucumba ante la desesperación y el odio.",
+     "voice": "fara/far_act2_gossip_11.ogg"
+    },
+    {
+     "text": "Geglash confía demasiado en su destreza. La verdadera fuerza de un guerrero está en el corazón.",
+     "voice": "fara/far_act2_gossip_12.ogg"
+    },
+    {
+     "text": "Por lo que sé, Meshif es un hombre honrado. Nunca me ha echado en cara mi pasado.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "4": {
+     "early": {
+      "text": "Incluso un santuario como el de Horazón puede abrirse a los tentáculos del diablo. Ese refugio puede haberse convertido en una cámara de horrores innombrables. ¡Ten cuidado con lo que puedas desencadenar!",
+      "voice": "fara/far_act2_q4_early.ogg"
+     },
+     "after": {
+      "text": "¡Ah, el viejo mago Horazón! Creía que podría doblegar las fuerzas malignas a su voluntad. Lo que no sabía es que el mal utiliza a los hombres, no a la inversa.\nLos Vizjerei todavía lo adoran como símbolo de la capacidad del hombre para triunfar sobre otras fuerzas mundanas. La Iglesia de la Luz, sin embargo, lo pone como ejemplo de la locura de los hombres.",
+      "voice": "fara/far_act2_q4_after.ogg"
+     },
+     "success": {
+      "text": "La fe es más fuerte que cualquier armadura. Este escudo protegerá tu cuerpo pero la fe fortalecerá tu valeroso corazón.",
+      "voice": "fara/far_act2_q4_successful.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "Como has ayudado a Atma y a todos nosotros, también yo te ayudaré a ti.",
+      "voice": "fara/far_act2_q1_successful.ogg"
+     },
+     "after": {
+      "text": "Creo que la criatura a la que te refieres es una de las antiguas momias horádricas de las tumbas que están enterradas bajo las arenas del desierto. Es raro que estén tan lejos de su lugar de descanso. Presiento en esa entidad un espíritu intranquilo y malévolo.",
+      "voice": "fara/far_act2_q1_after.ogg"
+     },
+     "early": {
+      "text": "Drognan me dijo algo interesante esta mañana. Tal vez explique por qué Radament está intranquilo y roba miembros humanos.",
+      "voice": "fara/far_act2_q1_early.ogg"
+     }
+    },
+    "5": {
+     "success": {
+      "text": "No siento pena por ese aprendiz de invocador. Su insaciable ambición por los poderes demoníacos ha sido su ruina. Sólo apresuraste lo inevitable.",
+      "voice": "fara/far_act2_q5_successful.ogg"
+     },
+     "early": {
+      "text": "Mmm.... No me parece propio de Horazón. Estoy de acuerdo en que puede haberse vuelto loco, pero de ahí a lo que me cuentas... No creo que sea el caso. Habla con Drognan, tal vez sepa más que yo.",
+      "voice": "fara/far_act2_q5_early.ogg"
+     }
+    },
+    "3": {
+     "after": {
+      "text": "No hay duda de que la causante de esta noche artificial es brujería demoníaca. Tal vez Drognan sepa a qué nos enfrentamos.",
+      "voice": "fara/far_act2_q3_after.ogg"
+     },
+     "success": {
+      "text": "Parece que te has ganado la confianza de Drognan. Eso es bueno, podrás aprovechar su sabiduría.",
+      "voice": "fara/far_act2_q3_successful.ogg"
+     },
+     "early": {
+      "text": "Las Garras viperinas practican magia diabólica. Se sabe que han raptado a viajeros y los han sacrificado a sus dioses oscuros.",
+      "voice": "fara/far_act2_q3_early.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "¡Es una noticia horrible! Baal ha poseído a uno de los magos más poderosos de toda la humanidad y el Señor del Terror lo guía en su camino. Deben ser detenidos, seguro que intentan liberar a su hermano mayor, Mefisto, Señor del Odio, que está prisionero bajo la ciudad corrupta de Kurast.\nMe temo que te estás adentrando en una gran maldad, pero la fe puede salvarte. ¡Qué siempre camines en la Luz!",
+      "voice": "fara/far_act2_q6_successful.ogg"
+     },
+     "after": {
+      "text": "La leyenda cuenta que Tal Rasha yace prisionero en su tumba, luchando, para siempre, por mantener al Señor de la Destrucción atado. Fue un gesto desinteresado pero tal vez algo temerario.",
+      "voice": "fara/far_act2_q6_after.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "pal": {
+     "text": "Bienvenido, hermano paladín.\nSoy Fara. Antaño devota paladina de Zakarum.",
+     "voice": "fara/far_act2_intro_pal.ogg"
+    }
+   },
+   "intro": {
+    "text": "Sé mucho sobre las religiones antiguas. Fui formada como paladina de Zakarum en el templo del Este, en Kurast hace muchos años.",
+    "voice": "fara/far_act2_intro.ogg"
+   }
+  },
+  "meshif": {
+   "name": "Meshif",
+   "greet": [
+    "meshif/mes_ahoymate.ogg",
+    "meshif/mes_hello.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Me preguntaba si sabes algo de Kurast. Sé que las amazonas viajáis mucho. ¿Has estado allí recientemente?\nMmm  Espero que abran el puerto pronto. ¡Tengo que ir a Kurast y ver qué ha pasado allí!",
+     "voice": "meshif/mes_act2_gossip_01_q4.ogg"
+    },
+    {
+     "text": "Hay algo que Jerhyn no me ha dicho y no sé que es. Por lo que veo, las cosas aquí en la ciudad no parecen ir mal, sobre todo desde que llegó la caravana de Warriv.",
+     "voice": "meshif/mes_act2_gossip_02.ogg"
+    },
+    {
+     "text": "Conozco los mares de esta zona pero es peligroso navegar hacia el Oeste en esta época del año. Hasta que cambie la estación, la caravana del desierto es la principal ruta comercial a Westmarch.",
+     "voice": "meshif/mes_act2_gossip_03.ogg"
+    },
+    {
+     "text": "Mi barco es el único medio que permite ir hacia el este desde aquí. Aún así, Lord Jerhyn me ha dicho que no me vaya hasta que la crisis haya terminado.",
+     "voice": "meshif/mes_act2_gossip_04.ogg"
+    },
+    {
+     "text": "Conozco a Elzix desde hace años. Siempre me ofrece una habitación libre en su posada cuando amarro aquí, pero prefiero las comodidades de mi camarote.",
+     "voice": "meshif/mes_act2_gossip_05.ogg"
+    },
+    {
+     "text": "Warriv es un buen amigo. Hemos vivido muchas historias juntos. Si empezáramos de nuevo, supongo que seríamos exploradores de gran renombre.",
+     "voice": "meshif/mes_act2_gossip_06.ogg"
+    },
+    {
+     "text": "Greiz parece un tipo en el que se puede confiar. Espero que sepa manejar a esas cosas del desierto si deciden atacar la ciudad.",
+     "voice": "meshif/mes_act2_gossip_07.ogg"
+    },
+    {
+     "text": "Atma sirve una buena cerveza en su establecimiento.",
+     "voice": "meshif/mes_act2_gossip_08.ogg"
+    },
+    {
+     "text": "¡Bah! Ese fanfarrón de Geglash dice que no teme a ningún hombre o bestia. ¡Pero me ofrecí a sacarlo al mar y tembló de miedo!",
+     "voice": "meshif/mes_act2_gossip_09.ogg"
+    },
+    {
+     "text": "La señorita Fara tiene un aire noble y orgulloso.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "3": {
+     "after": {
+      "text": "Esta oscuridad permanente es muy inquietante. Mmm... Aunque navegar con las estrellas sería más fácil.",
+      "voice": "meshif/mes_act2_q3_after.ogg"
+     },
+     "early": {
+      "text": "Ya me he cansado de esta oscuridad. ¡Ni siquiera sé ya en qué día estamos!",
+      "voice": "meshif/mes_act2_q3_early.ogg"
+     },
+     "success": {
+      "text": "Así que... ¿Has conseguido algún botín?",
+      "voice": "meshif/mes_act2_q3_successful.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "¡Ah, sí! Como capitán de barco estoy al corriente del fenómeno del falso horizonte.\nSólo era un chiste.",
+      "voice": "meshif/mes_act2_q5_early.ogg"
+     },
+     "success": {
+      "text": "¡Has conseguido lo que ibas buscando! ¡Ahora date prisa antes de que sea demasiado tarde!",
+      "voice": "meshif/mes_act2_q5_successful.ogg"
+     }
+    },
+    "4": {
+     "early": {
+      "text": "Así que ahora que eres amigo de Jerhyn. ¿Por qué no le preguntas si voy a poder zarpar pronto? ¡Me estoy consumiendo de impaciencia!",
+      "voice": "meshif/mes_act2_q4_early.ogg"
+     },
+     "after": {
+      "text": "¡Ahh!... La leyenda de Horazón es una muy antigua, sobre todo por esta zona. No podrás creer la de hazañas y sucesos extraños que se le atribuyen.",
+      "voice": "meshif/mes_act2_q4_after.ogg"
+     },
+     "success": {
+      "text": "Bueno... ¡Por fin conocemos el secreto de Jerhyn! Bueno... Supongo que ahora entiendo por qué quería que me quedara... ¡Me alegro de que no haya pasado nada! Me ha pedido que espere un poco más por si tienes que salir de aquí.\nBueno, lo haré por ti. Quizás me mencionen en las baladas épicas, ¿eh?",
+      "voice": "meshif/mes_act2_q4_successful.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "Esta mañana he visto un brazo humano podrido flotando en el puerto. Sospeché que se trataba de algo maligno y se lo conté a Greiz. No parecía estar muy preocupado, ya que no se ha informado de ninguna desaparición últimamente.",
+      "voice": "meshif/mes_act2_q1_early.ogg"
+     },
+     "success": {
+      "text": "¡Buen trabajo, colega! Con frecuencia los horribles gruñidos de ese demonio me han despertado en el barco durante la noche. ¡Ahora descansaré mucho mejor!",
+      "voice": "meshif/mes_act2_q1_successful.ogg"
+     },
+     "after": {
+      "text": "Creo que hay dos entradas a las cloacas. Una está justo aquí, bajo el agua de los muelles. Puedo verla desde el barco y ¡puedes apostar a que tengo el ojo puesto en ella toda la noche!",
+      "voice": "meshif/mes_act2_q1_after.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "Jerhyn me ha dicho que debería llevarte al este, a Kurast. No he estado allí desde hace años, pero se rumorea que las cosas están bastante mal.",
+      "voice": "meshif/mes_act2_q6_successful.ogg"
+     },
+     "after": {
+      "text": "Lo siento, pero no te puedo ayudar en eso. Pero si las tumbas están al otro lado del océano, entonces será conmigo con quien tengas que hablar.",
+      "voice": "meshif/mes_act2_q6_after.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "ama": {
+     "text": "Saludos, amazona. No he visto a una de las tuyas en muchos años... Me alegra saber que guerreros de tu calibre están protegiendo la ciudad.\nSoy Meshif, capitán de este barco. Normalmente me dirijo a los puertos en los Mares Gemelos y de vez en cuando a nuestro puerto real en Westmarch.\nAunque últimamente no he navegado a ninguna parte... ¡Jerhyn me ha ordenado que este amarrado en el puerto, por si hay una emergencia!",
+     "voice": "meshif/mes_act2_intro_ama.ogg"
+    }
+   },
+   "intro": {
+    "text": "Hola, soy Meshif, capitán de este barco. Normalmente me dirijo a los puertos en los Mares Gemelos y de vez en cuando a nuestro puerto real de Westmarch.\nAunque últimamente no he navegado a ninguna parte... ¡Jerhyn me ha ordenado que permanezca amarrado en el puerto, por si hay una emergencia!",
+    "voice": "meshif/mes_act2_intro.ogg"
+   }
+  },
+  "geglash": {
+   "name": "Geglash",
+   "greet": [
+    "geglash/geg_buyyouadrink.ogg",
+    "geglash/geg_hey.ogg",
+    "geglash/geg_heythere.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "¡Eh! ¡He oído que los bárbaros podéis manejar varias armas a la vez! Yo nunca he aprendido a luchar a dos manos... Llevar una espada y una bota de vino al mismo tiempo es todo lo que puedo hacer.",
+     "voice": "geglash/geg_act2_gossip_01.ogg"
+    },
+    {
+     "text": "Seguro, he oído hablar mucho de lo que está pasando. ¿Te has enterado de lo del gremio de los harenes? Fueron los únicos a los que se les permitió esconderse en palacio cuando empezaron las redadas...\n¡Figúrate!",
+     "voice": "geglash/geg_act2_gossip_02.ogg"
+    },
+    {
+     "text": "He matado muchos de esos demonios en el desierto. Pero sin embargo, no parecen disminuir... Siguen viniendo cada vez más.",
+     "voice": "geglash/geg_act2_gossip_03.ogg"
+    },
+    {
+     "text": "¿Has encontrado ya esos grandes gusanos de arena? Las flechas y cosas así no funcionan contra ellos. Lo mejor es cortarlos en dos con una espada o algo por el estilo.",
+     "voice": "geglash/geg_act2_gossip_04.ogg"
+    },
+    {
+     "text": "Hay algunas tumbas antiguas en el desierto. Pero tendrás que ir bastante lejos para encontrarlas.\nLos rumores dicen que ahora están llenas de muertos vivientes. ¡Pss! ¡Como si los gatos monteses y las Garras viperinas no fueran suficiente!",
+     "voice": "geglash/geg_act2_gossip_05.ogg"
+    },
+    {
+     "text": "Sí. Supongo que Meshif no está mal. ¡Pero antes morir que poner un pie en su barco! ¡Ni siquiera me gusta beber agua!",
+     "voice": "geglash/geg_act2_gossip_06.ogg"
+    },
+    {
+     "text": "Jerhyn se ha comportado de forma extraña últimamente. No entiendo por qué ha retirado a los guardas de la ciudad al palacio. Si ocurre algo malo allí, que no espere que yo vaya a arreglarlo.",
+     "voice": "geglash/geg_act2_gossip_07.ogg"
+    },
+    {
+     "text": "He visto a Fara defenderse sola de unos cuantos rufianes borrachos. Realiza movimientos que no había visto antes. Venga de dónde venga, estoy seguro de que aprendió a luchar allí.",
+     "voice": "geglash/geg_act2_gossip_08.ogg"
+    },
+    {
+     "text": "No tengo tiempo para viejos alquimistas. Lysander sería completamente inútil en una batalla real.",
+     "voice": null
+    }
+   ],
+   "q": {
+    "6": {
+     "after": {
+      "text": "Ah... Iré contigo a esas tumbas... Pero no me gusta nada todo eso de los muertos vivientes.",
+      "voice": "geglash/geg_act2_q6_after.ogg"
+     },
+     "success": {
+      "text": "¡Eres toda una inspiración! ¡Y alguien tan valiente como tú me deja a mí en peor situación!\nBueno, tú no estás mal... Tan sólo deja algo de gloria para los tipos pequeños, ¿eh?",
+      "voice": "geglash/geg_act2_q6_successful.ogg"
+     }
+    },
+    "4": {
+     "success": {
+      "text": "¡Ah! ¡Ojalá Jerhyn me hubiera dejado entrar en palacio! ¡Habría salvado a esas muñequitas y habría mandado de vuelta al infierno al demonio de una patada en el culo.",
+      "voice": "geglash/geg_act2_q4_successful.ogg"
+     },
+     "after": {
+      "text": "¡Eh!, ¡oye!... ¡Soy tan duro y arrogante como ellos, pero no me verás intentado domar a un demonio para convertirlo en mascota! ¡Eso es llamar los problemas a gritos!",
+      "voice": "geglash/geg_act2_q4_after.ogg"
+     },
+     "early": {
+      "text": "Todos mis años de broncas y puñetazos, tanto las insospechadas como las merecidas, me han dividido en dos. Se puede luchar o correr. Las demás estrategias son sólo variaciones.",
+      "voice": "geglash/geg_act2_q4_early.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "Así que eso es la luz del sol... Está sobrevalorada...",
+      "voice": "geglash/geg_act2_q3_successful.ogg"
+     },
+     "early": {
+      "text": "¡Es extraño cuando a la mañana siguiente... sigue siendo la noche anterior!",
+      "voice": "geglash/geg_act2_q3_early.ogg"
+     },
+     "after": {
+      "text": "¡Todo este sitio es una niebla espumosa como la cerveza!",
+      "voice": "geglash/geg_act2_q3_after.ogg"
+     }
+    },
+    "1": {
+     "early": {
+      "text": "¡Ajá! ¿Has vuelto por un pequeño trago de coraje? ¡Créeme, no dura mucho!\n¡Camarero, bebidas!",
+      "voice": "geglash/geg_act2_q1_early.ogg"
+     },
+     "after": {
+      "text": "¡Eh! No toques mi bebida o te taladro el cerebro con el pulgar.",
+      "voice": "geglash/geg_act2_q1_after.ogg"
+     },
+     "success": {
+      "text": "¡Vaya!... Radament el Caído, ¿no? Yo me he caído muchas veces de la barra y nadie me llama Geglash el caído.\nTodo lo más me dicen: ¡Geglash, que bajo has caído!",
+      "voice": "geglash/geg_act2_q1_successful.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "Así que. Horazón está loco, ¿eh? ¡Me habría sorprendido que no lo estuviese! Tantos siglos sin cerveza empujarían a cualquiera a la bebida... Y lo que empuja a la bebida... Bueno, por cierto, ¿qué me habías preguntado?",
+      "voice": "geglash/geg_act2_q5_early.ogg"
+     },
+     "success": {
+      "text": "Según lo veo yo... Bueno, está bastante borroso.",
+      "voice": "geglash/geg_act2_q5_successful.ogg"
+     }
+    }
+   },
+   "introCls": {
+    "bar": {
+     "text": "¡Oye! Tú eres un bárbaro, ¿no? Dicen que sois feroces como las bestias del norte. Supongo que has venido para salvar la ciudad. No tenías que haberte molestado.\nParece que Greiz tiene este lugar bien cerrado, limpio y ordenado. ¡No es que yo no pudiera hacer lo mismo! ¡He demostrado mi valor en combate cientos de veces!",
+     "voice": "geglash/geg_act2_intro_bar.ogg"
+    }
+   },
+   "intro": {
+    "text": "¡Bah! ¡No entiendo por qué la gente me sigue molestando!\nGreiz parece tener este lugar bien cerrado, limpio y ordenado. ¡No es que yo no pudiera hacer lo mismo! ¡He demostrado mi valor en combate cientos de veces!",
+    "voice": "geglash/geg_act2_intro.ogg"
+   }
+  },
+  "jerhyn": {
+   "name": "Jerhyn",
+   "greet": [
+    "jerhyn/jer_greetings.ogg",
+    "jerhyn/jer_hello.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "¡Las cosas se están poniendo peor por momentos! Sé que todo parece ir bien, pero confía en mí: ¡no es así!",
+     "voice": "jerhyn/jer_act2_gossip_01.ogg"
+    },
+    {
+     "text": "Prometo mi apoyo a cualquiera que me ayude a defender Lut Gholein. Pasaje al este, riqueza, honor,... Todo será poco para el que ayude a mi ciudad.",
+     "voice": "jerhyn/jer_act2_gossip_02.ogg"
+    },
+    {
+     "text": "Pareces capaz, pero espero que no te ofendas si te digo que debo escoger a mis personas de confianza con cuidado. ¡No me gustaría que cundiera el pánico por los rumores!",
+     "voice": "jerhyn/jer_act2_gossip_03.ogg"
+    },
+    {
+     "text": "Dejé que Elzix llevara la posada La lluvia del desierto aunque había sido un bandido. Desde entonces se ha comportado de forma bastante civilizada.",
+     "voice": "jerhyn/jer_act2_gossip_04.ogg"
+    },
+    {
+     "text": "Cuando llegaste hacía ya tiempo que esperábamos la caravana de Warriv. Me sorprende que haya podido llegar con toda la depravación que se ha extendido por estas tierras.",
+     "voice": "jerhyn/jer_act2_gossip_05.ogg"
+    },
+    {
+     "text": "Meshif es un buen hombre, pero me temo que se está impacientando conmigo por la incautación de su barco. No me atrevo a decirle lo que está pasando realmente en la ciudad.",
+     "voice": "jerhyn/jer_act2_gossip_06.ogg"
+    },
+    {
+     "text": "Atma, puede contarte algunos chismes interesantes. Normalmente se encuentra cerca de su establecimiento.",
+     "voice": "jerhyn/jer_act2_gossip_07.ogg"
+    }
+   ],
+   "q": {
+    "4": {
+     "early": {
+      "text": "Un mago del Este... Un Vizjerei, creo... Me visitó hace casi un año. Estaba muy interesado por la historia del lugar y parecía fascinado, en particular, por la arquitectura del palacio.\nSe lo enseñé. Cuando vio los antiguos sellos del pasadizo del sótano se puso muy nervioso. Me pidió que le dejara estudiarlos a solas y se lo concedí.\nPoco después se fue sin decir nada más, y no he vuelto a verlo. Extraño... ¿No te parece?",
+      "voice": "jerhyn/jer_act2_q4_early.ogg"
+     },
+     "success": {
+      "text": "¡Te agradezco tu heroica ayuda! También me alegro de que hayas encontrado algo que estabas buscando. El diario te ayudará a encontrar la verdadera tumba de Tal Rasha. Esperemos que puedas llegar allí antes que Diablo.\nVete ahora. Y ¡buena suerte!",
+      "voice": "jerhyn/jer_act2_q4_successful.ogg"
+     },
+     "after": {
+      "text": "Cuando empezaron los problemas permití a los aterrorizados gremios del harén unirse a mí en la seguridad del palacio. Todo iba bien, pero una noche...\nLos gritos resonaban en el hueco de la escalera. Cuando llegaron mis guardias encontraron a las chicas asesinadas por una banda de demonios infernales. Mis valientes guardianes intentaron hacer retroceder a los demonios a la misteriosa grieta de la que habían salido.\nDesde entonces libraron una batalla perdida. Los demonios seguían saliendo de la grieta del palacio. Después contraté a Greiz y a sus mercenarios para que me ayudaran a proteger al resto de mi bella ciudad.\nDrognan cree que el refugio arcano está enterrado bajo el palacio, ya que Lut Gholein ocupa el lugar de una antigua fortaleza Vizjerei.\nMi palacio está abierto para ti... Ten cuidado.",
+      "voice": "jerhyn/jer_act2_q4_after.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "Probablemente, el hombre que describes no es Horazón. Parece más bien el mago que vino por aquí hace un tiempo.\nPreguntó mucho sobre el palacio y parecía especialmente interesado por el sello del pasadizo del sótano. Poco después se marchó. Me pregunto que conseguiría allí. El sello sigue intacto...\nEse mago hablaba mucho con Drognan, ¿por qué no le preguntas a él?",
+      "voice": "jerhyn/jer_act2_q5_early.ogg"
+     },
+     "success": {
+      "text": "La fuerza demoníaca que emanaba del refugio de la corrupción se ha disipado. Te agradezco muchísimo tu ayuda. Ahora podemos empezar a reconstruir nuestras vidas.\nPero no servirá de nada si no consigues detener el mal que gana terreno rápidamente.",
+      "voice": "jerhyn/jer_act2_q5_successful.ogg"
+     }
+    },
+    "6": {
+     "success": {
+      "text": "Lo has hecho muy bien. Pocos habrían llegado tan lejos, y menos aún, habrían descubierto la verdadera tumba de Tal Rasha. Por desgracia he oído que Diablo y Baal han escapado. Es una verdadera pena...\nSi quieres viajar hacia el este, he autorizado a Meshif a llevarte por mar. Supongo que estará ansioso por dejar la ciudad.\nBuena suerte en tu misión y gracias de nuevo por salvar mi amada ciudad. Las puertas de Lut Gholein siempre estarán abiertas para ti.",
+      "voice": "jerhyn/jer_act2_q6_successful.ogg"
+     },
+     "init": {
+      "text": "He oído hablar de tu valentía y tus grandes habilidades. Creo que puedo confiarte algo de lo que no sabía si hablar...\n¡Drognan y yo hemos llegado a la conclusión de que el misterioso nómada que pasó por aquí recientemente era el propio Diablo. Drognan cree que Diablo está buscando la tumba secreta del desierto donde yace el gran mago horádrico Tal Rasha, que tiene prisionero a Baal.\n¡Debes encontrar a Diablo y poner fin a esta terrible maldición que ha caído sobre nuestra ciudad! Drognan es sabio y sin duda podrá darte algún consejo para encontrar la tumba de Tal Rasha.\nTal vez tardes cierto tiempo en encontrarla. Espero que estés preparado cuando llegue el momento.",
+      "voice": "jerhyn/jer_act2_q6_init.ogg"
+     },
+     "after": {
+      "text": "Es bien sabido que hay siete grandes tumbas horádricas escondidas bajo las arenas, en lo más profundo del desierto. Una de ellas tiene que ser la prisión de Tal Rasha. Debes explorar todas las tumbas y localizar la de Tal Rasha.\nPor supuesto, Diablo también la está buscando. Nadie sabe los terrores que puede estar desatando en su búsqueda.",
+      "voice": "jerhyn/jer_act2_q6_after.ogg"
+     }
+    },
+    "3": {
+     "success": {
+      "text": "¡De nuevo brilla el sol en Lut Gholein! Me estás empezando a gustar, caminante.",
+      "voice": "jerhyn/jer_act2_q3_successful.ogg"
+     },
+     "early": {
+      "text": "Este eclipse es sin duda una manifestación del mal.",
+      "voice": "jerhyn/jer_act2_q3_early.ogg"
+     },
+     "after": {
+      "text": "Mis astrólogos no predijeron este eclipse. Deberías consultar a Drognan.",
+      "voice": "jerhyn/jer_act2_q3_after.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "¡Las cosas se están poniendo peor por momentos! Sé que todo parece ir bien, pero confía en mí: ¡no es así!",
+    "voice": "jerhyn/jer_act2_intro.ogg"
+   }
+  },
+  "warriv": {
+   "name": "Warriv",
+   "greet": [],
+   "gossip": [
+    {
+     "text": "Las caravanas llevan a la gente a donde quiere ir, hasta que llega.",
+     "voice": "warriv/war_act2_gossip_01.ogg"
+    },
+    {
+     "text": "Desde aquí sólo se puede ir hacia el Este por mar. Creo que el capitán Meshif tiene un pequeño barco mercante amarrado en los muelles.",
+     "voice": "warriv/war_act2_gossip_02.ogg"
+    },
+    {
+     "text": "Aquí había muchos burdeles... Supongo que los problemas han hecho huir a las mujeres, o quizás estén a salvo en el palacio de Jerhyn.",
+     "voice": "warriv/war_act2_gossip_03.ogg"
+    },
+    {
+     "text": "Ese viejo zorro de Elzix es mañoso como pocos. Hace años, consiguió una fortuna con las mercancías de mi caravana. No esperaba verlo tan... domesticado.",
+     "voice": "warriv/war_act2_gossip_04.ogg"
+    },
+    {
+     "text": "Jerhyn tiene la inteligencia y la fuerza de su padre. Es joven, pero gobierna este lugar con sabiduría y tiento. Creo que llegará a ser un buen sultán... Si es que sobrevivimos a esta crisis.",
+     "voice": "warriv/war_act2_gossip_06.ogg"
+    }
+   ],
+   "q": {
+    "3": {
+     "early": {
+      "text": "La frialdad calculadora del cerebro de los reptiles convierte a las Garras viperinas en adversarios imprevisibles.",
+      "voice": "warriv/war_act2_q3_early.ogg"
+     },
+     "after": {
+      "text": "El sol se ha asqueado de estos terribles hechos y ha dejado de brillar. Estamos todos condenados.",
+      "voice": "warriv/war_act2_q3_after.ogg"
+     },
+     "success": {
+      "text": "Con la luz del día renovada se puede recobrar el sentido común que se había dispersado en la oscuridad como la ropa interior.",
+      "voice": "warriv/war_act2_q3_successful.ogg"
+     }
+    },
+    "1": {
+     "success": {
+      "text": "Atma ha estado diciendo a todo el mundo lo que has hecho por ella.",
+      "voice": "warriv/war_act2_q1_successful.ogg"
+     },
+     "after": {
+      "text": "He oído decir que en el desierto hay muertos vivientes por la noche aunque yo no he visto ninguno.",
+      "voice": "warriv/war_act2_q1_after.ogg"
+     },
+     "early": {
+      "text": "Los muertos no temen a los vivos, pero los vivos aborrecen la muerte.",
+      "voice": "warriv/war_act2_q1_early.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "No hay nada más terrible que ser un poderoso con una mente desgastada.",
+      "voice": "warriv/war_act2_q5_early.ogg"
+     },
+     "success": {
+      "text": "Supongo que te diriges a las tumbas. He oído que están en las regiones más profundas del desierto.",
+      "voice": "warriv/war_act2_q5_successful.ogg"
+     }
+    },
+    "4": {
+     "after": {
+      "text": "A los bandidos que se van se les pone puente de plata. Si Horazón se ha ido, es mejor así.",
+      "voice": "warriv/war_act2_q4_after.ogg"
+     },
+     "success": {
+      "text": "Bueno, las noticias que corren por la ciudad no son muy tranquilizadoras.\n¡Por lo visto, esto es más peligroso de lo que nadie pensaba! Buen trabajo... Nos has salvado a todos el pellejo.",
+      "voice": "warriv/war_act2_q4_successful.ogg"
+     },
+     "early": {
+      "text": "El destino es como un gorila enjaulado. Si te ríes de él te llenará de mierda.",
+      "voice": "warriv/war_act2_q4_early.ogg"
+     }
+    },
+    "6": {
+     "after": {
+      "text": "Ten cuidado. Creo que he visto lo suficiente últimamente para dejar de dudar de la existencia de esas tumbas. Y si existen lo más probable es que estén custodiadas por horribles criaturas.",
+      "voice": "warriv/war_act2_q6_after.ogg"
+     },
+     "success": {
+      "text": "No temas. Lo has hecho lo mejor que has podido.\nSospecho que Diablo y Baal se dirigen ahora hacia el Este, hacia Kurast. Los encontrarás... Sé que lo harás.",
+      "voice": "warriv/war_act2_q6_successful.ogg"
+     }
+    }
+   },
+   "introCls": {},
+   "intro": {
+    "text": "Ahora que Andariel está muerta puedo regresar y equipar a las arpías de forma apropiada. Cuando haya terminado los negocios aquí estaré listo para dirigirme al monasterio. Si quieres viajar conmigo dímelo.",
+    "voice": "warriv/war_act2_intro.ogg"
+   }
+  },
+  "cain": {
+   "name": "Deckard Caín",
+   "greet": [
+    "cain/cain_greetings.ogg",
+    "cain/cain_hello.ogg",
+    "cain/cain_goodtoseeyou.ogg"
+   ],
+   "gossip": [
+    {
+     "text": "Saludos. ¿Has hablado ya con Jerhyn? Es un dirigente bastante notable para ser tan joven. Pero bueno, la vieja sangre siempre ha corrido con fuerza por esta tierra.",
+     "voice": "cain/cain_act2_gossip01.ogg"
+    },
+    {
+     "text": "Hay algo sobre Fara que me preocupa. Se comporta de forma extraña para ser una solitaria mujer del desierto.",
+     "voice": "cain/cain_act2_gossip02.ogg"
+    },
+    {
+     "text": "Ja... Elzix es un canalla, pero me cae bien de todas formas.",
+     "voice": "cain/cain_act2_gossip03.ogg"
+    },
+    {
+     "text": "He hablado largo y tendido con Warriv mientras cruzábamos el desierto desde Janduras. Conoce muchas historias fascinantes sobre los peligros del desierto. Su experiencia puede serte útil.",
+     "voice": "cain/cain_act2_gossip04.ogg"
+    },
+    {
+     "text": "Meshif es un hombre interesante. Parte de él añora la libertad de los mares abiertos... Pero su corazón pertenece a su tierra natal.",
+     "voice": "cain/cain_act2_gossip05.ogg"
+    }
+   ],
+   "q": {
+    "1": {
+     "success": {
+      "text": "Si aún no lo has hecho, dile a Atma que Radament está muerto. Tal vez le ayude a aliviar su dolor.",
+      "voice": "cain/cain_act2_q1_successful.ogg"
+     },
+     "after": {
+      "text": "Los Horadrim momificaban a sus mayores magos y les infundían hechizos que les permitieran proteger sus tumbas incluso tras la muerte.\nNo tengo ni idea de porqué una de ellas puede actuar de una forma tan malvada. Quizás Drognan o Fara sepan algo más.",
+      "voice": "cain/cain_act2_q1_after.ogg"
+     },
+     "early": {
+      "text": "Las momias horádricas fueron creadas para proteger las tumbas, pero Radament está lejos de su cámara funeraria. Dadas las aberraciones que hemos presenciado últimamente no me sorprende que incluso los hechizos de los antiguos guardianes empiecen a deshilacharse. Ten esto presente mientras te aventuras en el desierto.",
+      "voice": "cain/cain_act2_q1_early.ogg"
+     }
+    },
+    "5": {
+     "early": {
+      "text": "Tu descripción del mago me recuerda a uno que me encontré en Tristán. Muchos Vizjerei vinieron a luchar contra Diablo, el Señor del Terror.\nQuizás este sea uno de ellos. ¿Sabes?, el destino parece desaprobar a todos los héroes que se enfrentan a esa terrible maldad. ¡Ten cuidado o te ocurrirá lo mismo!",
+      "voice": "cain/cain_act2_q5_early.ogg"
+     },
+     "success": {
+      "text": "Espero que ese falso invocador haya encontrado la paz en la muerte. Por desgracia, lo más probable es que los demonios a los que estaba unido lo hayan arrastrado al Infierno.\n¡Qué te sirva de lección! La magia demoníaca es un camino rápido, pero sus poderes son tan seductores como letales.",
+      "voice": "cain/cain_act2_q5_successful.ogg"
+     }
+    },
+    "2": {
+     "success": {
+      "text": "¡Excelente! Tienes la vara del bastón horádrico.\nLlévala a la tumba de Tal Rasha. Una vez en la tumba busca la cámara que tiene en el suelo el círculo de los siete símbolos.\nSitúa el bastón en el receptáculo que encontrarás allí. Así abrirás el pasaje secreto a la cámara funeraria de Tal Rasha.\nPero prepárate para luchar, probablemente tendrás que matar a Tal Rasha para destruir a Baal.",
+      "voice": "cain/cain_act2_q2_successfulstaff.ogg"
+     },
+     "early_stave": {
+      "text": "¡El bastón de los reyes! Me dejas boquiabierto.\nHas descubierto la vara del bastón horádrico. Confío en que sepas utilizar el cubo horádrico para unirla a la empuñadura.",
+      "voice": "cain/cain_act2_q2_earlystave.ogg"
+     },
+     "early_scroll": {
+      "text": "¡Ahh! ¡El pergamino horádrico perdido! ¡Qué gran cambio en los acontecimientos!...\nComo el último superviviente de los Horadrim, sólo yo entiendo su contenido. Leamos las runas horádricas que lleva... Mmm...\nLos magos horádricos, tras encadenar a Baal dentro de Tal Rasha, sellaron con magia su cámara funeraria al reino de los mortales. Crearon también varios bastones horádricos y les dieron un poder especial para abrir la puerta oculta de la cámara.\nUna hechicera arpía estuvo a punto de robar uno, tras lo cual los dividieron en dos partes, una vara de madera y una empuñadura de metal, y los escondieron en diferentes lugares para aumentar la protección.\nLos Horadrim previeron la situación actual y diseñaron lugares ocultos que se revelaran a héroes valerosos como tú.\nReúne las dos partes del bastón horádrico, únelas con el cubo horádrico y podrás entrar en la cámara funeraria de Tal Rasha.",
+      "voice": "cain/cain_act2_q2_earlyscroll.ogg"
+     },
+     "early_cap": {
+      "text": "¡El amuleto de la víbora que llevas es la empuñadura de un bastón horádrico! Sí. Tienes una facilidad inexplicable para encontrar reliquias raras y de gran valor. Pero claro, tendrás que utilizar el cubo horádrico para unir la vara y la empuñadura del bastón.",
+      "voice": "cain/cain_act2_q2_earlycap.ogg"
+     },
+     "early_cube": {
+      "text": "Ese cubo horádrico es un gran tesoro. Según las creencias horádricas, el cubo puede recomponer el bastón horádrico.\nPara ello, abre el cubo como si fuera un pergamino.\nUna vez abierto, sitúa las dos piezas en él y utilízalo para transmutar el poder.\nTe alegrará saber que el cubo tiene otros usos alquímicos. Pon en su interior cinco gemas del mismo tipo y calidad y las podrás transmutar en una gema de mayor calidad.\nSeis gemas más una espada se transmutarán en una espada larga envainada.\nTambién puedes convertir dos carcajes de saetas en un carcaj de flechas, o dos carcajes de flechas en uno de saetas.\nTú mismo puedes descubrir otras fórmulas.",
+      "voice": "cain/cain_act2_q2_earlycube.ogg"
+     }
+    },
+    "3": {
+     "after": {
+      "text": "Drognan puede aconsejarnos en este tema. Mmm... Creo yo mismo hablaré con él.",
+      "voice": "cain/cain_act2_q3_after.ogg"
+     },
+     "early": {
+      "text": "La fuente del sortilegio es probablemente un altar mágico. Matar a las garras viperinas no será suficiente para invertir el sortilegio; para ello tendrás que destruir el altar.",
+      "voice": "cain/cain_act2_q3_early.ogg"
+     },
+     "success": {
+      "text": "He estado hablando con Lord Jerhyn y siento que hay algo que lo está poniendo cada vez más nervioso.\nDeberías intentar hablar de nuevo con él. Si sigue sin confiar en ti, ponte a prueba un poco más. Presiento que su respeto hacia ti va aumentando.",
+      "voice": "cain/cain_act2_q3_successful.ogg"
+     }
+    },
+    "4": {
+     "after": {
+      "text": "Dudo mucho que Horazón siga viviendo en su refugio. Tiene un gran poder e influencia sobre los demonios, pero puede que eso no haya sido suficiente. Alguien de su importancia no puede evadir tan fácilmente la venganza del Infierno.",
+      "voice": "cain/cain_act2_q4_after.ogg"
+     },
+     "early": {
+      "text": "He estado pensando en los problemas del palacio de Jerhyn. Quizás se te haya ocurrido a ti también... Si esos pasadizos del sótano conducen al Santuario arcano, entonces es de allí de dónde vienen los demonios.\n¡Deben de haber abierto una brecha en el refugio de Horazón!",
+      "voice": "cain/cain_act2_q4_early.ogg"
+     },
+     "success": {
+      "text": "Debes moverte deprisa; sin duda, Diablo estará cerca de encontrar lo que busca. ¡Encuentra la tumba de Tal Rasha antes de que libere al Señor de la Destrucción!",
+      "voice": "cain/cain_act2_q4_successful.ogg"
+     }
+    },
+    "6": {
+     "after": {
+      "text": "Diablo se acerca a su objetivo. No tenemos tiempo que perder.\nRecuerda que Andariel se ha entregado voluntariamente a la causa del Diablo. Sería acertado suponer que otros demonios intentarán, también, ayudar a su amo.",
+      "voice": "cain/cain_act2_q6_after.ogg"
+     },
+     "success": {
+      "text": "El arcángel Tyrael fue el que le dio las piedras del alma a los Horadrim hace doscientos sesenta años. No es normal que las fuerzas celestiales intervengan de forma tan directa en el destino de los hombres pero, se dice que Tyrael actuaba por cuenta propia.\nNunca hemos sido capaces de descubrir el porqué.\nQuizás va en contra del consenso celestial porque duda de nuestra capacidad para defendernos por nosotros mismos, o quizás percibe una amenaza mayor que sus semejantes.\nMientras que las acciones del infierno parecen inclinarse siempre sobre la destrucción, los motivos del cielo son insondables.\nAhora date prisa... tanto Diablo como Baal deben ser detenidos antes de que se unan con su hermano Mefisto. ¡Si los tres demonios mayores se unen una vez más, el mundo que conocemos se acabará para siempre!",
+      "voice": "cain/cain_act2_q6_successful.ogg"
+     }
+    }
+   },
+   "introCls": {}
+  }
+ }
+}

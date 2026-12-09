@@ -26,6 +26,8 @@ KINDS = {
     'crypt': dict(pre='Act 1 - Crypt ', start='Prev ', ends=['Next '], step=(8, 8)),
     'barracks': dict(pre='Act 1 - Barracks ', start='Court Connect', ends=['Forge ', 'Next '], step=(10, 14), start_dirs='NEW'),
     'catacombs': dict(pre='Act 1 - Catacombs ', start='Prev ', ends=['Next '], step=(12, 12), start_multi=True),
+    # 0.9: las Cloacas de Lut Gholein (las salas de entrada y especiales solo tienen salida E u O)
+    'sewer': dict(pre='Act 2 - Sewer ', start='Prev ', ends=["Radament's Lair "], step=(12, 12), start_dirs='EW', end_dirs='EW', act=2),
 }
 
 
@@ -34,11 +36,11 @@ def presets(s):
     for r in read_txt(s.read('data\\global\\excel\\LvlPrest.txt')):
         fs = [r.get('File%d' % i) for i in range(1, 7) if r.get('File%d' % i) not in (None, '', '0')]
         if fs:
-            P[r['Name']] = fs
+            P[r['Name'].rstrip()] = fs  # «Act 2 - Sewer E » lleva un espacio al final
     return P
 
 
-def layout(n, rng, span=2, start_dirs='NSEW', ends=1):
+def layout(n, rng, span=2, start_dirs='NSEW', ends=1, end_dirs='NSEW'):
     """Árbol de n salas en una rejilla, creciendo desde (0,0). Devuelve {pos: set(salidas)} y las hojas más lejanas."""
     rooms = {(0, 0): set()}
     dist = {(0, 0): 0}
@@ -56,7 +58,7 @@ def layout(n, rng, span=2, start_dirs='NSEW', ends=1):
         rooms[p].add(d)
         rooms[q] = {OPP[d]}
         dist[q] = dist[p] + 1
-    leaves = sorted((p for p, ex in rooms.items() if len(ex) == 1 and p != (0, 0)), key=lambda p: -dist[p])
+    leaves = sorted((p for p, ex in rooms.items() if len(ex) == 1 and p != (0, 0) and ex <= set(end_dirs)), key=lambda p: -dist[p])
     return rooms, leaves[:ends]
 
 
@@ -70,7 +72,7 @@ def main():
     pre, sx, sy = K['pre'], K['step'][0], K['step'][1]
     rng = random.Random(seed)
     for _ in range(200):  # hasta que salgan tantas hojas como salas especiales
-        rooms, ends = layout(n, rng, start_dirs=K.get('start_dirs', 'NSEW'), ends=len(K['ends']))
+        rooms, ends = layout(n, rng, start_dirs=K.get('start_dirs', 'NSEW'), ends=len(K['ends']), end_dirs=K.get('end_dirs', 'NSEW'))
         if len(ends) == len(K['ends']):
             break
     minx = min(p[0] for p in rooms)
@@ -97,7 +99,7 @@ def main():
     cell = lambda p: [(p[0] - minx) * sx + sx // 2, (p[1] - miny) * sy + sy // 2]
     start = cell((0, 0))
     endc = cell(ends[0])
-    render_ds1.render(s, parts, out, name, 1, extra={'start': start, 'end': endc, 'rooms': len(rooms),
+    render_ds1.render(s, parts, out, name, K.get('act', 1), extra={'start': start, 'end': endc, 'rooms': len(rooms),
                                                        'special': {k: cell(v) for k, v in special.items()}})
     # ¿se llega andando de la entrada a la sala especial?
     meta = json.load(open(os.path.join(out, name + '.json')))

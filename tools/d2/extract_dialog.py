@@ -5,7 +5,7 @@ Salida: assets/d2/dialog/act1.json y assets/d2/speech/act1/<pnj>/<voz>.ogg (Opus
                 q: { '1': { init|after|early|success|...: {text, voice} } } }
 Las voces se sacan con smpq (StormLib): el lector propio no admite la compresión ADPCM de los WAV.
 
-Uso: python3 extract_dialog.py <dir_mpq> <repo>
+Uso: python3 extract_dialog.py <dir_mpq> <repo> [acto=1]
 """
 import json
 import os
@@ -38,6 +38,9 @@ def main():
     for f in ['string', 'expansionstring', 'patchstring']:
         T.update(read_tbl(s.read('data\\local\\lng\\esp\\%s.tbl' % f)))
     snd = {r['Sound'].lower(): r['FileName'] for r in read_txt(s.read('data\\global\\excel\\sounds.txt')) if r.get('Sound')}
+    act = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+    if act > 1:
+        return act_generic(G, repo, act, s, T, snd)
     want = {}  # archivo dentro del MPQ → nombre de salida
 
     def voice(npc, name):
@@ -84,8 +87,62 @@ def main():
                 if k in T:
                     d['q'].setdefault('4', {})['tragedy'] = {'text': clean(T[k]), 'voice': voice(npc, vn)}
         data[npc] = d
+    save(G, repo, 1, data, want)
+
+
+def act_generic(G, repo, act, s, T, snd):
+    """Actos II y III: claves regulares. Texto «<Clave>Gossip<n>», «A<acto>Q<n><Estado><Clave>»; voz «<pnj>_act<acto>_...»."""
+    want = {}
+
+    def voice(npc, name):
+        f = snd.get('%s_%s' % (npc, name))
+        if not f or f == 'none.wav':
+            return None
+        out = '%s/%s.ogg' % (npc, os.path.basename(f.replace('\\', '/'))[:-4].lower())
+        want['data\\local\\sfx\\' + f] = out
+        return out
+
+    A = 'act%d' % act
+    data = {}
+    for npc, (key, name, qkeys) in ACT_NPCS[act].items():
+        d = {'name': name or T.get(key, key), 'greet': [], 'gossip': [], 'q': {}, 'introCls': {}}
+        for g in ['greeting_1', 'greeting_2', 'greeting_3']:
+            v = voice(npc, g)
+            if v:
+                d['greet'].append(v)
+        if key + 'IntroGossip1' in T:
+            d['intro'] = {'text': clean(T[key + 'IntroGossip1']), 'voice': voice(npc, A + '_intro')}
+        for c, C in CLS.items():
+            k = '%sIntro%sGossip1' % (key, C)
+            if k in T:
+                d['introCls'][c] = {'text': clean(T[k]), 'voice': voice(npc, '%s_intro_%s' % (A, c))}
+        n = 1
+        while '%sGossip%d' % (key, n) in T:
+            d['gossip'].append({'text': clean(T['%sGossip%d' % (key, n)]), 'voice': voice(npc, '%s_gossip_%d' % (A, n))})
+            n += 1
+        for k, v in T.items():
+            m = re.match(r'^A%dQ([1-6])(QuestSuccessful|Successful|AfterInit|EarlyReturn|Init)(Cap|Cube|Scroll|Stave|Staff)?(%s)$' % (act, '|'.join(qkeys)), k)
+            if not m:
+                continue
+            q, st, var = m.group(1), STATE[m.group(2)], (m.group(3) or '').lower()
+            tag = st + ('_' + var if var and var != 'staff' else '')
+            d['q'].setdefault(q, {})[tag] = {'text': clean(v), 'voice': voice(npc, '%s_q%s_%s' % (A, q, tag)) or voice(npc, '%s_q%s_%s' % (A, q, st))}
+        data[npc] = d
+    save(G, repo, act, data, want)
+
+
+# pnj: (clave de texto, nombre, claves en las misiones)
+ACT_NPCS = {
+    2: {'atma': ('Atma', None, ['Atma']), 'greiz': ('Griez', 'Greiz', ['Greiz', 'Griez']), 'elzix': ('Elzix', None, ['Elzix']),
+        'drognan': ('Drognan', None, ['Drognan']), 'lysander': ('Lysander', None, ['Lysander']), 'fara': ('Fara', None, ['Fara']),
+        'meshif': ('Meshif', None, ['Meshif']), 'geglash': ('Geglash', None, ['Geglash']), 'jerhyn': ('Jerhyn', None, ['Jerhyn']),
+        'warriv': ('WarrivAct2', 'Warriv', ['WarrivAct2']), 'cain': ('CainAct2', 'Deckard Caín', ['Cain'])},
+}
+
+
+def save(G, repo, act, data, want):
     # voces: smpq las saca y ffmpeg las pasa a Opus mono
-    out_dir = os.path.join(repo, 'assets', 'd2', 'speech', 'act1')
+    out_dir = os.path.join(repo, 'assets', 'd2', 'speech', 'act%d' % act)
     with tempfile.TemporaryDirectory() as tmp:
         for name in want:  # de uno en uno: un nombre que falte hace fallar al lote entero
             subprocess.run(['smpq', '-x', G + 'd2speech.mpq', name], cwd=tmp, capture_output=True)
@@ -116,7 +173,7 @@ def main():
             fix(e)
     od = os.path.join(repo, 'assets', 'd2', 'dialog')
     os.makedirs(od, exist_ok=True)
-    with open(os.path.join(od, 'act1.json'), 'w') as f:
+    with open(os.path.join(od, 'act%d.json' % act), 'w') as f:
         json.dump({'npcs': data}, f, ensure_ascii=False, indent=1)
     print('voces', ok, '/', len(want), {k: (len(v['gossip']), sorted(v['q'])) for k, v in data.items()})
 

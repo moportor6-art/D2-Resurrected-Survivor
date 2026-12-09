@@ -10,6 +10,7 @@ import { generateItem, generateRune } from './rpg-items.js';
 import { LootDrop } from './rpg.js';
 import { lootFilter } from './d2items.js';
 import { MLVL } from './d2rules.js';
+import { actTokens } from './d2act1.js';
 import { d2Label } from './d2menu.js';
 import { safeTap } from './d2confirm.js';
 import { currentCharId, getChar, updateChar } from './d2chars.js';
@@ -29,6 +30,24 @@ const NPCS = {
     8: { tok: 'CI', name: 'Charsi', id: 'charsi' },
     13: { tok: 'CW', name: null, id: 'cow' }
 };
+/** 0.9: PNJ de Lut Gholein (monpreset.txt del Acto II). */
+const NPCS2 = {
+    0: { tok: 'WX', name: 'Warriv', id: 'warriv' },
+    1: { tok: 'AS', name: 'Atma', id: 'atma' },
+    2: { tok: 'DR', name: 'Drognan', id: 'drognan' },
+    3: { tok: 'OF', name: 'Fara', id: 'fara' },
+    8: { tok: 'GR', name: 'Greiz', id: 'greiz' },
+    9: { tok: 'EL', name: 'Elzix', id: 'elzix' },
+    10: { tok: 'LY', name: 'Lysander', id: 'lysander' },
+    11: { tok: 'MS', name: 'Meshif', id: 'meshif' },
+    12: { tok: 'GE', name: 'Geglash', id: 'geglash' },
+    13: { tok: 'JE', name: 'Jerhyn', id: 'jerhyn' },
+    20: { tok: 'DC', name: 'Deckard Caín', id: 'cain' },
+    22: { tok: '2M', name: null, id: 'townsman' },
+    23: { tok: '2F', name: null, id: 'townswoman' },
+    24: { tok: 'GU', name: 'Guardia', id: 'guard', guard: true }
+};
+const NPCS_ACT = [NPCS, NPCS2];
 
 /** Personaje no jugador quieto en su puesto (los de D2 dan vueltas cerca; llegará con los diálogos). */
 class Npc {
@@ -75,7 +94,7 @@ export class StoryMap {
         // PNJ en sus puestos del DS1
         const toks = new Set();
         for (const o of meta.objects) {
-            const def = o.type === 1 && NPCS[o.id];
+            const def = o.type === 1 && NPCS_ACT[this.opts.act || 0][o.id];
             if (!def || def.hidden) continue;
             const x = o.x * this.k;
             const y = o.y * this.k;
@@ -90,6 +109,13 @@ export class StoryMap {
                 this.npcs.push(new Npc(NPCS[1], ak.x + 150, ak.y + 70));
                 toks.add('DC');
             }
+        }
+        // Jerhyn espera a la puerta del palacio (en D2 no está en el DS1 del pueblo)
+        const gate = this.opts.act === 1 && meta.specials.find((q) => q.main === 4);
+        if (gate) {
+            const [x, y] = [gate.x * this.k + 120, gate.y * this.k + 170];
+            this.npcs.push(new Npc(NPCS2[13], x, y));
+            toks.add('JE');
         }
         await Promise.allSettled([...toks].map((t) => loadSprite('monsters', t)));
         this.ready = true;
@@ -257,15 +283,29 @@ export const QUESTS = {
     }
 };
 
+// 0.9: Acto II (las claves siguen: 7–12; en los diálogos son las misiones 1–6 del acto)
+QUESTS[7] = {
+    act: 1,
+    local: 1,
+    name: 'Cubil de Radament',
+    giver: 'atma',
+    order: ['active', 'cleared', 'done'],
+    steps: { active: 'Encuentra el Cubil de Radament en las cloacas de Lut Gholein y mata a Radament.', cleared: 'Pide la recompensa a Atma.' }
+};
+for (const q of Object.keys(QUESTS)) {
+    QUESTS[q].act = QUESTS[q].act || 0;
+    QUESTS[q].local = QUESTS[q].local || Number(q);
+}
+
 /** Jefes propios de la Historia (los demás vienen del Acto I del survivor). */
 export const STORY_BOSSES = {
     b_countess: { id: 'b_countess', name: 'La Condesa', base: 'hunter', hp: 1700, speed: 105, damage: 30, exp: 900, size: 20, minions: ['ghost', 4], affixes: ['fire'], quote: '', res: { fire: 50, cold: 50 } }
 };
-ENEMY_SPRITES.b_countess = { tok: 'CR', scale: 1.3, tint: 'hue-rotate(-30deg) saturate(1.8) brightness(0.9)' };
+ENEMY_SPRITES.b_countess = { tok: 'cr', scale: 1.3, tint: 'hue-rotate(-30deg) saturate(1.8) brightness(0.9)' };
 
 /** Áreas del Acto I. field = campo del survivor (zona del Acto I fija); map = mapa real de D2 (DS1). */
 export const AREAS = {
-    town: { kind: 'map', maps: ['townE1'], name: 'CAMPAMENTO DE LAS PÍCARAS', music: 'town1', lvl: 0, town: true },
+    town: { kind: 'map', maps: ['townE1'], name: 'CAMPAMENTO DE LAS PÍCARAS', music: 'town1', lvl: 0, town: true, exit: { edge: 'E', to: 'bloodmoor' } },
     bloodmoor: { kind: 'field', name: 'PÁRAMO DE SANGRE', zone: 0, lvl: 0, music: 'wild', prev: 'town', next: 'coldplains', marks: [{ img: 'den_entrance', x: 1950, y: 620, hole: [255, 95], to: 'den', label: 'GUARIDA DEL MAL' }] },
     coldplains: { kind: 'field', name: 'CAMPO FRÍO', zone: 1, lvl: 150, music: 'wild', prev: 'bloodmoor', next: 'stony', marks: [{ hole: true, x: 1850, y: 420, to: 'burial', label: 'CEMENTERIO' }] },
     stony: { kind: 'field', name: 'CAMPO PEDREGOSO', zone: 3, lvl: 300, music: 'wild', prev: 'coldplains', next: 'darkwood', marks: [{ stones: true, x: 1350, y: 760, label: 'PIEDRAS DE CAIRN' }] },
@@ -277,9 +317,19 @@ export const AREAS = {
     tower: { kind: 'map', maps: ['tower'], name: 'TORRE OLVIDADA', lvl: 540, music: 'crypt', back: 'marsh', pool: { ghost: 3, skeleton: 3, skarcher: 2, goat: 1 }, packs: 10, boss: { id: 'b_countess', at: 'end' } },
     barracks: { kind: 'map', maps: ['barracks'], name: 'BARRACONES', lvl: 660, music: 'monastery', back: 'tamoe', pool: { hunter: 3, archer: 2, goat: 2, brute: 1 }, packs: 12, boss: { id: 'b_smith', at: 'special:Forge' }, next: { to: 'catacombs', at: 'special:Next', label: 'CATACUMBAS' } },
     catacombs: { kind: 'map', maps: ['catacombs'], name: 'CATACUMBAS', lvl: 780, music: 'crypt', back: 'barracks', pool: { ghost: 2, hunter: 3, archer: 2, skeleton: 2 }, packs: 12, next: { to: 'lair', at: 'end', label: 'CUBIL DE ANDARIEL' } },
+    // ---- Acto II (act: 1). exit = salida del pueblo andando por un borde; warps = trampillas del DS1 (losetas especiales)
+    town2: { act: 1, kind: 'map', maps: ['lutW'], name: 'LUT GHOLEIN', music: 'town2', lvl: 0, town: true, exit: { edge: 'W', to: 'rockywaste' }, warps: [{ main: 2, to: 'sewers', label: 'CLOACAS' }, { main: 3, to: 'sewers', label: 'CLOACAS' }] },
+    rockywaste: { act: 1, kind: 'field', name: 'ARENAS ROCOSAS', zone: 0, lvl: 0, music: 'desert', prev: 'town2', next: 'dryhills', marks: [] },
+    dryhills: { act: 1, kind: 'field', name: 'COLINAS ÁRIDAS', zone: 0, lvl: 150, music: 'desert', prev: 'rockywaste', next: 'faroasis', marks: [] },
+    faroasis: { act: 1, kind: 'field', name: 'OASIS LEJANO', zone: 1, lvl: 300, music: 'desert', prev: 'dryhills', next: 'lostcity', marks: [] },
+    lostcity: { act: 1, kind: 'field', name: 'CIUDAD PERDIDA', zone: 2, lvl: 420, music: 'valley', prev: 'faroasis', next: null, marks: [] },
+    sewers: { act: 1, kind: 'map', maps: ['sewer3', 'sewer5'], name: 'CLOACAS DE LUT GHOLEIN', lvl: 200, music: 'sewer', back: 'town2', pool: { mummy: 3, raider: 2, bat: 2, scarab: 1 }, packs: 12, boss: { id: 'b_radament', preset: 18 } },
     lair: { kind: 'map', maps: ['lair'], name: 'CUBIL DE ANDARIEL', lvl: 900, music: 'monastery', back: 'catacombs', pool: { hunter: 3, archer: 2 }, packs: 4, boss: { id: 'b_andariel', preset: 9 } },
     tristram: { kind: 'map', maps: ['tristram'], name: 'TRISTÁN', lvl: 420, music: 'tristram', back: 'stony', pool: { zombie: 3, skeleton: 2, goat: 1, fallen: 2 }, packs: 10, boss: { id: 'b_griswold', at: 'far' }, cage: true }
 };
+for (const a of Object.values(AREAS)) a.act = a.act || 0;
+/** Pueblo de cada acto. */
+export const TOWNS = ['town', 'town2'];
 const NEAR_EXIT = 95;
 const FIELD_W = 2400;
 const BOSS_LVL_PACK = 6; // cuenta del grupo del jefe en «monstruos restantes»
@@ -345,7 +395,31 @@ export class StoryWorld {
             };
             window.addEventListener('keydown', this._key);
         }
-        this.go('town', null);
+        this._syncAct(this.act);
+        this.go(TOWNS[this.act] || 'town', null);
+    }
+
+    /** Acto de la Historia en que está el personaje (0 = Acto I). */
+    get act() {
+        return this.story.act || 0;
+    }
+    /** Los campos usan las zonas, el suelo y los monstruos del acto del survivor: que sea el mismo. */
+    _syncAct(act) {
+        const a1 = this.game.act1;
+        if (!a1 || a1.act === act) return;
+        const old = actTokens(a1.actData);
+        a1.act = act;
+        a1.zoneIdx = -1;
+        a1._enterAct(actTokens(a1.actData), old);
+    }
+    /** Viaje entre pueblos (Warriv: «Ir al este» / «Ir al oeste»). */
+    toAct(n) {
+        const id = currentCharId();
+        const c = id && getChar(id);
+        if (!c || this.busy) return;
+        updateChar(id, { story: { ...(c.story || {}), act: n } });
+        this.portal = null;
+        this.go(TOWNS[n], null);
     }
 
     /** Tiempo «equivalente» del área para el escalado y el nivel de los monstruos. */
@@ -409,7 +483,11 @@ export class StoryWorld {
             if (it && rpg._put('bag', it) >= 0) msg('AKARA TE DA: ' + it.name.toUpperCase());
         } else if (n === 6) {
             msg('ACTO I COMPLETADO');
-            setTimeout(() => g.front?.playCine?.(['act1end']), 3500);
+            // como en D2: Warriv lleva la caravana al este, a Lut Gholein
+            setTimeout(() => {
+                g.front?.playCine?.(['act1end']);
+                this.toAct(1);
+            }, 3500);
         }
         if (rpg) {
             rpg.version++;
@@ -439,12 +517,22 @@ export class StoryWorld {
         const st = (this.state[area] = this.state[area] || {});
         if (def.kind === 'map') {
             st.variant = st.variant || def.maps[Math.floor(Math.random() * def.maps.length)];
-            const m = new StoryMap(g, st.variant, { cain: def.town && this.qIs(4, 'cleared') });
+            this._syncAct(def.act);
+            const m = new StoryMap(g, st.variant, { act: def.act, cain: def.town && this.qIs(4, 'cleared') });
             g._restoredPos = !def.town || !!from;
             await m.load();
             this.map = m;
             if (def.town) {
-                if (from === 'bloodmoor') this._placeAtEast(m);
+                // trampillas del pueblo (Cloacas de Lut Gholein)
+                for (const w of def.warps || []) {
+                    const sp = m.meta.specials.find((q) => q.main === w.main);
+                    if (!sp) continue;
+                    const [x, y] = this._nearestFree(m, sp.x * m.k, sp.y * m.k + 40); // la del muelle cae en la escalera
+                    this.marks.push({ x, y, to: w.to, label: w.label, hole: true, exit: true });
+                }
+                const back = from && this.marks.find((mk) => mk.to === from);
+                if (from && from === def.exit?.to) this._placeAtEdge(m, def.exit.edge);
+                else if (back) this._placeNear(m, back.x + 90, back.y + 70);
                 else if (from) {
                     g._restoredPos = false;
                     m.placePlayer();
@@ -453,6 +541,7 @@ export class StoryWorld {
                 if (this.portal) this.objs.push(new WorldObj('TP', p.x + 90, p.y - 20, { to: this.portal.area, portal: true, label: 'PORTAL', blend: 'lighter' }));
             } else this._enterMap(m, def, st, from);
         } else {
+            this._syncAct(def.act);
             // campo del survivor (arena normal)
             if (from === 'portal' && this.portal) [p.x, p.y] = [this.portal.x, this.portal.y];
             else if (from && from === def.next) [p.x, p.y] = [FIELD_W - 120, 800];
@@ -572,14 +661,15 @@ export class StoryWorld {
         [p.x, p.y] = this._nearestFree(m, x, y);
     }
 
-    /** Vuelta del Páramo: junto al puente del este del campamento. */
-    _placeAtEast(m) {
+    /** Vuelta del primer campo: junto al borde por el que se sale del pueblo (E: puente del campamento; W: desierto de Lut Gholein). */
+    _placeAtEdge(m, edge) {
         const rows = m.coll;
         const W = m.meta.coll.w;
+        const col = edge === 'W' ? 0 : W - 1;
         const ys = [];
-        for (let y = 0; y < rows.length; y++) if (!rows[y][W - 1]) ys.push(y);
+        for (let y = 0; y < rows.length; y++) if (!rows[y][col]) ys.push(y);
         const sy = ys[Math.floor(ys.length / 2)] || rows.length / 2;
-        this._placeNear(m, ...subToWorld(m, W - 14, sy));
+        this._placeNear(m, ...subToWorld(m, edge === 'W' ? 14 : W - 14, sy));
     }
 
     /** Marcas de un campo: entradas, objetos de misión, Piedras de Cairn. */
@@ -639,7 +729,7 @@ export class StoryWorld {
         if (this.busy || this.def?.town || !g.player) return;
         this.portal = { area: this.area, x: g.player.x, y: g.player.y };
         g.sfx?.play('portal', 0.6);
-        this.go('town', 'portal');
+        this.go(TOWNS[this.act], 'portal');
     }
 
     onDeath() {
@@ -650,7 +740,7 @@ export class StoryWorld {
         this.game._dyingTimer = 0;
         if (p.maxMana) p.mana = p.maxMana;
         this.game.hud?.showBanner('HAS MUERTO', '#c03020', 2.5);
-        this.go('town', 'death');
+        this.go(TOWNS[this.act], 'death');
     }
 
     /** Muertes de jefes de misión. */
@@ -658,6 +748,19 @@ export class StoryWorld {
         const id = e._boss?.id;
         if (!id) return;
         if (id === 'b_bloodraven') this.quest(2, 'cleared');
+        else if (id === 'b_radament') {
+            // como en D2: Radament suelta el Libro de Habilidad (+1 punto)
+            this.quest(7, 'cleared');
+            const rpg = this.game.rpg;
+            if (rpg && !this.story.book7) {
+                rpg.skillPoints = (rpg.skillPoints || 0) + 1;
+                rpg.version++;
+                this.game.rpgUI?.refreshHud?.(true);
+                const cid = currentCharId();
+                updateChar(cid, { story: { ...this.story, book7: true } });
+                setTimeout(() => this.game.hud?.showBanner('LIBRO DE HABILIDAD: +1 PUNTO DE HABILIDAD', '#ffd060', 3.2), 900);
+            }
+        }
         else if (id === 'b_andariel') this.quest(6, 'cleared');
         else if (id === 'b_countess') {
             this.quest(5, 'done');
@@ -720,9 +823,10 @@ export class StoryWorld {
             const px = p.x / m.k - m.meta.origin[0];
             const py = p.y / m.k - m.meta.origin[1];
             const sx = (py / 8 + px / 16) / 2;
-            if (sx < W - 10) this.armed = true; // al llegar por el puente, primero hay que alejarse del borde
-            if (this.armed && sx > W - 6) this.go('bloodmoor', 'town');
-            return;
+            const e = def.exit;
+            // al llegar por el borde, primero hay que alejarse de él
+            if (e.edge === 'E' ? sx < W - 10 : sx > 10) this.armed = true;
+            if (this.armed && (e.edge === 'E' ? sx > W - 6 : sx < 6)) return this.go(e.to, this.area);
         }
         if (def.kind === 'field') {
             const a1 = g.act1;
@@ -834,6 +938,7 @@ export class StoryWorld {
         const hud = this.game.hud;
         let y = 188;
         for (const n of Object.keys(QUESTS)) {
+            if (QUESTS[n].act !== this.act) continue;
             const s = this.qstate[n];
             if (!s || s === 'done') continue;
             let txt = QUESTS[n].steps[s] || '';

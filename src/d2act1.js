@@ -88,7 +88,7 @@ const ACT_LIST = [{ n: 1, name: 'ACTO I', zones: ZONES, bosses: BOSSES, tiles: '
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 /** Tokens de sprite que usa un acto (sus zonas, jefes, súbditos e invocaciones). */
-function actTokens(a) {
+export function actTokens(a) {
     const keys = new Set();
     for (const z of a.zones) for (const k in z.pool) keys.add(k);
     const toks = new Set();

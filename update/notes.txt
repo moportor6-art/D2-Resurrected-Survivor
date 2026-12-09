@@ -1,2 +1,7 @@
-Historia: los proyectiles (tuyos y de los enemigos) ahora chocan con las paredes, como en D2.
-Survivor sin cambios: ahí siguen atravesándolas.
+0.9 parte 1: ¡empieza el Acto II de la Historia!
+Tras vencer a Andariel, Warriv te lleva al este: Lut Gholein con su mapa real de D2, sus PNJ y sus voces originales.
+Atma, Drognan, Fara, Greiz, Elzix, Lysander, Meshif, Geglash, Jerhyn, Warriv y Deckard Caín: presentación, chismes y misiones.
+Cubil de Radament: baja por las trampillas a las Cloacas (laberinto real de D2) y mata a Radament. Suelta el Libro de Habilidad.
+Sal por la puerta oeste al desierto: Arenas Rocosas, Colinas Áridas, Oasis Lejano y Ciudad Perdida.
+Warriv: «Ir al este» y «Ir al oeste» para viajar entre el campamento y Lut Gholein.
+Arreglo: la Condesa ya se ve en la Torre olvidada.
