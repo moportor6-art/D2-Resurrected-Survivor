@@ -647,7 +647,11 @@ se pase de un área a otra como en D2, andando y sin corte.
   Pantano Negro, Tierras Altas de Tamoe) son mapas de exterior como los de D2: generador con los bordes de árboles, la
   hierba y las piezas de relleno originales (piedras, vallas, corrales, campamentos de caídos, cabañas, ruinas, estanques,
   bosquecillos), salida O al área anterior y E a la siguiente, cuevas y objetos de misión en su sitio, con las hordas.
-- Paso 2b: lo mismo en los Actos II y III (desierto y selva) y, después, coserlos para recorrerlos de seguido.
+- ✅ Paso 2b (0.97.5.3): los campos de los Actos II y III también: desierto (bordes de rocas, dunas, huesos, carros, ruinas,
+  oasis; las siete tumbas del Cañón de los Magos), selva (bloques de 32×32 con río, senderos y claros de arañas, ciénaga
+  y pigmeos, como el laberinto abierto de D2) y Kurast (barrios bajos, bazar y Kurast superior con sus manzanas de casas).
+  Los mapas grandes cargan sus piezas al verse.
+- Paso 2c: coserlos al pueblo y entre sí para recorrerlos de seguido (y los campos de los Actos IV y V).
 - Paso 2 (como D2, elegido): los campos abiertos como mapas reales de exterior (losetas y planos DS1 del Páramo de Sangre, Campo Frío…,
   como el pueblo), cosidos por sus bordes al pueblo y entre sí, que se van cargando por trozos alrededor del héroe.
   Así el mundo de cada acto se recorre de seguido, con las hordas del survivor.

@@ -19,8 +19,11 @@ import render_ds1  # noqa: E402
 from make_maze import presets  # noqa: E402
 
 STEP = 8
+K = lambda pre: {side: pre + ' Border ' + side for side in ('N', 'S', 'E', 'W', 'NE', 'NW', 'SE', 'SW')}
+D2 = lambda n: 'Act 2 - Desert Border %d' % n
 ACTS = {
     1: dict(
+        act=1,
         border={'N': 'Act 1 - Wild Border 3', 'S': 'Act 1 - Wild Border 1', 'W': 'Act 1 - Wild Border 2', 'E': 'Act 1 - Wild Border 4',
                 'NW': 'Act 1 - Wild Border 6', 'NE': 'Act 1 - Wild Border 7', 'SW': 'Act 1 - Wild Border 5', 'SE': 'Act 1 - Wild Border 8'},
         # (preset, bloques de ancho, de alto, peso)
@@ -29,13 +32,68 @@ ACTS = {
                ('Act 1 - Fallen Camp 2', 1, 1, 1), ('Act 1 - Pond', 1, 1, 1), ('Act 1 - Cottages 1', 1, 1, 1),
                ('Act 1 - Camp', 1, 1, 1), ('Act 1 - Tree Fill', 2, 2, 4),
                # bosquecillos: las esquinas interiores de los bordes son grupos de árboles
-               ('Act 1 - Wild Border 9', 1, 1, 2), ('Act 1 - Wild Border 10', 1, 1, 2), ('Act 1 - Wild Border 11', 1, 1, 2), ('Act 1 - Wild Border 12', 1, 1, 2), ('Act 1 - Ruin', 2, 2, 1), ('Act 1 - Fence Fill 1', 2, 2, 1),
+               ('Act 1 - Wild Border 9', 1, 1, 2), ('Act 1 - Wild Border 10', 1, 1, 2), ('Act 1 - Wild Border 11', 1, 1, 2), ('Act 1 - Wild Border 12', 1, 1, 2),
+               ('Act 1 - Ruin', 2, 2, 1), ('Act 1 - Fence Fill 1', 2, 2, 1),
                ('Act 1 - Bivouac', 2, 2, 1), ('Act 1 - Swamp Fill 2', 2, 2, 1)],
         grass=[(0, 0)] * 30 + [(0, 18), (0, 19), (0, 21), (0, 23)],
         prop1=194,
         density=0.6,
     ),
+    # Acto II: desierto (bordes de rocas y matojos, dunas, huesos, carros, ruinas y oasis)
+    'desert': dict(
+        act=2,
+        border={'N': D2(3), 'S': D2(1), 'W': D2(2), 'E': D2(4), 'NW': D2(6), 'NE': D2(7), 'SW': D2(5), 'SE': D2(8)},
+        fills=[('Act 2 - Desert Fill Head 1', 1, 1, 1), ('Act 2 - Desert Fill Head 2', 1, 1, 1), ('Act 2 - Desert Fill Bone 1', 1, 1, 2),
+               ('Act 2 - Desert Fill Bone 2', 1, 1, 2), ('Act 2 - Desert Fill Wagon 1', 1, 1, 1), ('Act 2 - Desert Fill Berms 1', 1, 1, 3),
+               ('Act 2 - Desert Fill Berms 2', 1, 1, 3), ('Act 2 - Desert Fill Berms 3', 1, 1, 2), ('Act 2 - Desert Fill Berms 4', 1, 1, 2),
+               ('Act 2 - Desert Fill Mesa 1', 1, 1, 1), ('Act 2 - Desert Ruins 08X08', 1, 1, 2), ('Act 2 - Desert Oasis 1', 1, 1, 1),
+               (D2(9), 1, 1, 1), (D2(10), 1, 1, 1), (D2(11), 1, 1, 1), (D2(12), 1, 1, 1),
+               ('Act 2 - Desert Ruins 16X16', 2, 2, 1), ('Act 2 - Desert Ruins 16X08', 2, 1, 1), ('Act 2 - Desert Ruins 08X16', 1, 2, 1),
+               ('Act 2 - Desert Oasis 2', 2, 2, 1), ('Act 2 - Desert Oasis 3', 2, 2, 1)],
+        grass=[(0, 1)] * 30 + [(0, 0)],
+        prop1=194,
+        density=0.55,
+    ),
+    # Acto III: Kurast (barrios bajos, bazar y Kurast superior): manzanas de casas, como en D2
+    'slums': dict(act=3, border=K('Act 3 - Slums'), grass=[(1, 0)], prop1=194, density=0.85,
+                  fills=[('Act 3 - Slums 08x08', 1, 1, 6), ('Act 3 - Slums 16x08', 2, 1, 2), ('Act 3 - Slums 08x16', 1, 2, 2), ('Act 3 - Slums 16x16', 2, 2, 2)]),
+    'burbs': dict(act=3, border=K('Act 3 - Burbs'), grass=[(1, 0)], prop1=194, density=0.85,
+                  fills=[('Act 3 - Burbs 08x08', 1, 1, 6), ('Act 3 - Burbs 16x08', 2, 1, 2), ('Act 3 - Burbs 08x16', 1, 2, 2), ('Act 3 - Burbs 16x16', 2, 2, 2)]),
+    'metro': dict(act=3, border=K('Act 3 - Metro'), grass=[(1, 0)], prop1=194, density=0.85,
+                  fills=[('Act 3 - Metro 08x08', 1, 1, 6), ('Act 3 - Metro 16x08', 2, 1, 2), ('Act 3 - Metro 08x16', 1, 2, 2), ('Act 3 - Metro 16x16', 2, 2, 2)]),
 }
+
+
+def plan_jungle(P, bw, bh, marks, rng):
+    """Selva del Acto III: bloques de 32×32 con río y senderos (salidas N/S/E/O), como un laberinto abierto.
+    Fila central de O a E y ramales arriba y abajo hasta las marcas; los claros (arañas, ciénaga, pigmeos) al azar."""
+    mid = bh // 2
+    ex = {}
+    add = lambda a, b, d, o: (ex.setdefault(a, set()).add(d), ex.setdefault(b, set()).add(o))
+    for x in range(bw - 1):
+        add((x, mid), (x + 1, mid), 'E', 'W')
+    ex[(0, mid)].add('W')
+    ex[(bw - 1, mid)].add('E')
+    for b in marks:
+        x, y = b
+        step = 1 if y > mid else -1
+        for yy in range(mid, y, step):
+            add((x, yy), (x, yy + step), 'S' if step > 0 else 'N', 'N' if step > 0 else 'S')
+    # algún ramal más, para que no sea un pasillo
+    for _ in range(bw // 2):
+        x = rng.randrange(bw)
+        y = rng.choice([mid - 1, mid + 1])
+        if 0 <= y < bh and (x, y) not in ex:
+            add((x, mid), (x, y), 'S' if y > mid else 'N', 'N' if y > mid else 'S')
+    parts = []
+    for (x, y), e in ex.items():
+        code = ''.join(d for d in 'NSEW' if d in e)
+        cl = rng.choice(['Webby', 'Boggy', 'Pygmy'])
+        name = 'Act 3 - Clearing %s %s' % (cl, code)
+        if not (len(e) <= 2 and rng.random() < 0.3 and name in P):
+            name = 'Act 3 - Jungle ' + code
+        parts.append(('data\\global\\tiles\\' + rng.choice(P[name]).replace('/', '\\'), x * 32, y * 32))
+    return parts
 
 
 def plan(A, P, bw, bh, marks, rng):
@@ -84,18 +142,26 @@ def plan(A, P, bw, bh, marks, rng):
 
 
 def main():
-    G, out, name, act, bw, bh, seed = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7])
+    G, out, name, style, bw, bh, seed = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7])
+    style = int(style) if style.isdigit() else style
     fr = [tuple(map(float, q.split(','))) for q in sys.argv[8].split(';')] if len(sys.argv) > 8 and sys.argv[8] else []
     G = G.rstrip('/') + '/'
     s = MPQSet([G + 'Patch_D2.mpq', G + 'd2exp.mpq', G + 'd2data.mpq'])
     P = presets(s)
-    A = ACTS[act]
-    marks = [(min(bw - 2, max(1, int(fx * bw))), min(bh - 2, max(1, int(fy * bh)))) for fx, fy in fr]
+    jungle = style == 'jungle'
+    A = ACTS.get(style) or {'act': 3}
+    act = A['act']
+    step = 32 if jungle else STEP
+    lo = 0 if jungle else 1
+    marks = [(min(bw - 1 - lo, max(lo, int(fx * bw))), min(bh - 1 - lo, max(lo, int(fy * bh)))) for fx, fy in fr]
     mid = bh // 2
-    cell = lambda b: [b[0] * STEP + STEP // 2, b[1] * STEP + STEP // 2]
+    cell = lambda b: [b[0] * step + step // 2, b[1] * step + step // 2]
     for attempt in range(30):
         rng = random.Random(seed * 1000 + attempt)
-        parts, plain = plan(A, P, bw, bh, marks, rng)
+        if jungle:
+            parts, plain = plan_jungle(P, bw, bh, marks, rng), set()
+        else:
+            parts, plain = plan(A, P, bw, bh, marks, rng)
 
         def fill(m):
             # hierba en los bloques sin pieza (y en la última fila/columna compartida)
@@ -112,12 +178,12 @@ def main():
 
         extra = {'outdoor': True, 'blocks': [bw, bh], 'start': cell((0, mid)), 'end': cell((bw - 1, mid)),
                  'special': {'m%d' % i: cell(b) for i, b in enumerate(marks)}}
-        render_ds1.render(s, parts, out, name, act, extra=extra, fill=fill)
+        render_ds1.render(s, parts, out, name, act, extra=extra, fill=None if jungle else fill)
         meta = json.load(open(os.path.join(out, name + '.json')))
         rows = meta['coll']['rows']
         free = lambda x, y: 0 <= y < len(rows) and 0 <= x < len(rows[0]) and rows[y][x] == '0'
         near = lambda c: next(((c[0] * 5 + dx, c[1] * 5 + dy) for r in range(40) for dx in range(-r, r + 1) for dy in range(-r, r + 1) if free(c[0] * 5 + dx, c[1] * 5 + dy)), None)
-        a = near([1, mid * STEP + STEP // 2])
+        a = near([1, mid * step + step // 2])
         seen = {a}
         dq = deque([a])
         while dq:
@@ -127,7 +193,7 @@ def main():
                 if q not in seen and free(*q):
                     seen.add(q)
                     dq.append(q)
-        goals = [near([bw * STEP - 1, mid * STEP + STEP // 2])] + [near(cell(b)) for b in marks]
+        goals = [near([bw * step - 1, mid * step + step // 2])] + [near(cell(b)) for b in marks]
         if all(g in seen for g in goals):
             print('conectado (intento %d)' % attempt, 'libres alcanzables', len(seen))
             return

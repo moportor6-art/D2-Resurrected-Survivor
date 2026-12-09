@@ -211,7 +211,7 @@ def render(s, parts, out, name, act=1, extra=None, fill=None):
                 continue
             part = brighten(part, 1.25, 0.9)  # por trozos: el mapa entero en coma flotante no cabe en memoria
             fn = '%s_g_%d_%d.webp' % (name, cx // CHUNK, cy // CHUNK)
-            Image.fromarray(part).save(os.path.join(out, fn), 'WEBP', quality=88, method=6, alpha_quality=80)
+            Image.fromarray(part).save(os.path.join(out, fn), 'WEBP', quality=int(os.environ.get('D2_GQ', 88)), method=6, alpha_quality=80)
             chunks.append(dict(file=fn, x=cx, y=cy, w=int(part.shape[1]), h=int(part.shape[0])))
     # piezas → atlas
     pieces.sort(key=lambda p: -p['im'].shape[0])

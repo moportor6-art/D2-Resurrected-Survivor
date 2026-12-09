@@ -130,10 +130,25 @@ export class StoryMap {
         this.placePlayer();
     }
 
+    /** 0.97.5: hoja de piezas (se pide la primera vez que hace falta). */
+    _sheet(i) {
+        if (this.sheets[i] !== undefined) return this.sheets[i];
+        this.sheets[i] = null;
+        const pr = loadBitmap(BASE + this.meta.sheets[i]).then((b) => (this.sheets[i] = b));
+        return pr;
+    }
+
     /** 0.97.5: carga los trozos de suelo que se ven desde la cámara (para no enseñar huecos negros al llegar). */
     warm() {
         const [x0, y0, x1, y1] = this._view();
         const jobs = [];
+        if (this.lazy) {
+            const k = this.k;
+            for (const p of this.pieces) {
+                if (p.dx > x1 * k || p.dy > y1 * k || p.dx + p.dw < x0 * k || p.dy + p.dh < y0 * k) continue;
+                if (this.sheets[p.s] === undefined) jobs.push(this._sheet(p.s));
+            }
+        }
         for (const c of this.meta.chunks) {
             if (c.x > x1 || c.y > y1 || c.x + c.w < x0 || c.y + c.h < y0 || this.chunks.has(c.file)) continue;
             const pr = loadBitmap(BASE + c.file).then((b) => this.chunks.set(c.file, b));
@@ -147,7 +162,9 @@ export class StoryMap {
         const meta = await fetch(BASE + this.name + '.json').then((r) => r.json());
         this.meta = meta;
         this.coll = meta.coll.rows.map((r) => Uint8Array.from(r, (c) => (c === '1' ? 1 : 0)));
-        this.sheets = await Promise.all(meta.sheets.map((f) => loadBitmap(BASE + f)));
+        // 0.97.5: los mapas grandes (selva, Kurast) cargan sus hojas de piezas al verse, como el suelo
+        this.lazy = meta.sheets.length > 6;
+        this.sheets = this.lazy ? new Array(meta.sheets.length) : await Promise.all(meta.sheets.map((f) => loadBitmap(BASE + f)));
         if (meta.mini) loadBitmap(BASE + meta.mini).then((b) => (this.mini = b));
         const k = this.k;
         // piezas en coordenadas de mundo; `y` = base de la celda (orden en profundidad con los actores)
@@ -277,7 +294,10 @@ export class StoryMap {
         if (!this.ready) return out;
         const [x0, y0, x1, y1] = this._view();
         const k = this.k;
+        const M = this.lazy ? 700 : 0; // con margen, para que lleguen antes de verse
         for (const p of this.pieces) {
+            if (p.dx > x1 * k + M || p.dy > y1 * k + M || p.dx + p.dw < x0 * k - M || p.dy + p.dh < y0 * k - M) continue;
+            if (this.lazy && this.sheets[p.s] === undefined) this._sheet(p.s);
             if (p.dx > x1 * k || p.dy > y1 * k || p.dx + p.dw < x0 * k || p.dy + p.dh < y0 * k) continue;
             out.push(p);
         }
@@ -566,12 +586,12 @@ export const AREAS = {
     catacombs: { kind: 'map', maps: ['catacombs'], name: 'CATACUMBAS', lvl: 780, music: 'crypt', back: 'barracks', pool: { ghost: 2, hunter: 3, archer: 2, skeleton: 2 }, packs: 12, next: { to: 'lair', at: 'end', label: 'CUBIL DE ANDARIEL' } },
     // ---- Acto II (act: 1). exit = salida del pueblo andando por un borde; warps = trampillas del DS1 (losetas especiales)
     town2: { act: 1, kind: 'map', maps: ['lutW'], name: 'LUT GHOLEIN', music: 'town2', lvl: 0, town: true, exit: { edge: 'W', to: 'rockywaste' }, warps: [{ main: 2, to: 'sewers', label: 'CLOACAS' }, { main: 3, to: 'sewers', label: 'CLOACAS' }, { main: 4, to: 'harem', label: 'PALACIO', need: 10 }] },
-    rockywaste: { act: 1, kind: 'field', name: 'ARENAS ROCOSAS', zone: 0, lvl: 0, music: 'desert', prev: 'town2', next: 'dryhills', marks: [] },
-    dryhills: { act: 1, kind: 'field', name: 'COLINAS ÁRIDAS', zone: 0, lvl: 150, music: 'desert', prev: 'rockywaste', next: 'faroasis', marks: [{ hole: true, x: 1900, y: 600, to: 'halls', label: 'SALAS DE LA MUERTE' }] },
-    faroasis: { act: 1, kind: 'field', name: 'OASIS LEJANO', zone: 1, lvl: 300, music: 'desert', prev: 'dryhills', next: 'lostcity', marks: [{ hole: true, x: 1850, y: 720, to: 'maggot', label: 'CUBIL DE GUSANOS' }] },
-    lostcity: { act: 1, kind: 'field', name: 'CIUDAD PERDIDA', zone: 2, lvl: 420, music: 'valley', prev: 'faroasis', next: 'valley', marks: [] },
-    valley: { act: 1, kind: 'field', name: 'VALLE DE LAS SERPIENTES', zone: 4, lvl: 520, music: 'valley', prev: 'lostcity', next: null, marks: [{ hole: true, x: 1900, y: 650, to: 'viper', label: 'TEMPLO DE LA GARRA VIPERINA' }] },
-    canyon: { act: 1, kind: 'field', name: 'CAÑÓN DE LOS MAGOS', zone: 4, lvl: 680, music: 'valley', prev: null, next: null, marks: [], tombs: [[420, 420], [900, 300], [1450, 360], [1950, 450], [600, 1150], [1250, 1250], [1850, 1120]] },
+    rockywaste: { act: 1, kind: 'field', maps: ['o_rockywaste'], name: 'ARENAS ROCOSAS', zone: 0, lvl: 0, music: 'desert', prev: 'town2', next: 'dryhills', marks: [] },
+    dryhills: { act: 1, kind: 'field', maps: ['o_dryhills'], name: 'COLINAS ÁRIDAS', zone: 0, lvl: 150, music: 'desert', prev: 'rockywaste', next: 'faroasis', marks: [{ hole: true, x: 1900, y: 600, to: 'halls', label: 'SALAS DE LA MUERTE' }] },
+    faroasis: { act: 1, kind: 'field', maps: ['o_faroasis'], name: 'OASIS LEJANO', zone: 1, lvl: 300, music: 'desert', prev: 'dryhills', next: 'lostcity', marks: [{ hole: true, x: 1850, y: 720, to: 'maggot', label: 'CUBIL DE GUSANOS' }] },
+    lostcity: { act: 1, kind: 'field', maps: ['o_lostcity'], name: 'CIUDAD PERDIDA', zone: 2, lvl: 420, music: 'valley', prev: 'faroasis', next: 'valley', marks: [] },
+    valley: { act: 1, kind: 'field', maps: ['o_valley'], name: 'VALLE DE LAS SERPIENTES', zone: 4, lvl: 520, music: 'valley', prev: 'lostcity', next: null, marks: [{ hole: true, x: 1900, y: 650, to: 'viper', label: 'TEMPLO DE LA GARRA VIPERINA' }] },
+    canyon: { act: 1, kind: 'field', maps: ['o_canyon'], name: 'CAÑÓN DE LOS MAGOS', zone: 4, lvl: 680, music: 'valley', prev: null, next: null, marks: [], tombs: [[420, 420], [900, 300], [1450, 360], [1950, 450], [600, 1150], [1250, 1250], [1850, 1120]] },
     harem: { act: 1, kind: 'map', maps: ['harem'], name: 'HARÉN DEL PALACIO', lvl: 450, music: 'harem', back: 'town2', startWarp: 0, pool: { raider: 3, bat: 2, blunder: 1 }, packs: 3, next: { to: 'cellar', at: 'warp:2', label: 'SÓTANO DEL PALACIO' } },
     cellar: { act: 1, kind: 'map', maps: ['cellar'], name: 'SÓTANO DEL PALACIO', lvl: 500, music: 'harem', back: 'harem', startWarp: 1, pool: { raider: 3, bat: 2, blunder: 2, vampire: 1 }, packs: 8, next: { to: 'sanctuary', at: 'warp:2', label: 'SANTUARIO ARCANO', portal: 'ay' } },
     sanctuary: { act: 1, kind: 'map', maps: ['sanct1', 'sanct2'], name: 'SANTUARIO ARCANO', lvl: 560, music: 'sanctuary', back: 'cellar', pool: { vampire: 2, bat: 2, unraveler: 2, mummy: 1 }, packs: 10, boss: { id: 'b_summoner', at: 'special:Summoner' } },
@@ -587,13 +607,13 @@ export const AREAS = {
 // ---- Acto III (act: 2)
 Object.assign(AREAS, {
     town3: { act: 2, kind: 'map', maps: ['town3'], name: 'MUELLES DE KURAST', music: 'town3', lvl: 0, town: true, exit: { edge: 'N', to: 'spiderforest' } },
-    spiderforest: { act: 2, kind: 'field', name: 'BOSQUE DE ARAÑAS', zone: 0, lvl: 0, music: 'jungle', prev: 'town3', next: 'greatmarsh', marks: [{ hole: true, x: 1850, y: 600, to: 'spidercav', label: 'CAVERNA DE ARAÑAS' }] },
-    greatmarsh: { act: 2, kind: 'field', name: 'GRAN PANTANO', zone: 1, lvl: 150, music: 'jungle', prev: 'spiderforest', next: 'flayerjungle', marks: [] },
-    flayerjungle: { act: 2, kind: 'field', name: 'SELVA DESOLLADORA', zone: 2, lvl: 300, music: 'jungle', prev: 'greatmarsh', next: 'lowerkurast', marks: [{ hole: true, x: 1900, y: 520, to: 'flayerdun', label: 'MAZMORRA DE LOS DESOLLADORES' }, { obj: 'ga', x: 1150, y: 1050, act: 'gidbinn', label: 'ALTAR DEL GIDBINN' }] },
-    lowerkurast: { act: 2, kind: 'field', name: 'KURAST INFERIOR', zone: 3, lvl: 420, music: 'kurast', prev: 'flayerjungle', next: 'bazaar', marks: [] },
-    bazaar: { act: 2, kind: 'field', name: 'BAZAR DE KURAST', zone: 3, lvl: 480, music: 'kurast', prev: 'lowerkurast', next: 'upperkurast', marks: [{ hole: true, x: 1700, y: 480, to: 'temple', label: 'TEMPLO EN RUINAS' }, { hole: true, x: 900, y: 1150, to: 'ksewer', label: 'CLOACAS DE KURAST' }] },
-    upperkurast: { act: 2, kind: 'field', name: 'KURAST SUPERIOR', zone: 3, lvl: 540, music: 'kurast', prev: 'bazaar', next: 'causeway', marks: [] },
-    causeway: { act: 2, kind: 'field', name: 'LA CALZADA DE KURAST', zone: 4, lvl: 600, music: 'kurast', prev: 'upperkurast', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'travincal', label: 'TRAVINCAL' }] },
+    spiderforest: { act: 2, kind: 'field', maps: ['o_spiderforest'], name: 'BOSQUE DE ARAÑAS', zone: 0, lvl: 0, music: 'jungle', prev: 'town3', next: 'greatmarsh', marks: [{ hole: true, x: 1850, y: 600, to: 'spidercav', label: 'CAVERNA DE ARAÑAS' }] },
+    greatmarsh: { act: 2, kind: 'field', maps: ['o_greatmarsh'], name: 'GRAN PANTANO', zone: 1, lvl: 150, music: 'jungle', prev: 'spiderforest', next: 'flayerjungle', marks: [] },
+    flayerjungle: { act: 2, kind: 'field', maps: ['o_flayerjungle'], name: 'SELVA DESOLLADORA', zone: 2, lvl: 300, music: 'jungle', prev: 'greatmarsh', next: 'lowerkurast', marks: [{ hole: true, x: 1900, y: 520, to: 'flayerdun', label: 'MAZMORRA DE LOS DESOLLADORES' }, { obj: 'ga', x: 1150, y: 1050, act: 'gidbinn', label: 'ALTAR DEL GIDBINN' }] },
+    lowerkurast: { act: 2, kind: 'field', maps: ['o_lowerkurast'], name: 'KURAST INFERIOR', zone: 3, lvl: 420, music: 'kurast', prev: 'flayerjungle', next: 'bazaar', marks: [] },
+    bazaar: { act: 2, kind: 'field', maps: ['o_bazaar'], name: 'BAZAR DE KURAST', zone: 3, lvl: 480, music: 'kurast', prev: 'lowerkurast', next: 'upperkurast', marks: [{ hole: true, x: 1700, y: 480, to: 'temple', label: 'TEMPLO EN RUINAS' }, { hole: true, x: 900, y: 1150, to: 'ksewer', label: 'CLOACAS DE KURAST' }] },
+    upperkurast: { act: 2, kind: 'field', maps: ['o_upperkurast'], name: 'KURAST SUPERIOR', zone: 3, lvl: 540, music: 'kurast', prev: 'bazaar', next: 'causeway', marks: [] },
+    causeway: { act: 2, kind: 'field', maps: ['o_causeway'], name: 'LA CALZADA DE KURAST', zone: 4, lvl: 600, music: 'kurast', prev: 'upperkurast', next: null, marks: [{ hole: true, x: 2000, y: 700, to: 'travincal', label: 'TRAVINCAL' }] },
     spidercav: { act: 2, kind: 'map', maps: ['spidercav'], name: 'CAVERNA DE ARAÑAS', lvl: 120, music: 'spider', back: 'spiderforest', pool: { spider: 4, jhunter: 1 }, packs: 8, boss: { id: 'b_sszark' }, chest: { part: 'eye', at: 'cell:24,8', set: 'khalim' } },
     flayerdun: { act: 2, kind: 'map', maps: ['flayer1', 'flayer2'], name: 'MAZMORRA DE LOS DESOLLADORES', lvl: 360, music: 'kurastsewer', back: 'flayerjungle', pool: { fetish: 4, fshaman: 2, blow: 2 }, packs: 12, boss: { id: 'b_endugu', at: 'special:Next' }, chest: { part: 'brain', at: 'special:Next', set: 'khalim' } },
     ksewer: { act: 2, kind: 'map', maps: ['ksewer1', 'ksewer2'], name: 'CLOACAS DE KURAST', lvl: 500, music: 'kurastsewer', back: 'bazaar', pool: { thorn: 2, bonefetish: 2, mummy: 2 }, packs: 10, chest: { part: 'heart', at: 'special:Chest', set: 'khalim' } },
@@ -1336,7 +1356,13 @@ export class StoryWorld {
             const [x, y] = this._nearestFree(m, ...cellToWorld(m, ...c));
             return { ...mk, x, y };
         });
-        return { ...def, marks };
+        // Cañón de los Magos: las siete tumbas, después de las marcas
+        const n = marks.length;
+        const tombs = def.tombs?.map((t, i) => {
+            const c = m.meta.special?.['m' + (n + i)];
+            return c ? this._nearestFree(m, ...cellToWorld(m, ...c)) : t;
+        });
+        return { ...def, marks, tombs };
     }
 
     /** Marcas de un campo: entradas, objetos de misión, Piedras de Cairn. */
