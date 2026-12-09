@@ -1839,6 +1839,11 @@ export class Game {
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
             const p = this.projectiles[i];
             p.update(dt, this);
+            // Historia: los proyectiles chocan con las paredes como en D2 (Survivor no).
+            if (!p.shouldRemove && this._wallHit(p)) {
+                p._onEnd(this);
+                p.shouldRemove = true;
+            }
             if (p.shouldRemove) {
                 this.projectiles.splice(i, 1);
                 continue;
@@ -1889,8 +1894,14 @@ export class Game {
         for (let i = this.enemyProjectiles.length - 1; i >= 0; i--) {
             const ep = this.enemyProjectiles[i];
             ep.update(dt, this);
+            if (!ep.shouldRemove && this._wallHit(ep)) ep.shouldRemove = true;
             if (ep.shouldRemove) this.enemyProjectiles.splice(i, 1);
         }
+    }
+
+    _wallHit(p) {
+        const st = this.story;
+        return !!(st?.ready && st.blocked(p.x, p.y));
     }
 
     _updateMines(dt) {
