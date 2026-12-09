@@ -510,7 +510,7 @@ Gráficos sacados de `d2data`, `d2exp` y `Patch_D2` (`tools/d2/extract_frontend.
 ### Pendiente
 - ✅ 0.6 Inventario de D2 + Equipar lo mejor + Vender todo · ✅ 0.6.1 Botín en el suelo como D2 + mochila 10×12 + cinturón + elementos · ✅ 0.65 Objetos originales de D2 · ✅ 0.7 Gemas, joyas, Cubo, cargas y doble arma · ✅ 0.75 El equipo se ve en el héroe + recetario del Cubo 
 - ✅ 0.76 Arreglos urgentes · ✅ 0.77 Hoja de personaje, maná y menú de Esc · ✅ 0.78 Hechizos, hoja de personaje de D2 y arreglos · ✅ 0.79 Arreglos · ✅ 0.79.1 Rendimiento · ✅ 0.8 Menús originales de D2 · ✅ 0.8.1 Arreglos · ✅ 0.8.2 Habilidades fieles a D2 · ✅ 0.82 Cinemáticas y música · ✅ 0.83 Survivor completo
-- ✅ 0.85 Historia del Acto I · 🔶 0.9 Historia de los Actos II y III (Acto II completo) · ❌ 0.92–0.97 Historia · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
+- ✅ 0.85 Historia del Acto I · 🔶 0.9 Historia de los Actos II y III (Acto II completo) · ❌ 0.92–0.97 Historia · ❌ 0.97.5 Transiciones sin pantalla negra · ❌ 0.98 Botín fiel a D2 · ❌ 1.0
 
 ## Fase 1 — Modo Survivor sólido (0.2 → 0.8)
 
@@ -581,6 +581,18 @@ Cada versión de la historia entra con sus mapas, misiones y cinemática a la ve
   (Andariel → fin del Acto I, Duriel → Acto II, Mefisto → Acto III, Diablo → Acto IV, Baal → final).
 - **Survivor**: la cinemática de cada acto se ve al desbloquear su zona, y la final al vencer a Baal.
 - Siempre se pueden saltar y volver a ver desde el menú.
+
+## 0.97.5 — Transiciones sin pantalla negra (Historia)
+
+Hoy, al salir del campamento o de Lut Gholein, la pantalla se queda en negro mientras carga el área siguiente. Objetivo: que
+se pase de un área a otra como en D2, andando y sin corte.
+
+- Paso 1 (sencillo): precargar el área vecina mientras te acercas al borde y cambiar de área sin fundido a negro; el héroe
+  sigue andando en la misma dirección.
+- Paso 2 (como D2): los campos abiertos como mapas reales de exterior (losetas y planos DS1 del Páramo de Sangre, Campo Frío…,
+  como el pueblo), cosidos por sus bordes al pueblo y entre sí, que se van cargando por trozos alrededor del héroe.
+  Así el mundo de cada acto se recorre de seguido, con las hordas del survivor.
+- Los calabozos (cuevas, criptas, tumbas) siguen con su entrada, como en el D2 original.
 
 ## 0.98 — Botín fiel a D2 (para el grindeo)
 
