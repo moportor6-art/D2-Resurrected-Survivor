@@ -760,6 +760,9 @@ revisión de que todo se sienta como D2.
 - ✅ (parte 2) **Rendimiento de la Historia:** el estado del personaje se leía y parseaba de localStorage ~1400 veces por
   segundo; ahora se guarda en memoria hasta el siguiente guardado. Avisos grandes con la letra de D2 de 30 (se veían
   «corruptos» en el móvil).
+- ✅ (parte 3) **Tirones al subir de nivel (Survivor):** las auras, estelas, invocaciones, la flecha básica, el oro del
+  suelo y los iconos de habilidades se cargaban la primera vez que se usaban (al subir de nivel); ahora se cargan al empezar
+  y cada hoja se sube a la GPU en un momento libre antes del combate.
 - Balance de las 7 clases (resto, con lo que se vea jugando).
 - Rendimiento en Android y Windows.
 - Revisión final.

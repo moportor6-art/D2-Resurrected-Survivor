@@ -27,7 +27,7 @@ import {
 } from './entities.js';
 import { Weapon } from './weapons.js';
 import { villainOf } from './d2villains.js';
-import { CLASS_TOKENS, Corpse, drawShadow, preloadAll, resetTintBudget, setExtraPreload, setSpriteSet, swapSpriteSet } from './d2sprites.js';
+import { CLASS_TOKENS, Corpse, drawShadow, loadSprite, preloadAll, resetTintBudget, setExtraPreload, setSpriteSet, swapSpriteSet } from './d2sprites.js';
 import { GFX, GfxPanel, AutoTuner, OptionsPanel, renderScale } from './gfx.js';
 import { loadPotionPrefs, savePotionPrefs } from './rpg.js';
 import { monsterHits, monsterLevel, ACT_TIME, MLVL } from './d2rules.js';
@@ -1059,15 +1059,19 @@ export class Game {
             this.player.setD2Class(CLASS_TOKENS[cid] || 'ba');
             this.player.setVillain(villainOf(cid)); // 0.96: roster de villanos
             // 0.79: también los efectos de las habilidades de la clase (antes se cargaban al usarse por primera vez)
-            const fx = new Set(['spark', 'firehit', 'fireexplode', 'iceexplode']);
+            // 1.0: también la flecha básica y las auras (se cargaban al subir de nivel y daban un tirón)
+            const fx = new Set(['spark', 'firehit', 'fireexplode', 'iceexplode', 'arrow']);
             for (const sk of treeFor(cid)?.skills || []) {
                 const db = SKILL_DB[sk.key];
                 if (!db) continue;
-                for (const f of ['mis', 'hit', 'zone', 'fx', 'boltMis', 'mark', 'air']) if (typeof db[f] === 'string') fx.add(db[f]);
+                for (const f of ['mis', 'hit', 'zone', 'fx', 'boltMis', 'mark', 'air', 'over', 'front', 'trail']) if (typeof db[f] === 'string') fx.add(db[f]);
+                if (db.k === 'summon' && db.tok) loadSprite('monsters', db.tok).catch(() => null); // invocaciones (Cuervo…)
                 for (const f of db.elemBurst || []) fx.add(f);
             }
             setExtraPreload([...fx]);
             preloadAll(cid);
+            this.hud?.preloadIcons?.(cid); // 1.0: iconos de las habilidades de la clase
+            loadSprite('flippy', 'flpgld').catch(() => null); // el oro que cae
             loadDrops(); // 0.98: tablas de botín de D2
         }
         // 0.8: continuar la partida guardada del personaje elegido («Guardar y salir»)

@@ -131,6 +131,36 @@ function loadImage(src) {
 const SETS = new Set(['chars', 'monsters', 'missiles']);
 const EAGER = ['nu', 'wl', 'a1', 'dt', 'all'];
 
+/**
+ * 1.0: «calienta» una imagen recién cargada dibujándola una vez fuera de pantalla, en un momento libre, para que la
+ * GPU la suba antes del combate (en el móvil, la primera vez que se dibujaba una hoja nueva daba un tirón).
+ */
+let warmCtx = null;
+const warmQ = [];
+function warmTick() {
+    const t0 = performance.now();
+    while (warmQ.length && performance.now() - t0 < 4) {
+        const im = warmQ.shift();
+        try {
+            warmCtx.drawImage(im, 0, 0, 2, 2);
+        } catch {
+            /* imagen no válida */
+        }
+    }
+    if (warmQ.length) setTimeout(warmTick, 30);
+}
+export function warmImage(im) {
+    if (!im || typeof document === 'undefined') return;
+    if (!warmCtx) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 256; // a partir de este tamaño el lienzo va por GPU
+        warmCtx = c.getContext('2d');
+    }
+    if (!warmCtx) return;
+    warmQ.push(im);
+    if (warmQ.length === 1) setTimeout(warmTick, 30);
+}
+
 /** Carga las hojas de una animación (solo cuando hace falta). */
 function loadMode(sp, mode) {
     if (sp.images[mode] || sp.pending[mode] || !sp.data.anims[mode]) return sp.pending[mode] || Promise.resolve();
@@ -138,6 +168,7 @@ function loadMode(sp, mode) {
     const p = Promise.all(a.sheets.map((s) => loadImage(`${sp.base}${sp.key}/${s}`)))
         .then((imgs) => {
             sp.images[mode] = imgs;
+            for (const im of imgs) warmImage(im);
         })
         .catch((e) => console.warn('[d2sprites]', e.message));
     sp.pending[mode] = p;

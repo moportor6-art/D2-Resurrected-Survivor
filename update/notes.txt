@@ -1,5 +1,3 @@
-1.0 (parte 2) — Reto al empezar, daño de área y rendimiento
-- Survivor: los monstruos del principio aguantan más golpes (2–4 al empezar en vez de 1); la diferencia baja poco a poco hasta el minuto 15.
-- Survivor: los golpes y habilidades de área dan todo su daño al primer monstruo que alcanzan y el 60 % a los demás (Paladín, Bárbaro, auras…).
-- Los avisos grandes (nivel, camino, misiones) usan la letra de D2 de 30: ya no se ven «corruptos» en el móvil.
-- Historia más fluida: el estado del personaje ya no se relee del almacenamiento cientos de veces por segundo.
+1.0 (parte 3) — Menos tirones al subir de nivel (Survivor)
+- Las auras (Fuego sagrado, Espinas…), las estelas de fuego, las invocaciones (Cuervo…), la flecha básica, el oro del suelo y los iconos de las habilidades ya no se cargan al subir de nivel: se cargan al empezar la partida.
+- Cada imagen nueva se prepara en la GPU en un momento libre, antes de usarla en combate.

@@ -15,7 +15,7 @@ import { currentPath } from './d2skills.js';
 import { manaCost } from './d2mana.js';
 import { PATH_LEVEL } from './d2paths.js';
 import { injectVillainTrees } from './d2villains.js';
-import { loadBitmap } from './d2sprites.js';
+import { loadBitmap, warmImage } from './d2sprites.js';
 
 const BASE = './assets/d2/ui/';
 // El ancho del lienzo cambia con la pantalla: se recalcula en cada fotograma.
@@ -393,6 +393,18 @@ export class D2Hud {
                 ctx.fillRect(X, Y, sz, sz);
             }
         });
+    }
+
+    /** 1.0: carga por adelantado los iconos de la clase (antes al aprender la primera habilidad). */
+    preloadIcons(cls) {
+        const tree = this.treeData?.[cls];
+        for (const ic of new Set([cls, ...(tree?.skills || []).map((s) => s.iconCls).filter(Boolean)])) {
+            if (this.icons[ic] !== undefined) continue;
+            this.icons[ic] = null;
+            const url = `./assets/d2/skills/${ic}_icons.webp`;
+            loadImage(url).then((im) => ((this.icons[ic] = im), warmImage(im)));
+            if (typeof Image !== 'undefined') new Image().src = url; // también para el árbol y la elección de camino (CSS)
+        }
     }
 
     _skillIcon(ctx, cls, key, nx, ny, w = 31, h = 30) {
