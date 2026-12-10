@@ -104,8 +104,10 @@ function nearest(game, x, y, range) {
 }
 
 /** Daño de un arma de D2 (las físicas suman Fuerza/Destreza). */
-function d2Damage(weapon, player) {
+function d2Damage(weapon, player, game) {
     let d = weapon.getDamage(player);
+    // 1.0: en la Historia el golpe físico parte del daño de D2 del arma (antes un 14 fijo del Survivor: todo moría de un golpe)
+    if (weapon.def.phys && game?.world?.d2 && game.rpg?.d2WeaponBase) d *= game.rpg.d2WeaponBase(weapon.def.type === 'd2proj') / weapon.def.baseDamage;
     if (weapon.def.phys) d *= player.getPhysMult?.(weapon.def.type === 'd2proj') ?? 1;
     return d;
 }
@@ -154,7 +156,7 @@ function fireStrike(weapon, player, game, def) {
     const evolved = weapon.isEvolved() && def === weapon.def;
     const ang = Math.atan2(target.y - player.y, target.x - player.x);
     const half = ((evolved ? 360 : def.arc) * Math.PI) / 360;
-    const base = def === weapon.def ? d2Damage(weapon, player) : def.baseDamage * player.getDamageMult();
+    const base = def === weapon.def ? d2Damage(weapon, player, game) : def.baseDamage * player.getDamageMult();
     let hits = 0;
     for (const e of game.spatial.queryRect(player.x, player.y, range + 30)) {
         const dx = e.x - player.x;
@@ -188,7 +190,7 @@ function fireProjectile(weapon, player, game) {
     const spread = def.spread || 9;
     if (def.id === 'd2_teeth') count = def.projectileCount + Math.floor((weapon.level - 1) / 2) + (weapon.isEvolved() ? 3 : 0);
     const baseAng = Math.atan2(target.y - (player.y - 30), target.x - player.x);
-    const dmg = d2Damage(weapon, player);
+    const dmg = d2Damage(weapon, player, game);
     for (let i = 0; i < count; i++) {
         const a = baseAng + (((i - (count - 1) / 2) * spread) * Math.PI) / 180;
         game.d2Missiles.push(
@@ -211,7 +213,7 @@ function fireTrap(weapon, player, game) {
     if (!target) return false;
     if (!player.spendMana(def.mana)) return false;
     const n = weapon.isEvolved() ? 2 : 1;
-    const dmg = d2Damage(weapon, player);
+    const dmg = d2Damage(weapon, player, game);
     const radius = def.explodeRadius * (1 + (weapon.level - 1) * 0.08) * player.getAreaMult();
     for (let i = 0; i < n; i++) {
         const ox = i ? (Math.random() - 0.5) * 90 : 0;

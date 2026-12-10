@@ -1,7 +1,7 @@
 {
     "name": "d2-resurrected-survivor",
     "productName": "D2 Resurrected Survivor",
-    "version": "0.9.97",
+    "version": "0.9.98",
     "description": "Fangame sin ánimo de lucro: Diablo II + Vampire Survivors. Android y Windows.",
     "main": "electron/main.js",
     "private": true,

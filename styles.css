@@ -3092,3 +3092,5 @@ canvas.d2pent {
     margin-top: 6px;
     pointer-events: auto;
 }
+
+body.rpg-open .d2portal-btn { visibility: hidden; }

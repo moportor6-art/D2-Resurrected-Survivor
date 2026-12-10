@@ -44,7 +44,7 @@ import { D2, d2Pools, loadAutoPrefs, pickAutoStat, saveAutoPrefs } from './d2dat
 import { autoLearn, castSkill, currentPath, fillSlots, initSkills, skillMods } from './d2skills.js';
 import { PATH_LEVEL } from './d2paths.js';
 import { baseClass, villainOf } from './d2villains.js';
-import { baseOf, canUseItem, itemSize, lootFilter } from './d2items.js';
+import { baseOf, canUseItem, itemCode, itemSize, lootFilter } from './d2items.js';
 import { D2DB } from './d2itemdb-data.js';
 import { d2ItemProcs } from './d2gen.js';
 import { applyProp, setPropCtx } from './d2props.js';
@@ -518,6 +518,15 @@ export class RpgState {
         if (sig === this._equipSig) return;
         this._equipSig = sig;
         saveEquipMemory(this.classId, this.equip);
+    }
+
+    /** 1.0: daño de D2 del arma equipada (media de mín–máx; puños 1–2) con el bono de Fuerza (o Destreza a distancia)
+     *  de los atributos iniciales de la clase; lo subido se suma aparte en physPct/dexPct, como en D2. */
+    d2WeaponBase(ranged = false) {
+        const it = this.equip.weapon;
+        const d = it && D2DB.bases[it.code || itemCode(it)]?.d;
+        const avg = d ? (d[0] + d[1]) / 2 : 1.5;
+        return avg * (1 + (CLASSES[this.classId]?.base?.[ranged ? 'dex' : 'str'] || 0) / 100);
     }
 
     recompute() {

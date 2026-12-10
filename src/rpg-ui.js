@@ -183,6 +183,7 @@ export class RpgUI {
         }
         this.open_ = true;
         this.root.style.display = 'flex';
+        document.body.classList.add('rpg-open'); // 1.0: oculta el botón Portal (se encimaba al panel)
         this.render();
     }
 
@@ -190,6 +191,7 @@ export class RpgUI {
         this.open_ = false;
         this.socketFrom = null;
         if (this.root) this.root.style.display = 'none';
+        document.body.classList.remove('rpg-open');
     }
 
     setTab(tab) {

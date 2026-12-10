@@ -252,14 +252,18 @@ export class StoryMap {
     }
 
     /** ¿Ese punto del mundo está bloqueado (pared, empalizada, fuera del mapa)? */
-    blocked(x, y) {
+    blocked(x, y, nbrs = true) {
         const m = this.meta;
         if (!m) return false;
         const px = x / this.k - m.origin[0];
         const py = y / this.k - m.origin[1];
         const sx = Math.floor((py / 8 + px / 16) / 2);
         const sy = Math.floor((py / 8 - px / 16) / 2);
-        if (sx < 0 || sy < 0 || sy >= this.coll.length || sx >= m.coll.w) return true;
+        if (sx < 0 || sy < 0 || sy >= this.coll.length || sx >= m.coll.w) {
+            // 1.0: fuera del mapa manda el área cosida de al lado (al cruzar no hay muro invisible ni salto del héroe)
+            if (nbrs) for (const nb of this.nbrs || []) if (nb.dx !== undefined && nb.m.coll && !nb.m.blocked(x - nb.dx, y - nb.dy, false)) return false;
+            return true;
+        }
         return this.coll[sy][sx] === 1;
     }
 
@@ -1356,6 +1360,8 @@ export class StoryWorld {
         }
         // 0.97.5: cruce por un borde cosido: el héroe sigue donde estaba (en las coordenadas del área nueva)
         if (cross && cross.area === area && this.map) {
+            // 1.0: el área que dejas queda cosida desde ya (sin esperar a _stitch): la cámara no salta ni se ve negro detrás
+            if (old?.meta) this.map.nbrs = [{ area: prev, edge: null, theirs: null, m: old, dx: -cross.dx, dy: -cross.dy }];
             [p.x, p.y] = [cross.x - cross.dx, cross.y - cross.dy];
             if (this.map.blocked(p.x, p.y)) [p.x, p.y] = this._nearestFree(this.map, p.x, p.y); // los pasos no miden igual
             const cs = g._camSt;
@@ -1369,7 +1375,7 @@ export class StoryWorld {
         g.hud?.showBanner(def.name, '#c8b890', 2.4);
         if (this.portalBtn) this.portalBtn.style.display = def.town ? 'none' : '';
         this._tpLabel();
-        g._updateCamera?.();
+        g._updateCamera?.(cross ? 1e-4 : undefined); // 1.0: al cruzar sin «saltar» al jugador (el adelanto se conserva)
         this._stitch();
         // 0.97.5: se mantiene el último fotograma (sin negro) hasta tener el suelo que se ve al llegar
         if (this.map && !cross) {
@@ -1498,7 +1504,7 @@ export class StoryWorld {
         }
         const keep = new Set([m]);
         const nbrs = [];
-        if (m) m.nbrs = [];
+        if (m) m.nbrs = (m.nbrs || []).filter((q) => links.some((l) => l[0] === q.area)); // 1.0: sin un fotograma sin vecinos
         for (const [to, mine, theirs] of links) {
             if (OPP[mine] !== theirs) continue; // orientaciones que no encajan (los Muelles de Kurast salen por el N)
             const nm = this._mapFor(to);
@@ -2926,6 +2932,7 @@ export class StoryWorld {
     /** Misiones en curso bajo el minimapa (pantalla). */
     renderHud(ctx) {
         const hud = this.game.hud;
+
         let y = 188;
         const rows = this.guide ? (this.guide.rows = []) : [];
         const gq = this.guide?._quest();
@@ -2939,11 +2946,20 @@ export class StoryWorld {
             if (n === '1' && s === 'den' && this.area === 'den') txt = 'Monstruos restantes: ' + this.left;
             if (n === '14' && s === 'parts') txt = Object.keys(KHALIM).map((k) => (this.parts[k] ? '✓ ' : '· ') + KHALIM[k].toLowerCase().replace(' de khalim', '')).join('   ');
             if (n === '8' && s === 'parts') txt = Object.keys(PARTS).map((k) => (this.parts[k] ? '✓ ' : '· ') + PARTS[k].toLowerCase()).join('   ');
-            rows.push({ q: n, x0: 0, x1: 420, y0: y - 16, y1: y + 36 });
-            hud.text(ctx, (gq === n && this.guide.on ? '» ' : '') + QUESTS[n].name, 18, y, { color: gq === n ? '#ffe08a' : '#c7b377', scale: 1 });
-            hud.text(ctx, txt.length > 60 ? txt.slice(0, 58) + '…' : txt, 18, y + 22, { color: '#f0f0f0', scale: 0.8 });
-            y += 54;
-            if (y > 360) break;
+            // 1.0: letra más grande (se leía mal en el teléfono) y el paso en dos renglones en vez de cortado
+            const lines = [''];
+            for (const w of txt.split(' ')) {
+                const l = lines[lines.length - 1];
+                if (l && (l + ' ' + w).length > 40) lines.push(w);
+                else lines[lines.length - 1] = l ? l + ' ' + w : w;
+            }
+            if (lines.length > 2) lines.splice(2, lines.length, lines[1].slice(0, 37) + '…');
+            const h = 30 + lines.length * 24;
+            rows.push({ q: n, x0: 0, x1: 520, y0: y - 18, y1: y + h - 18 });
+            hud.text(ctx, (gq === n && this.guide.on ? '» ' : '') + QUESTS[n].name, 18, y, { color: gq === n ? '#ffe08a' : '#c7b377', scale: 1.3 });
+            lines.forEach((l, i) => hud.text(ctx, l, 18, y + 30 + i * 24, { color: '#f0f0f0', scale: 1.05 }));
+            y += h + 8;
+            if (y > 420) break;
         }
     }
 

@@ -1008,7 +1008,8 @@ function fireBlast(game, key, L, db, o) {
 function fireStrikeSkill(game, key, L, db, target) {
     const p = game.player;
     const basic = p.weapons[0];
-    const baseDmg = 14 * (1 + (p.level - 1) * 0.05) * lv(db.mult, L);
+    // 1.0: en la Historia, como D2: el arma equipada por el % de la habilidad (sin subir con el nivel del personaje)
+    const baseDmg = (game.world?.d2 && game.rpg?.d2WeaponBase ? game.rpg.d2WeaponBase() : 14 * (1 + (p.level - 1) * 0.05)) * lv(db.mult, L);
     let dmg = skillDamage(game, key, L, baseDmg);
     if (db.stack) {
         // 0.8.2: Destrozar (D2): cada golpe seguido suma +20 % de daño (hasta `stack`); se pierde a los 4 s

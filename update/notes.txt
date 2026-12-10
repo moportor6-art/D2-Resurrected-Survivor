@@ -1,4 +1,5 @@
-0.9.97
-- Mapas: costuras alineadas al paso real en todas las áreas (puente del campamento → Páramo de Sangre, puerta de Lut Gholein, bosques/selvas). Se acabaron los muros invisibles: probados los 53 cruces entre mapas.
-- Caminar como D2: las 16 direcciones ahora siguen la rejilla isométrica (el cuerpo mira hacia donde va) y la zancada va al ritmo real del suelo (9 yardas/s en carrera). Ya no patina.
-- Botón PORTAL debajo de la pausa (no se encima con el contador de FPS).
+0.9.98
+- Historia con daño de D2: el golpe y las habilidades de arma (Celo, Golpe…) parten del daño real del arma equipada (espada corta 2-7, etc.) más la Fuerza, como el original. Antes era un 14 fijo del Survivor y casi todo moría de un golpe.
+- Cruce entre áreas sin salto: el héroe ya no se teletransporta un poco al pasar al mapa siguiente, la cámara no brinca y el mapa que dejas se sigue viendo detrás.
+- Misiones bajo el minimapa con letra más grande y en dos renglones (antes se cortaba).
+- El botón PORTAL se oculta mientras está abierto el panel del personaje.

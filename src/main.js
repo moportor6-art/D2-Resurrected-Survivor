@@ -1731,10 +1731,19 @@ export class Game {
         const [ccx, ccy] = camCenter((this._camSt ||= {}), this.player, cp, dt);
         let wx = ccx - vw / 2;
         let wy = ccy - vh / 2;
-        if (wx < 0) wx = 0;
-        if (wy < 0) wy = 0;
-        if (wx > aw - vw) wx = aw - vw;
-        if (wy > ah - vh) wy = ah - vh;
+        // 1.0: con áreas cosidas (Historia) el tope es el conjunto del mapa y sus vecinos: al cruzar no salta la cámara
+        let [x0, y0, x1, y1] = [0, 0, aw, ah];
+        for (const nb of this.story?.nbrs || []) {
+            if (nb.dx === undefined || !nb.m.meta) continue;
+            x0 = Math.min(x0, nb.dx);
+            y0 = Math.min(y0, nb.dy);
+            x1 = Math.max(x1, nb.dx + nb.m.meta.w * nb.m.k);
+            y1 = Math.max(y1, nb.dy + nb.m.meta.h * nb.m.k);
+        }
+        if (wx > x1 - vw) wx = x1 - vw;
+        if (wy > y1 - vh) wy = y1 - vh;
+        if (wx < x0) wx = x0;
+        if (wy < y0) wy = y0;
         this.camera.worldX = wx;
         this.camera.worldY = wy;
     }
