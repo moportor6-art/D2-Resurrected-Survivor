@@ -677,13 +677,14 @@ se pase de un área a otra como en D2, andando y sin corte.
   15 % de las veces, los campeones el 60 %, únicos y jefes siempre; solo cae equipo que tu personaje puede usar y se
   conservan los hechizos únicos (Antorcha, Annihilus, Fortuna de Gheed). Se ajustará probando.
 
-## 0.99 — Historia fiel al D2 original
+## 0.99 — Historia fiel al D2 original ✅
 
 Todo lo que le falta a la Historia frente al D2 original, manteniendo las automatizaciones. Lo único que se quita a propósito
 son los pergaminos de identificación (los objetos ya salen identificados); en su lugar cae el tótem de inmortalidad.
 
-- **Interfaz como la original:** inventario, hoja de personaje, árbol de habilidades, cinturón, alijo y cubo con sus marcos y
-  su disposición de D2 (adaptados al tacto en móvil).
+- ✅ (0.99.12) **Interfaz como la original:** el Cubo Horádrico sobre su panel original de D2 (rejilla 3×4 y botón de
+  transmutar en su sitio), el alijo con el marco tallado del alijo de D2 y el panel del árbol de habilidades con el fondo y
+  los botones de piedra de D2. El equipo, la hoja de personaje, el cinturón, las pestañas y los botones ya eran de D2 (0.8).
 - ✅ (0.99.3, parte) cada comerciante con su mercancía en pestañas (herreros: armas y armaduras; magos: bastones, varitas,
   orbes, cetros y joyería mágica; sanadores: pociones), al nivel del personaje +5, renovada al volver al pueblo; en la
   Historia solo apuestan Gheed, Elzix, Alkor, Jamella y Anya. Precios de D2 y reparar: 0.99.11 y 0.99.8.

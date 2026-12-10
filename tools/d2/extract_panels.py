@@ -52,6 +52,11 @@ def main(gdir, out):
     # una casilla de la rejilla de la mochila (10x4 de 29 px que empieza en 16,255 del panel)
     Image.fromarray(inv[255:255 + 29, 16:16 + 29]).save(os.path.join(out, 'cell.png'))
     Image.fromarray(inv[388:420, 120:300]).save(os.path.join(out, 'stone.png'))
+    # 0.99.12: panel del Cubo Horádrico (rejilla 3x4 y botón de transmutar en su sitio) y del alijo
+    cube = panel('supertransmogrifier.DC6', 0)
+    Image.fromarray(cube).save(os.path.join(out, 'cube.png'))
+    Image.fromarray(cube[96:304, 56:264]).save(os.path.join(out, 'cube_crop.png'))  # rejilla en (61,42), botón en (89,164)
+    Image.fromarray(panel('TradeStash.DC6', 0)).save(os.path.join(out, 'stash.png'))
     print('ok')
 
 

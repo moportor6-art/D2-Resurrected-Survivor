@@ -941,9 +941,10 @@ export class RpgUI {
         } else if (view === 'stash') {
             const pages = Array.from({ length: rpg.stashTabs }, (_, p) =>
                 `<button type="button" class="rpg-tab${p === this.stashPage ? ' on' : ''}" data-act="page" data-p="${p}">${p + 1}</button>`).join('');
-            left = `<div class="d2box"><h3>Alijo <small>(se conserva entre partidas)</small> ${rpg.stashTabs > 1 ? pages : ''}</h3>${this._gridHtml('stash', RPG.STASH_COLS, RPG.STASH_ROWS, this.stashPage * RPG.STASH_ROWS)}</div>`;
+            left = `<div class="d2box"><h3>Alijo <small>(se conserva entre partidas)</small> ${rpg.stashTabs > 1 ? pages : ''}</h3><div class="d2stashframe">${this._gridHtml('stash', RPG.STASH_COLS, RPG.STASH_ROWS, this.stashPage * RPG.STASH_ROWS)}</div></div>`;
         } else {
-            left = `<div class="d2box"><h3>Cubo Horádrico</h3>${this._gridHtml('cube', RPG.CUBE_COLS, RPG.CUBE_ROWS)}
+            // 0.99.12: el panel original del Cubo, con la rejilla y su botón de transmutar en su sitio
+            left = `<div class="d2box"><h3>Cubo Horádrico</h3><div class="d2cubepanel">${this._gridHtml('cube', RPG.CUBE_COLS, RPG.CUBE_ROWS)}<button type="button" class="d2cube-go" data-act="transmute" title="Transmutar" aria-label="Transmutar"></button></div>
                 <button type="button" class="rpg-act primary d2transmute" data-act="transmute">Transmutar</button>
                 <button type="button" class="rpg-act" data-act="recipes">Recetas</button></div>`;
         }

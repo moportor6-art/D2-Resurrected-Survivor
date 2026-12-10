@@ -3004,3 +3004,79 @@ canvas.d2pent {
 .rpg-vendor .rpg-tabs { display: flex; gap: 6px; margin-bottom: 6px; }
 .rpg-vlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px; max-height: 38vh; overflow-y: auto; }
 .rpg-vdet { margin-top: 6px; padding: 8px; background: rgba(0, 0, 0, 0.55); border: 1px solid #5a4a2a; }
+
+/* 0.99.12: interfaz original de D2: panel del Cubo Horádrico, marco del alijo y árbol de habilidades */
+.d2cubepanel {
+    position: relative;
+    width: calc(var(--cell) * 208 / 29);
+    height: calc(var(--cell) * 208 / 29);
+    background: url(assets/d2/panel/cube.webp) 0 0 / 100% 100% no-repeat;
+    margin-bottom: 6px;
+}
+.d2cubepanel .d2grid {
+    position: absolute;
+    left: calc(var(--cell) * 61 / 29);
+    top: calc(var(--cell) * 42 / 29);
+    border: 0;
+    background: transparent;
+}
+.d2cube-go {
+    position: absolute;
+    left: calc(var(--cell) * 89 / 29);
+    top: calc(var(--cell) * 164 / 29);
+    width: calc(var(--cell) * 32 / 29);
+    height: calc(var(--cell) * 33 / 29);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+.d2cube-go:active {
+    background: rgba(199, 179, 119, 0.35);
+}
+.d2stashframe {
+    display: inline-block;
+    border-style: solid;
+    border-image: url(assets/d2/panel/stash.webp) 20 72 117 73 stretch;
+    border-width: calc(var(--cell) * 0.35) calc(var(--cell) * 0.95) calc(var(--cell) * 1.55) calc(var(--cell) * 0.95);
+}
+.d2stashframe .d2grid {
+    border: 0;
+}
+.d2tree-info.overlay-card {
+    background: #050403;
+    border: 2px solid #7a6a48;
+    border-radius: 0;
+    box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #2a2418;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+.d2tree-info h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #c7b377;
+}
+.d2tree .btn {
+    background: none;
+    border-style: solid;
+    border-width: 0 16px;
+    border-image: url(assets/d2/front/btn_medium_0.webp) 0 13% fill / 0 16px stretch;
+    border-radius: 0;
+    color: #161616;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    padding: 9px 8px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+}
+.d2tree .btn:active {
+    border-image-source: url(assets/d2/front/btn_medium_1.webp);
+}
+.d2tree .btn.primary {
+    filter: drop-shadow(0 0 4px rgba(199, 179, 119, 0.75));
+}
+.d2tree .d2tree-auto.on {
+    color: #3a1800;
+    filter: drop-shadow(0 0 6px rgba(255, 190, 60, 0.9));
+}

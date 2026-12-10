@@ -1,6 +1,5 @@
-0.99.11 — Tiendas de D2 (Historia)
-- Precios de D2: cada objeto cuesta lo que su base en D2; los únicos y de conjunto usan su multiplicador original.
-- Los comerciantes compran a 1/4 de su precio (hasta 35 000 de oro); un objeto gastado vale menos.
-- Ventana de venta: tu mochila aparece junto a la tienda; toca un objeto y otra vez para venderlo.
-- Lo que vendes queda a la venta en esa tienda hasta que vuelvas al pueblo, como en D2.
-- El Survivor no cambia.
+0.99.12 — Interfaz original de D2
+- El Cubo Horádrico se muestra sobre su panel original de D2, con la rejilla y el botón de transmutar en su sitio (se siguen pudiendo usar los botones Transmutar y Recetas).
+- El alijo lleva el marco tallado del alijo de D2.
+- El panel del árbol de habilidades usa el fondo y los botones de piedra de D2.
+- Con esto se completa la 0.99 (Historia fiel al D2 original).
