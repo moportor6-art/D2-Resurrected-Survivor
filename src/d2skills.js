@@ -24,6 +24,25 @@ import {
     lv,
     passiveSlots
 } from './d2skilldb.js';
+import { D2SKILLDMG } from './d2skilldmg-data.js';
+
+/** 1.0: en la Historia, las habilidades de daño directo usan el daño de D2 por nivel (skills.txt) en vez del del
+ *  Survivor (la Bola de fuego del nivel 1 hacía 16 en vez de 3-6). Las de daño por tiempo, flechas que suman el
+ *  arma, trampas e invocaciones siguen con el suyo (su significado en D2 no es «daño por golpe»). */
+const STORY_D2 = new Set([
+    'Fire Bolt', 'Ice Bolt', 'Charged Bolt', 'Frost Nova', 'Ice Blast', 'Fire Ball', 'Nova', 'Lightning', 'Chain Lightning',
+    'Glacial Spike', 'Meteor', 'Thunder Storm', 'Teeth', 'Bone Spear', 'Bone Spirit', 'Poison Nova', 'Holy Bolt',
+    'Blessed Hammer', 'Fist of the Heavens', 'Lightning Bolt', 'Lightning Fury', 'War Cry', 'Molten Boulder', 'Eruption',
+    'Volcano', 'Shock Wave', 'Tornado', 'Twister', 'Mind Blast', 'Psychic Hammer'
+]);
+function storyD2Ratio(game, key, L) {
+    if (!game.world?.d2 || !STORY_D2.has(key)) return 1;
+    const t = D2SKILLDMG[key];
+    const db = SKILL_DB[key];
+    if (!t || !db?.dmg) return 1;
+    const surv = lv(db.dmg, L);
+    return surv > 0 ? t[Math.max(0, Math.min(t.length - 1, Math.round(L) - 1))] / surv : 1;
+}
 
 // ------------------------------------------------------------------ datos
 let TREE = null;
@@ -400,7 +419,7 @@ function skillDamage(game, key, L, base) {
     const p = game.player;
     const db = SKILL_DB[key];
     const rpg = game.rpg;
-    let d = base * p.getDamageMult() * synergy(rpg, key);
+    let d = base * p.getDamageMult() * synergy(rpg, key) * storyD2Ratio(game, key, L);
     const em = rpg?.mods?.[EL_MOD[db.el]] || 0;
     d *= 1 + em;
     if (db.el === 'phys') d *= p.getPhysMult(db.k === 'proj'); // arcos/jabalinas: Destreza; cuerpo a cuerpo: Fuerza

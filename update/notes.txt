@@ -1,6 +1,2 @@
-0.9.101
-- Puntos de viaje: ya no atrapan. La lista se desplaza y «Cerrar» siempre se ve; además hay ✕ arriba y tocar fuera del cuadro también cierra (vale para todos los menús de elegir). Fuera del pueblo se activan al pasar, pero el menú se abre con el botón «Usar», no solo.
-- Minimapa: muestra los monstruos (rojo; campeones, únicos y jefes con su color), los objetos, salidas y puntos de viaje.
-- Guarida del mal: los grupos ya solo aparecen donde se llega andando (antes caían en zonas cerradas y la misión no se completaba). Probado: se limpia y se cumple.
-- Auditoría de las 83 áreas con mapa: salidas, portales y objetos de misión inalcanzables (cloacas de Lut Gholein, Santuario Arcano, Orificio, Gidbinn) se mueven al punto alcanzable más cercano. Cofres, santuarios y pozos, todos alcanzables.
-- Campeones y únicos con los multiplicadores de D2 en la Historia (campeón: vida ×3 y +90% de daño; único: vida ×4 y +90% de daño).
+0.9.102
+- Historia con el daño de habilidades de D2: Proyectil de fuego, Rayo de hielo, Rayo cargado, Bola de fuego, Nova, Relámpago, Dientes, Lanza de hueso, Rayo sagrado, Martillo bendito y las demás de daño directo usan el daño original por nivel (skills.txt). Antes iban con el del Survivor, unas 3 veces más fuerte al principio (el Proyectil de fuego hacía 16 en vez de 3-6), y por eso Cuervo Sangriento caía en segundos con una varita.
