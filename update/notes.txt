@@ -1,5 +1,9 @@
-0.9.98
-- Historia con daño de D2: el golpe y las habilidades de arma (Celo, Golpe…) parten del daño real del arma equipada (espada corta 2-7, etc.) más la Fuerza, como el original. Antes era un 14 fijo del Survivor y casi todo moría de un golpe.
-- Cruce entre áreas sin salto: el héroe ya no se teletransporta un poco al pasar al mapa siguiente, la cámara no brinca y el mapa que dejas se sigue viendo detrás.
-- Misiones bajo el minimapa con letra más grande y en dos renglones (antes se cortaba).
-- El botón PORTAL se oculta mientras está abierto el panel del personaje.
+0.9.99
+- Comercio clásico de D2: la mercancía del comerciante en su rejilla con pestañas (Armas, Armaduras, Varios) junto a tu inventario. Toca un objeto para ver precio y Comprar; toca uno tuyo para Vender. Apuesta, ranuras, vender todo, cubo y alijo siguen en «Más servicios».
+- Ya no te quedas atrapado con los PNJ: la tienda se abre como pausa y la X la cierra; «Hablar con…», «Usar…» y Portal se ocultan con la pausa o un panel abierto (no se enciman menús).
+- Diálogos: el cuadro se ajusta al texto y tiene botón «Continuar»; un solo toque basta. Los botones de los menús responden al soltar el dedo (antes a veces había que tocar varias veces).
+- Portal: se abre a tu lado con su animación antes de llevarte, y el del campamento se ve encendido.
+- Punto de viaje del campamento sobre su losa tallada, como en D2.
+- Golpe del arma sin la subida por nivel del Survivor en la Historia (en D2 solo mejora con el arma, la Fuerza y las auras).
+- Movimiento: rodea esquinas y piedras sueltas en vez de pegarse; quitados bloqueos sueltos de 1-2 casillas que no se veían.
+- Cofres, santuarios y pozos ya no aparecen dentro de la boca de cuevas o junto a otros objetos.

@@ -102,6 +102,27 @@ class Npc {
     }
 }
 
+/** 1.0: libera los bloqueos sueltos de 1–2 subceldas (marcas del suelo con la bandera de bloqueo que no se ven:
+ *  frenaban al héroe en mitad del campo). Piedras, árboles y paredes ocupan más y se conservan. */
+function freeSpecks(rows) {
+    const H = rows.length;
+    const W = rows[0]?.length || 0;
+    const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && rows[y][x] === 1;
+    for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+            if (rows[y][x] !== 1) continue;
+            const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => at(x + a, y + b));
+            if (n.length === 0) rows[y][x] = 0;
+            else if (n.length === 1) {
+                const [a, b] = n[0];
+                const ox = x + a;
+                const oy = y + b;
+                const m = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([c, d]) => at(ox + c, oy + d)).length;
+                if (m === 1) rows[y][x] = rows[oy][ox] = 0; // pareja aislada
+            }
+        }
+}
+
 export class StoryMap {
     constructor(game, name, opts = {}) {
         this.game = game;
@@ -167,6 +188,7 @@ export class StoryMap {
         const meta = await fetch(BASE + this.name + '.json').then((r) => r.json());
         this.meta = meta;
         this.coll = meta.coll.rows.map((r) => Uint8Array.from(r, (c) => (c === '1' ? 1 : 0)));
+        freeSpecks(this.coll); // 1.0: sin «muros invisibles» de una o dos subceldas sueltas
         // 0.97.5: los mapas grandes (selva, Kurast) cargan sus hojas de piezas al verse, como el suelo
         this.lazy = meta.sheets.length > 6 || !!meta.outdoor;
         this.sheets = this.lazy ? new Array(meta.sheets.length) : await Promise.all(meta.sheets.map((f) => loadBitmap(BASE + f)));
@@ -1312,7 +1334,11 @@ export class StoryWorld {
                     m.placePlayer();
                 }
                 // portal de vuelta (si lo abriste fuera)
-                if (this.portal) this.objs.push(new WorldObj('TP', p.x + 90, p.y - 20, { to: this.portal.area, portal: true, label: 'PORTAL', blend: 'lighter' }));
+                if (this.portal) {
+                    const tp = new WorldObj('TP', p.x + 90, p.y - 20, { to: this.portal.area, portal: true, label: 'PORTAL', blend: 'lighter' });
+                    tp.set('on'); // 1.0: el sprite del portal no tiene modo quieto: sin esto solo se veía el nombre
+                    this.objs.push(tp);
+                }
             } else this._enterMap(m, def, st, from);
         } else if (next) {
             // 0.97.5: campo abierto como en D2 (mapa generado con los bordes, rellenos y salidas O/E), con las hordas
@@ -2025,7 +2051,17 @@ export class StoryWorld {
         this._tpLabel();
         this.portal = { area: this.area, x: g.player.x, y: g.player.y };
         g.sfx?.play('portal', 0.6);
-        this.go(TOWNS[this.act], 'portal');
+        // 1.0: como D2, el portal se abre a tu lado (animación de apertura) y luego entras
+        if (this._tpOpening) return;
+        const o = new WorldObj('TP', g.player.x + 70, g.player.y - 20, { blend: 'lighter' });
+        o.set('op');
+        this.objs.push(o);
+        this._tpOpening = true;
+        const area = this.area;
+        setTimeout(() => {
+            this._tpOpening = false;
+            if (this.area === area && !this.busy) this.go(TOWNS[this.act], 'portal');
+        }, 650);
     }
 
     onDeath() {
@@ -2176,6 +2212,9 @@ export class StoryWorld {
                     const y = (8 * (sx + sy + 1) + m.meta.origin[1]) * k;
                     if (m.blocked(x + 20, y) || m.blocked(x - 20, y) || m.blocked(x, y + 14) || m.blocked(x, y - 14)) continue;
                     if (Math.hypot(x - p.x, y - p.y) < 500 || list.some((o) => Math.hypot(o.x - x, o.y - y) < dist)) continue;
+                    // 1.0: ni dentro de la boca de una cueva o calabozo dibujada encima (el cofre quedaba entre las rocas)
+                    if ((this.marks || []).some((mk) => Math.hypot((mk.tx ?? mk.x) - x, (mk.ty ?? mk.y) - y) < 380)) continue;
+                    if ((this.objs || []).some((o) => Math.hypot(o.x - x, o.y - y) < 160)) continue;
                     return [x, y];
                 }
                 return null;
@@ -2324,8 +2363,11 @@ export class StoryWorld {
     /** Dónde está el punto de viaje de un área (se calcula una vez y se recuerda). */
     _wpPos(area, def, m) {
         const st = (this.state[area] = this.state[area] || {});
-        if (st.wp) return st.wp;
+        if (st.wp && st.wpV === 2) return st.wp;
+        st.wpV = 2;
         let at;
+        // 1.0: en el campamento, sobre la losa tallada del punto de viaje de D2 (al este de Kashya, junto a la tienda)
+        if (area === 'town' && m.name === 'townE1') return (st.wp = [7921, 3320]);
         if (def.town) {
             const named = m.npcs.filter((n) => n.name && !n.def.guard);
             const cx = named.reduce((s, n) => s + n.x, 0) / Math.max(1, named.length);

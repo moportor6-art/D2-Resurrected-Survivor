@@ -166,8 +166,23 @@ export class Player {
             if (!st.blocked(this.x, oy)) this.y = oy;
             else if (!st.blocked(ox, this.y)) this.x = ox;
             else {
+                // 1.0: como el pathing de D2, rodea esquinas y piedras sueltas probando el paso girado (±25°, ±50°, ±75°)
+                // en vez de quedarse pegado a un muro que casi no se ve
+                const dx = this.x - ox;
+                const dy = this.y - oy;
                 this.x = ox;
                 this.y = oy;
+                for (const a of [0.44, -0.44, 0.87, -0.87, 1.31, -1.31]) {
+                    const c = Math.cos(a);
+                    const sn = Math.sin(a);
+                    const nx = ox + (dx * c - dy * sn) * 0.9;
+                    const ny = oy + (dx * sn + dy * c) * 0.9;
+                    if (!st.blocked(nx, ny)) {
+                        this.x = nx;
+                        this.y = ny;
+                        break;
+                    }
+                }
             }
         }
 

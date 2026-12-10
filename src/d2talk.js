@@ -33,8 +33,18 @@ export class NpcTalk {
         this.menu.className = 'd2talk-menu';
         this.panel = document.createElement('div');
         this.panel.className = 'd2talk-panel';
-        this.panel.innerHTML = '<div class="d2talk-who"></div><div class="d2talk-view"><div class="d2talk-text"></div></div>';
-        safeTap(this.panel, () => this.closeSpeech());
+        this.panel.innerHTML = '<div class="d2talk-who"></div><div class="d2talk-view"><div class="d2talk-text"></div></div><button type="button" class="d2talk-next">Continuar ▸</button>';
+        // 1.0: un toque cierra seguro (antes se usaba «click», que el móvil a veces no manda tras el joystick: había
+        // que tocar muchas veces). Basta soltar el dedo sobre el cuadro, pasado un instante desde que se abrió.
+        let downAt = 0;
+        this.panel.addEventListener('pointerdown', () => (downAt = performance.now()));
+        this.panel.addEventListener('pointerup', (e) => {
+            if (!downAt || performance.now() - this._sayAt < 350) return;
+            downAt = 0;
+            e.preventDefault();
+            this.closeSpeech();
+        });
+        this.panel.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && this.closeSpeech());
         for (const el of [this.prompt, this.menu, this.panel]) {
             el.style.display = 'none';
             el.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -89,7 +99,7 @@ export class NpcTalk {
             const d = Math.hypot(n.x - g.player.x, n.y - g.player.y);
             if (d < bd) [best, bd] = [n, d];
         }
-        this._prompt(this.isOpen() ? null : best);
+        this._prompt(this.isOpen() || g._rpgOpen ? null : best);
     }
 
     _prompt(n) {
@@ -134,7 +144,8 @@ export class NpcTalk {
         }
         // 0.99.5: contratar o resucitar mercenarios (Kashya, Greiz, Asheara, Qual-Kehk)
         if (MERC_NPC[n.def.id] && (n.def.id !== 'kashya' || this.state.q?.[2] === 'done')) opts.push(['Contratar mercenario', () => (this.close(), w?.mercMenu(n.def.id))]);
-        if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.rpgUI?.open('shop', n.def.id))]);
+        // 1.0: la tienda se abre como pausa (antes la X no la cerraba y te quedabas atrapado con el PNJ)
+        if (TRADE[n.def.id]) opts.push([TRADE[n.def.id], () => (this.close(), this.game.openRpg('shop', n.def.id))]);
         opts.push(['Cancelar', () => this.close()]);
         this.menu.textContent = '';
         const t = document.createElement('div');
@@ -287,6 +298,7 @@ export class NpcTalk {
         txt.style.transition = 'none';
         txt.style.transform = 'translateY(0)';
         this.panel.style.display = '';
+        this._sayAt = performance.now();
         const a = e.voice ? this._play(e.voice, true) : null;
         const run = (secs) => {
             const view = this.panel.querySelector('.d2talk-view');

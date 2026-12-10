@@ -139,6 +139,15 @@ function getEnemySprite(def, size) {
 }
 
 export class Game {
+    // 1.0: fuera de la partida en curso (pausa, panel, árbol…) se ocultan los avisos táctiles del mundo
+    // («Hablar con…», «Usar punto de viaje», Portal): tocarlos abría menús encima de la pausa y te atrapaban.
+    get state() {
+        return this._state;
+    }
+    set state(v) {
+        this._state = v;
+        if (typeof document !== 'undefined') document.body?.classList.toggle('game-halted', v !== GameState.PLAYING);
+    }
     constructor() {
         this.canvas = document.getElementById('gameCanvas');
         this.ctx = this.canvas.getContext('2d');
@@ -2198,14 +2207,14 @@ export class Game {
         this.player.setTransform?.(transformOf(this.rpg));
     }
 
-    openRpg(tab = 'inv') {
+    openRpg(tab = 'inv', npc) {
         if (!this.rpg) return;
         if (tab === 'skills') return this.openTree();
         if (this.state === GameState.PLAYING) {
             this.state = GameState.PAUSED;
             this._rpgOpen = true;
             this._pauseStartedAt = performance.now();
-            this.rpgUI.open(tab);
+            this.rpgUI.open(tab, npc);
         } else if (this._rpgOpen) {
             if (this.rpgUI.tab === tab) this.closeRpg();
             else this.rpgUI.setTab(tab);

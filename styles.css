@@ -2942,7 +2942,7 @@ canvas.d2pent {
     touch-action: manipulation;
 }
 .d2talk-panel::after {
-    content: 'Toca para continuar ▸';
+    content: '';
     position: absolute;
     right: 14px;
     bottom: 6px;
@@ -2960,7 +2960,7 @@ canvas.d2pent {
     padding-bottom: 6px;
 }
 .d2talk-view {
-    height: min(11em, 44vh);
+    max-height: min(11em, 44vh); /* 1.0: el cuadro se ajusta al texto (antes era gigante con frases cortas) */
     overflow: hidden;
 }
 .d2talk-text {
@@ -3094,3 +3094,22 @@ canvas.d2pent {
 }
 
 body.rpg-open .d2portal-btn { visibility: hidden; }
+body.game-halted .d2talk-prompt, body.game-halted .d2portal-btn { visibility: hidden !important; pointer-events: none !important; }
+/* 1.0: ventana de comercio clásica de D2 (mercancía en rejilla junto al inventario) */
+.d2trade { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: start; }
+.d2trade .rpg-vdet { margin-top: 6px; max-width: calc(10 * var(--cell)); font-size: 0.9em; }
+.d2trade .rpg-vdet .rpg-act { margin-top: 6px; }
+.d2vendor { background: rgba(0, 0, 0, 0.35); }
+.d2tradesvc { max-width: calc(10 * var(--cell)); }
+.d2tradesvc .rpg-shop-btn { padding: 4px 8px; font-size: 0.85em; min-height: 0; }
+
+.d2talk-next {
+    display: block;
+    margin: 10px 0 -12px auto;
+    padding: 6px 16px;
+    background: rgba(30, 22, 10, 0.9);
+    border: 1px solid #8a7440;
+    color: #e0c060;
+    font: clamp(14px, 2.6vh, 18px) Georgia, 'Times New Roman', serif;
+    cursor: pointer;
+}

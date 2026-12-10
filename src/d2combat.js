@@ -107,7 +107,8 @@ function nearest(game, x, y, range) {
 function d2Damage(weapon, player, game) {
     let d = weapon.getDamage(player);
     // 1.0: en la Historia el golpe físico parte del daño de D2 del arma (antes un 14 fijo del Survivor: todo moría de un golpe)
-    if (weapon.def.phys && game?.world?.d2 && game.rpg?.d2WeaponBase) d *= game.rpg.d2WeaponBase(weapon.def.type === 'd2proj') / weapon.def.baseDamage;
+    // (sin la subida por nivel del ataque del Survivor: en D2 el golpe normal solo mejora con el arma, la Fuerza y las auras)
+    if (weapon.def.phys && game?.world?.d2 && game.rpg?.d2WeaponBase) d = game.rpg.d2WeaponBase(weapon.def.type === 'd2proj') * player.getDamageMult();
     if (weapon.def.phys) d *= player.getPhysMult?.(weapon.def.type === 'd2proj') ?? 1;
     return d;
 }

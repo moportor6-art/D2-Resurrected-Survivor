@@ -20,14 +20,42 @@ export function tapGuarded() {
 }
 
 /** Engancha `fn` a un botón con protección contra toques fantasma. */
+let lastFire = 0;
+// el click «fantasma» que sigue a una acción hecha al soltar el dedo no debe caer en lo que aparezca debajo
+if (typeof document !== 'undefined')
+    document.addEventListener(
+        'click',
+        (e) => {
+            if (e.detail > 0 && performance.now() - lastFire < 350) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        },
+        true
+    );
+
 export function safeTap(btn, fn) {
     if (!btn) return;
     let armed = false;
+    let firedAt = 0;
     btn.addEventListener('pointerdown', () => {
         armed = !tapGuarded();
     });
     btn.addEventListener('pointercancel', () => (armed = false));
+    // 1.0: se actúa al soltar el dedo: en algunos móviles el «click» no llegaba (había que tocar varias veces)
+    btn.addEventListener('pointerup', (ev) => {
+        if (!armed || tapGuarded()) return;
+        armed = false;
+        firedAt = lastFire = performance.now();
+        fn(ev);
+    });
     btn.addEventListener('click', (ev) => {
+        // el click que sigue al pointerup ya atendido no repite la acción
+        if (performance.now() - firedAt < 700) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            return;
+        }
         // ev.detail === 0: teclado o mando (Enter/Espacio), sin dedo de por medio
         const ok = ev.detail === 0 ? !tapGuarded() : armed && !tapGuarded();
         armed = false;

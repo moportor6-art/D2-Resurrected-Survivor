@@ -180,6 +180,8 @@ export class RpgUI {
             this.vendor = vendor || null;
             this.vsel = null;
             this.vtab = null;
+            this.vpot = null;
+            this.moreServices = false;
         }
         this.open_ = true;
         this.root.style.display = 'flex';
@@ -462,6 +464,15 @@ export class RpgUI {
             case 'vtab':
                 this.vtab = el.dataset.v;
                 this.vsel = null;
+                this.vpot = null;
+                return this.render();
+            case 'vpot':
+                this.vpot = el.dataset.pid;
+                this.vsel = null;
+                this.sel = null;
+                return this.render();
+            case 'moresvc':
+                this.moreServices = !this.moreServices;
                 return this.render();
             case 'vsell': {
                 const i = Number(el.dataset.i);
@@ -481,7 +492,9 @@ export class RpgUI {
                 const it = list[i];
                 if (!it) return;
                 if (this.vsel !== i) {
-                    this.vsel = i; // primer toque: ver el objeto; segundo: comprarlo
+                    this.vsel = i; // primer toque: ver el objeto; segundo (o «Comprar»): comprarlo
+                    this.vpot = null;
+                    this.sel = null;
                     return this.render();
                 }
                 const price = rpg.priceOf(buyPrice(it));
@@ -533,6 +546,7 @@ export class RpgUI {
             this.socketFrom = null;
         }
         this.sel = rpg.getAt(ref.loc, ref.key) ? ref : null;
+        if (this.sel) this.vsel = this.vpot = null; // 1.0: comercio: lo tuyo (vender) reemplaza a lo de la tienda
         this._updateSelection();
     }
 
@@ -592,7 +606,7 @@ export class RpgUI {
         let body = '';
         if (this.tab === 'stats') body = this._statsHtml();
         else if (this.tab === 'skills') body = this._skillsHtml();
-        else if (this.tab === 'shop') body = this._shopHtml();
+        else if (this.tab === 'shop') body = this.vendor && this.game.world && this._vendorStock() && !this.moreServices ? this._tradeHtml() : this._shopHtml();
         else body = this._invHtml();
         const cls = CLASSES[rpg.classId];
         this.root.innerHTML = `<div class="rpg-window">
@@ -996,10 +1010,97 @@ export class RpgUI {
         return `<section class="rpg-vendor">${favor}<div class="rpg-tabs">${head}</div><div class="rpg-vlist">${items || '<p class="rpg-hint">No queda nada; vuelve más tarde.</p>'}</div>${det}<p class="rpg-hint">La mercancía se renueva cada vez que vuelves al pueblo.</p>${sellBox}</section>`;
     }
 
+    /** 1.0: ventana de comercio clásica de D2: la mercancía en su rejilla (pestañas Armas/Armaduras/Varios) junto a tu
+     *  inventario. Toca un objeto de la tienda para ver su precio y Comprar; toca uno tuyo para Vender. Los demás servicios
+     *  (apuesta, ranuras, vender todo, cubo, alijo, reinicio) siguen en «Más servicios». */
+    _tradeHtml() {
+        const rpg = this.rpg;
+        const w = this.game.world;
+        const stock = this._vendorStock();
+        const NAME = { weapons: 'Armas', armor: 'Armaduras', misc: 'Varios' };
+        const tabs = Object.keys(NAME).filter((k) => stock[k] || (k === 'misc' && VENDOR[this.vendor] !== 'smith'));
+        if (!tabs.includes(this.vtab)) this.vtab = tabs[0] || 'misc';
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const cell = Math.max(18, Math.min(40, Math.floor(Math.min((H - 170) / 10.6, (W - 80) / 27))));
+        const head = tabs.map((k) => `<button type="button" class="rpg-tab${k === this.vtab ? ' on' : ''}" data-act="vtab" data-v="${k}">${NAME[k]}</button>`).join('');
+        // la mercancía colocada por tamaño en una rejilla de 10 columnas, como el baúl del comerciante
+        const COLS = 10;
+        const occ = [];
+        const free = (x, y, ww, hh) => {
+            if (x + ww > COLS) return false;
+            for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) if (occ[(y + j) * COLS + x + i]) return false;
+            return true;
+        };
+        let cells = '';
+        let rows = 10;
+        const place = (ww, hh) => {
+            for (let y = 0; y < 60; y++)
+                for (let x = 0; x < COLS; x++)
+                    if (free(x, y, ww, hh)) {
+                        for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) occ[(y + j) * COLS + x + i] = 1;
+                        rows = Math.max(rows, y + hh);
+                        return [x, y];
+                    }
+            return [0, 0];
+        };
+        const btn = (act, data, it, ww, hh, price, on) => {
+            const [x, y] = place(ww, hh);
+            const ok = rpg.gold >= price;
+            return `<button type="button" class="rpg-cell full d2item${on ? ' sel' : ''}${ok ? '' : ' bad'}" style="--rc:${itemColor(it)};grid-column:${x + 1}/span ${ww};grid-row:${y + 1}/span ${hh}" data-act="${act}" ${data} aria-label="${esc(it.name)} ${price}">${this._icon(it)}</button>`;
+        };
+        // Varios: pociones, pergaminos de portal y llaves (como la pestaña de Akara, Lysander, Ormus…)
+        if (this.vtab === 'misc' && VENDOR[this.vendor] !== 'smith') {
+            for (const d of Object.values(POTIONS)) cells += btn('vpot', `data-pid="${d.id}"`, { kind: 'potion', pid: d.id, name: d.name }, 1, 1, rpg.priceOf(d.price), this.vpot === d.id);
+        }
+        const list = stock[this.vtab] || [];
+        list.forEach((it, i) => {
+            const { w: ww, h: hh } = itemSize(it);
+            cells += btn('vbuy', `data-i="${i}"`, it, ww, hh, rpg.priceOf(buyPrice(it)), i === this.vsel);
+        });
+        const grid = `<div class="d2grid d2vendor" style="grid-template-columns:repeat(${COLS},var(--cell));grid-template-rows:repeat(${rows},var(--cell))">${cells}</div>`;
+        const sup =
+            VENDOR[this.vendor] !== 'smith' && w?.buySupply
+                ? [['tp', '📜 Pergamino de portal', `${w.supply('tp')}/${TOME_MAX}`], ['key', '🗝 Llave', `${w.supply('key')}`]]
+                      .map(([k, n, c]) => `<button type="button" class="rpg-shop-btn" data-act="supply" data-k="${k}" ${rpg.gold >= rpg.priceOf(SUPPLY[k].price) ? '' : 'disabled'}>${n} (${c}) <b>${rpg.priceOf(SUPPLY[k].price)}💰</b></button>`)
+                      .join('')
+                : '';
+        const repair = VENDOR[this.vendor] === 'smith' ? `<button type="button" class="rpg-shop-btn" data-act="repair" ${rpg.repairCost() && rpg.gold >= rpg.repairCost() ? '' : 'disabled'}>🔨 Reparar todo <b>${rpg.repairCost()}💰</b></button>` : '';
+        const st = w?.story || {};
+        let favor = '';
+        if (this.vendor === 'charsi' && st.imbueOwed) favor = `<button type="button" class="rpg-shop-btn warn" data-act="smith" data-k="imbue">⚒ Imbuir la pieza normal seleccionada (gratis, una vez)</button>`;
+        if (this.vendor === 'larzuk' && st.larzukOwed) favor = `<button type="button" class="rpg-shop-btn warn" data-act="smith" data-k="socket">🔩 Abrir huecos en la pieza seleccionada (gratis, una vez)</button>`;
+        const used = RPG.BAG_SIZE - rpg.bagFreeSlots();
+        return `<div class="d2invbar"><div class="rpg-tabs">${head}</div><span class="d2sep"></span>
+            <button type="button" class="rpg-act" data-act="moresvc">Más servicios</button></div>
+            <div class="rpg-inv d2inv d2trade" style="--cell:${cell}px">
+            <div class="d2box"><h3>${esc(this.game.talk?.data?.[this.vendor]?.name || 'Comerciante')}</h3><div class="d2scroll" style="max-height:calc(8 * var(--cell) + 4px)">${grid}</div><div class="d2tradesvc">${repair}${sup}${favor}</div></div>
+            <div class="d2box"><h3>Inventario <small>(${used}/${RPG.BAG_SIZE})</small></h3><div class="d2scroll" style="max-height:calc(${RPG.BAG_VISIBLE_ROWS} * var(--cell) + 4px)">${this._gridHtml('bag', RPG.BAG_COLS, RPG.BAG_ROWS)}</div></div>
+            <section id="rpgDetail" class="rpg-detail"></section></div>`;
+    }
+
+    /** 1.0: detalle de lo elegido en la tienda (precio y Comprar), en el recuadro de Detalle. */
+    _vendorDetHtml() {
+        const rpg = this.rpg;
+        const list = this._vendorStock()?.[this.vtab] || [];
+        let det = '<p class="rpg-hint">Toca un objeto del comerciante para ver su precio. Toca uno tuyo para venderlo.</p>';
+        const sel = list[this.vsel];
+        const pot = this.vpot && POTIONS[this.vpot];
+        if (sel) {
+            const d = describeItem(sel, { level: rpg.level, setCount: 0, attrs: rpg.attrs });
+            const price = rpg.priceOf(buyPrice(sel));
+            det = `<div class="rpg-l" style="color:${itemColor(sel)}"><b>${esc(sel.name)}</b></div>${d.lines.map((l) => `<div class="rpg-l ${l.c}">${esc(l.t)}</div>`).join('')}
+                <button type="button" class="rpg-act primary" data-act="vbuy" data-i="${this.vsel}" ${rpg.gold >= price ? '' : 'disabled'}>Comprar: ${price}💰</button>`;
+        } else if (pot) {
+            det = `<div class="rpg-l"><b>${esc(pot.name)}</b></div><button type="button" class="rpg-act primary" data-act="buy" data-pid="${pot.id}" ${rpg.gold >= rpg.priceOf(pot.price) ? '' : 'disabled'}>Comprar: ${rpg.priceOf(pot.price)}💰</button>`;
+        }
+        return `<h3>Detalle</h3>${det}`;
+    }
+
     _shopHtml() {
         const rpg = this.rpg;
         const ilvl = this.game.rpgIlvl();
-        const vend = this._vendorHtml();
+        const vend = this.moreServices ? '' : this._vendorHtml();
         const gamble = !this.game.world || !this.vendor || GAMBLE.has(this.vendor); // como D2: en la Historia apuestan solo los suyos
         const potions = Object.values(POTIONS)
             .map(
@@ -1021,7 +1122,8 @@ export class RpgUI {
                   .map(([k, n, c]) => `<button type="button" class="rpg-shop-btn" data-act="supply" data-k="${k}" ${rpg.gold >= rpg.priceOf(SUPPLY[k].price) ? '' : 'disabled'}>${n} (${c}) <b>${rpg.priceOf(SUPPLY[k].price)}💰</b></button>`)
                   .join('')
             : '';
-        return `${vend}<div class="rpg-cols three"><section><h3>Pociones</h3>${potions}${sup}</section>
+        const back = this.moreServices ? `<button type="button" class="rpg-act primary" data-act="moresvc">« Volver al comercio</button>` : '';
+        return `${back}${vend}<div class="rpg-cols three"><section><h3>Pociones</h3>${potions}${sup}</section>
             ${gamble ? `<section><h3>Apuesta (mágico o mejor)</h3>${slots}<p class="rpg-hint">Nivel de objeto: ${ilvl}</p></section>` : ''}
             <section><h3>Herrero</h3>
             ${this.game.world && VENDOR[this.vendor] === 'smith' ? `<button type="button" class="rpg-shop-btn" data-act="repair" ${rpg.repairCost() && rpg.gold >= rpg.repairCost() ? '' : 'disabled'}>🔨 Reparar todo <b>${rpg.repairCost()}💰</b></button>` : ''}
@@ -1096,6 +1198,10 @@ export class RpgUI {
         const rpg = this.rpg;
         const ref = this.hover || this.sel;
         const it = ref ? rpg.getAt(ref.loc, ref.key) : null;
+        if (!it && this.tab === 'shop' && this.vendor && !this.moreServices) {
+            box.innerHTML = this._vendorDetHtml();
+            return;
+        }
         if (!it) {
             box.innerHTML = `<h3>Detalle</h3><p class="rpg-hint">Pasa el cursor o toca un objeto.<br/>Doble clic: equipar / usar.<br/>Las runas se engastan en objetos Normales con ranuras: ¡prueba combinaciones de runas para crear palabras rúnicas!</p>`;
             return;
