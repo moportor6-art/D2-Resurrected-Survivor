@@ -1,4 +1,4 @@
-0.9.99
+0.9.100
 - Comercio clásico de D2: la mercancía del comerciante en su rejilla con pestañas (Armas, Armaduras, Varios) junto a tu inventario. Toca un objeto para ver precio y Comprar; toca uno tuyo para Vender. Apuesta, ranuras, vender todo, cubo y alijo siguen en «Más servicios».
 - Ya no te quedas atrapado con los PNJ: la tienda se abre como pausa y la X la cierra; «Hablar con…», «Usar…» y Portal se ocultan con la pausa o un panel abierto (no se enciman menús).
 - Diálogos: el cuadro se ajusta al texto y tiene botón «Continuar»; un solo toque basta. Los botones de los menús responden al soltar el dedo (antes a veces había que tocar varias veces).

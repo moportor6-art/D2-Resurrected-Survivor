@@ -22,7 +22,7 @@ export function tapGuarded() {
 /** Engancha `fn` a un botón con protección contra toques fantasma. */
 let lastFire = 0;
 // el click «fantasma» que sigue a una acción hecha al soltar el dedo no debe caer en lo que aparezca debajo
-if (typeof document !== 'undefined')
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function')
     document.addEventListener(
         'click',
         (e) => {
