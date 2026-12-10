@@ -1,3 +1,2 @@
-1.0 (parte 3) — Menos tirones al subir de nivel (Survivor)
-- Las auras (Fuego sagrado, Espinas…), las estelas de fuego, las invocaciones (Cuervo…), la flecha básica, el oro del suelo y los iconos de las habilidades ya no se cargan al subir de nivel: se cargan al empezar la partida.
-- Cada imagen nueva se prepara en la GPU en un momento libre, antes de usarla en combate.
+1.0 — Botón ACTUALIZAR en el menú principal
+- Nuevo botón ACTUALIZAR al final del menú principal: busca la versión nueva y la instala sin entrar a «Logros y ayuda».

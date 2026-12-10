@@ -374,7 +374,8 @@ export class D2Front {
                 ['OPCIONES', () => this.go('opts')],
                 ['MODOS DE JUEGO', () => this.go('modes')],
                 ['LOGROS Y AYUDA', () => this.go('help')],
-                ['CINEMÁTICAS', () => this.go('cine')]
+                ['CINEMÁTICAS', () => this.go('cine')],
+                ['ACTUALIZAR', () => this._click('btnUpdate')] // 1.0: buscar e instalar la versión nueva desde el menú principal
             ]);
         } else if (s === 'cine') {
             menu(CINEMATICS.map((c) => [c.title.toUpperCase(), () => this.playCine([c.id])]), 'main');
