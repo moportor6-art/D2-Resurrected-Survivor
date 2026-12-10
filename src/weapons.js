@@ -50,7 +50,13 @@ export class Weapon {
             // Las auras golpean muy seguido: sin Golpe Devastador para no saturar.
             const aura = this.def.type === 'aura';
             if (aura) Enemy.splashLock = true;
-            const fired = this.fire(player, game);
+            Enemy.hitGroup = game.world ? null : { n: 0 }; // 1.0: daño de área decreciente (solo Survivor)
+            let fired;
+            try {
+                fired = this.fire(player, game);
+            } finally {
+                Enemy.hitGroup = null;
+            }
             if (aura) Enemy.splashLock = false;
             if (fired === false) {
                 // sin objetivo / sin maná / sin cadáver: reintenta pronto

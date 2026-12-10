@@ -31,7 +31,11 @@ export function loadChars() {
     return list.filter((c) => c && c.id && CLASSES[c.classId]);
 }
 
+/** 1.0: sube con cada guardado de personajes (para no releer y parsear la lista en cada fotograma). */
+export let charsVersion = 0;
+
 export function saveChars(list) {
+    charsVersion++;
     try {
         return writeSafe(store(), KEY, list, replacer); // false sin espacio: el llamador avisa
     } catch {

@@ -626,6 +626,8 @@ export class Act1 {
     // ------------------------------------------------------------ creación
     _make(key, x, y, hpMult, dmgMult, extra) {
         const def = M[key];
+        // 1.0 (Survivor): los monstruos ya no caen de un golpe al empezar: ×2,2 de vida al principio, ×1,5 desde el minuto 15
+        if (!this.game.world) hpMult *= 1.5 + 0.7 * Math.max(0, 1 - (this.game.gameTime || 0) / 900);
         const e = new Enemy(x, y, def, hpMult, dmgMult);
         e._tag = def.tag || null;
         e._phase = Math.random() * 6.28;

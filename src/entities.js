@@ -818,6 +818,9 @@ export class Enemy {
             if (st.tap) Enemy.onLifeTap?.(dmg * st.tap);
         }
         if (Enemy.elemTakenAll && opts?.el && opts.el !== 'phys') dmg *= 1 + Enemy.elemTakenAll;
+        // 1.0 (Survivor): un golpe o habilidad de área da todo su daño al primero que alcanza y menos a los demás
+        const hg = Enemy.hitGroup;
+        if (hg && !opts?.noSplash && hg.n++ > 0) dmg *= Enemy.AREA_FALLOFF;
         // Afijos: Piel de piedra, Resistente a la magia, Inmune al veneno
         if (this.dr) dmg *= 1 - this.dr;
         // resistencias por elemento como en D2 (monstats + afijos); 100 % o más = inmune
@@ -1012,6 +1015,9 @@ export class EnemyProjectile {
 // ---------------------------------------------------------------------------
 // Optional hook fired for every point of damage dealt to an enemy (RPG lifesteal).
 Enemy.onDamaged = null;
+/** 1.0: golpe en curso (Survivor) y daño que reciben los demás alcanzados por el mismo golpe. */
+Enemy.hitGroup = null;
+Enemy.AREA_FALLOFF = 0.6;
 
 export class Projectile {
     constructor(x, y, angle, def, damage, level, player) {

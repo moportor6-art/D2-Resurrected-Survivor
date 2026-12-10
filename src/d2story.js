@@ -21,7 +21,7 @@ import { confirmD2, safeTap } from './d2confirm.js';
 import { vendorStock, SUPPLY, TOME_MAX } from './d2shop.js';
 import { rollTC } from './d2drop.js';
 import { d2DropItems } from './rpg-items.js';
-import { currentCharId, getChar, updateChar } from './d2chars.js';
+import { charsVersion, currentCharId, getChar, updateChar } from './d2chars.js';
 
 const BASE = './assets/d2sd/maps/';
 const ARENA0 = { w: CONFIG.ARENA_WIDTH, h: CONFIG.ARENA_HEIGHT };
@@ -961,7 +961,14 @@ export class StoryWorld {
 
     // ------------------------------------------------------------ misiones
     get story() {
-        return getChar(currentCharId())?.story || { met: {}, gossip: {} };
+        // 1.0: antes se leía y parseaba la lista de personajes de localStorage en cada consulta (~1400 veces por
+        // segundo); ahora se guarda hasta el siguiente guardado de personajes
+        const id = currentCharId();
+        const c = this._storyCache;
+        if (c && c.v === charsVersion && c.id === id) return c.s;
+        const s = getChar(id)?.story || { met: {}, gossip: {} };
+        this._storyCache = { v: charsVersion, id, s };
+        return s;
     }
     get qstate() {
         return this.story.q || {};

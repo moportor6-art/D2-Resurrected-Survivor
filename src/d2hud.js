@@ -478,7 +478,8 @@ export class D2Hud {
         // una franja oscura detrás
         const pop = k < 0.15 ? (0.15 - k) * 4 : 0;
         const long = b.text.length > 26;
-        const font = long ? 'font30' : 'fontexocet10';
+        // 1.0: siempre la letra de D2 de 30 (la exocet de 10 ampliada ×2,4 se veía «corrupta» en el móvil)
+        const font = 'font30';
         let lines = [b.text];
         if (long) {
             const words = b.text.split(' ');
@@ -490,10 +491,10 @@ export class D2Hud {
             }
             if (words.length > 1 && b.text.length > 40) lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
         }
-        const want = (long ? 1.15 : 2.4) + pop;
+        const want = (long ? 1.15 : 1.35) + pop;
         const wmax = Math.max(...lines.map((ln) => this.textWidth(ln, font, 1)));
         const scale = Math.min(want, (W * 0.9) / Math.max(1, wmax));
-        const lh = (long ? 30 : 16) * scale;
+        const lh = 30 * scale;
         const h = lines.length * lh + 22;
         const y0 = 182;
         const g = ctx.createLinearGradient(0, 0, W, 0);
@@ -505,7 +506,7 @@ export class D2Hud {
         ctx.fillRect(0, y0 - 12, W, h);
         lines.forEach((ln, i) => {
             // contorno oscuro: la misma línea en negro desplazada, y encima el color
-            for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) this.text(ctx, ln, W / 2 + dx, y0 + i * lh + dy, { font, align: 'center', color: '#000000', scale, shadow: false });
+            for (const [dx, dy] of [[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5]]) this.text(ctx, ln, W / 2 + dx, y0 + i * lh + dy, { font, align: 'center', color: '#000000', scale, shadow: false });
             this.text(ctx, ln, W / 2, y0 + i * lh, { font, align: 'center', color: b.color, scale, shadow: false });
         });
         ctx.restore();

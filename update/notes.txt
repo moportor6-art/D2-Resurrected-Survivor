@@ -1,4 +1,5 @@
-1.0 (parte 1) — Guardado estable y logros de la Historia
-- Guardado más seguro: personajes, alijo, cubo y ajustes guardan una copia de la última versión buena. Si el guardado se daña (el juego se cierra a medias o se acaba la batería), se recupera la copia en lugar de perder los personajes.
-- 18 logros nuevos de la Historia: los cinco actos, el Gran Consejo, el Rey de las vacas, Pindleskin, mercenario, tótem, todos los puntos de viaje, todas las misiones, niveles 30, 60 y 90, palabra rúnica, objeto único y conjunto completo (menú LOGROS).
-- Los logros se guardan en cuanto se consiguen.
+1.0 (parte 2) — Reto al empezar, daño de área y rendimiento
+- Survivor: los monstruos del principio aguantan más golpes (2–4 al empezar en vez de 1); la diferencia baja poco a poco hasta el minuto 15.
+- Survivor: los golpes y habilidades de área dan todo su daño al primer monstruo que alcanzan y el 60 % a los demás (Paladín, Bárbaro, auras…).
+- Los avisos grandes (nivel, camino, misiones) usan la letra de D2 de 30: ya no se ven «corruptos» en el móvil.
+- Historia más fluida: el estado del personaje ya no se relee del almacenamiento cientos de veces por segundo.

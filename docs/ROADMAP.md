@@ -755,7 +755,12 @@ revisión de que todo se sienta como D2.
   se libera la copia y se guarda lo nuevo.
 - ✅ (parte 1) **Logros de la Historia:** los cinco actos, el Gran Consejo, el Rey de las vacas, Pindleskin, mercenario,
   tótem, todos los puntos de viaje, todas las misiones, niveles 30/60/90, palabra rúnica, único y conjunto completo.
-- Balance de las 7 clases (Survivor e Historia).
+- ✅ (parte 2) **Balance del Survivor:** los monstruos del principio ya no caen de un golpe (×2,2 de vida al empezar,
+  bajando a ×1,5 al minuto 15) y el daño de área da todo al primero que alcanza y el 60 % a los demás.
+- ✅ (parte 2) **Rendimiento de la Historia:** el estado del personaje se leía y parseaba de localStorage ~1400 veces por
+  segundo; ahora se guarda en memoria hasta el siguiente guardado. Avisos grandes con la letra de D2 de 30 (se veían
+  «corruptos» en el móvil).
+- Balance de las 7 clases (resto, con lo que se vea jugando).
 - Rendimiento en Android y Windows.
 - Revisión final.
 
