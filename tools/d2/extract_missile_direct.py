@@ -2,6 +2,7 @@
 (assets/d2 a x2 Lanczos y assets/d2sd original), en una sola hoja.
 
 Uso: python3 extract_missile_direct.py <carpeta_mpq> <repo> nombre[=clave] ...
+     overlay:<Archivo de overlays>=clave  (1.0: auras e impactos de Overlay.txt, data/global/overlays/*.dcc)
 """
 import json
 import os
@@ -21,7 +22,7 @@ for a, b in zip(ORDER16, range(16, 32)):
     ORDER32 += [a, b]
 
 
-def rgba(img, pal, add):
+def rgba(img, pal, add, norm=False):
     rgb = pal[img]
     out = np.zeros(img.shape + (4,), np.uint8)
     out[..., :3] = rgb
@@ -29,6 +30,10 @@ def rgba(img, pal, add):
         a = rgb.max(axis=2)
         a[img == 0] = 0
         out[..., 3] = a
+        if norm:
+            # 1.0: con mezcla aditiva el lienzo multiplica color × alfa; normalizado, cada píxel suma lo que en D2
+            m = np.maximum(a, 1).astype(np.float32)[..., None]
+            out[..., :3] = np.clip(rgb.astype(np.float32) * 255.0 / m, 0, 255).astype(np.uint8)
     else:
         out[..., 3] = (img > 0) * 255
     return out
@@ -71,9 +76,15 @@ def main():
     for arg in sys.argv[3:]:
         name, _, key = arg.partition('=')
         key = key or name
-        r = ms[name]
-        add = r.get('Trans', '0') not in ('', '0')
-        dirs = read_dcc(s.read('data\\global\\missiles\\%s.dcc' % r['CelFile']))
+        norm = name.startswith('overlay:')
+        if norm:
+            add = True
+            dirs = read_dcc(s.read('data\\global\\overlays\\%s.dcc' % name[8:]))
+            key = key.lower()
+        else:
+            r = ms[name]
+            add = r.get('Trans', '0') not in ('', '0')
+            dirs = read_dcc(s.read('data\\global\\missiles\\%s.dcc' % r['CelFile']))
         nd = len(dirs)
         order = {32: ORDER32, 16: ORDER16, 8: ORDER8}.get(nd, list(range(nd)))
         nfr = len(dirs[0].frames)
@@ -92,7 +103,7 @@ def main():
                 for fsrc in fidx:
                     canvas = np.zeros((H, W, 4), np.uint8)
                     x, y, w, h = d.box
-                    canvas[y - miny:y - miny + h, x - minx:x - minx + w] = rgba(d.frames[fsrc], pal, add)
+                    canvas[y - miny:y - miny + h, x - minx:x - minx + w] = rgba(d.frames[fsrc], pal, add, norm)
                     im = Image.fromarray(canvas)
                     bb = im.getbbox()
                     if not bb:

@@ -1066,6 +1066,7 @@ export class Game {
                 if (!db) continue;
                 for (const f of ['mis', 'hit', 'zone', 'fx', 'boltMis', 'mark', 'air', 'over', 'front', 'trail']) if (typeof db[f] === 'string') fx.add(db[f]);
                 if (db.k === 'summon' && db.tok) loadSprite('monsters', db.tok).catch(() => null); // invocaciones (Cuervo…)
+                if (db.pulse?.hitFx) fx.add(db.pulse.hitFx); // impactos de las auras
                 for (const f of db.elemBurst || []) fx.add(f);
             }
             setExtraPreload([...fx]);
@@ -1570,6 +1571,8 @@ export class Game {
         // are fresh by the time update() reads `getMoveVector`. Safe no-op
         // when no pad is attached.
         this.input.pollGamepad?.();
+        // 1.0: red de seguridad: si un menú de la Historia se cerró sin soltar la pausa, el juego no se queda congelado
+        if (this._areaLoading && this.world && !this.world.busy && !confirmOpen()) this._areaLoading = false;
         if (this.state === GameState.PLAYING && !this._areaLoading) {
             this.update(dt); // 0.97.5: quieto mientras se prepara el área siguiente (se sigue viendo la actual)
         }

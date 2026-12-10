@@ -1292,8 +1292,12 @@ export function tickAura(game, dt) {
             const r = lv(db.pulse.radius, L) * p.getAreaMult();
             const dmg = skillDamage(game, rpg.aura, L, lv(db.pulse.dmg, L));
             const pdb = { el: db.pulse.el, slow: db.pulse.slow, knock: db.pulse.knock };
+            let fx = 0;
             for (const e of game.spatial.queryRect(p.x, p.y, r)) {
-                if (Math.hypot(e.x - p.x, e.y - p.y) < r + e.size) hitEnemy(game, e, dmg, pdb, { L, noSplash: true, quiet: true, from: p });
+                if (Math.hypot(e.x - p.x, e.y - p.y) >= r + e.size) continue;
+                hitEnemy(game, e, dmg, pdb, { L, noSplash: true, quiet: true, from: p });
+                // 1.0: el impacto original del aura sobre cada enemigo (Fuego sagrado, Choque sagrado…), con tope
+                if (db.pulse.hitFx && fx++ < 8) game.spawnFx(db.pulse.hitFx, e.x, e.y - 20, { scale: 1 });
             }
             game.ringFx?.(p.x, p.y, r, EL_COLOR[db.pulse.el]);
         }

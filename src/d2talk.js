@@ -76,6 +76,8 @@ export class NpcTalk {
     /** Cada fotograma: ¿hay un PNJ con nombre cerca? */
     update() {
         const g = this.game;
+        // 1.0: red de seguridad: si el menú y el texto están cerrados, el héroe nunca se queda sin poder moverse
+        if (g.talking && this.menu.style.display === 'none' && this.panel.style.display === 'none') g.talking = false;
         const a = g.world?.act || 0;
         if (a !== this.act) this._load(a);
         const st = g.story;

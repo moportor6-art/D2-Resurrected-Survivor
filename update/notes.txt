@@ -1,2 +1,5 @@
-1.0 — Botón ACTUALIZAR en el menú principal
-- Nuevo botón ACTUALIZAR al final del menú principal: busca la versión nueva y la instala sin entrar a «Logros y ayuda».
+1.0 — Pueblos sin interacciones automáticas y auras del Paladín
+- Historia: en los pueblos (zonas seguras) ya nada se activa solo al pasar. Junto al punto de viaje, los portales y otros objetos aparece un aviso «Usar …» que se toca, como «Hablar con».
+- Red de seguridad: si un menú se cierra de forma inesperada, el héroe ya nunca se queda sin poder moverse.
+- Paladín: todas las auras con su gráfico original de D2 (Concentración, Convicción, Fanatismo, Meditación, Redención, Purificación, Puntería bendita, Choque y Escarcha sagrados, Salvación…) y más visibles. Antes varias compartían el de Poder con otro color y salían muy tenues.
+- Fuego sagrado y Choque sagrado muestran su impacto original sobre cada enemigo alcanzado.

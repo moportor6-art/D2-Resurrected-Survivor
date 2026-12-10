@@ -3080,3 +3080,8 @@ canvas.d2pent {
     color: #3a1800;
     filter: drop-shadow(0 0 6px rgba(255, 190, 60, 0.9));
 }
+
+/* 1.0: aviso «Usar …» de los objetos del pueblo (encima del de hablar) */
+.d2use-prompt {
+    bottom: 36%;
+}

@@ -17,7 +17,7 @@ import { QuestGuide } from './d2guide.js';
 import { loadStoryStats, storyStatsReady, d2Monster, d2ExpFor } from './d2storystats.js';
 import { saveSave } from './storage.js';
 import { d2Label } from './d2menu.js';
-import { confirmD2, safeTap } from './d2confirm.js';
+import { confirmD2, confirmOpen, safeTap } from './d2confirm.js';
 import { vendorStock, SUPPLY, TOME_MAX } from './d2shop.js';
 import { rollTC } from './d2drop.js';
 import { d2DropItems } from './rpg-items.js';
@@ -888,6 +888,14 @@ export class StoryWorld {
             b.addEventListener('pointerdown', (e) => e.stopPropagation());
             safeTap(b, () => this.townPortal());
             (document.getElementById('gameContainer') || document.body).appendChild(b);
+            // 1.0: en el pueblo (zona segura) nada se usa solo al pasar: aviso «Usar …» que se toca (como hablar)
+            const u = (this.useBtn = document.createElement('button'));
+            u.type = 'button';
+            u.className = 'd2talk-prompt d2use-prompt';
+            u.style.display = 'none';
+            u.addEventListener('pointerdown', (e) => e.stopPropagation());
+            safeTap(u, () => this._useNear());
+            (document.getElementById('gameContainer') || document.body).appendChild(u);
             this._key = (e) => {
                 if ((e.key === 'b' || e.key === 'B') && game.state === 'playing' && !e.repeat) this.townPortal();
             };
@@ -2451,6 +2459,30 @@ export class StoryWorld {
         }
     }
 
+    /** 1.0: aviso «Usar …» del objeto del pueblo más cercano (punto de viaje, portal, alijo…). */
+    _useShow(o) {
+        const b = this.useBtn;
+        if (!b) return;
+        this._near = o;
+        const label = o ? (o.act === 'waypoint' ? 'Usar punto de viaje' : 'Usar: ' + String(o.label || '').toLowerCase()) : '';
+        if (b._label === label) return;
+        b._label = label;
+        b.textContent = '';
+        if (!o) return (b.style.display = 'none');
+        b.appendChild(d2Label(label, 26));
+        b.style.display = '';
+    }
+    _useNear() {
+        const o = this._near;
+        if (!o || this.busy) return;
+        this._useShow(null);
+        if (o.act) {
+            o.armed = true;
+            return this._activate(o);
+        }
+        if (o.to) return o.portal ? this.go(o.to, 'portal') : this.go(o.to, this.area);
+    }
+
     /** Usar un objeto de misión al acercarse. */
     _activate(o) {
         if (o.act === 'corpse') return this._takeCorpse(o);
@@ -2621,9 +2653,18 @@ export class StoryWorld {
         if (!p || this.busy) return;
         const def = this.def;
         MLVL.t0 = g.gameTime - this.areaT * ACT_TIME;
+        const town = def.town;
+        let near = null;
+        let nd = 130;
         for (const o of this.objs) {
             o.update(dt);
             const d = Math.hypot(o.x - p.x, o.y - p.y);
+            if (town) {
+                // 1.0: en el pueblo se usan con el aviso «Usar …»; nada salta solo al pasar
+                if ((o.act || o.to) && d < nd && (o.label || o.act === 'waypoint')) ((near = o), (nd = d));
+                if (o.to && d < NEAR_EXIT * 5) this._prefetch(o.to);
+                continue;
+            }
             if (o.act && d < 110) this._activate(o);
             if ((o.to || o.act === 'waypoint') && d > NEAR_EXIT * 2) o.armed = true;
             if (o.to && d < NEAR_EXIT * 5) this._prefetch(o.to); // 0.97.5
@@ -2632,6 +2673,7 @@ export class StoryWorld {
                 return this.go(o.to, this.area);
             }
         }
+        this._useShow(town && !g.talking && !confirmOpen() ? near : null);
         if (def.town) {
             const m = this.map;
             if (!m?.ready) return;
@@ -2875,6 +2917,7 @@ export class StoryWorld {
         this.game.story = null;
         this.game._holdFrame = this.game._areaLoading = false;
         this.portalBtn?.remove();
+        this.useBtn?.remove();
         this.game.canvas?.removeEventListener('pointerdown', this._tap, true);
         if (this._key) window.removeEventListener('keydown', this._key);
     }
