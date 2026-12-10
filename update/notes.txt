@@ -1,2 +1,3 @@
-0.9.102
-- Historia con el daño de habilidades de D2: Proyectil de fuego, Rayo de hielo, Rayo cargado, Bola de fuego, Nova, Relámpago, Dientes, Lanza de hueso, Rayo sagrado, Martillo bendito y las demás de daño directo usan el daño original por nivel (skills.txt). Antes iban con el del Survivor, unas 3 veces más fuerte al principio (el Proyectil de fuego hacía 16 en vez de 3-6), y por eso Cuervo Sangriento caía en segundos con una varita.
+0.9.103
+- Historia: todas las habilidades y pasivas del árbol de D2 disponibles, sin límite de casillas ni de camino. Se aprenden con los requisitos originales: nivel requerido (1, 6, 12, 18, 24, 30), la habilidad previa del árbol, 1 punto por nivel y los de misión (Guarida del mal +1, Libro de Radament +1, Izual +2), máximo 20 por habilidad. El aura activa sigue siendo una, como en D2. Las partidas empezadas recuperan al entrar lo que ya habían aprendido.
+- El Survivor no cambia.

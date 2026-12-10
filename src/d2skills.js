@@ -108,12 +108,19 @@ export function isFree(rpg, key) {
     return !db || db.k === 'blocked'; // sin efecto propio: solo puntos (sinergia/prerrequisito)
 }
 
+/** 1.0: en la Historia están todas las habilidades y pasivas del árbol de D2, con su nivel requerido original: sin
+ *  límite de casillas ni de camino (el maná y los puntos ponen el límite, como en D2). */
+export function storySkills(rpg) {
+    return !!(rpg?.game?.world || rpg?.game?.storyMode);
+}
+
 export function slotInfo(rpg) {
     const lvl = rpg.level;
+    const all = storySkills(rpg);
     return {
-        activeMax: activeSlots(lvl),
+        activeMax: all ? 99 : activeSlots(lvl),
         activeUsed: rpg.active.length - rpg.essenceCount,
-        passiveMax: passiveSlots(lvl),
+        passiveMax: all ? 99 : passiveSlots(lvl),
         passiveUsed: rpg.passive.length
     };
 }
@@ -126,7 +133,7 @@ export function canLearn(rpg, key) {
     if (rpg.skillPoints <= 0) return { ok: false, reason: 'Sin puntos de habilidad' };
     if (cur >= 20) return { ok: false, reason: 'Nivel máximo' };
     if (rpg.level < info.reqlevel) return { ok: false, reason: `Requiere nivel ${info.reqlevel}` };
-    if (pathExcludes(rpg.path, key)) return { ok: false, reason: 'No es de tu camino (otra arma)' };
+    if (!storySkills(rpg) && pathExcludes(rpg.path, key)) return { ok: false, reason: 'No es de tu camino (otra arma)' };
     for (const r of info.reqs) {
         if (!rpg.skills[r]) {
             const ri = skillInfo(rpg.classId, r);
@@ -143,7 +150,7 @@ export function isEquipped(rpg, key) {
 /** Equipa una habilidad aprendida si hay casilla. Devuelve true si quedó equipada. */
 export function equip(rpg, key) {
     if (!rpg.skills[key] || isEquipped(rpg, key)) return false;
-    if (pathExcludes(rpg.path, key)) return false;
+    if (!storySkills(rpg) && pathExcludes(rpg.path, key)) return false;
     // 0.8.2: Hombre lobo / Hombre oso son prerrequisitos entre sí (Licantropía, Garras de fuego): la transformación
     // que no es del camino se aprende pero no ocupa casilla ni transforma
     if (SKILL_DB[key]?.transform || pathNoEquip(rpg.path, key)) return false;

@@ -43,7 +43,7 @@ import { Updater } from './updater.js';
 import { Act1 } from './d2act1.js';
 import { PathUI } from './d2pathui.js';
 import { pathById, PATH_FORCE_LEVEL, pathsFor } from './d2paths.js';
-import { castableSupport, effLevel, transformOf } from './d2skills.js';
+import { castableSupport, effLevel, fillSlots, transformOf } from './d2skills.js';
 import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { D2EscMenu, loadMenuAssets } from './d2menu.js';
 import { installFront } from './d2front.js';
@@ -1043,6 +1043,9 @@ export class Game {
         if (this.storyMode && this.rpg) {
             this.world = new StoryWorld(this); // campamento, Páramo de Sangre y Guarida del Mal
             this.talk = new NpcTalk(this);
+            // 1.0: en la Historia todo lo aprendido entra (sin límite de casillas), también en partidas ya empezadas
+            fillSlots(this.rpg);
+            this.syncSkillWeapons?.();
         } else if (this.player && this.rpg) survivorExpCurve(this.player); // 0.93: si vienes de la Historia
         Enemy.onHurt = this.act1 ? (e, d) => this.act1?.onHurt(e, d) : null;
         Player.chillMult = this.act1 ? () => this.act1?.speedMult ?? 1 : null;

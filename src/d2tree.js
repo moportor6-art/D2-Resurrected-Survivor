@@ -92,7 +92,7 @@ export class D2TreeUI {
             'div',
             'd2tree-slots',
             info,
-            `Activas ${slots.activeUsed}/${slots.activeMax}  ·  Pasivas ${slots.passiveUsed}/${slots.passiveMax}` +
+            (slots.activeMax >= 99 ? `Activas ${slots.activeUsed}  ·  Pasivas ${slots.passiveUsed} (todas, como D2)` : `Activas ${slots.activeUsed}/${slots.activeMax}  ·  Pasivas ${slots.passiveUsed}/${slots.passiveMax}`) +
                 (rpg.aura ? `  ·  Aura: ${skillInfo(cls, rpg.aura)?.name || ''}` : '') +
                 (rpg.aura2 ? ` + ${skillInfo(cls, rpg.aura2)?.name || ''} (50 %)` : '') +
                 (rpg.spirit ? `  ·  Espíritu: ${skillInfo(cls, rpg.spirit)?.name || ''}` : '')
