@@ -49,6 +49,7 @@ import { D2DB } from './d2itemdb-data.js';
 import { d2ItemProcs } from './d2gen.js';
 import { applyProp, setPropCtx } from './d2props.js';
 import { D2DUR } from './d2dur-data.js';
+import { readSafe, writeSafe } from './safestore.js';
 import { RECIPES, craft, findIngredients, matchRecipe, transmute } from './d2cube.js';
 import { gearLook } from './d2hero.js';
 import { SKILL_DB } from './d2skilldb.js';
@@ -197,7 +198,7 @@ export function sanitizeItem(it) {
 const STASH_META_KEY = 'd2rs_stash_meta_v1';
 export function loadStashMeta() {
     try {
-        const m = JSON.parse(storage()?.getItem(STASH_META_KEY) || 'null') || {};
+        const m = readSafe(storage(), STASH_META_KEY, (v) => v && typeof v === 'object') || {};
         return { tabs: Math.max(1, Math.min(RPG.STASH_TABS_MAX, m.tabs || 1)), cube: !!m.cube, cubeItems: Array.isArray(m.cubeItems) ? m.cubeItems : [] };
     } catch {
         return { tabs: 1, cube: false, cubeItems: [] };
@@ -205,7 +206,7 @@ export function loadStashMeta() {
 }
 export function saveStashMeta(meta) {
     try {
-        storage()?.setItem(STASH_META_KEY, JSON.stringify(meta));
+        writeSafe(storage(), STASH_META_KEY, meta);
     } catch {
         /* sin espacio */
     }
@@ -240,10 +241,8 @@ export function loadStash() {
     const cols = RPG.STASH_COLS;
     const rows = RPG.STASH_ROWS * meta.tabs;
     try {
-        const raw = storage()?.getItem(RPG.STASH_STORAGE_KEY);
-        if (!raw) return new Array(cols * rows).fill(null);
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return new Array(cols * rows).fill(null);
+        const parsed = readSafe(storage(), RPG.STASH_STORAGE_KEY, Array.isArray); // 1.0: con copia de seguridad
+        if (!parsed) return new Array(cols * rows).fill(null);
         const items = parsed.map((x) => sanitizeItem(x));
         // formato 0.6: rejilla del mismo tamaño → se respeta la posición
         if (parsed.length === cols * rows) return items;
@@ -255,7 +254,7 @@ export function loadStash() {
 
 export function saveStash(stash) {
     try {
-        storage()?.setItem(RPG.STASH_STORAGE_KEY, JSON.stringify(stash));
+        writeSafe(storage(), RPG.STASH_STORAGE_KEY, stash);
     } catch {
         /* quota / private mode */
     }
@@ -466,6 +465,11 @@ export class RpgState {
 
     // --- derived stats ------------------------------------------------------
     /** Un objeto equipado funciona si tienes su nivel y es para tu personaje. */
+    /** 1.0 (logro): ¿llevas puestas todas las piezas de algún conjunto de D2? */
+    setComplete() {
+        return Object.entries(this.setCounts || {}).some(([id, n]) => D2DB.sets[id] && n >= D2DB.sets[id].pieces.length);
+    }
+
     isActive(it) {
         return !!it && this.level >= (it.req || 1) && canUseItem(this, it) && !(it.maxDur && it.dur <= 0); // roto: no da nada
     }

@@ -987,7 +987,31 @@ export class StoryWorld {
             this.game.hud?.showBanner(QUESTS[n].name.toUpperCase() + (step ? ': ' + step.toUpperCase() : ''), '#ffd060', 3.5);
         }
         this.game.sfx?.play('levelup', 0.35);
+        // 1.0: logros de la Historia al avanzar misiones
+        try {
+            this.game.achievements?.check(this.game);
+            this.game._flushAchievementToasts?.();
+        } catch {
+            /* sin logros */
+        }
         return true;
+    }
+
+    /** 1.0: condiciones de los logros de la Historia (data.js los consulta sin importar este módulo). */
+    ach(k) {
+        const s = this.story;
+        switch (k) {
+            case 'act1': return this.qIs(6, 'cleared');
+            case 'act2': return this.qIs(12, 'cleared');
+            case 'act3': return this.qIs(18, 'done');
+            case 'act4': return this.qIs(21, 'done');
+            case 'act5': return this.qIs(30, 'done');
+            case 'council': return this.qIs(17, 'cleared');
+            case 'quests': return Object.keys(QUESTS).every((n) => this.qstate[n] === 'done' || this.qIs(n, 'cleared'));
+            case 'waypoints': return WAYPOINTS.every((a) => a.every((w) => (s.wps || []).includes(w)));
+            case 'merc': return !!s.merc;
+            default: return !!s[k]; // cowKing, pindle, totemUsed
+        }
     }
 
     /** Piezas del bastón que ya tienes. */
@@ -1957,6 +1981,7 @@ export class StoryWorld {
         if (ti >= 0) {
             g.rpg.bag[ti] = null;
             g.rpg.version++;
+            this._st({ totemUsed: true });
             g.rpg.recompute();
             const left = g.rpg.bag.filter((it) => it?.kind === 'totem').length;
             g.hud?.showBanner('EL TÓTEM DE INMORTALIDAD TE SALVA' + (left ? ' - QUEDAN ' + left : ''), '#ffd060', 3);
@@ -2374,8 +2399,10 @@ export class StoryWorld {
                 this.takePart('flail');
             } else this.game.hud?.showBanner('QUEDAN ' + (COUNCIL.length - st.council.length) + ' DEL GRAN CONSEJO', '#ffd060', 2.2);
         } else if (id === 'b_cowking') {
+            this._st({ cowKing: true });
             this.game.hud?.showBanner('EL REY DE LAS VACAS HA CAÍDO', '#ffd060', 2.5);
         } else if (id === 'b_pindle') {
+            this._st({ pindle: true });
             this.game.hud?.showBanner('PINDLESKIN HA CAÍDO', '#ffd060', 2.5);
         } else if (id === 'b_mephisto') {
             this.quest(18, 'done');

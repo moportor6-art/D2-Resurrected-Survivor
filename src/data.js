@@ -794,6 +794,63 @@ export const ACHIEVEMENTS = [
             'Survived 60 seconds with zero kills — let the world do the work. Unlocks a special boss title.',
         hidden: true,
         check: (c) => (c.run.pacifistTimer || 0) >= 60 && c.game.kills === 0
+    },
+    // ---- 1.0: Historia de D2 -----------------------------------------------------------------------------
+    ...[
+        ['d2_act1', 'La Doncella cae', '🩸', 'Historia: vence a Andariel y libera el Monasterio.', 'act1'],
+        ['d2_act2', 'Las siete tumbas', '🏜️', 'Historia: vence a Duriel en la tumba de Tal Rasha.', 'act2'],
+        ['d2_act3', 'El Guardián', '🌴', 'Historia: vence a Mefisto en la Prisión del Odio.', 'act3'],
+        ['d2_act4', 'El fin del Terror', '🔥', 'Historia: vence a Diablo en el Santuario del Caos.', 'act4'],
+        ['d2_act5', 'Señor de la Destrucción', '❄️', 'Historia: vence a Baal en la cámara de la Piedra del Mundo.', 'act5'],
+        ['d2_council', 'El Gran Consejo', '⚖️', 'Historia: vence a Ismail, Geleb y Toorc en Travincal.', 'council'],
+        ['d2_cow', 'No hay nivel de las vacas', '🐄', 'Historia: vence al Rey de las vacas.', 'cowKing'],
+        ['d2_pindle', 'Pindleskin', '💀', 'Historia: vence a Pindleskin en el Templo de Nihlathak.', 'pindle'],
+        ['d2_merc', 'Compañía', '🏹', 'Historia: contrata un mercenario.', 'merc'],
+        ['d2_totem', 'Segunda oportunidad', '🗿', 'Historia: el tótem de inmortalidad te salva de la muerte.', 'totemUsed'],
+        ['d2_waypoints', 'Viajero de Santuario', '🌀', 'Historia: activa todos los puntos de viaje de los cinco actos.', 'waypoints'],
+        ['d2_quests', 'Héroe de Santuario', '👑', 'Historia: completa todas las misiones de los cinco actos.', 'quests']
+    ].map(([id, name, icon, description, k]) => ({ id, name, icon, description, check: (c) => !!c.game.world?.ach?.(k) })),
+    {
+        id: 'd2_level30',
+        name: 'Veterano',
+        icon: '⭐',
+        description: 'Alcanza el nivel 30.',
+        check: (c) => (c.game.player?.level || 0) >= 30
+    },
+    {
+        id: 'd2_level60',
+        name: 'Campeón',
+        icon: '🌟',
+        description: 'Alcanza el nivel 60.',
+        check: (c) => (c.game.player?.level || 0) >= 60
+    },
+    {
+        id: 'd2_level90',
+        name: 'Leyenda',
+        icon: '✨',
+        description: 'Alcanza el nivel 90.',
+        check: (c) => (c.game.player?.level || 0) >= 90
+    },
+    {
+        id: 'd2_runeword',
+        name: 'Palabra rúnica',
+        icon: '🔤',
+        description: 'Lleva puesto un objeto con palabra rúnica.',
+        check: (c) => Object.values(c.game.rpg?.equip || {}).some((it) => it?.runeword)
+    },
+    {
+        id: 'd2_unique',
+        name: 'Tesoro único',
+        icon: '🟫',
+        description: 'Lleva puesto un objeto único.',
+        check: (c) => Object.values(c.game.rpg?.equip || {}).some((it) => it?.rarity === 'unique')
+    },
+    {
+        id: 'd2_set',
+        name: 'Conjunto completo',
+        icon: '🟩',
+        description: 'Lleva puestas todas las piezas de un conjunto.',
+        check: (c) => !!c.game.rpg?.setComplete?.()
     }
 ];
 

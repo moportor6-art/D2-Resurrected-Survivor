@@ -2434,6 +2434,7 @@ export class Game {
 
     _flushAchievementToasts() {
         const toasts = this.achievements.takeToasts();
+        if (toasts.length) saveSave(this.save); // 1.0: el logro queda guardado al momento (la Historia no termina «partida»)
         for (const ach of toasts) {
             this.ui.showAchievementToast(ach);
             this.audio.achievement();

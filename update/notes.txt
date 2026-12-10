@@ -1,5 +1,4 @@
-0.99.12 — Interfaz original de D2
-- El Cubo Horádrico se muestra sobre su panel original de D2, con la rejilla y el botón de transmutar en su sitio (se siguen pudiendo usar los botones Transmutar y Recetas).
-- El alijo lleva el marco tallado del alijo de D2.
-- El panel del árbol de habilidades usa el fondo y los botones de piedra de D2.
-- Con esto se completa la 0.99 (Historia fiel al D2 original).
+1.0 (parte 1) — Guardado estable y logros de la Historia
+- Guardado más seguro: personajes, alijo, cubo y ajustes guardan una copia de la última versión buena. Si el guardado se daña (el juego se cierra a medias o se acaba la batería), se recupera la copia en lugar de perder los personajes.
+- 18 logros nuevos de la Historia: los cinco actos, el Gran Consejo, el Rey de las vacas, Pindleskin, mercenario, tótem, todos los puntos de viaje, todas las misiones, niveles 30, 60 y 90, palabra rúnica, objeto único y conjunto completo (menú LOGROS).
+- Los logros se guardan en cuanto se consiguen.

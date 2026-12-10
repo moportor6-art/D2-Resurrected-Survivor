@@ -7,6 +7,7 @@
  */
 import { CLASSES } from './rpg-data.js';
 import { saveClassPref } from './rpg.js';
+import { readSafe, writeSafe } from './safestore.js';
 
 const KEY = 'd2rs_chars';
 const CUR = 'd2rs_char_cur';
@@ -25,20 +26,16 @@ const replacer = (_k, v) => (v instanceof Set ? { __set: [...v] } : v);
 const reviver = (_k, v) => (v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v);
 
 export function loadChars() {
-    try {
-        const list = JSON.parse(store()?.getItem(KEY) || '[]', reviver);
-        return Array.isArray(list) ? list.filter((c) => c && c.id && CLASSES[c.classId]) : [];
-    } catch {
-        return [];
-    }
+    // 1.0: si la lista está dañada se recupera la copia anterior (antes se perdían todos los personajes)
+    const list = readSafe(store(), KEY, Array.isArray, reviver) || [];
+    return list.filter((c) => c && c.id && CLASSES[c.classId]);
 }
 
 export function saveChars(list) {
     try {
-        store()?.setItem(KEY, JSON.stringify(list, replacer));
-        return true;
+        return writeSafe(store(), KEY, list, replacer); // false sin espacio: el llamador avisa
     } catch {
-        return false; // sin espacio: el llamador avisa
+        return false;
     }
 }
 

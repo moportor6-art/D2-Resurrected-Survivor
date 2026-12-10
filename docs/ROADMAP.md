@@ -750,6 +750,15 @@ son los pergaminos de identificación (los objetos ya salen identificados); en s
 Balance de las 7 clases en ambos modos, logros, guardado estable, rendimiento en Android y Windows y
 revisión de que todo se sienta como D2.
 
+- ✅ (parte 1) **Guardado estable:** personajes, alijo, cubo y ajustes guardan una copia de la última versión buena; si
+  el guardado se daña (cierre a medias, sin batería) se recupera la copia en vez de perder los personajes. Sin espacio,
+  se libera la copia y se guarda lo nuevo.
+- ✅ (parte 1) **Logros de la Historia:** los cinco actos, el Gran Consejo, el Rey de las vacas, Pindleskin, mercenario,
+  tótem, todos los puntos de viaje, todas las misiones, niveles 30/60/90, palabra rúnica, único y conjunto completo.
+- Balance de las 7 clases (Survivor e Historia).
+- Rendimiento en Android y Windows.
+- Revisión final.
+
 ## Qué se deja fuera y por qué
 
 - **Multijugador**: rompe el enfoque y multiplica el trabajo.

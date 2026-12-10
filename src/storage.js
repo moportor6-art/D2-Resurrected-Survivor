@@ -14,6 +14,7 @@
  *   - accumulateTotals(save, run)
  */
 
+import { readSafe, writeSafe } from './safestore.js';
 import { CONFIG, SPEEDRUN_STORAGE_KEY, STORAGE_KEY } from './config.js';
 
 const DEFAULT_SAVE = {
@@ -98,9 +99,9 @@ function usableLS() {
 
 export function loadSave() {
     try {
-        const raw = usableLS() ? window.localStorage.getItem(STORAGE_KEY) : memoryFallback;
-        if (!raw) return structuredCloneCompat(DEFAULT_SAVE);
-        const parsed = JSON.parse(raw);
+        // 1.0: si el guardado está dañado se recupera la copia anterior
+        const parsed = usableLS() ? readSafe(window.localStorage, STORAGE_KEY, (v) => v && typeof v === 'object') : memoryFallback ? JSON.parse(memoryFallback) : null;
+        if (!parsed) return structuredCloneCompat(DEFAULT_SAVE);
         return mergeDeep(structuredCloneCompat(DEFAULT_SAVE), parsed);
     } catch (err) {
         console.warn('[storage] Failed to load save, resetting.', err);
@@ -118,7 +119,7 @@ export function saveSave(data) {
     }
     if (usableLS()) {
         try {
-            window.localStorage.setItem(STORAGE_KEY, serialised);
+            if (!writeSafe(window.localStorage, STORAGE_KEY, data)) throw new Error('sin espacio');
             return true;
         } catch (err) {
             // iter-16 bug-bash: when localStorage runs out of room (Safari
