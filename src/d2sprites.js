@@ -263,8 +263,11 @@ export function preloadAll(classId, onProgress) {
 /** Índice de dirección (0 = Sur, sentido horario) a partir de un vector. */
 export function dirIndex(dx, dy, ndirs) {
     if (!dx && !dy) return 0;
-    // En pantalla (y hacia abajo) el ángulo crece en sentido horario; Sur = 90°.
-    let a = Math.atan2(dy, dx) - Math.PI / 2;
+    // 1.0: como D2, las direcciones son uniformes en el mundo isométrico (subceldas), no en pantalla: la diagonal
+    // del rombo (2:1) es una dirección principal. Antes el cuerpo apuntaba ~18° fuera del paso y parecía resbalar.
+    const wx = dx / 32 + dy / 16;
+    const wy = dy / 16 - dx / 32;
+    let a = Math.atan2(wy, wx) - Math.PI / 4;
     const step = (Math.PI * 2) / ndirs;
     let i = Math.round(a / step) % ndirs;
     if (i < 0) i += ndirs;

@@ -1,5 +1,4 @@
-1.0 — Pueblos sin interacciones automáticas y auras del Paladín
-- Historia: en los pueblos (zonas seguras) ya nada se activa solo al pasar. Junto al punto de viaje, los portales y otros objetos aparece un aviso «Usar …» que se toca, como «Hablar con».
-- Red de seguridad: si un menú se cierra de forma inesperada, el héroe ya nunca se queda sin poder moverse.
-- Paladín: todas las auras con su gráfico original de D2 (Concentración, Convicción, Fanatismo, Meditación, Redención, Purificación, Puntería bendita, Choque y Escarcha sagrados, Salvación…) y más visibles. Antes varias compartían el de Poder con otro color y salían muy tenues.
-- Fuego sagrado y Choque sagrado muestran su impacto original sobre cada enemigo alcanzado.
+0.9.97
+- Mapas: costuras alineadas al paso real en todas las áreas (puente del campamento → Páramo de Sangre, puerta de Lut Gholein, bosques/selvas). Se acabaron los muros invisibles: probados los 53 cruces entre mapas.
+- Caminar como D2: las 16 direcciones ahora siguen la rejilla isométrica (el cuerpo mira hacia donde va) y la zancada va al ritmo real del suelo (9 yardas/s en carrera). Ya no patina.
+- Botón PORTAL debajo de la pausa (no se encima con el contador de FPS).

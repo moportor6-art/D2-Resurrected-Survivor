@@ -887,7 +887,8 @@ export class StoryWorld {
             b.style.display = 'none';
             b.addEventListener('pointerdown', (e) => e.stopPropagation());
             safeTap(b, () => this.townPortal());
-            (document.getElementById('gameContainer') || document.body).appendChild(b);
+            // 1.0: en la columna de arriba a la derecha (debajo de la pausa y del contador de FPS): antes iba fijo y lo tapaba
+            (document.getElementById('topRight') || document.getElementById('gameContainer') || document.body).appendChild(b);
             // 1.0: en el pueblo (zona segura) nada se usa solo al pasar: aviso «Usar …» que se toca (como hablar)
             const u = (this.useBtn = document.createElement('button'));
             u.type = 'button';
@@ -1426,6 +1427,11 @@ export class StoryWorld {
 
     /** 0.97.5: punto del mundo en mitad del paso libre de un borde del mapa (subcelda del borde). */
     _gap(m, edge) {
+        // 1.0: el paso de verdad (libre 10 subceldas hacia dentro: el puente del campamento, la puerta de Lut Gholein,
+        // el hueco de los bosques del campo). Antes se usaba la mitad de todo lo libre del borde y el puente del
+        // campamento quedaba frente a un muro del Páramo de Sangre.
+        const deep = this._deepGap(m, edge);
+        if (deep) return deep;
         const rows = m.coll;
         const W = m.meta.coll.w;
         const H = rows.length;
@@ -1442,6 +1448,39 @@ export class StoryWorld {
         if (!pts.length) return null;
         const x = pts[Math.floor(pts.length / 2)];
         return subToWorld(m, x, edge === 'N' ? 0 : H);
+    }
+
+    _deepGap(m, edge) {
+        const rows = m.coll;
+        const W = m.meta.coll.w;
+        const H = rows.length;
+        const horiz = edge === 'W' || edge === 'E';
+        const n = horiz ? H : W;
+        const free = (i, d) => (horiz ? !rows[i]?.[edge === 'W' ? d : W - 1 - d] : !rows[edge === 'N' ? d : H - 1 - d]?.[i]);
+        const runs = [];
+        let s = -1;
+        for (let i = 0; i <= n; i++) {
+            const ok = i < n && [1, 3, 6, 10].every((d) => free(i, d));
+            if (ok && s < 0) s = i;
+            if (!ok && s >= 0) (runs.push([s, i - 1]), (s = -1));
+        }
+        if (!runs.length) return null;
+        // en los campos, el paso que lleva a su entrada o salida (meta.start / meta.end); si no, el más ancho
+        const md = m.meta;
+        let want = null;
+        if (md.start && md.end) {
+            const edgePos = edge === 'W' || edge === 'N' ? 0 : horiz ? W : H;
+            const pick = [md.start, md.end].reduce((a, b) => (Math.abs((horiz ? b[0] : b[1]) * 5 - edgePos) < Math.abs((horiz ? a[0] : a[1]) * 5 - edgePos) ? b : a));
+            want = (horiz ? pick[1] : pick[0]) * 5 + 2;
+        }
+        let best = runs[0];
+        let bd = Infinity;
+        for (const r of runs) {
+            const d = want === null ? -(r[1] - r[0]) : want < r[0] ? r[0] - want : want > r[1] ? want - r[1] : 0;
+            if (d < bd) ((bd = d), (best = r));
+        }
+        const i = want !== null && want >= best[0] && want <= best[1] ? want : Math.round((best[0] + best[1]) / 2);
+        return horiz ? subToWorld(m, edge === 'W' ? 0 : W, i) : subToWorld(m, i, edge === 'N' ? 0 : H);
     }
 
     /** 0.97.5: cose al mapa actual las áreas vecinas por sus bordes (se ven al otro lado y se cruza sin corte). */

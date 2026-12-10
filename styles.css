@@ -3085,3 +3085,10 @@ canvas.d2pent {
 .d2use-prompt {
     bottom: 36%;
 }
+
+/* 1.0: el botón Portal va en la columna de arriba a la derecha, debajo de la pausa (ya no se superponen) */
+#topRight .d2portal-btn {
+    position: static;
+    margin-top: 6px;
+    pointer-events: auto;
+}

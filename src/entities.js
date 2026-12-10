@@ -18,7 +18,15 @@
 import { LayeredAnimator } from './d2hero.js';
 import { CONFIG } from './config.js';
 import { ENEMIES } from './data.js';
-import { Animator, ENEMY_SPRITES, drawShadow, isCaster } from './d2sprites.js';
+import { Animator, ENEMY_SPRITES, drawShadow, isCaster, D2_PX } from './d2sprites.js';
+
+/** 1.0: ritmo de la zancada según la velocidad real sobre el suelo, como D2: la carrera (RN a 25 fps) cubre
+ *  9 yardas/s, y una yarda mide 32 px de D2 en horizontal y 16 en vertical. Antes el ritmo era fijo y los pies
+ *  patinaban (lentos al subir/bajar, rápidos de lado). */
+export function strideMul(v, speed) {
+    const yd = (speed / D2_PX) * Math.hypot(v.x / 32, v.y / 16);
+    return Math.min(2, Math.max(0.45, yd / 9));
+}
 import { D2, manaRegenRate } from './d2data.js';
 import { auraOverlays } from './d2skills.js';
 
@@ -173,7 +181,7 @@ export class Player {
             } else if (moving) {
                 a.face(v.x, v.y);
                 // Sincroniza la zancada con la velocidad real.
-                a.play('rn', false, Math.max(0.6, speed / CONFIG.PLAYER_SPEED));
+                a.play('rn', false, strideMul(v, speed));
             } else {
                 a.play('nu', false);
             }
