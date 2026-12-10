@@ -11,7 +11,7 @@
 
 import { CONFIG } from './config.js';
 import { SKILL_DB } from './d2skilldb.js';
-import { currentPath } from './d2skills.js';
+import { currentPath, storyHands } from './d2skills.js';
 import { manaCost } from './d2mana.js';
 import { PATH_LEVEL } from './d2paths.js';
 import { injectVillainTrees } from './d2villains.js';
@@ -352,7 +352,19 @@ export class D2Hud {
         const cls = rpg.classId;
         const p = game.player;
         const on = this._alwaysOn(rpg);
-        const act = rpg.active;
+        const act = game.world ? storyHands(rpg).filter((k) => k && k !== 'attack') : rpg.active;
+        if (game.world) {
+            // 1.0: Historia como D2: las dos casillas son las dos manos (toca una para cambiar su habilidad)
+            const hands = storyHands(rpg);
+            [BOX_L, BOX_R].forEach((B, i) => {
+                const k = hands[i];
+                if (k && k !== 'attack') this._skillIcon(ctx, cls, k, B.x, B.y);
+                else this.text(ctx, k === 'attack' ? 'ATQ' : '+', cx(B.x + B.w / 2), cy(B.y + 10), { align: 'center', color: '#c7b377', scale: 1.2 });
+            });
+            on.forEach((k, i) => this._skillIcon(ctx, cls, k, 146 + i * (MINI_ICON + 1), STRIP_Y, MINI_ICON, MINI_ICON));
+            this._cdStrip(ctx, rpg, p, act);
+            return;
+        }
         // casilla izquierda: la principal de las siempre activas
         this._skillIcon(ctx, cls, on[0] || null, BOX_L.x, BOX_L.y);
         // casilla derecha: aviso de camino pendiente o la activa principal
@@ -371,6 +383,12 @@ export class D2Hud {
         }
         // filas pequeñas encima de cada lado
         on.forEach((k, i) => this._skillIcon(ctx, cls, k, 146 + i * (MINI_ICON + 1), STRIP_Y, MINI_ICON, MINI_ICON));
+        this._cdStrip(ctx, rpg, p, act);
+    }
+
+    /** Fila pequeña de las activas con su recarga y falta de maná. */
+    _cdStrip(ctx, rpg, p, act) {
+        const cls = rpg.classId;
         const n = act.length;
         act.forEach((k, i) => {
             const nx = 558 - (n - i) * (MINI_ICON + 1);
@@ -549,6 +567,8 @@ export class D2Hud {
         if (rpg?.statPoints > 0 && this._in(LVL_STATS, x, y)) return { act: 'stats', press: 'levelStats' };
         if (rpg?.skillPoints > 0 && this._in(LVL_SKILLS, x, y)) return { act: 'skills', press: 'levelSkills' };
         if (rpg && this._in(AUTO, x, y)) return { act: 'auto' };
+        if (rpg && game.world && this._in(BOX_L, x, y)) return { act: 'hand', i: 0 };
+        if (rpg && game.world && this._in(BOX_R, x, y)) return { act: 'hand', i: 1 };
         if (rpg && this._in(BOX_R, x, y)) return { act: !rpg.path && rpg.level >= PATH_LEVEL ? 'path' : 'skills' };
         if (rpg && this._in(BOX_L, x, y)) return { act: 'skills' };
         if (rpg && y >= cy(STRIP_Y) && y <= cy(STRIP_Y + MINI_ICON + 1) && (x < cx(262) || x > cx(442))) return { act: 'skills' };

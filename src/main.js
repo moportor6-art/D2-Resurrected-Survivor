@@ -43,7 +43,7 @@ import { Updater } from './updater.js';
 import { Act1 } from './d2act1.js';
 import { PathUI } from './d2pathui.js';
 import { pathById, PATH_FORCE_LEVEL, pathsFor } from './d2paths.js';
-import { castableSupport, effLevel, fillSlots, transformOf } from './d2skills.js';
+import { castableSupport, effLevel, fillSlots, storyHands, transformOf } from './d2skills.js';
 import { confirmD2, confirmOpen, safeTap, tapGuard } from './d2confirm.js';
 import { D2EscMenu, loadMenuAssets } from './d2menu.js';
 import { installFront } from './d2front.js';
@@ -55,7 +55,7 @@ import { ZOOMS, camCenter, clampZoom, loadCam, saveCam } from './d2camera.js';
 import { applyRun, currentCharId, getChar, snapshotRun, updateChar } from './d2chars.js';
 import { installHitHooks, proc as itemProc } from './d2hit.js';
 import { SkillMissile, drawCharges, loadTree, skillInfo, tickAura, treeFor } from './d2skills.js';
-import { SKILL_DB } from './d2skilldb.js';
+import { SKILL_DB, isActive as isActiveSkill } from './d2skilldb.js';
 import { D2TreeUI } from './d2tree.js';
 import { CLASSES, RPG } from './rpg-data.js';
 import { d2DropItems, generateUniqueCharm, rollDrops } from './rpg-items.js';
@@ -2764,6 +2764,9 @@ export class Game {
                 this.sfx.play('button', 0.5);
                 break;
             case 'stats':
+            case 'hand':
+                this._chooseHand(hit.i);
+                break;
             case 'skills':
             case 'inv':
                 this.sfx.play('window', 0.5);
@@ -2890,13 +2893,17 @@ export class Game {
                 p.weapons[i] = nw;
             }
         }
-        const keep = p.weapons.filter((w) => !w.def.skill);
+        // 1.0: Historia: dos manos como D2; el ataque normal con el arma solo si está en una de ellas
+        const hands = this.world ? storyHands(rpg) : null;
+        const basics = p.weapons.filter((w) => !w.def.skill);
+        if (basics.length) this._basicWeapons = basics; // se guardan para volver a ponerlos en una mano
+        const keep = hands && !hands.includes('attack') ? [] : basics.length ? basics : this._basicWeapons || [];
         // ataque básico: sube con el nivel del héroe
         for (const w of keep) if (w.def.type?.startsWith('d2')) w.level = Math.min(20, 1 + Math.floor((p.level - 1) / 2));
         const old = new Map(p.weapons.filter((w) => w.def.skill).map((w) => [w.def.skill, w]));
         const list = [...keep];
         // (0.76) también las activas de apoyo que ocupan casillas pasivas
-        for (const key of [...rpg.active, ...castableSupport(rpg)]) {
+        for (const key of hands ? hands.filter((k) => k && k !== 'attack') : [...rpg.active, ...castableSupport(rpg)]) {
             const db = SKILL_DB[key];
             if (!db) continue;
             let w = old.get(key);
@@ -2920,6 +2927,29 @@ export class Game {
             list.push(w);
         }
         p.weapons = list;
+    }
+
+    /** 1.0: Historia: elegir la habilidad de una mano (como el clic izquierdo/derecho de D2). */
+    _chooseHand(i) {
+        const rpg = this.rpg;
+        if (!rpg || !this.world) return;
+        const hands = storyHands(rpg);
+        const cls = rpg.classId;
+        const name = (k) => (k === 'attack' ? 'Ataque normal' : skillInfo(cls, k)?.name || k);
+        const opts = ['attack', ...Object.keys(rpg.skills).filter((k) => isActiveSkill(k))];
+        const choices = opts.map((k) => ({
+            label: name(k),
+            note: k === hands[i] ? 'En esta mano' : k === hands[1 - i] ? 'En la otra mano (se cambian)' : k === 'attack' ? 'Con el arma' : 'Nivel ' + (rpg.skills[k] || 0),
+            fn: () => {
+                const h = hands.slice();
+                if (h[1 - i] === k) h[1 - i] = h[i]; // si ya estaba en la otra mano, se intercambian
+                h[i] = k;
+                rpg.hands = h;
+                this.syncSkillWeapons();
+                this.rpgUI?.refreshHud?.(true);
+            }
+        }));
+        confirmD2({ title: i ? 'MANO DERECHA' : 'MANO IZQUIERDA', no: 'Cancelar', sfx: this.sfx, choices });
     }
 
     onSkillLearned(key, first) {

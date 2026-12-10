@@ -114,6 +114,21 @@ export function storySkills(rpg) {
     return !!(rpg?.game?.world || rpg?.game?.storyMode);
 }
 
+/** 1.0: Historia como D2: solo dos habilidades a la vez, una por mano (izquierda y derecha). 'attack' = ataque normal
+ *  con el arma. Devuelve las dos manos válidas (lo que ya no se sabe o no es activa vuelve al ataque normal / vacío). */
+export function storyHands(rpg) {
+    const ok = (k) => k === 'attack' || (k && rpg.skills?.[k] && isActive(k));
+    let h = Array.isArray(rpg.hands) ? rpg.hands.slice(0, 2) : null;
+    if (!h) {
+        const learned = (rpg.active || []).filter((k) => isActive(k));
+        const ess = (rpg.essence || []).find((k) => isActive(k));
+        h = [ess || 'attack', learned.find((k) => k !== ess) || null];
+    }
+    h = [ok(h[0]) ? h[0] : 'attack', ok(h[1]) && h[1] !== h[0] ? h[1] : null];
+    rpg.hands = h;
+    return h;
+}
+
 export function slotInfo(rpg) {
     const lvl = rpg.level;
     const all = storySkills(rpg);
@@ -245,6 +260,10 @@ export function learn(rpg, key) {
     const first = !rpg.skills[key];
     rpg.skills[key] = (rpg.skills[key] || 0) + 1;
     rpg.skillPoints--;
+    if (first && storySkills(rpg) && isActive(key)) {
+        const h = storyHands(rpg);
+        if (!h[1]) h[1] = key; // 1.0: la primera activa nueva va a la mano libre
+    }
     if (first) {
         const p = currentPath(rpg);
         // con camino, una activa ajena al camino solo ocupa casilla si sobra sitio

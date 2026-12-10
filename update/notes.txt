@@ -1,3 +1,4 @@
-0.9.103
-- Historia: todas las habilidades y pasivas del árbol de D2 disponibles, sin límite de casillas ni de camino. Se aprenden con los requisitos originales: nivel requerido (1, 6, 12, 18, 24, 30), la habilidad previa del árbol, 1 punto por nivel y los de misión (Guarida del mal +1, Libro de Radament +1, Izual +2), máximo 20 por habilidad. El aura activa sigue siendo una, como en D2. Las partidas empezadas recuperan al entrar lo que ya habían aprendido.
+0.9.104
+- Historia con dos manos, como D2: solo usas dos habilidades a la vez. Las dos casillas cuadradas a los lados del cinturón son tu mano izquierda y derecha; tócalas para elegir qué va en cada una (cualquier activa aprendida o el Ataque normal con el arma) y cámbialas cuando quieras. Las pasivas siguen siempre activas y el aura también.
+- Todas las habilidades del árbol de D2 con sus requisitos originales (nivel, habilidad previa, 1 punto por nivel y los de misión). La primera activa nueva entra sola en la mano libre.
 - El Survivor no cambia.
