@@ -1,9 +1,6 @@
-0.9.100
-- Comercio clásico de D2: la mercancía del comerciante en su rejilla con pestañas (Armas, Armaduras, Varios) junto a tu inventario. Toca un objeto para ver precio y Comprar; toca uno tuyo para Vender. Apuesta, ranuras, vender todo, cubo y alijo siguen en «Más servicios».
-- Ya no te quedas atrapado con los PNJ: la tienda se abre como pausa y la X la cierra; «Hablar con…», «Usar…» y Portal se ocultan con la pausa o un panel abierto (no se enciman menús).
-- Diálogos: el cuadro se ajusta al texto y tiene botón «Continuar»; un solo toque basta. Los botones de los menús responden al soltar el dedo (antes a veces había que tocar varias veces).
-- Portal: se abre a tu lado con su animación antes de llevarte, y el del campamento se ve encendido.
-- Punto de viaje del campamento sobre su losa tallada, como en D2.
-- Golpe del arma sin la subida por nivel del Survivor en la Historia (en D2 solo mejora con el arma, la Fuerza y las auras).
-- Movimiento: rodea esquinas y piedras sueltas en vez de pegarse; quitados bloqueos sueltos de 1-2 casillas que no se veían.
-- Cofres, santuarios y pozos ya no aparecen dentro de la boca de cuevas o junto a otros objetos.
+0.9.101
+- Puntos de viaje: ya no atrapan. La lista se desplaza y «Cerrar» siempre se ve; además hay ✕ arriba y tocar fuera del cuadro también cierra (vale para todos los menús de elegir). Fuera del pueblo se activan al pasar, pero el menú se abre con el botón «Usar», no solo.
+- Minimapa: muestra los monstruos (rojo; campeones, únicos y jefes con su color), los objetos, salidas y puntos de viaje.
+- Guarida del mal: los grupos ya solo aparecen donde se llega andando (antes caían en zonas cerradas y la misión no se completaba). Probado: se limpia y se cumple.
+- Auditoría de las 83 áreas con mapa: salidas, portales y objetos de misión inalcanzables (cloacas de Lut Gholein, Santuario Arcano, Orificio, Gidbinn) se mueven al punto alcanzable más cercano. Cofres, santuarios y pozos, todos alcanzables.
+- Campeones y únicos con los multiplicadores de D2 en la Historia (campeón: vida ×3 y +90% de daño; único: vida ×4 y +90% de daño).

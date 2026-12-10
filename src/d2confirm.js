@@ -78,6 +78,7 @@ export function confirmD2(o) {
         box = document.createElement('div');
         box.className = 'd2opts d2confirm';
         box.innerHTML = `<div class="d2opts-card d2confirm-card">
+            <button class="d2confirm-x" type="button" aria-label="Cerrar">✕</button>
             <div class="d2opts-title"></div>
             <div class="d2confirm-text"></div>
             <div class="d2confirm-choices"></div>
@@ -90,6 +91,9 @@ export function confirmD2(o) {
         (document.getElementById('gameContainer') || document.body).appendChild(box);
         safeTap(box.querySelector('.d2confirm-yes'), () => box._close?.(true));
         safeTap(box.querySelector('.d2confirm-no'), () => box._close?.(false));
+        // 1.0: siempre hay salida: la ✕ arriba y tocar fuera del cuadro (como «No»/«Cerrar»)
+        safeTap(box.querySelector('.d2confirm-x'), () => box._close?.(false));
+        box.addEventListener('pointerup', (e) => e.target === box && box._canNo && !tapGuarded() && box._close?.(false));
     }
     let cur = o;
     function close(yes) {
@@ -113,6 +117,8 @@ export function confirmD2(o) {
     put('.d2confirm-yes', o.yes || 'Sí', 28);
     put('.d2confirm-no', o.no || 'No', 28);
     box.querySelector('.d2confirm-no').style.display = o.no === false ? 'none' : ''; // 0.8: aviso de un solo botón
+    box._canNo = o.no !== false;
+    box.querySelector('.d2confirm-x').style.display = box._canNo ? '' : 'none';
     // 0.83: lista de opciones (p. ej. elegir dificultad); las bloqueadas se ven apagadas
     const ch = box.querySelector('.d2confirm-choices');
     ch.textContent = '';

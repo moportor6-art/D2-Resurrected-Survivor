@@ -685,7 +685,7 @@ export class Act1 {
         const n = 3 + Math.floor(Math.random() * 2);
         const aff = Math.random() < 0.5 ? ['fast'] : [];
         for (let i = 0; i < n; i++) {
-            this._make(key, c.x + rnd(-50, 50), c.y + rnd(-50, 50), hpMult * 3, dmgMult * 1.4, (e) => {
+            this._make(key, c.x + rnd(-50, 50), c.y + rnd(-50, 50), hpMult * 3, dmgMult * (this.game.world?.d2 ? 1.9 : 1.4), (e) => { // 1.0: Historia: +90% de daño de los campeones de D2
                 e._elite = 'champion';
                 e._label = 'Campeón ' + M[key].name.toLowerCase();
                 e.speed *= 1.2;
@@ -709,7 +709,7 @@ export class Act1 {
             UNIQUE_SUFFIX[Math.floor(Math.random() * UNIQUE_SUFFIX.length)].toLowerCase() +
             ' el ' +
             ['Cruel', 'Profano', 'Maldito', 'Hambriento', 'Oscuro', 'Salvaje'][Math.floor(Math.random() * 6)];
-        this._make(key, c.x, c.y, hpMult * 6, dmgMult * 1.6, (e) => {
+        this._make(key, c.x, c.y, hpMult * (this.game.world?.d2 ? 4 : 6), dmgMult * (this.game.world?.d2 ? 1.9 : 1.6), (e) => { // 1.0: Historia: vida ×4 y +90% de daño (únicos de D2 en Normal)
             e._elite = 'unique';
             e._label = name;
             e.size *= 1.15;

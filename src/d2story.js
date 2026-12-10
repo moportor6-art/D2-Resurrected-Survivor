@@ -1384,6 +1384,7 @@ export class StoryWorld {
                 if (from === 'wp') this._placeNear(this.map, w[0] + 110, w[1] + 70);
             }
         }
+        if (this.map && !cross) this._snapReach(this.map);
         // 0.97.5: cruce por un borde cosido: el héroe sigue donde estaba (en las coordenadas del área nueva)
         if (cross && cross.area === area && this.map) {
             // 1.0: el área que dejas queda cosida desde ya (sin esperar a _stitch): la cámara no salta ni se ve negro detrás
@@ -1628,7 +1629,31 @@ export class StoryWorld {
         // grupos de monstruos (una vez por partida) y el jefe
         if (!st.packs) {
             st.packs = [];
-            const pts = free.slice().sort(() => Math.random() - 0.5);
+            // 1.0: solo donde se llega andando desde la entrada (antes caían grupos en zonas cerradas del mapa y la
+            // Guarida del mal nunca quedaba limpia)
+            const R = this._reach(m, st.start.x, st.start.y);
+            const okAt = (x, y) => {
+                const px = x / m.k - meta.origin[0];
+                const py = y / m.k - meta.origin[1];
+                const cx = Math.floor((py / 8 + px / 16) / 2);
+                const cy = Math.floor((py / 8 - px / 16) / 2);
+                return R.cells.length < 50 || (cx >= 0 && cy >= 0 && cx < R.W && R.seen[cy * R.W + cx] === 1);
+            };
+            const near = (x, y) => {
+                if (okAt(x, y)) return [x, y];
+                let best = null;
+                let bd = Infinity;
+                for (const c of R.cells) {
+                    const sx = c % R.W;
+                    const sy = (c / R.W) | 0;
+                    const wx = (16 * (sx - sy) + meta.origin[0]) * m.k;
+                    const wy = (8 * (sx + sy + 1) + meta.origin[1]) * m.k;
+                    const d = (wx - x) ** 2 + (wy - y) ** 2;
+                    if (d < bd) ((bd = d), (best = [wx, wy]));
+                }
+                return best || [x, y];
+            };
+            const pts = free.filter(([x, y]) => okAt(x, y)).sort(() => Math.random() - 0.5);
             for (const [x, y] of pts) {
                 if (st.packs.length >= def.packs) break;
                 if (Math.hypot(x - st.start.x, y - st.start.y) < 650) continue;
@@ -1638,13 +1663,14 @@ export class StoryWorld {
             if (def.boss) {
                 let bp = bpos;
                 if (!bp) bp = st.far || this._farReach(m, st.start.x, st.start.y); // 0.99.10: lo más lejos que se llega andando
-                const q = this._nearestFree(m, bp[0], bp[1]);
+                const q = near(...this._nearestFree(m, bp[0], bp[1]));
                 st.packs.push({ x: q[0], y: q[1], boss: def.boss.id, done: false });
                 // 0.99.9: jefes que acompañan (el Gran Consejo junto a Ismail; Pindleskin a la entrada)
                 for (const [i, x] of (def.extra || []).entries()) {
                     let r = q;
                     if (x.at === 'start') r = free.reduce((a, c) => (Math.abs(Math.hypot(c[0] - st.start.x, c[1] - st.start.y) - 700) < Math.abs(Math.hypot(a[0] - st.start.x, a[1] - st.start.y) - 700) ? c : a), free[0]);
                     else r = this._nearestFree(m, q[0] + (i ? -260 : 260), q[1] + 140);
+                    r = near(r[0], r[1]);
                     st.packs.push({ x: r[0], y: r[1], boss: x.id, done: false });
                 }
             }
@@ -2147,6 +2173,50 @@ export class StoryWorld {
     }
 
     /** Casillas transitables desde (x, y) del mapa (para no poner cofres fuera de los muros). */
+    /** 1.0: salidas, portales y objetos de misión que cayeron en una zona a la que no se llega andando se acercan
+     *  al punto alcanzable más próximo (el Santuario Arcano, el Orificio, el Gidbinn, las cloacas de Lut Gholein). */
+    _snapReach(m) {
+        const p = this.game.player;
+        const R = this._reach(m, p.x, p.y);
+        if (R.cells.length < 100) return;
+        const meta = m.meta;
+        const k = m.k;
+        const cellOf = (x, y) => {
+            const px = x / k - meta.origin[0];
+            const py = y / k - meta.origin[1];
+            return [Math.floor((py / 8 + px / 16) / 2), Math.floor((py / 8 - px / 16) / 2)];
+        };
+        const ok = (x, y) => [[0, 0], [40, 0], [-40, 0], [0, 30], [0, -30], [80, 40], [-80, -40], [80, -40], [-80, 40]].some(([dx, dy]) => {
+            const [cx, cy] = cellOf(x + dx, y + dy);
+            return cx >= 0 && cy >= 0 && cx < R.W && R.seen[cy * R.W + cx] === 1;
+        });
+        const near = (x, y) => {
+            let best = null;
+            let bd = Infinity;
+            for (const c of R.cells) {
+                const sx = c % R.W;
+                const sy = (c / R.W) | 0;
+                const wx = (16 * (sx - sy) + meta.origin[0]) * k;
+                const wy = (8 * (sx + sy + 1) + meta.origin[1]) * k;
+                const d = (wx - x) ** 2 + (wy - y) ** 2;
+                if (d < bd) ((bd = d), (best = [wx, wy]));
+            }
+            return best;
+        };
+        for (const o of this.objs) {
+            if (!(o.act || o.to) || ok(o.x, o.y)) continue;
+            const q = near(o.x, o.y);
+            if (q) [o.x, o.y] = q;
+        }
+        for (const mk of this.marks) {
+            if (!mk.to || mk.edge || ok(mk.tx ?? mk.x, mk.ty ?? mk.y)) continue;
+            const q = near(mk.tx ?? mk.x, mk.ty ?? mk.y);
+            if (!q) continue;
+            if (mk.tx !== undefined) [mk.tx, mk.ty] = q;
+            else [mk.x, mk.y] = q;
+        }
+    }
+
     _reach(m, x, y) {
         const W = m.meta.coll.w;
         const H = m.coll.length;
@@ -2172,7 +2242,7 @@ export class StoryWorld {
                 q[t++] = n;
             }
         }
-        return { cells: q.subarray(0, t), W };
+        return { cells: q.subarray(0, t), W, seen };
     }
     /** 0.99.10: el punto más lejano al que se llega andando desde (x, y) (salidas y jefes de los mapas únicos). */
     _farReach(m, x, y) {
@@ -2752,6 +2822,17 @@ export class StoryWorld {
                 if (o.to && d < NEAR_EXIT * 5) this._prefetch(o.to);
                 continue;
             }
+            if (o.act === 'waypoint') {
+                // 1.0: fuera del pueblo, como D2: al pasar se activa (si es nuevo), pero el menú se abre con «Usar», no solo
+                if (d < 110 && !this._wpKnown().includes(this.area)) {
+                    this._wpLearn(this.area);
+                    o.set('op');
+                    g.sfx?.play('portal', 0.4);
+                    g.hud?.showBanner('PUNTO DE VIAJE ACTIVADO', '#8fd0ff', 2.2);
+                }
+                if (d < nd) ((near = o), (nd = d));
+                continue;
+            }
             if (o.act && d < 110) this._activate(o);
             if ((o.to || o.act === 'waypoint') && d > NEAR_EXIT * 2) o.armed = true;
             if (o.to && d < NEAR_EXIT * 5) this._prefetch(o.to); // 0.97.5
@@ -2760,7 +2841,7 @@ export class StoryWorld {
                 return this.go(o.to, this.area);
             }
         }
-        this._useShow(town && !g.talking && !confirmOpen() ? near : null);
+        this._useShow((town || near?.act === 'waypoint') && !g.talking && !confirmOpen() ? near : null);
         if (def.town) {
             const m = this.map;
             if (!m?.ready) return;

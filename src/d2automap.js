@@ -97,6 +97,26 @@ export function drawAutomap(ctx, game, viewW, viewH) {
             ctx.fillStyle = '#e0c060';
             ctx.fillRect(nx - 2, ny - 2, 4, 4);
         }
+        // 1.0: monstruos en el minimapa de la Historia (rojo; campeones, únicos y jefes con su color)
+        let n = 0;
+        for (const e of game.enemies) {
+            if (e.hp <= 0) continue;
+            const ex = x0 + w / 2 + (e.x - game.player.x) * s;
+            const ey = y0 + h / 2 + (e.y - game.player.y) * s;
+            if (ex < x0 || ey < y0 || ex > x0 + w || ey > y0 + h) continue;
+            if (++n > 400) break;
+            const el = e._elite && e._elite !== 'minion' ? e._elite : e.isBoss ? 'boss' : null;
+            const r = el === 'boss' ? 3.5 : el ? 2.5 : 1.6;
+            ctx.fillStyle = el ? ELITE_COLOR[el] || '#c7b377' : '#e02020';
+            ctx.fillRect(ex - r, ey - r, r * 2, r * 2);
+        }
+        for (const ob of game.world?.objs || []) {
+            const ox = x0 + w / 2 + (ob.x - game.player.x) * s;
+            const oy = y0 + h / 2 + (ob.y - game.player.y) * s;
+            if (ox < x0 || oy < y0 || ox > x0 + w || oy > y0 + h) continue;
+            ctx.fillStyle = ob.act === 'waypoint' ? '#6fb0ff' : ob.to ? '#ff7040' : '#e0c060';
+            ctx.fillRect(ox - 2.5, oy - 2.5, 5, 5);
+        }
         ctx.globalAlpha = 1;
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;

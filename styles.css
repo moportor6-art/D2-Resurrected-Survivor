@@ -3113,3 +3113,8 @@ body.game-halted .d2talk-prompt, body.game-halted .d2portal-btn { visibility: hi
     font: clamp(14px, 2.6vh, 18px) Georgia, 'Times New Roman', serif;
     cursor: pointer;
 }
+/* 1.0: las listas largas (puntos de viaje, mercenarios…) se desplazan y el botón de salir queda siempre a la vista */
+.d2confirm-choices { overflow-y: auto; min-height: 0; flex: 1 1 auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.d2confirm-card { max-height: 96vh; position: relative; }
+.d2confirm-buttons { flex: 0 0 auto; }
+.d2confirm-x { position: absolute; top: 4px; right: 6px; width: 40px; height: 40px; background: rgba(20,14,6,.9); border: 1px solid #8a7440; color: #e0c060; font: 22px Georgia, serif; cursor: pointer; z-index: 2; }
